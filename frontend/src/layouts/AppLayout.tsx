@@ -284,7 +284,9 @@ export default function AppLayout() {
   });
   const currentPage = navigation.find((item) => item.path === pathname);
   const mobileLinks = visibleNavigation.filter(({ path }) =>
-    ["/dashboard", "/agent-results", "/analytics", "/settings"].includes(path)
+    user?.role === "agent"
+      ? ["/dashboard", "/agent-results", "/incidents", "/settings"].includes(path)
+      : ["/dashboard", "/agent-results", "/analytics", "/settings"].includes(path)
   );
 
   // ===================================================
@@ -753,12 +755,18 @@ export default function AppLayout() {
       </div>
 
       <nav aria-label="Quick navigation" className="app-mobile-nav lg:hidden">
-        {mobileLinks.map(({ path, icon: Icon, name }) => (
-          <NavLink key={path} to={path} onClick={() => setSidebarOpen(false)}>
-            <Icon size={19} aria-hidden="true" />
-            {path === "/dashboard" ? "Home" : path === "/agent-results" ? "Submit" : name}
-          </NavLink>
-        ))}
+        {mobileLinks.map(({ path, icon: Icon, name }) => {
+          let label = name;
+          if (path === "/dashboard") label = "Home";
+          if (path === "/agent-results") label = user?.role === "agent" ? "Submit Result" : "Submit";
+          if (path === "/incidents") label = "Report Incident";
+          return (
+            <NavLink key={path} to={path} onClick={() => setSidebarOpen(false)}>
+              <Icon size={19} aria-hidden="true" />
+              {label}
+            </NavLink>
+          );
+        })}
       </nav>
 
     </div>

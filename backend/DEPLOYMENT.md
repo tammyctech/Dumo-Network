@@ -6,12 +6,15 @@ code without upgrading the database can cause authenticated requests to fail.
 For Render, set the service root directory to `backend` and use:
 
 ```text
-Build command: pip install -r requirements.txt
+Build command: apt-get update && apt-get install -y tesseract-ocr && pip install -r requirements.txt
 Start command: ./start.sh
 ```
 
 Required environment variables remain configured in Render; do not commit
-their values. The start script runs `alembic upgrade head` before Uvicorn.
+their values. The start script applies every Alembic head before Uvicorn. The
+build installs Tesseract OCR for reading uploaded IReV result sheet images.
+OCR values are suggestions; administrators must verify them against the source
+image before saving a comparison.
 
 # Redis-backed rate limiting
 

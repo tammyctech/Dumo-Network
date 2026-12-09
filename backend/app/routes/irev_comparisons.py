@@ -1,5 +1,7 @@
 import json
 import logging
+import re
+import shutil
 from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
@@ -12,12 +14,66 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import AuditLog, Election, IrevComparison, PartyResult, PollingUnit, ResultSubmission, User
 from ..security import require_admin
+from ..political_parties import REGISTERED_POLITICAL_PARTIES
 
 router = APIRouter(prefix="/api/admin/irev-comparisons", tags=["INEC IReV Comparisons"])
 UPLOAD_DIR = Path("uploads/irev_sheets").resolve()
 MAX_FILE_SIZE = 5 * 1024 * 1024
 ALLOWED = {"image/jpeg": (".jpg", b"\xff\xd8\xff"), "image/png": (".png", b"\x89PNG\r\n\x1a\n")}
 logger = logging.getLogger(__name__)
+PARTY_NAMES = dict(REGISTERED_POLITICAL_PARTIES)
+
+
+def _read_image(file: UploadFile) -> tuple[bytes, str]:
+    if file.content_type not in ALLOWED:
+        raise HTTPException(400, "Upload an IReV result sheet image in JPEG or PNG format.")
+    content = file.file.read(MAX_FILE_SIZE + 1)
+    if not content:
+        raise HTTPException(400, "The uploaded image is empty.")
+    if len(content) > MAX_FILE_SIZE:
+        raise HTTPException(413, "The image must not exceed 5 MB.")
+    extension, signature = ALLOWED[file.content_type]
+    if not content.startswith(signature):
+        raise HTTPException(400, "File contents do not match the selected image type.")
+    try:
+        from PIL import Image
+        with Image.open(BytesIO(content)) as image:
+            image.verify()
+    except Exception:
+        raise HTTPException(400, "The uploaded image is invalid or corrupted.")
+    return content, extension
+
+
+def _extract_irev_figures(text: str) -> dict:
+    lines = [re.sub(r"\s+", " ", line).strip() for line in text.splitlines() if line.strip()]
+    accredited = None
+    for index, line in enumerate(lines):
+        if re.search(r"accredit|accred[i1]ted", line, re.IGNORECASE):
+            context = " ".join(lines[index:index + 2])
+            numbers = re.findall(r"(?<![A-Za-z])\d[\d,]*", context)
+            if numbers:
+                try:
+                    accredited = int(numbers[-1].replace(",", ""))
+                    break
+                except ValueError:
+                    pass
+
+    party_results: dict[str, int] = {}
+    for line in lines:
+        upper = line.upper()
+        numbers = re.findall(r"(?<![A-Z])\d[\d,]*(?![A-Z])", upper)
+        if not numbers:
+            continue
+        for acronym, full_name in REGISTERED_POLITICAL_PARTIES:
+            acronym_match = re.search(rf"(?<![A-Z]){re.escape(acronym)}(?![A-Z])", upper)
+            name_match = full_name.upper() in upper
+            if acronym_match or name_match:
+                try:
+                    party_results[acronym] = int(numbers[-1].replace(",", ""))
+                except ValueError:
+                    continue
+                break
+    return {"accredited_voters": accredited, "party_results": party_results, "raw_text": text}
 
 
 def _comparison_data(db: Session, record: IrevComparison) -> dict:
@@ -48,6 +104,33 @@ def _comparison_data(db: Session, record: IrevComparison) -> dict:
         "fields": fields, "differing_fields": differing_fields,
         "dumo_parties": dumo_parties, "irev_parties": inec_parties, "party_differences": differences,
     }
+
+
+@router.post("/ocr")
+async def read_irev_sheet(
+    file: UploadFile = File(...),
+    _: User = Depends(require_admin),
+):
+    content, _extension = _read_image(file)
+    if not shutil.which("tesseract"):
+        raise HTTPException(503, "Image reading is unavailable on the server. Install tesseract-ocr and redeploy.")
+    try:
+        from PIL import Image, ImageOps, ImageEnhance
+        import pytesseract
+        with Image.open(BytesIO(content)) as image:
+            image = ImageOps.exif_transpose(image).convert("L")
+            if image.width < 1800:
+                scale = 1800 / image.width
+                image = image.resize((1800, int(image.height * scale)))
+            image = ImageEnhance.Contrast(image).enhance(1.6)
+            raw_text = pytesseract.image_to_string(image, config="--oem 1 --psm 6")
+        extracted = _extract_irev_figures(raw_text)
+        return {**extracted, "needs_review": True}
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("IReV result sheet OCR failed")
+        raise HTTPException(422, "Could not read this image. Enter the figures manually or upload a clearer sheet.")
 
 
 @router.get("/submissions")
@@ -113,22 +196,7 @@ async def import_irev_result(
     unit = db.get(PollingUnit, submission.polling_unit_id)
     if not election or not unit or (election.state or "").strip().lower() != "rivers" or (unit.state or "").strip().lower() != "rivers":
         raise HTTPException(403, "Only Rivers State results can be compared.")
-    if file.content_type not in ALLOWED:
-        raise HTTPException(400, "Upload an IReV result sheet image in JPEG or PNG format.")
-    content = await file.read(MAX_FILE_SIZE + 1)
-    if not content:
-        raise HTTPException(400, "The uploaded image is empty.")
-    if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(413, "The image must not exceed 5 MB.")
-    extension, signature = ALLOWED[file.content_type]
-    if not content.startswith(signature):
-        raise HTTPException(400, "File contents do not match the selected image type.")
-    try:
-        from PIL import Image
-        with Image.open(BytesIO(content)) as image:
-            image.verify()
-    except Exception:
-        raise HTTPException(400, "The uploaded image is invalid or corrupted.")
+    content, extension = _read_image(file)
     try:
         parsed = json.loads(party_results)
         if not isinstance(parsed, dict) or not parsed:
