@@ -48,6 +48,7 @@ from .routes import (
     admin_sms,
     site_analytics,
     termii_webhooks,
+    irev_comparisons,
 )
 
 
@@ -220,6 +221,7 @@ app.include_router(admin_mfa.router)
 app.include_router(admin_sms.router)
 app.include_router(site_analytics.router)
 app.include_router(termii_webhooks.router)
+app.include_router(irev_comparisons.router)
 
 
 # =====================================================

@@ -8,6 +8,7 @@ from sqlalchemy import (
     Text,
     JSON,
     ForeignKey,
+    Index,
     UniqueConstraint,
     CheckConstraint,
 )
@@ -373,6 +374,7 @@ class ResultSubmission(Base):
     __tablename__ = "result_submissions"
 
     __table_args__ = (
+        Index("ix_result_submissions_recent", "submitted_at", "id"),
         CheckConstraint(
             "accredited_voters >= 0",
             name="ck_accredited_nonnegative",
@@ -615,6 +617,27 @@ class ResultEvidence(Base):
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
     )
+
+
+class IrevComparison(Base):
+    __tablename__ = "irev_comparisons"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    submission_id: Mapped[int] = mapped_column(
+        ForeignKey("result_submissions.id"), nullable=False, index=True
+    )
+    imported_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    source_file_path: Mapped[str] = mapped_column(String(500), nullable=False)
+    source_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    accredited_voters: Mapped[int] = mapped_column(Integer, nullable=False)
+    valid_votes: Mapped[int] = mapped_column(Integer, nullable=False)
+    rejected_votes: Mapped[int] = mapped_column(Integer, nullable=False)
+    party_results: Mapped[dict] = mapped_column(JSON, nullable=False)
+    notes: Mapped[str | None] = mapped_column(String(2000), nullable=True)
+    imported_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+
 class AgentInvitation(Base):
     __tablename__ = "agent_invitations"
 

@@ -33,6 +33,7 @@ import {
   Link2,
   AlertTriangle,
   MessageSquareText,
+  Scale,
   Moon,
   Sun,
 } from "lucide-react";
@@ -163,6 +164,13 @@ const navigation = [
     path: "/admin/sms",
     section: "Administration",
     icon: MessageSquareText,
+    available: true,
+  },
+  {
+    name: "IReV Comparison",
+    path: "/admin/irev-comparisons",
+    section: "Administration",
+    icon: Scale,
     available: true,
   },
   {
