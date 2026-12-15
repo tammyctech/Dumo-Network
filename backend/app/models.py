@@ -638,6 +638,30 @@ class IrevComparison(Base):
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
 
+
+class PublicResultReport(Base):
+    __tablename__ = "public_result_reports"
+
+    __table_args__ = (
+        Index("ix_public_result_reports_unit", "election_id", "polling_unit_id", "submitted_at"),
+        CheckConstraint("accredited_voters >= 0", name="ck_public_report_accredited_nonnegative"),
+        CheckConstraint("valid_votes >= 0", name="ck_public_report_valid_nonnegative"),
+        CheckConstraint("rejected_votes >= 0", name="ck_public_report_rejected_nonnegative"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    election_id: Mapped[int] = mapped_column(ForeignKey("elections.id"), nullable=False)
+    polling_unit_id: Mapped[int] = mapped_column(ForeignKey("polling_units.id"), nullable=False)
+    image_path: Mapped[str] = mapped_column(String(500), nullable=False)
+    accredited_voters: Mapped[int] = mapped_column(Integer, nullable=False)
+    valid_votes: Mapped[int] = mapped_column(Integer, nullable=False)
+    rejected_votes: Mapped[int] = mapped_column(Integer, nullable=False)
+    party_results: Mapped[dict] = mapped_column(JSON, nullable=False)
+    verification_status: Mapped[str] = mapped_column(String(30), default="unverified", nullable=False)
+    submitted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False, index=True
+    )
+
 class AgentInvitation(Base):
     __tablename__ = "agent_invitations"
 

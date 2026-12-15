@@ -16,6 +16,14 @@ build installs Tesseract OCR for reading uploaded IReV result sheet images.
 OCR values are suggestions; administrators must verify them against the source
 image before saving a comparison.
 
+## Public result-sheet reports
+
+The public `/submit-result` page accepts a result-sheet photo without an
+account. Tesseract scans party totals and vote counts; contributors must review
+and correct every figure before submitting. Public reports and their sanitized
+sheet images are stored separately from assigned-agent results and are always
+labelled unverified. Apply the Alembic migration before deploying the API code.
+
 # Redis-backed rate limiting
 
 Set `REDIS_URL` to the internal connection URL of the Render Key Value

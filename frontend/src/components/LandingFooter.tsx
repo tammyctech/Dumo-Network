@@ -29,6 +29,7 @@ export default function LandingFooter({ branding }: { branding: Branding }) {
             <h2 id="footer-platform">Platform</h2>
             <ul>
               <li><Link to="/live-results">Live Results</Link></li>
+              <li><Link to="/submit-result">Submit a result sheet</Link></li>
               <li><a href="/#results">Coverage map</a></li>
               <li><a href="/#updates">Field reports</a></li>
             </ul>

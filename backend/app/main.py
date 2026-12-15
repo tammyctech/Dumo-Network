@@ -49,6 +49,7 @@ from .routes import (
     site_analytics,
     termii_webhooks,
     irev_comparisons,
+    public_result_reports,
 )
 
 
@@ -222,6 +223,7 @@ app.include_router(admin_sms.router)
 app.include_router(site_analytics.router)
 app.include_router(termii_webhooks.router)
 app.include_router(irev_comparisons.router)
+app.include_router(public_result_reports.router)
 
 
 # =====================================================
@@ -295,6 +297,7 @@ def health(db: Session = Depends(get_db)):
                 "agent_import_rows",
                 "agent_application_links",
                 "agent_applications",
+                "public_result_reports",
             }
             - tables
         )

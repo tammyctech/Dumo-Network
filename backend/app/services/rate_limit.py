@@ -30,6 +30,8 @@ RULES: tuple[tuple[str, str, BucketRule], ...] = (
     ("POST", "/api/auth/reset-password", BucketRule("reset-password", 5, 300)),
     ("POST", "/api/phone/validate", BucketRule("phone-validation", 20, 60)),
     ("POST", "/api/agent-applications/", BucketRule("agent-application", 5, 600)),
+    ("POST", "/api/public-result-reports/ocr", BucketRule("public-result-ocr", 8, 600)),
+    ("POST", "/api/public-result-reports", BucketRule("public-result-submit", 5, 600)),
     ("POST", "/api/admin/agents", BucketRule("admin-agent-create", 30, 60)),
     ("PATCH", "/api/admin/users/", BucketRule("admin-agent-update", 60, 60)),
     ("POST", "/api/admin/agent-imports/preview", BucketRule("import-preview", 20, 60)),

@@ -46,17 +46,21 @@ def _read_image(file: UploadFile) -> tuple[bytes, str]:
 
 def _extract_irev_figures(text: str) -> dict:
     lines = [re.sub(r"\s+", " ", line).strip() for line in text.splitlines() if line.strip()]
-    accredited = None
-    for index, line in enumerate(lines):
-        if re.search(r"accredit|accred[i1]ted", line, re.IGNORECASE):
-            context = " ".join(lines[index:index + 2])
-            numbers = re.findall(r"(?<![A-Za-z])\d[\d,]*", context)
-            if numbers:
-                try:
-                    accredited = int(numbers[-1].replace(",", ""))
-                    break
-                except ValueError:
-                    pass
+    def field_value(pattern: str) -> int | None:
+        for index, line in enumerate(lines):
+            if re.search(pattern, line, re.IGNORECASE):
+                context = " ".join(lines[index:index + 2])
+                numbers = re.findall(r"(?<![A-Za-z])\d[\d,]*", context)
+                if numbers:
+                    try:
+                        return int(numbers[-1].replace(",", ""))
+                    except ValueError:
+                        continue
+        return None
+
+    accredited = field_value(r"accredit|accred[i1]ted")
+    valid_votes = field_value(r"valid\s+votes?")
+    rejected_votes = field_value(r"reject(?:ed|ions?)\s+(?:votes?|ballots?)")
 
     party_results: dict[str, int] = {}
     for line in lines:
@@ -73,7 +77,13 @@ def _extract_irev_figures(text: str) -> dict:
                 except ValueError:
                     continue
                 break
-    return {"accredited_voters": accredited, "party_results": party_results, "raw_text": text}
+    return {
+        "accredited_voters": accredited,
+        "valid_votes": valid_votes,
+        "rejected_votes": rejected_votes,
+        "party_results": party_results,
+        "raw_text": text,
+    }
 
 
 def _comparison_data(db: Session, record: IrevComparison) -> dict:

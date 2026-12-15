@@ -501,6 +501,7 @@ export default function LandingPage() {
               <span className="relative flex h-2.5 w-2.5" aria-hidden="true"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"/><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"/></span>
               Live Results
             </Link>
+            <Link to="/submit-result" className="rounded-xl bg-emerald-700 px-3.5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800">Submit result sheet</Link>
             <a
               href="#updates"
               className="relative py-2 text-sm font-semibold text-slate-600 transition hover:text-sky-700"
@@ -542,6 +543,7 @@ export default function LandingPage() {
                 <span className="relative flex h-2.5 w-2.5" aria-hidden="true"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"/><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"/></span>
                 Live Results
               </Link>
+              <Link to="/submit-result" onClick={() => setMobileMenuOpen(false)} className="rounded-xl bg-emerald-700 px-3 py-3 text-center font-bold text-white">Submit result sheet</Link>
               <a
                 href="#updates"
                 onClick={() => setMobileMenuOpen(false)}
