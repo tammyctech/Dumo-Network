@@ -3,16 +3,18 @@
 The API depends on Alembic-managed schema changes. Deploying new application
 code without upgrading the database can cause authenticated requests to fail.
 
-For Render, set the service root directory to `backend` and use:
+For Render, keep the service root directory set to `backend`, select the Docker
+runtime, set the Dockerfile path to `Dockerfile`, and set the Docker context to
+`.`. The image installs Tesseract and the Python requirements, then starts the
+API with `start.sh` (which applies Alembic migrations before serving requests).
 
-```text
-Build command: apt-get update && apt-get install -y tesseract-ocr && pip install -r requirements.txt
-Start command: ./start.sh
-```
+Do not set a separate build or start command for the Docker service; the
+Dockerfile builds the image and runs `start.sh`.
 
 Required environment variables remain configured in Render; do not commit
-their values. The start script applies every Alembic head before Uvicorn. The
-build installs Tesseract OCR for reading uploaded IReV result sheet images.
+their values. The start script applies every Alembic head before Uvicorn.
+Tesseract OCR is installed in the runtime image for reading uploaded result
+sheet images.
 OCR values are suggestions; administrators must verify them against the source
 image before saving a comparison.
 
