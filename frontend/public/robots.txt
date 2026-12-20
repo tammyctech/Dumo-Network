@@ -1,12 +1,14 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
+Disallow: /api/
+Disallow: /admin
 Disallow: /dashboard
 Disallow: /settings
 Disallow: /results
 Disallow: /agent-results
 Disallow: /incidents
 Disallow: /analytics
+Disallow: /change-password
 Disallow: /login
 Disallow: /activate-agent
 Disallow: /forgot-password

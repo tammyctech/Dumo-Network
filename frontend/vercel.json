@@ -17,6 +17,13 @@
       "source": "/api/:path*",
       "destination": "https://dumo-network-api.onrender.com/api/:path*"
     },
+    { "source": "/live-results", "destination": "/live-results/index.html" },
+    { "source": "/submit-result", "destination": "/submit-result/index.html" },
+    { "source": "/login", "destination": "/login/index.html" },
+    { "source": "/activate-agent", "destination": "/activate-agent/index.html" },
+    { "source": "/forgot-password", "destination": "/forgot-password/index.html" },
+    { "source": "/reset-password", "destination": "/reset-password/index.html" },
+    { "source": "/apply/agent/:token", "destination": "/apply/agent/index.html" },
     {
       "source": "/(.*)",
       "destination": "/index.html"
