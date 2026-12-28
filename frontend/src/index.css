@@ -2276,7 +2276,7 @@ html.dark { background: #10131c; }
 }
 
 
-/* Public landing navigation mirrors the dashboard's floating mobile navigation. */
+/* Public landing navigation mirrors the dashboard, with Live Results centered. */
 @media (width < 64rem) {
   .landing-bottom-nav {
     max-width: 34rem;
@@ -2293,10 +2293,19 @@ html.dark { background: #10131c; }
     place-items: center;
     border-radius: 9999px;
     background: var(--dark-accent, #25B7A2);
-    color: #102A43;
+    color: #FFFFFF;
     box-shadow: 0 4px 12px rgb(37 183 162 / .28);
+    transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  }
+  .landing-bottom-nav .app-mobile-nav-fab:is(:hover, :focus-visible, [aria-current="page"]) .app-mobile-nav-icon {
+    color: #FFFFFF;
+    background: var(--dark-accent-hover, #1FA48F);
+    transform: scale(1.04);
   }
   .landing-bottom-nav .app-mobile-nav-fab[aria-current="page"] {
     background: transparent;
+  }
+  .landing-bottom-nav a:not(.app-mobile-nav-fab):is(:hover, :focus-visible, [aria-current="page"]) .app-mobile-nav-icon {
+    color: #FFFFFF;
   }
 }
