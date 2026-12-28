@@ -204,7 +204,7 @@ export default function LiveResults() {
       </section>
 
       <section className="py-12 sm:py-16">
-        <div className="mx-auto grid max-w-7xl gap-6 px-5 lg:grid-cols-[1.35fr_.65fr] lg:px-8">
+        <div className="mx-auto grid max-w-[96rem] gap-6 px-4 sm:px-6 lg:px-10">
           <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-950/5 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.16em] text-sky-700">Rivers State map</p><h2 className="mt-2 text-2xl font-black">Select an LGA</h2></div><span className="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800">23 LGAs</span></div>
             <div className="mt-7 rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-4 sm:p-7">
@@ -490,9 +490,36 @@ function NigeriaMap({data,resultsByLga,selectedState,onSelect}:{data:MapData;res
   },[riversFeatures]);
   function stateName(raw:string){return raw==="Abuja Federal Capital Territory"?"FCT":raw;}
   function path(feature:MapFeature){const polygons=feature.geometry.type==="Polygon"?[feature.geometry.coordinates as number[][][]]:feature.geometry.coordinates as number[][][][];return polygons.flatMap(polygon=>polygon.map(ring=>ring.map((point,index)=>{const [x,y]=projection.project(point);return `${index?"L":"M"}${x.toFixed(1)},${y.toFixed(1)}`;}).join(" ")+" Z")).join(" ");}
+  const partyLegend = [...new Set(
+    [...resultsByLga.values()]
+      .filter(result => result.leader && result.leader.votes > 0)
+      .map(result => result.leader!.party)
+  )]
+    .map(party => ({
+      party,
+      lgaCount: [...resultsByLga.values()].filter(
+        result => result.leader?.votes && result.leader.party === party
+      ).length,
+    }))
+    .sort((a, b) => b.lgaCount - a.lgaCount || a.party.localeCompare(b.party));
+
   return (
-    <svg viewBox={`0 0 ${projection.width} ${projection.height}`} role="group"
-      aria-label="Rivers State map. Select an LGA to open its result" className="mb-7 h-[300px] w-full sm:h-[390px]">
+    <div className="w-full">
+      <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-slate-200 bg-white/95 px-4 py-4 shadow-sm">
+        <span className="mr-1 text-[11px] font-black uppercase tracking-[.16em] text-slate-500">LGA leading party</span>
+        {partyLegend.map(({ party, lgaCount }) => (
+          <span key={party} title={`${lgaCount} LGAs`} className="inline-flex items-center gap-2 text-sm font-bold text-slate-700">
+            <span aria-hidden="true" className="h-4 w-4 rounded-sm ring-1 ring-black/10" style={{ backgroundColor: partyColor(party) }} />
+            {party}
+          </span>
+        ))}
+        <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500">
+          <span aria-hidden="true" className="h-4 w-4 rounded-sm bg-[var(--map-idle,#d5dde7)] ring-1 ring-black/10" />
+          No reported leader
+        </span>
+      </div>
+      <svg viewBox={`0 0 ${projection.width} ${projection.height}`} role="group"
+      aria-label="Rivers State map. Select an LGA to open its result" className="mb-7 h-[500px] w-full sm:h-[640px] lg:h-[760px]">
       {riversFeatures.map(feature => {
         const mapName = stateName(feature.properties.shapeName);
         const key = normalize(mapName);
@@ -517,6 +544,7 @@ function NigeriaMap({data,resultsByLga,selectedState,onSelect}:{data:MapData;res
           </path>
         );
       })}
-    </svg>
+      </svg>
+    </div>
   );
 }
