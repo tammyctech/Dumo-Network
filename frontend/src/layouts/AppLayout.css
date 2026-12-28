@@ -1,6 +1,11 @@
 /* Centered floating mobile navigation with a raised primary action. */
 @media (width < 64rem) {
+  /* Keep the footer at the end of the page; reserve nav space inside content only. */
   .app-shell .app-workspace {
+    padding-bottom: 0;
+  }
+
+  .app-shell .app-workspace > main {
     padding-bottom: calc(6.25rem + env(safe-area-inset-bottom));
   }
 
@@ -175,6 +180,10 @@
   }
 
   .app-shell[data-agent-mode="true"] .app-workspace {
+    padding-bottom: 0;
+  }
+
+  .app-shell[data-agent-mode="true"] .app-workspace > main {
     padding-bottom: 7rem;
   }
 }
