@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import {
   Activity,
   ArrowRight,
@@ -817,18 +817,19 @@ export default function LandingPage() {
       </main>
 
       <LandingFooter />
-      <nav aria-label="Quick actions" className="landing-bottom-nav fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-3 pb-[max(.55rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,.10)] backdrop-blur">
-        <div className="mx-auto grid max-w-xl grid-cols-3 gap-2">
-          <Link to="/submit-result" className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
-            <UploadCloud size={20} aria-hidden="true" /><span>Submit Result</span>
-          </Link>
-          <Link to="/report-incident" className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
-            <ShieldCheck size={20} aria-hidden="true" /><span>Report Incident</span>
-          </Link>
-          <Link to="/live-results" className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
-            <Radio size={20} aria-hidden="true" /><span>Live Results</span>
-          </Link>
-        </div>
+      <nav aria-label="Quick navigation" className="app-mobile-nav landing-bottom-nav lg:hidden">
+        <NavLink to="/report-incident" aria-label="Report Incident" className="app-mobile-nav-item">
+          <span className="app-mobile-nav-icon"><ShieldCheck size={20} strokeWidth={2} aria-hidden="true" /></span>
+          <span className="app-mobile-nav-label">Report Incident</span>
+        </NavLink>
+        <NavLink to="/submit-result" aria-label="Submit Result" className="app-mobile-nav-item app-mobile-nav-fab">
+          <span className="app-mobile-nav-icon"><UploadCloud size={22} strokeWidth={2.4} aria-hidden="true" /></span>
+          <span className="app-mobile-nav-label">Submit Result</span>
+        </NavLink>
+        <NavLink to="/live-results" aria-label="Live Results" className="app-mobile-nav-item">
+          <span className="app-mobile-nav-icon"><Radio size={20} strokeWidth={2} aria-hidden="true" /></span>
+          <span className="app-mobile-nav-label">Live Results</span>
+        </NavLink>
       </nav>
 
 
