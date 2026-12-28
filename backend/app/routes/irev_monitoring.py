@@ -131,6 +131,7 @@ def _extract_pdf(content: bytes) -> dict:
     doc = fitz.open(stream=content, filetype="pdf")
     page_text = []
     layout_words = []
+    header_words = []
     try:
         if not 1 <= doc.page_count <= 8:
             raise ValueError("Automatic extraction supports PDF documents of 1–8 pages.")
@@ -150,6 +151,23 @@ def _extract_pdf(content: bytes) -> dict:
                 data = pytesseract.image_to_data(
                     image, config="--oem 1 --psm 11", output_type=Output.DICT
                 )
+                if page.number == 0:
+                    header_data = pytesseract.image_to_data(
+                        image, config="--oem 1 --psm 6", output_type=Output.DICT
+                    )
+                    for j, value in enumerate(header_data["text"]):
+                        token = str(value).strip()
+                        if not token or int(header_data["conf"][j]) < 10:
+                            continue
+                        header_words.append({
+                            "text": token,
+                            "x": int(header_data["left"][j]),
+                            "y": int(header_data["top"][j]),
+                            "w": int(header_data["width"][j]),
+                            "h": int(header_data["height"][j]),
+                            "page_width": image.width,
+                            "page_height": image.height,
+                        })
                 words = []
                 for i, value in enumerate(data["text"]):
                     token = str(value).strip()
@@ -235,20 +253,29 @@ def _extract_pdf(content: bytes) -> dict:
     # Read their values from the upper-right code column and preserve leading
     # zeroes when a four-part polling-unit code can be assembled.
     code_parts = []
-    if layout_words:
-        width = layout_words[0]["page_width"]
-        height = layout_words[0]["page_height"]
+    if layout_words or header_words:
+        source_words = layout_words + header_words
+        width = source_words[0]["page_width"]
+        height = source_words[0]["page_height"]
+        code_tokens = sorted(
+            [
+                word for word in source_words
+                if 0.72 <= word["x"] / width <= 0.94
+                and 0.10 <= word["y"] / height <= 0.23
+                and re.fullmatch(r"\d{1,3}", word["text"])
+            ],
+            key=lambda word: word["y"],
+        )
+        code_rows = []
+        for word in code_tokens:
+            if code_rows and abs(word["y"] - code_rows[-1]["y"]) <= height * 0.01:
+                if len(word["text"]) > len(code_rows[-1]["text"]):
+                    code_rows[-1] = word
+            else:
+                code_rows.append(word)
         code_parts = [
             word["text"].zfill(2 if index < 3 else 3)
-            for index, word in enumerate(sorted(
-                [
-                    word for word in layout_words
-                    if 0.72 <= word["x"] / width <= 0.94
-                    and 0.10 <= word["y"] / height <= 0.23
-                    and re.fullmatch(r"\d{1,3}", word["text"])
-                ],
-                key=lambda word: word["y"]
-            )[:4])
+            for index, word in enumerate(code_rows[:4])
         ]
     code_candidates = sorted(set(PU_CODE.findall(raw)))
     if not code_candidates and len(code_parts) == 4:
