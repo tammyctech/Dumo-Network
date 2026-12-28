@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Flame, Heart, MessageCircle, Play, Plus, Radio, Share2, ShieldCheck, Upload, X } from "lucide-react";
+import { ArrowLeft, Flame, Play, Plus, Radio, Share2, ShieldCheck, Upload, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "") : "";
 type Reel = { id: number; alias: string; caption: string; lga: string; ward: string; polling_unit: string; created_at: string; video_url: string; likes: number };
 type Topic = { name: string; mentions: number };
 type Post = { id: string; text: string; created_at?: string; likes: number; reposts: number; url: string };
-const riversLgas = ["Abua/Odual","Ahoada East","Ahoada West","Akuku-Toru","Andoni","Asari-Toru","Bonny","Degema","Eleme","Emohua","Etche","Gokana","Ikwerre","Khana","Obio/Akpor","Ogba/Egbema/Ndoni","Ogu/Bolo","Okrika","Omuma","Opobo/Nkoro","Oyigbo","Port Harcourt","Tai"];
 
 export default function Trending() {
   const { isAuthenticated } = useAuth();
@@ -47,7 +46,7 @@ export default function Trending() {
     fetch(`${API}/api/public-result-reports/options`).then(r => r.json()).then(d => setUnits(d.polling_units || [])).catch(() => setError("Could not load polling units."));
   }, [uploadOpen, isAuthenticated]);
 
-  async function submitVideo(event: React.FormEvent<HTMLFormElement>) {
+  async function submitVideo(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError("");
     if (!file || !unitId) { setError("Choose a video and polling unit."); return; }
     const body = new FormData(); body.append("caption", caption); body.append("polling_unit_id", unitId); body.append("file", file);
