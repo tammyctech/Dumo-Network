@@ -257,17 +257,25 @@ def _extract_pdf(content: bytes) -> dict:
         source_words = layout_words + header_words
         width = source_words[0]["page_width"]
         height = source_words[0]["page_height"]
+        code_tokens = sorted(
+            [
+                word for word in source_words
+                if 0.72 <= word["x"] / width <= 0.94
+                and 0.10 <= word["y"] / height <= 0.23
+                and re.fullmatch(r"\d{1,3}", word["text"])
+            ],
+            key=lambda word: word["y"],
+        )
+        code_rows = []
+        for word in code_tokens:
+            if code_rows and abs(word["y"] - code_rows[-1]["y"]) <= height * 0.01:
+                if len(word["text"]) > len(code_rows[-1]["text"]):
+                    code_rows[-1] = word
+            else:
+                code_rows.append(word)
         code_parts = [
             word["text"].zfill(2 if index < 3 else 3)
-            for index, word in enumerate(sorted(
-                [
-                    word for word in source_words
-                    if 0.72 <= word["x"] / width <= 0.94
-                    and 0.10 <= word["y"] / height <= 0.23
-                    and re.fullmatch(r"\d{1,3}", word["text"])
-                ],
-                key=lambda word: word["y"]
-            )[:4])
+            for index, word in enumerate(code_rows[:4])
         ]
     code_candidates = sorted(set(PU_CODE.findall(raw)))
     if not code_candidates and len(code_parts) == 4:
