@@ -1,0 +1,137 @@
+/* Centered floating mobile navigation with a raised primary action. */
+@media (width < 64rem) {
+  .app-shell .app-workspace {
+    padding-bottom: calc(6.25rem + env(safe-area-inset-bottom));
+  }
+
+  .app-mobile-nav {
+    position: fixed;
+    left: 50%;
+    right: auto;
+    bottom: calc(.85rem + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(23.5rem, calc(100vw - 2rem));
+    min-height: 4.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: .2rem;
+    padding: .45rem .55rem;
+    border: 1px solid rgb(148 163 184 / .22);
+    border-radius: 1.5rem;
+    background: #fff;
+    box-shadow: 0 12px 34px rgb(15 23 42 / .18), 0 2px 8px rgb(15 23 42 / .08);
+    isolation: isolate;
+  }
+
+  .app-mobile-nav .app-mobile-nav-item {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 3.15rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .2rem;
+    border-radius: 1rem;
+    color: #64748b;
+    text-decoration: none;
+    font-size: .64rem;
+    line-height: 1;
+    font-weight: 650;
+    transition: color 180ms ease, background 180ms ease;
+  }
+
+  .app-mobile-nav-icon {
+    display: grid;
+    width: 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+  }
+
+  .app-mobile-nav-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-mobile-nav .app-mobile-nav-item[aria-current="page"]:not(.app-mobile-nav-fab) {
+    color: #087f78;
+    background: #e8f7f4;
+  }
+
+  .app-mobile-nav .app-mobile-nav-fab {
+    flex: 0 0 4.25rem;
+    min-height: 4.65rem;
+    justify-content: flex-start;
+    gap: .25rem;
+    margin-top: -.95rem;
+    color: #fff;
+    overflow: visible;
+  }
+
+  .app-mobile-nav-fab .app-mobile-nav-icon {
+    width: 3.35rem;
+    height: 3.35rem;
+    border: 4px solid #fff;
+    border-radius: 9999px;
+    background: #087f78;
+    color: #fff;
+    box-shadow: 0 7px 16px rgb(8 127 120 / .3);
+    transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+  }
+
+  .app-mobile-nav-fab .app-mobile-nav-label {
+    color: #087f78;
+    font-size: .62rem;
+    font-weight: 750;
+  }
+
+  .app-mobile-nav-fab[aria-current="page"] .app-mobile-nav-icon {
+    background: #066b65;
+    box-shadow: 0 8px 20px rgb(8 127 120 / .38);
+  }
+
+  .app-mobile-nav .app-mobile-nav-item:active .app-mobile-nav-icon {
+    transform: scale(.94);
+  }
+
+  :root.dark .app-mobile-nav {
+    border-color: #344258;
+    background: #171f2d;
+    box-shadow: 0 12px 34px rgb(0 0 0 / .42);
+  }
+
+  :root.dark .app-mobile-nav .app-mobile-nav-item {
+    color: #a8b6c9;
+  }
+
+  :root.dark .app-mobile-nav .app-mobile-nav-item[aria-current="page"]:not(.app-mobile-nav-fab) {
+    color: #8ce0d2;
+    background: rgb(37 183 162 / .15);
+  }
+
+  :root.dark .app-mobile-nav-fab .app-mobile-nav-icon {
+    border-color: #171f2d;
+    background: #25b7a2;
+    color: #102b31;
+  }
+
+  :root.dark .app-mobile-nav-fab .app-mobile-nav-label {
+    color: #8ce0d2;
+  }
+
+  :root.dark .app-mobile-nav-fab[aria-current="page"] .app-mobile-nav-icon {
+    background: #36cbb5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-mobile-nav .app-mobile-nav-item,
+  .app-mobile-nav .app-mobile-nav-icon {
+    transition: none;
+  }
+}

@@ -38,6 +38,7 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 import { DEFAULT_LOGO_URL } from "../context/branding";
+import "./AppLayout.css";
 
 // =====================================================
 // NAVIGATION MENU
@@ -742,10 +743,19 @@ export default function AppLayout() {
           if (path === "/dashboard") label = "Home";
           if (path === "/agent-results") label = user?.role === "agent" ? "Submit Result" : "Submit";
           if (path === "/incidents") label = "Report Incident";
+          const isFab = path === "/agent-results";
           return (
-            <NavLink key={path} to={path} onClick={() => setSidebarOpen(false)}>
-              <Icon size={19} aria-hidden="true" />
-              {label}
+            <NavLink
+              key={path}
+              to={path}
+              onClick={() => setSidebarOpen(false)}
+              aria-label={label}
+              className={isFab ? "app-mobile-nav-item app-mobile-nav-fab" : "app-mobile-nav-item"}
+            >
+              <span className="app-mobile-nav-icon">
+                <Icon size={isFab ? 22 : 20} strokeWidth={isFab ? 2.4 : 2} aria-hidden="true" />
+              </span>
+              <span className="app-mobile-nav-label">{label}</span>
             </NavLink>
           );
         })}
