@@ -69,7 +69,7 @@ function PublicPageNavigation() {
   const [open, setOpen] = useState(false);
   const appPaths = ["/dashboard", "/polling-units", "/agent-results", "/results", "/incidents", "/analytics", "/settings", "/change-password"];
   const isAppPage = appPaths.includes(pathname) || pathname.startsWith("/admin/");
-  if (isAppPage || pathname === "/" || pathname === "/live-results" || pathname === "/trending") return null;
+  if (isAppPage || pathname === "/" || pathname === "/login" || pathname === "/live-results" || pathname === "/trending") return null;
 
   return (
     <div className="md:hidden">
