@@ -42,7 +42,7 @@ const RIVERS_MAP_URL = "/data/rivers-lgas.geojson";
 type MapFeature = { properties: { shapeName: string }; geometry: { type: "Polygon" | "MultiPolygon"; coordinates: number[][][] | number[][][][] } };
 type MapData = { features: MapFeature[] };
 type PartyTotal={party:string;votes:number};
-type IrevPublicPublication={id:number;source_label:string;document_url:string;polling_unit_code:string|null;polling_unit_name:string|null;first_seen_at:string;extraction_status:string;party_results:Record<string,number>;accredited_voters:number|null;valid_votes:number|null;rejected_votes:number|null;needs_human_review:boolean;official_declaration:false};
+type IrevPublicPublication={id:number;source_label:string;document_url:string;polling_unit_code:string|null;polling_unit_name:string|null;first_seen_at:string;extraction_status:string;party_results:Record<string,number>;accredited_voters:number|null;valid_votes:number|null;rejected_votes:number|null;needs_human_review:boolean;reviewed_by_name:string|null;reviewed_at:string|null;official_declaration:false};
 type PollingUnitReport = {
   id: number;
   code: string;
@@ -159,7 +159,7 @@ export default function LiveResults() {
           {irevFeedStatus==="ready"&&irevPublications.length===0&&<p className="mt-4 rounded-xl border bg-white p-4 text-sm text-slate-600">No IReV documents have been discovered by VoteWatch yet.</p>}
           {irevPublications.length>0&&<div className="mt-4 grid gap-3 md:grid-cols-2">
             {irevPublications.map(item=><article key={item.id} className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-bold text-slate-900">{item.polling_unit_name||"Polling-unit result sheet"}</h3><p className="mt-1 font-mono text-xs text-slate-500">{item.polling_unit_code||"Polling-unit code pending extraction"}</p></div><span className="shrink-0 rounded-full bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-800">OCR unverified</span></div>
+              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-bold text-slate-900">{item.polling_unit_name||"Polling-unit result sheet"}</h3><p className="mt-1 font-mono text-xs text-slate-500">{item.polling_unit_code||"Polling-unit code pending extraction"}</p></div><span className={item.needs_human_review?"shrink-0 rounded-full bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-800":"shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-800"}>{item.needs_human_review?"OCR unverified":"Admin-reviewed · unofficial"}</span></div>
               {Object.keys(item.party_results||{}).length>0&&<div className="mt-3 flex flex-wrap gap-3 text-sm">{Object.entries(item.party_results).map(([party,votes])=><span key={party}><strong>{party}</strong> {votes.toLocaleString()}</span>)}</div>}
               <p className="mt-2 text-xs text-slate-500">Detected {new Date(item.first_seen_at).toLocaleString("en-NG")} · {item.extraction_status.replaceAll("_"," ")}</p>
               <a href={item.document_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-bold text-emerald-700 underline">View original IReV document</a>
