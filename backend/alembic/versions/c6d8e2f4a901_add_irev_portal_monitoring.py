@@ -1,13 +1,13 @@
 """Add persisted IReV portal sources and discovered publication records.
 
 Revision ID: c6d8e2f4a901
-Revises: ab71c9d042ef, f4b9d1c6a203
+Revises: f4b9d1c6a203
 """
 from alembic import op
 import sqlalchemy as sa
 
 revision = "c6d8e2f4a901"
-down_revision = ("ab71c9d042ef", "f4b9d1c6a203")
+down_revision = "f4b9d1c6a203"
 branch_labels = None
 depends_on = None
 
