@@ -25,7 +25,8 @@ const AppLayout = lazy(() => import("./layouts/AppLayout"));
 const Login = lazy(() => import("./pages/Login"));
 const ActivateAgent = lazy(() => import("./pages/ActivateAgent"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
-const LiveResults = lazy(() => import("./pages/LiveResults"));\nconst Trending = lazy(() => import("./pages/Trending"));
+const LiveResults = lazy(() => import("./pages/LiveResults"));
+const Trending = lazy(() => import("./pages/Trending"));
 const PublicResultSubmission = lazy(() => import("./pages/PublicResultSubmission"));
 const PublicIncidentReport = lazy(() => import("./pages/PublicIncidentReport"));
 const AgentApplicationForm = lazy(() => import("./pages/AgentApplicationForm"));
@@ -141,6 +142,7 @@ export default function App() {
             element={<LiveResults />}
           />
 
+          <Route path="/trending" element={<Trending />} />
           <Route path="/submit-result" element={<PublicResultSubmission />} />
           <Route path="/report-incident" element={<PublicIncidentReport />} />
 
