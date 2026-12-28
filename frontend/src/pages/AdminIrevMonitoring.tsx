@@ -93,7 +93,7 @@ export default function AdminIrevMonitoring() {
   try{
    const parties=JSON.parse(reviewParties);
    if(!parties||typeof parties!=="object"||Array.isArray(parties))throw new Error("Party figures must be a JSON object.");
-   const data=await request("/publications/"+id+"/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+   await request("/publications/"+id+"/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     polling_unit_code:reviewCode,party_results:parties,
     accredited_voters:Number(reviewAccredited),valid_votes:Number(reviewValid),
     rejected_votes:Number(reviewRejected),notes:reviewNotes
