@@ -192,7 +192,7 @@ export default function Login() {
 
         <footer className="flex flex-col items-center justify-between gap-2 border-t border-slate-200/80 pt-4 text-[11px] text-slate-500 sm:flex-row">
           <span>© {new Date().getFullYear()} VoteWatch. All rights reserved.</span>
-          <span>Rivers State Election Monitoring Platform</span>
+          <span>Rivers State Election Monitoring Platform · VoteWatch</span>
         </footer>
       </div>
     </main>
