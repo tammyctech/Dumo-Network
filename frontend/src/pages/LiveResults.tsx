@@ -53,7 +53,7 @@ type PollingUnitReport = {
 };
 type PollingUnitPage = { reports: PollingUnitReport[]; next_offset: number | null };
 type LgaResult={lga:string;total_wards:number;total_polling_units:number;submitted_polling_units:number;coverage_percent:number|null;leader:PartyTotal|null;leader_percentage:number;party_totals:PartyTotal[]};
-type Overview={election:{id:number;name:string;election_date:string}|null;available_elections?:{id:number;name:string}[];total_polling_units:number;submitted_polling_units:number;submission_coverage_percent:number|null;party_totals:PartyTotal[];lga_results:LgaResult[];last_updated:string|null};
+type Overview={election:{id:number;name:string;election_date:string}|null;total_polling_units:number;submitted_polling_units:number;submission_coverage_percent:number|null;party_totals:PartyTotal[];lga_results:LgaResult[];last_updated:string|null};
 const API=import.meta.env.DEV?(import.meta.env.VITE_API_URL||"http://127.0.0.1:8000").replace(/\/$/,""):"";
 const normalize=(value:string)=>{
   const normalized=value.toLowerCase().replace(/[^a-z]/g,"");
@@ -68,8 +68,6 @@ function initials(name: string) {
 export default function LiveResults() {
   const { isAuthenticated, isLoading } = useAuth();
   const [race,setRace]=useState<"governorship"|"presidential">("governorship");
-  const [selectedElectionId, setSelectedElectionId] = useState("");
-  const [availableElections, setAvailableElections] = useState<NonNullable<Overview["available_elections"]>>([]);
   const [overviewStatus, setOverviewStatus] = useState<"loading" | "ready" | "error">("loading");
   const [selectedState, setSelectedState] = useState("Port Harcourt");
   const [overview,setOverview]=useState<Overview>({election:null,total_polling_units:0,submitted_polling_units:0,submission_coverage_percent:0,party_totals:[],lga_results:[],last_updated:null});
@@ -79,10 +77,9 @@ export default function LiveResults() {
   useEffect(() => { const controller = new AbortController(); void fetch(RIVERS_MAP_URL, {signal:controller.signal}).then(response => response.ok ? response.json() : Promise.reject(new Error("Map boundaries could not be loaded."))).then(setMapData).catch(error=>{if(!controller.signal.aborted)setMapError(error instanceof Error?error.message:"Map boundaries could not be loaded.");}); return ()=>controller.abort(); }, []);
   useEffect(() => {
     const controller = new AbortController();
-    const query = selectedElectionId ? `?election_id=${encodeURIComponent(selectedElectionId)}` : "";
     async function load() {
       try {
-        const response = await fetch(`${API}/api/public/election-overview${query}`, {
+        const response = await fetch(`${API}/api/public/election-overview`, {
           cache: "no-store",
           signal: controller.signal,
         });
@@ -90,7 +87,6 @@ export default function LiveResults() {
         const data: Overview = await response.json();
         if (controller.signal.aborted) return;
         setOverview(data);
-        setAvailableElections(data.available_elections ?? []);
         setRace(data.election?.name.toLowerCase().includes("president") ? "presidential" : "governorship");
         setOverviewStatus("ready");
       } catch {
@@ -100,7 +96,7 @@ export default function LiveResults() {
     void load();
     const timer = window.setInterval(load, 60000);
     return () => { controller.abort(); window.clearInterval(timer); };
-  }, [selectedElectionId]);
+  }, []);
   useEffect(() => { const timer=window.setInterval(()=>setNow(new Date()),1000); return ()=>window.clearInterval(timer); }, []);
   const visibleStates = useMemo(
     () => RIVERS_LGAS,
@@ -112,7 +108,7 @@ export default function LiveResults() {
   const electionDay=overview.election?.election_date?new Date(overview.election.election_date):(race==="governorship"?GOVERNORSHIP_ELECTION_DAY:PRESIDENTIAL_ELECTION_DAY);
   const hasKnownRoster = overview.election
     ? /president|governor/i.test(overview.election.name) && electionDay.getUTCFullYear() === 2027
-    : !selectedElectionId;
+    : true;
   const candidatePriority:Record<string,number>={NDC:0,ADC:1,APC:2};
   const candidates=(hasKnownRoster ? [...(race==="governorship"?GOVERNORSHIP_candidates:PRESIDENTIAL_candidates)] : [])
     .sort((left,right)=>(candidatePriority[left[1]]??99)-(candidatePriority[right[1]]??99));
@@ -130,36 +126,14 @@ export default function LiveResults() {
     </header>
 
     <main>
-      <section className="border-b border-slate-200 bg-[#12233D] text-white">
-        <div className="mx-auto max-w-7xl px-5 py-6 lg:px-8">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <label className="block text-sm font-bold text-white">
-                Election results
-                <select className="ml-0 mt-2 block min-h-11 max-w-full rounded-xl border border-white/15 bg-[#12233D] px-3 text-sm font-semibold text-white sm:ml-3 sm:mt-0 sm:inline-block"
-                  value={selectedElectionId} onChange={event => {
-                    setOverviewStatus("loading");
-                    setOverview({ election: null, total_polling_units: 0, submitted_polling_units: 0, submission_coverage_percent: null, party_totals: [], lga_results: [], last_updated: null });
-                    setSelectedElectionId(event.target.value);
-                  }}>
-                  <option value="">Current active election</option>
-                  {availableElections.map(election => <option key={election.id} value={election.id}>{election.name}</option>)}
-                </select>
-              </label>
-              <p role="status" className="mt-2 text-sm text-slate-300">
-                {overviewStatus === "loading" ? "Loading election results…" :
-                  overviewStatus === "error" ? (overview.election ? "Could not refresh. Showing last loaded results." : "Public results could not be loaded.") :
-                  overview.election?.name ?? "No public election available"}
-              </p>
-            </div>
-            <span className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-left text-slate-200"><strong className="block text-sm capitalize">{race}</strong><span className="text-xs opacity-60">{selectedElectionId ? "Viewing selected election" : "Selected by administrator"}</span></span>
-          </div>
-        </div>
-      </section>
-
       <section className="border-b border-slate-200 bg-white py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4"><p className="text-sm font-black uppercase tracking-[.18em] text-sky-700">Election desk</p><div className="flex flex-wrap gap-2 text-xs font-bold"><span className="rounded-full bg-slate-100 px-3 py-2">Election day <strong className="ml-1">{electionDay.toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric",timeZone:"Africa/Lagos"})}</strong></span><span className="rounded-full bg-sky-50 px-3 py-2 text-sky-800">Candidate lists <strong className="ml-1">Published</strong></span><span className="rounded-full bg-slate-100 px-3 py-2">Registered voters <strong className="ml-1">{RIVERS_REGISTERED_VOTERS.toLocaleString()}</strong></span></div></div>
+          {overviewStatus === "error" && (
+            <p role="alert" className="mt-4 text-sm text-red-700">
+              {overview.election ? "Could not refresh. Showing last loaded results." : "Public results could not be loaded."}
+            </p>
+          )}
           <div className="mt-8 grid gap-8 xl:grid-cols-[1.15fr_.85fr]">
             <div><span className="text-xs font-black uppercase tracking-[.18em] text-slate-500">South South</span><h1 className="mt-2 text-5xl font-black tracking-[-.055em] sm:text-7xl">Rivers State</h1><p className="mt-2 text-xl font-semibold text-slate-500">{race==="governorship"?"Governorship election":"Presidential election · Rivers State result"}</p><div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4"><Stat value="23" label="LGAs"/><Stat value={String(overview.lga_results.reduce((sum,row)=>sum+row.total_wards,0))} label="Wards"/><Stat value={overview.total_polling_units.toLocaleString()} label="Polling units"/><Stat value={`${overview.submission_coverage_percent??0}%`} label="Reporting"/></div><div className="mt-7 flex flex-wrap items-center gap-3"><span className="rounded-full bg-sky-50 px-4 py-2 text-sm font-black text-sky-800">Live collation</span><span className="text-sm text-slate-500">Unofficial agent-submitted results</span></div></div>
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-[#f7f9fb] shadow-xl shadow-slate-950/5"><div className="border-b border-slate-200 bg-white px-6 py-4"><p className="font-black">Rivers election centre</p></div><div className="grid grid-cols-2 gap-px bg-slate-200"><DeskMetric label="Current stage" value="Collation" note="Live field reports" icon={<ShieldCheck size={17}/>}/><DeskMetric label="LGAs covered" value={`${overview.lga_results.filter(row=>row.submitted_polling_units>0).length} / 23`} note="Local governments" icon={<MapPin size={17}/>}/><DeskMetric label="Units reporting" value={overview.submitted_polling_units.toLocaleString()} note="Polling units" icon={<Radio size={17}/>}/><DeskMetric label="Last update" value={overview.last_updated?new Date(overview.last_updated).toLocaleTimeString("en-NG",{timeZone:"Africa/Lagos",hour:"2-digit",minute:"2-digit"}):"—"} note="West Africa Time" icon={<CalendarDays size={17}/>}/></div></div>
