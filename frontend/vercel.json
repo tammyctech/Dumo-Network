@@ -17,6 +17,7 @@
       "source": "/api/:path*",
       "destination": "https://dumo-network-api.onrender.com/api/:path*"
     },
+    { "source": "/trending", "destination": "/index.html" },
     { "source": "/live-results", "destination": "/live-results/index.html" },
     { "source": "/submit-result", "destination": "/submit-result/index.html" },
     { "source": "/login", "destination": "/login/index.html" },
