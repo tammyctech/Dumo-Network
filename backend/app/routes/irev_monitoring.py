@@ -227,12 +227,12 @@ def _check(db, source):
     # bootstrap payload. This does not call private APIs or bypass access controls.
     discovered = list(parser.links)
     embedded = re.findall(
-        r"""(?:(?:https?:)?\\?/\\?/[^\\s"'<>\\\\]+|(?:\\/[^\\s"'<>\\\\]+))""",
+        r"""https?://[^\\s"'<>\\\\]+|https?:\\\\/\\\\/[^\\s"'<>\\\\]+|\\\\/[^\\s"'<>\\\\]+""",
         html,
         flags=re.I,
     )
     for candidate in embedded:
-        candidate = candidate.replace(r"\\/", "/").replace(r"\\u0026", "&").rstrip("),;]")
+        candidate = candidate.replace(r"\\\\/", "/").replace(r"\\\\u0026", "&").rstrip("),;]")
         if ".pdf" in candidate.lower() or "pdf" in candidate.lower():
             discovered.append((candidate, "Embedded public-page document reference"))
     new_count = 0
