@@ -118,12 +118,12 @@ def get_video_file(video_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/x")
-async def x_conversations(lga: str = "", category: str = "all"):
+async def x_conversations(lga: str = "", category: str = "all", refresh: bool = False):
     if lga and lga not in LGAS:
         raise HTTPException(400, "Invalid LGA")
     if category not in {"all", "election", "results", "inec", "incidents", "media", "trending"}:
         raise HTTPException(400, "Invalid category")
-    result = await feed()
+    result = await feed(force=refresh)
     posts = result.get("posts", [])
     if lga:
         posts = [p for p in posts if lga.casefold() in p["text"].casefold()]
@@ -137,6 +137,13 @@ async def x_conversations(lga: str = "", category: str = "all"):
 
 
 @router.get("/x/status")
-async def x_status():
-    result = await feed()
-    return {"available": result["available"], "updated_at": result.get("updated_at"), "message": result.get("message"), "refresh_seconds": interval()}
+async def x_status(refresh: bool = False):
+    result = await feed(force=refresh)
+    from ..services.x_service import status as x_service_status
+    return {
+        "available": result["available"],
+        "updated_at": result.get("updated_at"),
+        "message": result.get("message"),
+        "refresh_seconds": interval(),
+        **x_service_status(),
+    }
