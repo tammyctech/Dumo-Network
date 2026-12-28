@@ -6,7 +6,7 @@ const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0
 type Reel = { id: number; alias: string; caption: string; state: string; lga: string; created_at: string; video_url: string; likes: number };
 const LGAS = ["Abua/Odual","Ahoada East","Ahoada West","Akuku-Toru","Andoni","Asari-Toru","Bonny","Degema","Eleme","Emohua","Etche","Gokana","Ikwerre","Khana","Obio/Akpor","Ogba/Egbema/Ndoni","Ogu/Bolo","Okrika","Omuma","Opobo/Nkoro","Oyigbo","Port Harcourt","Tai"];
 type Topic = { name: string; mentions: number };
-type Post = { id: string; text: string; created_at?: string; likes: number; reposts: number; url: string };
+type Post = { id: string; text: string; created_at?: string; likes: number; reposts: number; url: string; author: string; username: string; avatar: string; replies: number; media: {type: string; url: string}[]; categories: string[] };
 
 export default function Trending() {
   const [tab, setTab] = useState<"reels" | "x">("reels");
@@ -14,6 +14,9 @@ export default function Trending() {
   const [topics, setTopics] = useState<Topic[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [xMessage, setXMessage] = useState("");
+  const [xLga, setXLga] = useState("");
+  const [category, setCategory] = useState("all");
+  const [updatedAt, setUpdatedAt] = useState("");
   const [loading, setLoading] = useState(true);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [caption, setCaption] = useState("");
@@ -30,14 +33,14 @@ export default function Trending() {
     catch { setError("Could not load community videos."); }
   }, []);
   const loadX = useCallback(async () => {
-    try { const r = await fetch(`${API}/api/trending/x`); const d = await r.json(); setTopics(d.topics || []); setPosts(d.posts || []); setXMessage(d.message || ""); }
+    try { const r = await fetch(`${API}/api/trending/x?lga=${encodeURIComponent(xLga)}&category=${category}`); const d = await r.json(); setTopics(d.topics || []); setPosts(d.posts || []); setXMessage(d.message || ""); setUpdatedAt(d.updated_at || ""); }
     catch { setXMessage("X conversations are temporarily unavailable."); }
-  }, []);
+  }, [xLga, category]);
 
   useEffect(() => {
     let active = true;
     Promise.all([loadVideos(), loadX()]).finally(() => { if (active) setLoading(false); });
-    const timer = window.setInterval(() => { void loadVideos(); void loadX(); }, 60000);
+    const timer = window.setInterval(() => { void loadVideos(); void loadX(); }, 300000);
     return () => { active = false; window.clearInterval(timer); };
   }, [loadVideos, loadX]);
 
@@ -127,10 +130,24 @@ export default function Trending() {
           </article>)}
           {!videos.length && <div className="rounded-3xl border border-dashed border-slate-300 p-12 text-center"><Radio className="mx-auto mb-3 text-teal-700" size={32}/><h2 className="font-bold">No videos yet</h2><p className="mt-2 text-sm text-slate-600">Be the first to share what is happening in your Rivers State LGA.</p></div>}
         </section>
-      ) : <section className="grid gap-6 lg:grid-cols-[.8fr_1.2fr]">
-        <div className="rounded-3xl border border-slate-200 bg-white p-5"><h2 className="flex items-center gap-2 text-lg font-black"><Flame className="text-orange-400"/> Trending hashtags</h2>{xMessage && <p className="mt-3 text-sm text-amber-200">{xMessage}</p>}{topics.map((topic,index)=><div key={topic.name} className="flex items-center justify-between border-b border-slate-200 py-4"><div><p className="text-xs text-slate-500">#{index+1} · Rivers election conversation</p><p className="mt-1 font-bold">{topic.name}</p></div><span className="text-xs text-slate-600">{topic.mentions} mentions</span></div>)}{!topics.length && <p className="py-8 text-sm text-slate-600">Live hashtags will appear when X API access is connected.</p>}</div>
-        <div className="space-y-3"><h2 className="text-lg font-black">Public posts on X</h2>{posts.map(post=><article key={post.id} className="rounded-2xl border border-slate-200 bg-white p-4"><p className="whitespace-pre-wrap text-sm leading-6 text-slate-700">{post.text}</p><div className="mt-4 flex items-center justify-between text-xs text-slate-600"><span>♥ {post.likes} · ↻ {post.reposts}</span><a href={post.url} target="_blank" rel="noreferrer" className="font-bold text-teal-700">View on X ↗</a></div></article>)}{!posts.length && <p className="rounded-2xl border border-slate-200 p-6 text-sm text-slate-600">No public X posts are available right now.</p>}</div>
-      </section>}
+      ) : <section className="grid gap-4 lg:grid-cols-[.8fr_1.2fr]">
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <h2 className="flex items-center gap-2 font-bold"><Flame className="text-orange-500"/> Election conversations</h2>
+            <label className="mt-4 block text-sm font-medium">Filter by LGA</label>
+            <select value={xLga} onChange={e=>setXLga(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm"><option value="">All Rivers State</option>{LGAS.map(name=><option key={name}>{name}</option>)}</select>
+            <div className="mt-3 flex items-center justify-between"><span className="text-xs text-slate-500">{updatedAt ? "Updated " + new Date(updatedAt).toLocaleString() : "Awaiting update"}</span><button onClick={()=>void loadX()} className="text-sm font-bold text-teal-700">Refresh</button></div>
+            <p className="mt-3 text-xs text-slate-500">Public reports are not independently verified.</p>
+            {xMessage && <p role="status" className="mt-3 text-sm text-amber-800">{xMessage}</p>}
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4"><h2 className="font-bold">Trending hashtags</h2><p className="mt-1 text-xs text-slate-500">Ranked within retrieved election posts</p>{topics.map((topic,index)=><div key={topic.name} className="flex justify-between border-b border-slate-100 py-3"><div><p className="text-xs text-slate-500">#{index+1}</p><p className="font-bold">{topic.name}</p></div><span className="text-xs text-slate-600">{topic.mentions} mentions</span></div>)}{!topics.length && <p className="py-4 text-sm text-slate-500">No trending topics available.</p>}</div>
+        </div>
+        <div className="space-y-3">
+          <div className="flex gap-2 overflow-x-auto pb-2">{["all","election","results","inec","incidents","trending","media"].map(name=><button key={name} onClick={()=>setCategory(name)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium capitalize ${category===name?"bg-teal-700 text-white":"bg-white text-slate-700"}`}>{name}</button>)}</div>
+          {posts.map(post=><article key={post.id} className="rounded-2xl border border-slate-200 bg-white p-4"><div className="flex items-center gap-3">{post.avatar && <img src={post.avatar} alt="" className="h-10 w-10 rounded-full"/>}<div className="min-w-0 flex-1"><p className="truncate font-bold">{post.author || "Public X post"}</p><p className="text-xs text-slate-500">@{post.username} · {post.created_at ? new Date(post.created_at).toLocaleString() : ""}</p></div><span className="font-bold">𝕏</span></div><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">{post.text}</p>{post.media.map((m,i)=><img key={i} src={m.url} alt="Public post media preview" loading="lazy" className="mt-3 max-h-80 w-full rounded-xl object-contain"/ >)}<div className="mt-4 flex items-center justify-between text-xs text-slate-600"><span>♡ {post.likes} · ↻ {post.reposts} · Replies {post.replies}</span><a href={post.url} target="_blank" rel="noreferrer" className="font-bold text-teal-700">View on X ↗</a></div></article>)}
+          {!posts.length && <p className="rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">No matching public posts are available right now.</p>}
+        </div>
+      </section>}${""}
     </div>
     {uploadOpen && <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 sm:items-center"><form onSubmit={submitVideo} className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 text-slate-900 shadow-2xl">
       <div className="mb-5 flex items-center justify-between"><div><h2 className="text-xl font-black">Upload a reel</h2><p className="mt-1 text-xs text-slate-500"></p></div><button type="button" onClick={() => setUploadOpen(false)} aria-label="Close upload" className="rounded-full p-2 hover:bg-slate-100"><X/></button></div>
