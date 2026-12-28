@@ -2400,3 +2400,33 @@ html.dark { background: #10131c; }
 @media (min-width: 48rem) {
   .landing-side-nav { display: none; }
 }
+
+
+/* Landing page: restrained motion for a public information dashboard. */
+@keyframes landing-rise-in {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes landing-orb-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(18px, -14px, 0); }
+}
+@keyframes landing-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.landing-hero-orb { position:absolute; pointer-events:none; border-radius:50%; width:32rem; height:32rem; filter:blur(80px); opacity:.12; z-index:-1; }
+.landing-hero-orb-one { top:-15rem; right:-8rem; background:#25b7a2; }
+.landing-hero-orb-two { bottom:-22rem; left:-10rem; background:#0f766e; }
+@media (prefers-reduced-motion: no-preference) {
+  .landing-hero-enter { animation:landing-rise-in .65s cubic-bezier(.2,.7,.3,1) both; }
+  .landing-delay-1 { animation-delay:80ms; }
+  .landing-delay-2 { animation-delay:160ms; }
+  .landing-delay-3 { animation-delay:240ms; }
+  .landing-delay-4 { animation-delay:320ms; }
+  .landing-hero-orb { animation:landing-orb-drift 9s ease-in-out infinite; }
+  .landing-hero-orb-two { animation-delay:-4.5s; }
+  .landing-feature-card { transition:transform .25s ease,box-shadow .25s ease; }
+  .landing-feature-card:hover { transform:translateY(-3px); box-shadow:0 12px 24px -16px #0f766e66; }
+  .landing-result-bar { transform-origin:left center; animation:landing-bar-grow .85s cubic-bezier(.2,.7,.3,1) both; }
+}
