@@ -68,34 +68,34 @@ export default function Trending() {
     finally { setUploading(false); }
   }
 
-  return <main className="min-h-screen bg-slate-950 pb-16 text-white">
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/90 px-4 py-4 backdrop-blur-xl">
+  return <main className="min-h-screen bg-slate-50 pb-16 text-slate-900">
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-        <div className="flex items-center gap-3"><Link to="/" className="rounded-full p-2 hover:bg-white/10" aria-label="Back home"><ArrowLeft size={20}/></Link><div><p className="text-xs font-bold uppercase tracking-[.2em] text-teal-300">VoteWatch</p><h1 className="text-xl font-black">Trending</h1></div></div>
-        <button onClick={() => { setUploadOpen(true); }} className="flex items-center gap-2 shrink-0 rounded-full bg-teal-400 px-4 py-2.5 text-sm font-bold text-slate-950"><Plus size={18}/> <span>Upload</span></button>
+        <div className="flex items-center gap-3"><Link to="/" className="rounded-full p-2 hover:bg-slate-100" aria-label="Back home"><ArrowLeft size={20}/></Link><div><p className="text-xs font-bold uppercase tracking-[.2em] text-teal-700">VoteWatch</p><h1 className="text-xl font-black">Trending</h1></div></div>
+        <button onClick={() => { setUploadOpen(true); }} className="flex items-center gap-2 shrink-0 rounded-full bg-teal-600 px-4 py-2.5 text-sm font-bold text-white"><Plus size={18}/> <span>Upload</span></button>
       </div>
     </header>
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl bg-white/5 p-1">
-        <button onClick={() => setTab("reels")} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold ${tab === "reels" ? "bg-teal-400 text-slate-950" : "text-slate-300"}`}><Play size={16}/> Community Reels</button>
-        <button onClick={() => setTab("x")} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold ${tab === "x" ? "bg-teal-400 text-slate-950" : "text-slate-300"}`}><Flame size={16}/> X Conversations</button>
+      <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl bg-white p-1">
+        <button onClick={() => setTab("reels")} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold ${tab === "reels" ? "bg-teal-600 text-white" : "text-slate-600"}`}><Play size={16}/> Community Reels</button>
+        <button onClick={() => setTab("x")} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold ${tab === "x" ? "bg-teal-600 text-white" : "text-slate-600"}`}><Flame size={16}/> X Conversations</button>
       </div>
-      {error && <p role="alert" className="mb-4 rounded-xl bg-rose-500/15 p-3 text-sm text-rose-200">{error}</p>}
-      {loading ? <p className="py-16 text-center text-slate-400">Loading trending updates…</p> : tab === "reels" ? (
+      {error && <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
+      {loading ? <p className="py-16 text-center text-slate-600">Loading trending updates…</p> : tab === "reels" ? (
         <section className="trending-reels mx-auto flex max-h-[calc(100dvh-190px)] max-w-md snap-y snap-mandatory flex-col gap-5 overflow-y-auto overscroll-contain pr-1">
-          {videos.map(video => <article key={video.id} className="snap-start overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-2xl">
+          {videos.map(video => <article key={video.id} className="snap-start overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
             <div className="relative aspect-[9/14] max-h-[650px] bg-black">
               <video data-trending-reel src={video.video_url} controls muted playsInline loop preload="metadata" className="h-full w-full object-contain" aria-label={video.caption}/>
               <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold">For You</span>
               <div className="absolute bottom-3 left-3 right-3 pointer-events-none"><p className="text-sm font-bold drop-shadow">{video.alias}</p><p className="mt-1 text-xs text-white/80">{video.lga}, {video.state || "Rivers"} State</p></div>
             </div>
-            <div className="p-4"><p className="text-sm leading-6 text-slate-200">{video.caption}</p><p className="mt-3 flex items-center gap-2 text-xs text-slate-400"><ShieldCheck size={14}/> Community upload · Not independently verified</p><button onClick={() => navigator.share ? void navigator.share({title:"VoteWatch polling-unit video",url:window.location.origin+video.video_url}) : void navigator.clipboard.writeText(window.location.origin+video.video_url)} className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-teal-300"><Share2 size={14}/> Share</button></div>
+            <div className="p-4"><p className="text-sm leading-6 text-slate-700">{video.caption}</p><p className="mt-3 flex items-center gap-2 text-xs text-slate-600"><ShieldCheck size={14}/> Community upload · Not independently verified</p><button onClick={() => navigator.share ? void navigator.share({title:"VoteWatch polling-unit video",url:window.location.origin+video.video_url}) : void navigator.clipboard.writeText(window.location.origin+video.video_url)} className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-teal-700"><Share2 size={14}/> Share</button></div>
           </article>)}
-          {!videos.length && <div className="rounded-3xl border border-dashed border-white/20 p-12 text-center"><Radio className="mx-auto mb-3 text-teal-300" size={32}/><h2 className="font-bold">No videos yet</h2><p className="mt-2 text-sm text-slate-400">Be the first to share what is happening at a Rivers State polling unit.</p></div>}
+          {!videos.length && <div className="rounded-3xl border border-dashed border-slate-300 p-12 text-center"><Radio className="mx-auto mb-3 text-teal-700" size={32}/><h2 className="font-bold">No videos yet</h2><p className="mt-2 text-sm text-slate-600">Be the first to share what is happening at a Rivers State polling unit.</p></div>}
         </section>
       ) : <section className="grid gap-6 lg:grid-cols-[.8fr_1.2fr]">
-        <div className="rounded-3xl border border-white/10 bg-white/5 p-5"><h2 className="flex items-center gap-2 text-lg font-black"><Flame className="text-orange-400"/> Trending hashtags</h2>{xMessage && <p className="mt-3 text-sm text-amber-200">{xMessage}</p>}{topics.map((topic,index)=><div key={topic.name} className="flex items-center justify-between border-b border-white/10 py-4"><div><p className="text-xs text-slate-500">#{index+1} · Rivers election conversation</p><p className="mt-1 font-bold">{topic.name}</p></div><span className="text-xs text-slate-400">{topic.mentions} mentions</span></div>)}{!topics.length && <p className="py-8 text-sm text-slate-400">Live hashtags will appear when X API access is connected.</p>}</div>
-        <div className="space-y-3"><h2 className="text-lg font-black">Public posts on X</h2>{posts.map(post=><article key={post.id} className="rounded-2xl border border-white/10 bg-white/5 p-4"><p className="whitespace-pre-wrap text-sm leading-6 text-slate-200">{post.text}</p><div className="mt-4 flex items-center justify-between text-xs text-slate-400"><span>♥ {post.likes} · ↻ {post.reposts}</span><a href={post.url} target="_blank" rel="noreferrer" className="font-bold text-teal-300">View on X ↗</a></div></article>)}{!posts.length && <p className="rounded-2xl border border-white/10 p-6 text-sm text-slate-400">No public X posts are available right now.</p>}</div>
+        <div className="rounded-3xl border border-slate-200 bg-white p-5"><h2 className="flex items-center gap-2 text-lg font-black"><Flame className="text-orange-400"/> Trending hashtags</h2>{xMessage && <p className="mt-3 text-sm text-amber-200">{xMessage}</p>}{topics.map((topic,index)=><div key={topic.name} className="flex items-center justify-between border-b border-slate-200 py-4"><div><p className="text-xs text-slate-500">#{index+1} · Rivers election conversation</p><p className="mt-1 font-bold">{topic.name}</p></div><span className="text-xs text-slate-600">{topic.mentions} mentions</span></div>)}{!topics.length && <p className="py-8 text-sm text-slate-600">Live hashtags will appear when X API access is connected.</p>}</div>
+        <div className="space-y-3"><h2 className="text-lg font-black">Public posts on X</h2>{posts.map(post=><article key={post.id} className="rounded-2xl border border-slate-200 bg-white p-4"><p className="whitespace-pre-wrap text-sm leading-6 text-slate-700">{post.text}</p><div className="mt-4 flex items-center justify-between text-xs text-slate-600"><span>♥ {post.likes} · ↻ {post.reposts}</span><a href={post.url} target="_blank" rel="noreferrer" className="font-bold text-teal-700">View on X ↗</a></div></article>)}{!posts.length && <p className="rounded-2xl border border-slate-200 p-6 text-sm text-slate-600">No public X posts are available right now.</p>}</div>
       </section>}
     </div>
     {uploadOpen && <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 sm:items-center"><form onSubmit={submitVideo} className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 text-slate-900 shadow-2xl">
