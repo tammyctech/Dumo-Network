@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Election, PartyResult, PollingUnit, ResultSubmission, Ward
+from ..models import Election, IrevPortalPublication, IrevPortalSource, PartyResult, PollingUnit, ResultSubmission, Ward
 
 
 router = APIRouter(
@@ -293,4 +293,44 @@ def public_election_overview(
         ],
         "lga_results": lga_results,
         "updates": updates,
+    }
+
+
+
+@router.get("/irev-publications")
+def public_irev_publications(
+    limit: int = Query(default=30, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    """Expose public IReV document references and clearly unverified OCR proposals."""
+    rows = db.execute(
+        select(IrevPortalPublication, IrevPortalSource)
+        .join(IrevPortalSource, IrevPortalSource.id == IrevPortalPublication.source_id)
+        .where(IrevPortalSource.state.ilike("rivers"))
+        .order_by(IrevPortalPublication.first_seen_at.desc(), IrevPortalPublication.id.desc())
+        .limit(limit)
+    ).all()
+    return {
+        "source": "INEC IReV public pages",
+        "data_type": "irev_published_documents_machine_extracted_unverified",
+        "publications": [
+            {
+                "id": item.id,
+                "source_label": source.label,
+                "document_url": item.document_url,
+                "polling_unit_code": item.polling_unit_code or (
+                    (item.extraction_data or {}).get("polling_unit_codes") or [None]
+                )[0],
+                "polling_unit_name": item.polling_unit_name,
+                "first_seen_at": item.first_seen_at.isoformat(),
+                "extraction_status": item.extraction_status,
+                "party_results": (item.extraction_data or {}).get("party_results", {}),
+                "accredited_voters": (item.extraction_data or {}).get("accredited_voters"),
+                "valid_votes": (item.extraction_data or {}).get("valid_votes"),
+                "rejected_votes": (item.extraction_data or {}).get("rejected_votes"),
+                "needs_human_review": bool((item.extraction_data or {}).get("needs_human_review", True)),
+                "official_declaration": False,
+            }
+            for item, source in rows
+        ],
     }
