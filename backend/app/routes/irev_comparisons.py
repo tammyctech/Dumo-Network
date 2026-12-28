@@ -15,6 +15,7 @@ from ..database import get_db
 from ..models import AuditLog, Election, IrevComparison, PartyResult, PollingUnit, ResultSubmission, User
 from ..security import require_admin
 from ..political_parties import REGISTERED_POLITICAL_PARTIES
+from ..services.irev_links import resolve_irev_link
 
 router = APIRouter(prefix="/api/admin/irev-comparisons", tags=["INEC IReV Comparisons"])
 UPLOAD_DIR = Path("uploads/irev_sheets").resolve()
@@ -114,6 +115,15 @@ def _comparison_data(db: Session, record: IrevComparison) -> dict:
         "fields": fields, "differing_fields": differing_fields,
         "dumo_parties": dumo_parties, "irev_parties": inec_parties, "party_differences": differences,
     }
+
+
+@router.get("/portal-link")
+def resolve_portal_link(url: str = Query(..., min_length=1, max_length=2048), _: User = Depends(require_admin)):
+    """Validate an administrator-provided navigation link, not an official result."""
+    try:
+        return resolve_irev_link(url)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
 
 
 @router.post("/ocr")
