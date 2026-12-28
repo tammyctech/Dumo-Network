@@ -14,7 +14,7 @@ class AdminSmsMessageTests(unittest.TestCase):
             state="Rivers",
         )
 
-    def test_temporary_password_message_uses_original_template(self):
+    def test_temporary_password_message_uses_current_template(self):
         message = _assignment_login_message(
             full_name="Tamunotonye Emmanuel",
             phone="+2348012345678",
@@ -25,7 +25,7 @@ class AdminSmsMessageTests(unittest.TestCase):
         )
         self.assertTrue(message.startswith("Hello Tamunotonye."))
         self.assertNotIn("Tamunotonye Emmanuel", message)
-        self.assertIn("Your Dumo Youth Network polling unit", message)
+        self.assertIn("Your VoteWatch polling unit", message)
         self.assertIn(self.unit.name, message)
         self.assertIn("Temporary password: 12345", message)
 
