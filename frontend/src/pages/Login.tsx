@@ -69,12 +69,12 @@ export default function Login() {
                 <h2 className="mt-12 max-w-xs text-[27px] font-semibold leading-[1.25] tracking-tight">
                   Election monitoring. Clearer public information.
                 </h2>
-                <p className="mt-5 max-w-sm text-sm leading-7 text-slate-300">
+                <p className="mt-5 max-w-sm text-sm leading-7 text-slate-600">
                   A secure workspace for authorised monitoring personnel to manage field submissions, review activity and access election-monitoring reports.
                 </p>
               </div>
               <div className="border-t border-slate-300 pt-5">
-                <p className="text-xs leading-6 text-slate-400">
+                <p className="text-xs leading-6 text-slate-500">
                   VoteWatch supports transparent observation. Information displayed on this platform is unofficial and does not replace results declared by the electoral authority.
                 </p>
               </div>
@@ -115,7 +115,7 @@ export default function Login() {
                         value={mfaCode}
                         onChange={(event) => setMfaCode(event.target.value)}
                         placeholder="Enter your authenticator or recovery code"
-                        className="mt-2 h-12 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+                        className="mt-2 h-12 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
                       />
                     </label>
                   ) : (
@@ -123,7 +123,7 @@ export default function Login() {
                       <label className="block text-sm font-medium text-slate-700" htmlFor="identifier">
                         Email address or phone number
                         <span className="relative mt-2 block">
-                          <UserRound size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                          <UserRound size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
                           <input
                             id="identifier"
                             name="identifier"
@@ -136,7 +136,7 @@ export default function Login() {
                             value={identifier}
                             onChange={(event) => setIdentifier(event.target.value)}
                             placeholder="Enter your email or phone number"
-                            className="h-12 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
+                            className="h-12 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-100 disabled:opacity-60"
                           />
                         </span>
                       </label>
@@ -147,7 +147,7 @@ export default function Login() {
                           <Link to="/forgot-password" className="text-xs font-semibold text-teal-800 hover:text-teal-950 hover:underline">Forgot password?</Link>
                         </span>
                         <span className="relative mt-2 block">
-                          <LockKeyhole size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                          <LockKeyhole size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
                           <input
                             id="password"
                             name="password"
@@ -158,9 +158,9 @@ export default function Login() {
                             value={password}
                             onChange={(event) => setPassword(event.target.value)}
                             placeholder="Enter your password"
-                            className="h-12 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
+                            className="h-12 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-100 disabled:opacity-60"
                           />
-                          <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+                          <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
                             {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                           </button>
                         </span>
@@ -171,7 +171,7 @@ export default function Login() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0f766e] px-5 text-sm font-semibold text-white transition hover:bg-[#115e59] focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0f766e] px-5 text-sm font-semibold text-white transition hover:bg-[#115e59] focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {loading ? <><LoaderCircle size={17} className="animate-spin" /> Signing in…</> : (mfaChallenge ? "Verify and continue" : "Sign in")}
                   </button>
