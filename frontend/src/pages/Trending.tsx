@@ -74,16 +74,16 @@ export default function Trending() {
       </div>
       {error && <p role="alert" className="mb-4 rounded-xl bg-rose-500/15 p-3 text-sm text-rose-200">{error}</p>}
       {loading ? <p className="py-16 text-center text-slate-400">Loading trending updates…</p> : tab === "reels" ? (
-        <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {videos.map(video => <article key={video.id} className="overflow-hidden rounded-3xl border border-white/10 bg-white/5">
+        <section className="trending-reels mx-auto flex max-h-[calc(100dvh-190px)] max-w-md snap-y snap-mandatory flex-col gap-5 overflow-y-auto overscroll-contain pr-1">
+          {videos.map(video => <article key={video.id} className="snap-start overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-2xl">
             <div className="relative aspect-[9/14] max-h-[650px] bg-black">
-              <video src={video.video_url} controls playsInline preload="metadata" className="h-full w-full object-contain" aria-label={video.caption}/>
+              <video data-trending-reel src={video.video_url} controls muted playsInline loop preload="metadata" className="h-full w-full object-contain" aria-label={video.caption}/>
               <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold">For You</span>
               <div className="absolute bottom-3 left-3 right-3 pointer-events-none"><p className="text-sm font-bold drop-shadow">{video.alias}</p><p className="mt-1 text-xs text-white/80">{video.polling_unit} · {video.ward}, {video.lga}</p></div>
             </div>
             <div className="p-4"><p className="text-sm leading-6 text-slate-200">{video.caption}</p><p className="mt-3 flex items-center gap-2 text-xs text-slate-400"><ShieldCheck size={14}/> Community upload · Not independently verified</p><button onClick={() => navigator.share ? void navigator.share({title:"VoteWatch polling-unit video",url:window.location.origin+video.video_url}) : void navigator.clipboard.writeText(window.location.origin+video.video_url)} className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-teal-300"><Share2 size={14}/> Share</button></div>
           </article>)}
-          {!videos.length && <div className="col-span-full rounded-3xl border border-dashed border-white/20 p-12 text-center"><Radio className="mx-auto mb-3 text-teal-300" size={32}/><h2 className="font-bold">No videos yet</h2><p className="mt-2 text-sm text-slate-400">Be the first to share what is happening at a Rivers State polling unit.</p></div>}
+          {!videos.length && <div className="rounded-3xl border border-dashed border-white/20 p-12 text-center"><Radio className="mx-auto mb-3 text-teal-300" size={32}/><h2 className="font-bold">No videos yet</h2><p className="mt-2 text-sm text-slate-400">Be the first to share what is happening at a Rivers State polling unit.</p></div>}
         </section>
       ) : <section className="grid gap-6 lg:grid-cols-[.8fr_1.2fr]">
         <div className="rounded-3xl border border-white/10 bg-white/5 p-5"><h2 className="flex items-center gap-2 text-lg font-black"><Flame className="text-orange-400"/> Trending hashtags</h2>{xMessage && <p className="mt-3 text-sm text-amber-200">{xMessage}</p>}{topics.map((topic,index)=><div key={topic.name} className="flex items-center justify-between border-b border-white/10 py-4"><div><p className="text-xs text-slate-500">#{index+1} · Rivers election conversation</p><p className="mt-1 font-bold">{topic.name}</p></div><span className="text-xs text-slate-400">{topic.mentions} mentions</span></div>)}{!topics.length && <p className="py-8 text-sm text-slate-400">Live hashtags will appear when X API access is connected.</p>}</div>
