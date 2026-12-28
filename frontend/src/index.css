@@ -2276,36 +2276,125 @@ html.dark { background: #10131c; }
 }
 
 
-/* Public landing navigation mirrors the dashboard, with Live Results centered. */
-@media (width < 64rem) {
-  .landing-bottom-nav {
-    max-width: 34rem;
-    margin-inline: auto;
-  }
-  .landing-bottom-nav .app-mobile-nav-fab {
-    color: var(--dark-link, #075985);
-    font-weight: 750;
-  }
-  .landing-bottom-nav .app-mobile-nav-fab .app-mobile-nav-icon {
-    width: 2.55rem;
-    height: 2.55rem;
-    display: grid;
-    place-items: center;
-    border-radius: 9999px;
-    background: var(--dark-accent, #25B7A2);
-    color: #FFFFFF;
-    box-shadow: 0 4px 12px rgb(37 183 162 / .28);
-    transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
-  }
-  .landing-bottom-nav .app-mobile-nav-fab:is(:hover, :focus-visible, [aria-current="page"]) .app-mobile-nav-icon {
-    color: #FFFFFF;
-    background: var(--dark-accent-hover, #1FA48F);
-    transform: scale(1.04);
-  }
-  .landing-bottom-nav .app-mobile-nav-fab[aria-current="page"] {
-    background: transparent;
-  }
-  .landing-bottom-nav a:not(.app-mobile-nav-fab):is(:hover, :focus-visible, [aria-current="page"]) .app-mobile-nav-icon {
-    color: #FFFFFF;
-  }
+
+/* Compact floating mobile side navigation for the public landing page. */
+.landing-side-nav {
+  position: fixed;
+  z-index: 60;
+  top: calc(4.5rem + .75rem);
+  right: max(.75rem, env(safe-area-inset-right));
+  width: min(21rem, calc(100vw - 2rem));
+  max-height: min(76dvh, 38rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  border: 1px solid #dbe4ef;
+  border-radius: 1.35rem;
+  background: #ffffff;
+  color: #12233D;
+  box-shadow: 0 22px 65px rgb(15 35 60 / .24), 0 3px 12px rgb(15 35 60 / .08);
+  animation: landing-side-nav-in 180ms ease-out both;
+}
+@keyframes landing-side-nav-in {
+  from { opacity: 0; transform: translateX(12px) translateY(-5px); }
+  to { opacity: 1; transform: translateX(0) translateY(0); }
+}
+.landing-side-nav-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .15rem .15rem .9rem;
+  border-bottom: 1px solid #e8eef5;
+}
+.landing-side-nav-eyebrow {
+  color: #64748b;
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.landing-side-nav-title {
+  margin-top: .2rem;
+  color: #12233D;
+  font-size: 1.05rem;
+  font-weight: 850;
+  letter-spacing: -.02em;
+}
+.landing-side-nav-close {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: .75rem;
+  background: #f8fafc;
+  color: #334155;
+  transition: background .18s ease, color .18s ease;
+}
+.landing-side-nav-close:hover { background: #eaf5f5; color: #087f78; }
+.landing-side-nav-links { display: grid; gap: .5rem; padding-block: .9rem; }
+.landing-side-nav-link {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem;
+  border: 1px solid #e7edf4;
+  border-radius: 1rem;
+  background: #fff;
+  color: #23364f;
+  text-align: left;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.landing-side-nav-link:hover,
+.landing-side-nav-link:focus-visible {
+  transform: translateY(-1px);
+  border-color: #9bd8d0;
+  background: #f0faf8;
+  box-shadow: 0 5px 14px rgb(18 35 61 / .07);
+}
+.landing-side-nav-icon {
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  flex: none;
+  place-items: center;
+  border-radius: .85rem;
+  background: #eaf5f5;
+  color: #087f78;
+}
+.landing-side-nav-link > span:nth-child(2) { display: grid; min-width: 0; gap: .12rem; }
+.landing-side-nav-link strong { color: #12233D; font-size: .88rem; font-weight: 800; }
+.landing-side-nav-link small { color: #64748b; font-size: .72rem; line-height: 1.35; }
+.landing-side-nav-arrow { margin-left: auto; flex: none; color: #94a3b8; }
+.landing-side-nav-live {
+  border-color: #b8e4dd;
+  background: linear-gradient(115deg, #f0faf8, #ffffff 78%);
+}
+.landing-side-nav-live .landing-side-nav-icon { background: #25B7A2; color: #ffffff; }
+.landing-side-nav-simple { justify-content: space-between; padding-block: .65rem; }
+.landing-side-nav-simple strong { font-size: .82rem; }
+.landing-side-nav-account {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  padding: .75rem 1rem;
+  border-radius: .95rem;
+  background: #12233D;
+  color: #ffffff !important;
+  font-size: .88rem;
+  font-weight: 800;
+  transition: background .18s ease, transform .18s ease;
+}
+.landing-side-nav-account:hover { transform: translateY(-1px); background: #087f78; }
+.landing-side-nav-account svg:last-child { margin-left: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-side-nav { animation: none; }
+  .landing-side-nav-link, .landing-side-nav-account { transition: none; }
+}
+@media (min-width: 48rem) {
+  .landing-side-nav { display: none; }
 }
