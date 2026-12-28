@@ -33,6 +33,7 @@ import {
   AlertTriangle,
   MessageSquareText,
   Scale,
+  Radar,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -160,6 +161,13 @@ const navigation = [
     path: "/admin/sms",
     section: "Administration",
     icon: MessageSquareText,
+    available: true,
+  },
+  {
+    name: "IReV Live Monitor",
+    path: "/admin/irev-monitoring",
+    section: "Administration",
+    icon: Radar,
     available: true,
   },
   {

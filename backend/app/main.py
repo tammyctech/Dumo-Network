@@ -49,6 +49,7 @@ from .routes import (
     site_analytics,
     termii_webhooks,
     irev_comparisons,
+    irev_monitoring,
     public_result_reports,
 )
 
@@ -111,6 +112,28 @@ async def start_email_campaign_scheduler() -> None:
 @app.on_event("shutdown")
 async def stop_email_campaign_scheduler() -> None:
     task = getattr(app.state, "email_campaign_task", None)
+    if task:
+        task.cancel()
+
+
+async def _irev_monitor_scheduler() -> None:
+    while True:
+        try:
+            if os.getenv("IREV_MONITOR_ENABLED", "false").strip().lower() == "true":
+                await asyncio.to_thread(irev_monitoring.check_due_sources)
+        except Exception:
+            pass
+        await asyncio.sleep(60)
+
+
+@app.on_event("startup")
+async def start_irev_monitor_scheduler() -> None:
+    app.state.irev_monitor_task = asyncio.create_task(_irev_monitor_scheduler())
+
+
+@app.on_event("shutdown")
+async def stop_irev_monitor_scheduler() -> None:
+    task = getattr(app.state, "irev_monitor_task", None)
     if task:
         task.cancel()
 
@@ -223,6 +246,7 @@ app.include_router(admin_sms.router)
 app.include_router(site_analytics.router)
 app.include_router(termii_webhooks.router)
 app.include_router(irev_comparisons.router)
+app.include_router(irev_monitoring.router)
 app.include_router(public_result_reports.router)
 
 

@@ -51,6 +51,7 @@ const AgentDataQuality = lazy(() => import("./pages/AgentDataQuality"));
 const AdminMfa = lazy(() => import("./pages/AdminMfa"));
 const AdminSms = lazy(() => import("./pages/AdminSms"));
 const AdminIrevComparisons = lazy(() => import("./pages/AdminIrevComparisons"));
+const AdminIrevMonitoring = lazy(() => import("./pages/AdminIrevMonitoring"));
 
 // Bulk Import Dashboard
 const BulkImport = lazy(() => import("./pages/BulkImport"));
@@ -201,6 +202,7 @@ export default function App() {
                 <Route path="/admin/mfa" element={<AdminMfa />} />
                 <Route path="/admin/sms" element={<AdminSms />} />
                 <Route path="/admin/irev-comparisons" element={<AdminIrevComparisons />} />
+                <Route path="/admin/irev-monitoring" element={<AdminIrevMonitoring />} />
 
                 {/* User Management */}
                 <Route

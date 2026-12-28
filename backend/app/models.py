@@ -619,6 +619,53 @@ class ResultEvidence(Base):
     )
 
 
+
+class IrevPortalSource(Base):
+    __tablename__ = "irev_portal_sources"
+    __table_args__ = (UniqueConstraint("source_url", name="uq_irev_portal_source_url"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    label: Mapped[str] = mapped_column(String(160), nullable=False)
+    source_url: Mapped[str] = mapped_column(String(2048), nullable=False)
+    election_type: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    external_election_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    state: Mapped[str] = mapped_column(String(100), default="Rivers", nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    access_confirmed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    check_interval_seconds: Mapped[int] = mapped_column(Integer, default=300, nullable=False)
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_status: Mapped[str] = mapped_column(String(40), default="never_checked", nullable=False)
+    last_error: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class IrevPortalPublication(Base):
+    __tablename__ = "irev_portal_publications"
+    __table_args__ = (
+        UniqueConstraint("source_id", "external_key", name="uq_irev_publication_source_key"),
+        Index("ix_irev_publications_first_seen", "first_seen_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source_id: Mapped[int] = mapped_column(ForeignKey("irev_portal_sources.id", ondelete="CASCADE"), nullable=False, index=True)
+    external_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    document_url: Mapped[str] = mapped_column(String(2048), nullable=False)
+    link_label: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    polling_unit_code: Mapped[str | None] = mapped_column(String(50), nullable=True, index=True)
+    polling_unit_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    lga_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    ward_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    document_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    source_file_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    extraction_status: Mapped[str] = mapped_column(String(40), default="not_extracted", nullable=False)
+    extraction_data: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
 class IrevComparison(Base):
     __tablename__ = "irev_comparisons"
 
