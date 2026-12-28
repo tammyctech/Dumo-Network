@@ -207,7 +207,7 @@ export default function LiveResults() {
         <div className="mx-auto grid max-w-[96rem] gap-6 px-4 sm:px-6 lg:px-10">
           <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-950/5 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.16em] text-sky-700">Rivers State map</p><h2 className="mt-2 text-2xl font-black">Select an LGA</h2></div><span className="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800">23 LGAs</span></div>
-            <div className="mt-7 rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-4 sm:p-7">
+            <div className="mt-7 rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-2 sm:p-4">
               {mapData?<NigeriaMap data={mapData} resultsByLga={lgaByName} selectedState={selectedState} onSelect={setSelectedState}/>:<div className="mb-7 flex h-[300px] items-center justify-center rounded-xl border border-dashed border-sky-200 bg-white px-6 text-center text-sm font-semibold text-slate-500 sm:h-[390px]">{mapError||"Loading Rivers State map…"}</div>}
               <p className="mb-4 text-sm text-slate-600">Colors show the leading party from submitted results. Gray means no party has recorded votes yet.</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">{visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <button key={state} onClick={()=>setSelectedState(state)} className={`min-h-14 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selectedState===state?"border-sky-700 bg-sky-700 text-white shadow-lg shadow-sky-900/15":"border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-sky-300 hover:text-sky-800"}`}>{state}<small className="mt-1 block font-medium opacity-70">{row?.total_wards??0} wards · {row?.total_polling_units??0} units</small></button>})}</div>
@@ -519,8 +519,8 @@ function NigeriaMap({data,resultsByLga,selectedState,onSelect}:{data:MapData;res
         </span>
       </div>
       <svg viewBox={`0 0 ${projection.width} ${projection.height}`} role="group"
-      aria-label="Rivers State map. Select an LGA to open its result" className="mb-7 h-[500px] w-full sm:h-[640px] lg:h-[760px]">
-      {riversFeatures.map(feature => {
+      aria-label="Rivers State map. Select an LGA to open its result" className="mb-7 block h-[min(118vw,760px)] w-full sm:h-[min(68vw,900px)] lg:h-[min(58vw,980px)]" preserveAspectRatio="xMidYMid meet">
+      <g transform="translate(-35 -24) scale(1.12)">\n      {riversFeatures.map(feature => {
         const mapName = stateName(feature.properties.shapeName);
         const key = normalize(mapName);
         const result = resultsByLga.get(key);
