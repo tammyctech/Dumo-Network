@@ -21,7 +21,7 @@ Dear VoteChecker Members, as we approach the 2027 elections, remember that selli
 Tell someone to tell someone to vote Chief Dumo Lulu-Briggs come February 6, 2027.
 
 Tamunotonye Adokiye Emmanuel
-Coordinator, DYN`;
+Coordinator, VoteChecker`;
 async function detail(response:Response){try{const body=await response.json();return typeof body.detail==="string"?body.detail:`Request failed (${response.status}).`}catch{return `Request failed (${response.status}).`}}
 
 export default function AdminSms(){

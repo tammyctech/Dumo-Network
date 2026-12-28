@@ -9,7 +9,7 @@ from app.security import require_admin
 
 
 # ============================================================
-# DUMO YOUTH NETWORK
+# VoteChecker
 # WARD MANAGEMENT API
 # ============================================================
 

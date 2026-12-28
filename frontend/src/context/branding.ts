@@ -4,7 +4,7 @@ const API_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "")
   : "";
 
-const DEFAULT_LOGO_URL = "/ems-mark.svg";
+const DEFAULT_LOGO_URL = "/votechecker-mark.svg";
 
 export type Branding = {
   organization_name: string;
@@ -52,15 +52,55 @@ export const defaultBranding: Branding = {
   landing_text: defaultLandingText,
 };
 
+function normalizeLegacyBranding(value: Partial<Branding>): Partial<Branding> {
+  const legacyNames = ["Dumo Youth Network", "Dumo Network"];
+  if (!legacyNames.includes(value.organization_name || "") && !legacyNames.includes(value.logo_title || "")) {
+    return value;
+  }
+
+  const legacyColors: Record<string, string> = {
+    "#0f172a": "#12233D",
+    "#1e293b": "#12233D",
+    "#0c4a6e": "#12233D",
+    "#0284c7": "#25B7A2",
+    "#0369a1": "#25B7A2",
+    "#475569": "#64748B",
+  };
+  const landingText = Object.fromEntries(
+    Object.entries(value.landing_text || {}).map(([key, item]) => [
+      key,
+      {
+        ...item,
+        text: item.text.replaceAll("Dumo Youth Network", "VoteChecker").replaceAll("Dumo Network", "VoteChecker"),
+        color: legacyColors[item.color.toLowerCase()] || item.color,
+      },
+    ])
+  );
+
+  return {
+    ...value,
+    organization_name: defaultBranding.organization_name,
+    logo_title: defaultBranding.logo_title,
+    logo_data_url: null,
+    favicon_data_url: null,
+    background_image_data_url: null,
+    primary_color: defaultBranding.primary_color,
+    background_color: defaultBranding.background_color,
+    text_color: defaultBranding.text_color,
+    landing_text: landingText,
+  };
+}
+
 let currentBranding = defaultBranding;
 const BRANDING_EVENT = "dumo-branding-change";
 
 export function applyBranding(value: Partial<Branding>) {
+  const normalized = normalizeLegacyBranding(value);
   currentBranding = {
     ...defaultBranding,
-    ...value,
-    logo_data_url: value.logo_data_url || DEFAULT_LOGO_URL,
-    landing_text: { ...defaultLandingText, ...(value.landing_text || {}) },
+    ...normalized,
+    logo_data_url: normalized.logo_data_url || DEFAULT_LOGO_URL,
+    landing_text: { ...defaultLandingText, ...(normalized.landing_text || {}) },
   };
   const root = document.documentElement;
   root.dataset.customBrand = "true";

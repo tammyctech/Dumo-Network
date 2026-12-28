@@ -1,7 +1,11 @@
+import importlib.util
+from pathlib import Path
 import unittest
 
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
 from pydantic import ValidationError
-from sqlalchemy import create_engine, select
+from sqlalchemy import JSON, Column, Integer, MetaData, String, Table, create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -59,6 +63,85 @@ class OrganizationSettingsTests(unittest.TestCase):
             OrganizationSettingsPayload(
                 organization_name="Dumo", email_sender_name="Dumo",
                 logo_data_url="data:text/plain;base64,SGVsbG8=",
+            )
+
+    def test_votechecker_migration_rebrands_saved_settings(self):
+        migration_path = (
+            Path(__file__).parents[1]
+            / "alembic"
+            / "versions"
+            / "e7c4a18b2d90_rebrand_votechecker.py"
+        )
+        spec = importlib.util.spec_from_file_location("votechecker_brand_migration", migration_path)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+
+        metadata = MetaData()
+        settings = Table(
+            "organization_settings",
+            metadata,
+            Column("id", Integer, primary_key=True),
+            Column("organization_name", String),
+            Column("logo_title", String),
+            Column("logo_subtitle", String),
+            Column("logo_data_url", String),
+            Column("background_image_data_url", String),
+            Column("favicon_data_url", String),
+            Column("primary_color", String),
+            Column("background_color", String),
+            Column("text_color", String),
+            Column("email_sender_name", String),
+            Column("landing_text", JSON),
+        )
+        with self.engine.begin() as connection:
+            metadata.create_all(connection)
+            connection.execute(
+                settings.insert().values(
+                    id=1,
+                    organization_name="Dumo Youth Network",
+                    logo_title="Dumo Youth Network",
+                    logo_subtitle="Election Monitoring System",
+                    logo_data_url="old-logo",
+                    background_image_data_url="old-background",
+                    favicon_data_url="old-favicon",
+                    primary_color="#047857",
+                    background_color="#f6f8f7",
+                    text_color="#0f172a",
+                    email_sender_name="Dumo Youth Network",
+                    landing_text={
+                        "hero_disclaimer": {
+                            "text": "Dumo Youth Network reports are unofficial.",
+                            "color": "#475569",
+                        },
+                        "custom": {
+                            "text": "A custom landing message.",
+                            "color": "#abcdef",
+                        },
+                    },
+                )
+            )
+            with Operations.context(MigrationContext.configure(connection)):
+                migration.upgrade()
+
+            saved = connection.execute(select(settings)).mappings().one()
+            self.assertEqual(saved["organization_name"], "VoteChecker")
+            self.assertEqual(saved["logo_title"], "VoteChecker")
+            self.assertIsNone(saved["logo_data_url"])
+            self.assertIsNone(saved["background_image_data_url"])
+            self.assertIsNone(saved["favicon_data_url"])
+            self.assertEqual(saved["primary_color"], "#25B7A2")
+            self.assertEqual(saved["background_color"], "#FFFFFF")
+            self.assertEqual(saved["text_color"], "#12233D")
+            self.assertEqual(
+                saved["landing_text"]["hero_disclaimer"]["text"],
+                "VoteChecker reports are unofficial.",
+            )
+            self.assertEqual(saved["landing_text"]["hero_disclaimer"]["color"], "#64748B")
+            self.assertEqual(
+                saved["landing_text"]["custom"]["text"],
+                "A custom landing message.",
             )
 
 

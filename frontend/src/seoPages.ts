@@ -7,7 +7,7 @@ export type PageMetadata = {
 };
 
 export const SITE_URL = "https://dumo-network.vercel.app";
-export const SOCIAL_IMAGE = `${SITE_URL}/seo-share.png`;
+export const SOCIAL_IMAGE = `${SITE_URL}/votechecker-social.svg`;
 
 export const SEO_PAGES: Record<string, PageMetadata> = {
   "/": {

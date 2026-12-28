@@ -26,7 +26,7 @@ function setJsonLd(pathname: string, page: PageMetadata) {
     "@id": `${SITE_URL}/#organization`,
     name: "VoteChecker",
     url: `${SITE_URL}/`,
-    logo: { "@type": "ImageObject", url: `${SITE_URL}/dyn-favicon-512.png` },
+    logo: { "@type": "ImageObject", url: `${SITE_URL}/votechecker-mark.svg` },
     areaServed: { "@type": "AdministrativeArea", name: "Rivers State, Nigeria" },
   };
   const website = {

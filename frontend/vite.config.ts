@@ -17,7 +17,7 @@ function routeHtmlPages(): Plugin {
       if (!home || home.type !== "asset" || typeof home.source !== "string") return;
       const organization = {
         "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "VoteChecker",
-        url: `${SITE_URL}/`, logo: { "@type": "ImageObject", url: `${SITE_URL}/dyn-favicon-512.png` },
+        url: `${SITE_URL}/`, logo: { "@type": "ImageObject", url: `${SITE_URL}/votechecker-mark.svg` },
         areaServed: { "@type": "AdministrativeArea", name: "Rivers State, Nigeria" },
       };
       const website = {
@@ -74,21 +74,21 @@ export default defineConfig({
       // Automatically update the installed application
       registerType: "autoUpdate",
 
-      // Include the default EMS mark in the offline assets.
+      // Include the VoteChecker mark in the offline assets.
       includeAssets: [
-        "ems-mark.svg",
+        "votechecker-mark.svg",
       ],
 
       // VoteChecker Election Monitoring System app configuration
       manifest: {
         id: "/",
         name: "VoteChecker Election Monitoring System",
-        short_name: "DYN",
+        short_name: "VoteChecker",
         description:
           "VoteChecker Election Monitoring System",
 
-        theme_color: "#064e3b",
-        background_color: "#ffffff",
+        theme_color: "#12233D",
+        background_color: "#FFFFFF",
 
         display: "standalone",
         orientation: "any",
@@ -98,15 +98,15 @@ export default defineConfig({
 
         icons: [
           {
-            src: "/dyn-favicon-192.png",
-            sizes: "192x192",
-            type: "image/png",
+            src: "/votechecker-mark.svg",
+            sizes: "any",
+            type: "image/svg+xml",
             purpose: "any",
           },
           {
-            src: "/dyn-favicon-512.png",
-            sizes: "512x512",
-            type: "image/png",
+            src: "/votechecker-mark.svg",
+            sizes: "any",
+            type: "image/svg+xml",
             purpose: "any",
           },
         ],

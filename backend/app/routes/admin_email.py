@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 EMAIL_TEMPLATES = {
     "field_readiness": {"name": "Polling-unit readiness", "subject": "Prepare for polling-unit duty", "body": "Please review your polling-unit assignment, charge your phone, confirm your login works, and arrive with the materials required for your monitoring duty."},
     "result_reporting": {"name": "Result submission reminder", "subject": "Remember to submit complete polling-unit results", "body": "After counting, enter every party's votes carefully, confirm the totals, and upload a clear photograph of the result sheet before leaving your polling unit."},
-    "security": {"name": "Account security reminder", "subject": "Keep your DYN monitoring account secure", "body": "Never share your password, verification information, or access to your monitoring account. Report suspicious activity to the VoteChecker team immediately."},
+    "security": {"name": "Account security reminder", "subject": "Keep your VoteChecker monitoring account secure", "body": "Never share your password, verification information, or access to your monitoring account. Report suspicious activity to the VoteChecker team immediately."},
     "civic_education": {"name": "Credible monitoring guidance", "subject": "A reminder about neutral election monitoring", "body": "Remain peaceful, factual, and non-partisan. Record only what you observe, protect voter privacy, and remember that agent-submitted results are unofficial."},
     "community": {"name": "Community mobilisation", "subject": "Help strengthen grassroots election monitoring", "body": "Tell responsible people in your LGA about VoteChecker and encourage credible, peaceful participation in grassroots election monitoring."},
 }
@@ -78,9 +78,9 @@ def _send_scheduled_campaign(campaign_id: int) -> None:
             if user.id in unsubscribed or not _deliverable(user.email):
                 skipped += 1; continue
             unsubscribe_url = f"{base_url}/api/admin/email/unsubscribe?token={_unsubscribe_token(user)}"
-            plain = f"Hello {user.full_name},\n\n{campaign.body}\n\nUnsubscribe from optional DYN campaign emails: {unsubscribe_url}"
+            plain = f"Hello {user.full_name},\n\n{campaign.body}\n\nUnsubscribe from optional VoteChecker campaign emails: {unsubscribe_url}"
             safe_body = escape(campaign.body).replace("\n", "<br>")
-            html = f'<p>Hello {escape(user.full_name)},</p><p>{safe_body}</p><p style="margin-top:28px;border-top:1px solid #e2e8f0;padding-top:16px;font-size:12px;color:#64748b">You are receiving an optional DYN campaign email. <a href="{escape(unsubscribe_url)}" style="color:#047857">Unsubscribe</a></p>'
+            html = f'<p>Hello {escape(user.full_name)},</p><p>{safe_body}</p><p style="margin-top:28px;border-top:1px solid #e2e8f0;padding-top:16px;font-size:12px;color:#64748b">You are receiving an optional VoteChecker campaign email. <a href="{escape(unsubscribe_url)}" style="color:#25B7A2">Unsubscribe</a></p>'
             delivered, _ = send_system_email(recipient=user.email, subject=campaign.subject, plain_text=plain, html=html, sender_name=sender)
             sent += int(delivered); failed += int(not delivered)
         now = datetime.now(timezone.utc)
@@ -149,7 +149,7 @@ def unsubscribe_email(token: str, db: Session = Depends(get_db)):
         raise HTTPException(400, "This unsubscribe link is invalid.")
     if not db.scalar(select(EmailUnsubscribe).where(EmailUnsubscribe.user_id == user.id)):
         db.add(EmailUnsubscribe(user_id=user.id, email=user.email)); db.commit()
-    return """<!doctype html><html><body style='margin:0;background:#eef3ef;font-family:Arial;color:#0f172a'><main style='max-width:560px;margin:80px auto;background:white;padding:40px;border-radius:24px;text-align:center'><h1>You have been unsubscribed</h1><p>You will no longer receive optional DYN campaign emails. Essential account, assignment, and security messages may still be sent.</p></main></body></html>"""
+    return """<!doctype html><html><body style='margin:0;background:#f1f5f9;font-family:Arial;color:#12233D'><main style='max-width:560px;margin:80px auto;background:white;padding:40px;border-radius:24px;text-align:center'><h1>You have been unsubscribed</h1><p>You will no longer receive optional VoteChecker campaign emails. Essential account, assignment, and security messages may still be sent.</p></main></body></html>"""
 
 
 def _deliverable(email: str) -> bool:

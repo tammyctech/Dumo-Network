@@ -14,13 +14,13 @@ depends_on = None
 
 def upgrade() -> None:
     columns = (
-        sa.Column("logo_title", sa.String(200), nullable=False, server_default="VoteChecker"),
+        sa.Column("logo_title", sa.String(200), nullable=False, server_default="Dumo Youth Network"),
         sa.Column("logo_subtitle", sa.String(200), nullable=False, server_default="Election Monitoring System"),
         sa.Column("login_heading", sa.String(200), nullable=False, server_default="Welcome back."),
         sa.Column("login_description", sa.String(500), nullable=False, server_default="Enter your registered email or phone number to continue to your monitoring dashboard."),
-        sa.Column("primary_color", sa.String(7), nullable=False, server_default="#25B7A2"),
-        sa.Column("background_color", sa.String(7), nullable=False, server_default="#FFFFFF"),
-        sa.Column("text_color", sa.String(7), nullable=False, server_default="#12233D"),
+        sa.Column("primary_color", sa.String(7), nullable=False, server_default="#047857"),
+        sa.Column("background_color", sa.String(7), nullable=False, server_default="#f6f8f7"),
+        sa.Column("text_color", sa.String(7), nullable=False, server_default="#0f172a"),
         sa.Column("font_family", sa.String(50), nullable=False, server_default="Inter"),
         sa.Column("font_size", sa.Integer(), nullable=False, server_default="16"),
         sa.Column("font_style", sa.String(20), nullable=False, server_default="normal"),
