@@ -187,7 +187,11 @@ def _download_and_extract(item: IrevPortalPublication) -> None:
     path.write_bytes(content)
     item.source_file_path = str(path)
     item.document_sha256 = digest
-    item.extraction_data = _extract_pdf(content)
+    extracted = _extract_pdf(content)
+    codes = extracted.get("polling_unit_codes") or []
+    if not item.polling_unit_code and len(codes) == 1:
+        item.polling_unit_code = codes[0]
+    item.extraction_data = extracted
     item.extraction_status = "needs_human_review"
 
 
@@ -201,9 +205,11 @@ def _source_json(s):
 
 
 def _publication_json(db, item):
-    matches = db.scalars(select(PollingUnit).where(PollingUnit.code == item.polling_unit_code)).all() if item.polling_unit_code else []
+    extracted_codes = (item.extraction_data or {}).get("polling_unit_codes") or []
+    code = item.polling_unit_code or (extracted_codes[0] if len(extracted_codes) == 1 else None)
+    matches = db.scalars(select(PollingUnit).where(PollingUnit.code == code)).all() if code else []
     return {"id": item.id, "document_url": item.document_url, "link_label": item.link_label,
-            "polling_unit_code": item.polling_unit_code, "polling_unit_name": item.polling_unit_name,
+            "polling_unit_code": code, "polling_unit_name": item.polling_unit_name,
             "first_seen_at": item.first_seen_at.isoformat(), "last_seen_at": item.last_seen_at.isoformat(),
             "document_sha256": item.document_sha256, "extraction_status": item.extraction_status,
             "extraction_data": item.extraction_data,
@@ -349,5 +355,10 @@ def check_due_sources() -> None:
                 continue
             try:
                 _check(db, source)
-            except Exception:
+            except Exception as exc:
+                db.rollback()
+                source.last_checked_at = datetime.now(timezone.utc)
+                source.last_status = "error"
+                source.last_error = str(exc)[:1000]
+                db.commit()
                 logger.warning("Scheduled IReV check failed for source %s", source.id, exc_info=True)
