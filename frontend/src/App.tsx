@@ -6,7 +6,7 @@ import {
 } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, Home, Menu, Radio, ShieldCheck, UploadCloud, X } from "lucide-react";
+import { ArrowRight, Flame, Home, Menu, Radio, ShieldCheck, UploadCloud, X } from "lucide-react";
 import { useAuth } from "./context/AuthContext";
 
 // Authentication
@@ -79,6 +79,7 @@ function PublicPageNavigation() {
           <div className="landing-side-nav-heading"><div><p className="landing-side-nav-eyebrow">NAVIGATION</p><p className="landing-side-nav-title">Explore VoteWatch</p></div><button type="button" aria-label="Close navigation" onClick={() => setOpen(false)} className="landing-side-nav-close"><X size={18} /></button></div>
           <div className="landing-side-nav-links">
             <Link to="/" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><Home size={19} /></span><span><strong>Home</strong><small>Rivers State overview</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
+            <Link to="/trending" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><Flame size={19} /></span><span><strong>Trending</strong><small>Polling-unit reels and public conversation</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
             <Link to="/live-results" onClick={() => setOpen(false)} className="landing-side-nav-link landing-side-nav-live"><span className="landing-side-nav-icon"><Radio size={19} /></span><span><strong>Live Results</strong><small>Follow reported figures</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
             <Link to="/submit-result" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><UploadCloud size={19} /></span><span><strong>Submit Result</strong><small>Upload a polling-unit result</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
             <Link to="/report-incident" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><ShieldCheck size={19} /></span><span><strong>Report Incident</strong><small>Share an election incident</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
