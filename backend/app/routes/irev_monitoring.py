@@ -25,6 +25,9 @@ router = APIRouter(prefix="/api/admin/irev-monitoring", tags=["INEC IReV Live Mo
 logger = logging.getLogger(__name__)
 MAX_HTML_BYTES = 5 * 1024 * 1024
 MAX_PDF_BYTES = 20 * 1024 * 1024
+# INEC publishes some result PDFs from this dedicated public object-storage host.
+# Keep it separate from source-page hosts so arbitrary external URLs remain blocked.
+DOCUMENT_HOSTS = {"irev-results.lon1.digitaloceanspaces.com"}
 UPLOAD_DIR = Path(os.getenv("IREV_DOCUMENT_DIR", "uploads/irev_portal")).resolve()
 PU_CODE = re.compile(r"(?<!\d)(\d{2}/\d{2}/\d{2}/\d{3})(?!\d)")
 
@@ -67,11 +70,13 @@ class LinkParser(HTMLParser):
             self.anchor, self.label = None, []
 
 
-def _safe_url(value: str, base: str | None = None) -> str | None:
+def _safe_url(value: str, base: str | None = None, *, allow_document_storage: bool = False) -> str | None:
     candidate = urljoin(base, value) if base else value
     try:
         parts = urlsplit(candidate)
-        if parts.scheme != "https" or (parts.hostname or "").lower() not in HOSTS:
+        host = (parts.hostname or "").lower()
+        allowed_hosts = HOSTS | (DOCUMENT_HOSTS if allow_document_storage else set())
+        if parts.scheme != "https" or host not in allowed_hosts:
             return None
         if parts.username or parts.password or parts.fragment:
             return None
@@ -178,14 +183,14 @@ def _extract_pdf(content: bytes) -> dict:
 
 
 def _download_and_extract(item: IrevPortalPublication) -> None:
-    url = _safe_url(item.document_url)
+    url = _safe_url(item.document_url, allow_document_storage=True)
     if not url:
         raise ValueError("Document URL is outside approved INEC IReV domains.")
     headers = {"User-Agent": "VoteWatch-IReV-Monitor/1.0 (public result document reader)"}
     with httpx.Client(timeout=httpx.Timeout(30, connect=8), follow_redirects=False, headers=headers) as client:
         response = client.get(url)
         if response.status_code in {301, 302, 303, 307, 308}:
-            target = _safe_url(response.headers.get("location", ""), url)
+            target = _safe_url(response.headers.get("location", ""), url, allow_document_storage=True)
             if not target:
                 raise ValueError("Document redirected outside approved IReV domains.")
             response = client.get(target)
@@ -255,7 +260,7 @@ def _check(db, source):
     documents = []
     seen_urls = set()
     for href, label in discovered:
-        url = _safe_url(href, final_url)
+        url = _safe_url(href, final_url, allow_document_storage=True)
         if not url or url in seen_urls:
             continue
         seen_urls.add(url)
