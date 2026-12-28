@@ -1,0 +1,29 @@
+{
+  "election_id": "6407de35ce35006e92182776",
+  "units": [
+    {
+      "code": "30/01/01/001",
+      "status": "transcribed",
+      "source": "synthetic fixture - not INEC",
+      "parties": {
+        "PDP": 120,
+        "APC": 35,
+        "LP": 0
+      }
+    },
+    {
+      "code": "30/01/01/002",
+      "status": "transcribed",
+      "source": "synthetic fixture - not INEC",
+      "parties": {
+        "PDP": 45,
+        "APC": 40,
+        "LP": 12
+      }
+    },
+    {
+      "code": "30/01/01/003",
+      "status": "unavailable"
+    }
+  ]
+}
