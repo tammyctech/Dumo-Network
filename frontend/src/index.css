@@ -2242,7 +2242,9 @@ html.dark { background: #10131c; }
 }
 
 @media (width < 64rem) {
-  .app-shell .app-workspace { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  /* Bottom-nav clearance belongs inside the page content, never after the footer. */
+  .app-shell .app-workspace { padding-bottom: 0 !important; }
+  .app-shell .app-workspace > main { padding-bottom: calc(6.25rem + env(safe-area-inset-bottom)); }
   .app-mobile-nav {
     position: fixed;
     inset-inline: max(.625rem, env(safe-area-inset-left)) max(.625rem, env(safe-area-inset-right));
