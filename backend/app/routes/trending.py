@@ -69,7 +69,7 @@ async def upload_video(
         raise HTTPException(413, "Video must be between 1 byte and 100 MB.")
     if not (content.startswith(b"\x00\x00\x00") or content.startswith(b"\x1aE\xdf\xa3") or content[4:8] == b"ftyp"):
         raise HTTPException(400, "The uploaded file does not appear to be a supported video.")
-    alias_suffix = hashlib.sha256(f"votewatch-public-alias:{user.id}".encode()).hexdigest()[:4].upper()
+    alias_suffix = hmac.new(os.getenv("JWT_SECRET_KEY", "").encode(), str(user.id).encode(), hashlib.sha256).hexdigest()[:8].upper()
     alias = f"Observer_{alias_suffix}"
     VIDEO_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
     filename = f"{uuid4().hex}{extension}"
