@@ -288,8 +288,8 @@ export default function AppLayout() {
   const currentPage = navigation.find((item) => item.path === pathname);
   const mobileLinks = visibleNavigation.filter(({ path }) =>
     user?.role === "agent"
-      ? ["/dashboard", "/agent-results", "/incidents", "/settings"].includes(path)
-      : ["/dashboard", "/agent-results", "/analytics", "/settings"].includes(path)
+      ? ["/dashboard", "/agent-results", "/results", "/incidents", "/settings"].includes(path)
+      : ["/dashboard", "/agent-results", "/results", "/analytics", "/settings"].includes(path)
   );
 
   // ===================================================
@@ -300,6 +300,7 @@ export default function AppLayout() {
     <div
       className="app-shell min-h-screen bg-canvas"
       data-compact={sidebarCollapsed}
+      data-agent-mode={user?.role === "agent"}
     >
 
       {/* MOBILE BACKDROP */}

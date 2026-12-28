@@ -135,3 +135,46 @@
     transition: none;
   }
 }
+
+
+/* Agent workspace: use the bottom navigation as the only primary navigation. */
+@media (width >= 64rem) {
+  .app-shell[data-agent-mode="true"] .app-sidebar {
+    display: none !important;
+  }
+
+  .app-shell[data-agent-mode="true"] .app-workspace {
+    padding-left: 0 !important;
+  }
+
+  .app-shell[data-agent-mode="true"] .app-topbar button[aria-label="Collapse sidebar"],
+  .app-shell[data-agent-mode="true"] .app-topbar button[aria-label="Expand sidebar"] {
+    display: none !important;
+  }
+}
+
+.app-shell[data-agent-mode="true"] .app-sidebar,
+.app-shell[data-agent-mode="true"] > button[aria-label="Close navigation"],
+.app-shell[data-agent-mode="true"] .app-topbar button[aria-label="Open navigation"] {
+  display: none !important;
+}
+
+.app-shell[data-agent-mode="true"] .app-workspace {
+  padding-left: 0 !important;
+}
+
+@media (width >= 64rem) {
+  .app-shell[data-agent-mode="true"] .app-mobile-nav {
+    display: flex !important;
+    left: 50%;
+    right: auto;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    width: min(28rem, calc(100vw - 3rem));
+    z-index: 40;
+  }
+
+  .app-shell[data-agent-mode="true"] .app-workspace {
+    padding-bottom: 7rem;
+  }
+}
