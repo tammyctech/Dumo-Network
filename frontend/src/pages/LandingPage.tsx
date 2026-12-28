@@ -15,6 +15,8 @@ import {
   Menu,
   Radio,
   RefreshCw,
+  ShieldCheck,
+  UploadCloud,
   X,
 } from "lucide-react";
 import { partyColor } from "../constants/partyColors";
@@ -444,7 +446,7 @@ export default function LandingPage() {
     );
 
   return (
-    <div className="landing-page min-h-screen bg-slate-100 text-slate-950">
+    <div className="landing-page min-h-screen bg-slate-100 pb-24 text-slate-950">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 text-slate-950 shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-5 lg:px-8">
           <Link to="/" className="flex items-center gap-3 text-slate-950">
