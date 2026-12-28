@@ -15,8 +15,6 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import PollingUnit, TrendingVideo
-from ..security import get_current_user
-from ..models import User
 
 router = APIRouter(prefix="/api/trending", tags=["Trending"])
 VIDEO_DIR = Path(os.getenv("VOTEWATCH_VIDEO_DIR", "uploads/trending")).resolve()
@@ -56,7 +54,6 @@ async def upload_video(
     polling_unit_id: int = Form(..., gt=0),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user),
 ):
     unit = db.get(PollingUnit, polling_unit_id)
     if not unit or (unit.state or "").strip().lower() != "rivers":
@@ -70,7 +67,7 @@ async def upload_video(
         raise HTTPException(413, "Video must be between 1 byte and 100 MB.")
     if not (content.startswith(b"\x00\x00\x00") or content.startswith(b"\x1aE\xdf\xa3") or content[4:8] == b"ftyp"):
         raise HTTPException(400, "The uploaded file does not appear to be a supported video.")
-    alias_suffix = hmac.new(os.getenv("JWT_SECRET_KEY", "").encode(), str(user.id).encode(), hashlib.sha256).hexdigest()[:8].upper()
+    alias_suffix = uuid4().hex[:8].upper()
     alias = f"Observer_{alias_suffix}"
     VIDEO_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
     filename = f"{uuid4().hex}{extension}"
@@ -80,7 +77,7 @@ async def upload_video(
             output.write(content)
         path.chmod(0o600)
         row = TrendingVideo(
-            uploader_id=user.id,
+            uploader_id=None,
             author_alias=alias,
             caption=caption.strip(),
             lga=unit.lga,
