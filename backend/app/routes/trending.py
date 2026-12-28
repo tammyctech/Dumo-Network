@@ -1,12 +1,8 @@
 import os
 import logging
-import re
-from collections import Counter
-from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy import select
@@ -14,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import TrendingVideo
+from ..services.x_service import feed, interval
 
 logger = logging.getLogger(__name__)
 LGAS = ["Abua/Odual","Ahoada East","Ahoada West","Akuku-Toru","Andoni","Asari-Toru","Bonny","Degema","Eleme","Emohua","Etche","Gokana","Ikwerre","Khana","Obio/Akpor","Ogba/Egbema/Ndoni","Ogu/Bolo","Okrika","Omuma","Opobo/Nkoro","Oyigbo","Port Harcourt","Tai"]
@@ -121,36 +118,25 @@ def get_video_file(video_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/x")
-async def x_conversations():
-    token = os.getenv("X_BEARER_TOKEN", "").strip()
-    if not token:
-        return {
-            "available": False,
-            "message": "X API access is not configured yet.",
-            "topics": [],
-            "posts": [],
-        }
-    query = '(Rivers OR "Rivers State" OR INEC OR polling unit OR election) -is:retweet'
-    try:
-        async with httpx.AsyncClient(timeout=15) as client:
-            response = await client.get(
-                "https://api.x.com/2/tweets/search/recent",
-                params={"query": query, "max_results": 50, "tweet.fields": "created_at,public_metrics,lang"},
-                headers={"Authorization": f"Bearer {token}"},
-            )
-        if response.status_code != 200:
-            return {"available": False, "message": "X conversations are temporarily unavailable.", "topics": [], "posts": []}
-        data = response.json().get("data", [])
-        counts = Counter(tag.lower() for post in data for tag in re.findall(r"#[\w]+", post.get("text", "")))
-        topics = [{"name": tag, "mentions": count} for tag, count in counts.most_common(10)]
-        posts = [{
-            "id": post["id"],
-            "text": post.get("text", ""),
-            "created_at": post.get("created_at"),
-            "likes": post.get("public_metrics", {}).get("like_count", 0),
-            "reposts": post.get("public_metrics", {}).get("retweet_count", 0),
-            "url": f"https://x.com/i/web/status/{post['id']}",
-        } for post in data[:20]]
-        return {"available": True, "topics": topics, "posts": posts, "updated_at": datetime.now(timezone.utc).isoformat()}
-    except Exception:
-        return {"available": False, "message": "X conversations are temporarily unavailable.", "topics": [], "posts": []}
+async def x_conversations(lga: str = "", category: str = "all"):
+    if lga and lga not in LGAS:
+        raise HTTPException(400, "Invalid LGA")
+    if category not in {"all", "election", "results", "inec", "incidents", "media", "trending"}:
+        raise HTTPException(400, "Invalid category")
+    result = await feed()
+    posts = result.get("posts", [])
+    if lga:
+        posts = [p for p in posts if lga.casefold() in p["text"].casefold()]
+    if category in {"election", "results", "inec", "incidents"}:
+        posts = [p for p in posts if category in p["categories"]]
+    elif category == "media":
+        posts = [p for p in posts if p["media"]]
+    elif category == "trending":
+        posts = sorted(posts, key=lambda p: p["likes"] + p["reposts"], reverse=True)
+    return {**result, "posts": posts}
+
+
+@router.get("/x/status")
+async def x_status():
+    result = await feed()
+    return {"available": result["available"], "updated_at": result.get("updated_at"), "message": result.get("message"), "refresh_seconds": interval()}
