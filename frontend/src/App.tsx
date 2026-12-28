@@ -25,7 +25,7 @@ const AppLayout = lazy(() => import("./layouts/AppLayout"));
 const Login = lazy(() => import("./pages/Login"));
 const ActivateAgent = lazy(() => import("./pages/ActivateAgent"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
-const LiveResults = lazy(() => import("./pages/LiveResults"));
+const LiveResults = lazy(() => import("./pages/LiveResults"));\nconst Trending = lazy(() => import("./pages/Trending"));
 const PublicResultSubmission = lazy(() => import("./pages/PublicResultSubmission"));
 const PublicIncidentReport = lazy(() => import("./pages/PublicIncidentReport"));
 const AgentApplicationForm = lazy(() => import("./pages/AgentApplicationForm"));
@@ -67,7 +67,7 @@ function PublicPageNavigation() {
   const [open, setOpen] = useState(false);
   const appPaths = ["/dashboard", "/polling-units", "/agent-results", "/results", "/incidents", "/analytics", "/settings", "/change-password"];
   const isAppPage = appPaths.includes(pathname) || pathname.startsWith("/admin/");
-  if (isAppPage || pathname === "/" || pathname === "/live-results") return null;
+  if (isAppPage || pathname === "/" || pathname === "/live-results" || pathname === "/trending") return null;
 
   return (
     <div className="md:hidden">
