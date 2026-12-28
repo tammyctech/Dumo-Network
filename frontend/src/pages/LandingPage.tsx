@@ -6,6 +6,7 @@ import {
   BarChart3,
   Clock3,
   Info,
+  Flame,
   LayoutDashboard,
   LogIn,
   Map as MapIcon,
