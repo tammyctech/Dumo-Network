@@ -491,37 +491,41 @@ export default function LandingPage() {
           </button>
         </div>
         {mobileMenuOpen && (
-          <nav id="mobile-navigation" className="border-t border-slate-200 bg-white px-5 py-5 shadow-lg md:hidden">
-            <div className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-              <Link to="/live-results" onClick={() => setMobileMenuOpen(false)} className="inline-flex items-center gap-2 rounded-xl border border-sky-950/20 bg-white px-3 py-3 font-bold text-sky-950 transition hover:border-sky-950 hover:text-sky-950">
-                <span className="relative flex h-2.5 w-2.5" aria-hidden="true"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25B7A2] opacity-75"/><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#25B7A2]"/></span>
-                Live Results
-              </Link>
-              <Link to="/submit-result" onClick={() => setMobileMenuOpen(false)} className="rounded-xl bg-emerald-700 px-3 py-3 text-center font-bold text-[#12233D]">Submit result sheet</Link>
-              <a
-                href="#updates"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg px-3 py-3 transition hover:text-sky-800"
-              >
-                <span style={{color:lt("nav_updates").color}}>{lt("nav_updates").text}</span>
-              </a>
-              <a
-                href="#methodology"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg px-3 py-3 transition hover:text-sky-800"
-              >
-                <span style={{color:lt("nav_methodology").color}}>{lt("nav_methodology").text}</span>
-              </a>
-              <a href="#report-incident" onClick={() => setMobileMenuOpen(false)} className="landing-report-link rounded-lg border border-slate-300 bg-white px-3 py-3 font-bold text-slate-800 transition">Report incident</a>
-              <Link
-                to={accountPath}
-                className={`nav-sign-in mt-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 font-bold text-white shadow-md transition hover:bg-sky-800 ${user ? "landing-dashboard-link" : ""}`}
-              >
-                {user?<LayoutDashboard size={18} aria-hidden="true"/>:<LogIn size={18} aria-hidden="true"/>}
-                <span>{accountLabel}</span>
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
+          <nav id="mobile-navigation" aria-label="Mobile navigation" className="landing-side-nav md:hidden">
+            <div className="landing-side-nav-heading">
+              <div>
+                <p className="landing-side-nav-eyebrow">NAVIGATION</p>
+                <p className="landing-side-nav-title">Explore VoteWatch</p>
+              </div>
+              <button type="button" aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-close"><X size={18} /></button>
             </div>
+            <div className="landing-side-nav-links">
+              <Link to="/live-results" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link landing-side-nav-live">
+                <span className="landing-side-nav-icon"><Radio size={19} /></span>
+                <span><strong>Live Results</strong><small>Follow reported election figures</small></span>
+                <ArrowRight size={16} className="landing-side-nav-arrow" />
+              </Link>
+              <Link to="/submit-result" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link">
+                <span className="landing-side-nav-icon"><UploadCloud size={19} /></span>
+                <span><strong>Submit Result</strong><small>Upload a polling unit result</small></span>
+                <ArrowRight size={16} className="landing-side-nav-arrow" />
+              </Link>
+              <Link to="/report-incident" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link">
+                <span className="landing-side-nav-icon"><ShieldCheck size={19} /></span>
+                <span><strong>Report Incident</strong><small>Share an election incident</small></span>
+                <ArrowRight size={16} className="landing-side-nav-arrow" />
+              </Link>
+              <a href="#updates" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link landing-side-nav-simple">
+                <span><strong>{lt("nav_updates").text}</strong></span><ArrowRight size={16} />
+              </a>
+              <a href="#methodology" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link landing-side-nav-simple">
+                <span><strong>{lt("nav_methodology").text}</strong></span><ArrowRight size={16} />
+              </a>
+            </div>
+            <Link to={accountPath} onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-account">
+              {user?<LayoutDashboard size={18} aria-hidden="true"/>:<LogIn size={18} aria-hidden="true"/>}
+              <span>{accountLabel}</span><ArrowRight size={16} />
+            </Link>
           </nav>
         )}
       </header>
@@ -817,20 +821,7 @@ export default function LandingPage() {
       </main>
 
       <LandingFooter />
-      <nav aria-label="Quick navigation" className="app-mobile-nav landing-bottom-nav lg:hidden">
-        <NavLink to="/submit-result" aria-label="Submit Result" className="app-mobile-nav-item">
-          <span className="app-mobile-nav-icon"><UploadCloud size={20} strokeWidth={2} aria-hidden="true" /></span>
-          <span className="app-mobile-nav-label">Submit Result</span>
-        </NavLink>
-        <NavLink to="/live-results" aria-label="Live Results" className="app-mobile-nav-item app-mobile-nav-fab">
-          <span className="app-mobile-nav-icon"><Radio size={22} strokeWidth={2.4} aria-hidden="true" /></span>
-          <span className="app-mobile-nav-label">Live Results</span>
-        </NavLink>
-        <NavLink to="/report-incident" aria-label="Report Incident" className="app-mobile-nav-item">
-          <span className="app-mobile-nav-icon"><ShieldCheck size={20} strokeWidth={2} aria-hidden="true" /></span>
-          <span className="app-mobile-nav-label">Report Incident</span>
-        </NavLink>
-      </nav>
+
 
 
     </div>
