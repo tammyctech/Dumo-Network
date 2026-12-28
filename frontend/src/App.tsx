@@ -26,6 +26,7 @@ const Login = lazy(() => import("./pages/Login"));
 const ActivateAgent = lazy(() => import("./pages/ActivateAgent"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const LiveResults = lazy(() => import("./pages/LiveResults"));
+// Public Trending feed: keep this import on its own line for TypeScript.
 const Trending = lazy(() => import("./pages/Trending"));
 const PublicResultSubmission = lazy(() => import("./pages/PublicResultSubmission"));
 const PublicIncidentReport = lazy(() => import("./pages/PublicIncidentReport"));
