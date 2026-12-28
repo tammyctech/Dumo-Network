@@ -60,7 +60,7 @@ export default function Login() {
 
         <div className="flex flex-1 items-center justify-center py-10 sm:py-14">
           <div className="grid w-full max-w-[900px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_55px_-35px_rgba(15,23,42,0.35)] md:grid-cols-[1fr_1.05fr]">
-            <aside className="hidden flex-col justify-between bg-[#f1f5f9] p-9 text-slate-800 md:flex lg:p-11">
+            <aside className="hidden flex-col justify-between bg-white p-9 text-slate-800 md:flex lg:p-11">
               <div>
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-600">
                   <span className="h-2 w-2 rounded-full bg-teal-400" />
