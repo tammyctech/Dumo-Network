@@ -16,6 +16,7 @@ from ..models import AuditLog, Election, IrevComparison, PartyResult, PollingUni
 from ..security import require_admin
 from ..political_parties import REGISTERED_POLITICAL_PARTIES
 from ..services.irev_links import resolve_irev_link
+from ..services.irev_geography import normalize_snapshot
 
 router = APIRouter(prefix="/api/admin/irev-comparisons", tags=["INEC IReV Comparisons"])
 UPLOAD_DIR = Path("uploads/irev_sheets").resolve()
@@ -115,6 +116,15 @@ def _comparison_data(db: Session, record: IrevComparison) -> dict:
         "fields": fields, "differing_fields": differing_fields,
         "dumo_parties": dumo_parties, "irev_parties": inec_parties, "party_differences": differences,
     }
+
+
+@router.post("/geography-preview")
+def preview_irev_geography(snapshot: str = Form(..., max_length=1_000_000), _: User = Depends(require_admin)):
+    """Preview an admin-supplied geography snapshot without changing stored data."""
+    try:
+        return normalize_snapshot(snapshot)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
 
 
 @router.get("/portal-link")
