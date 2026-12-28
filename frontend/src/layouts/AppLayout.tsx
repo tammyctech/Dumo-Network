@@ -34,6 +34,7 @@ import {
   MessageSquareText,
   Scale,
   Radar,
+  Flame,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -71,6 +72,13 @@ const navigation = [
     path: "/incidents",
     section: "Monitoring",
     icon: Siren,
+    available: true,
+  },
+  {
+    name: "Trending",
+    path: "/trending",
+    section: "Monitoring",
+    icon: Flame,
     available: true,
   },
   {
