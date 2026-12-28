@@ -5,7 +5,9 @@ import { CalendarDays, MapPin, Radio, Share2, ShieldCheck } from "lucide-react";
 import LandingFooter from "../components/LandingFooter";
 import { PartyLogo } from "../constants/partyLogos";
 import { partyColor } from "../constants/partyColors";
+import { DEFAULT_DARK_LOGO_URL, DEFAULT_LOGO_URL } from "../context/branding";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/theme";
 
 const RIVERS_LGAS = ["Abua/Odual", "Ahoada East", "Ahoada West", "Akuku-Toru", "Andoni", "Asari-Toru", "Bonny", "Degema", "Eleme", "Emohua", "Etche", "Gokana", "Ikwerre", "Khana", "Obio/Akpor", "Ogba/Egbema/Ndoni", "Ogu/Bolo", "Okrika", "Omuma", "Opobo/Nkoro", "Oyigbo", "Port Harcourt", "Tai"];
 
@@ -65,6 +67,7 @@ function initials(name: string) {
 }
 
 export default function LiveResults() {
+  const { mode } = useTheme();
   const { isAuthenticated, isLoading } = useAuth();
   const [race,setRace]=useState<"governorship"|"presidential">("governorship");
   const [selectedElectionId, setSelectedElectionId] = useState("");
@@ -122,7 +125,7 @@ export default function LiveResults() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 lg:px-8">
         <Link to="/" className="flex items-center gap-3">
-          <img src="/logos/votewatch-primary.svg" alt="VoteWatch Election Monitoring" className="h-12 w-56 max-w-[45vw] object-contain object-left"/>
+          <img src={mode === "dark" ? DEFAULT_DARK_LOGO_URL : DEFAULT_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-12 w-56 max-w-[45vw] object-contain object-left"/>
         </Link>
         <div className="flex items-center gap-2 sm:gap-3"><span className="hidden items-center gap-2 live-results-badge rounded-full border border-emerald-500 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 md:inline-flex"><span aria-hidden="true" className="relative inline-flex h-2 w-2 shrink-0"><span className="absolute inset-0 rounded-full bg-emerald-500 motion-safe:animate-ping" /><span className="relative h-full w-full rounded-full bg-emerald-500" /></span>Live</span><time className="hidden text-xs font-bold tabular-nums text-slate-500 lg:block">{now.toLocaleTimeString("en-NG",{timeZone:"Africa/Lagos",hour:"2-digit",minute:"2-digit",second:"2-digit"})} WAT</time><button onClick={()=>void navigator.share?.({title:"2027 Presidential Election",url:window.location.href})} className="hidden rounded-xl border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 sm:block" aria-label="Share election page"><Share2 size={17}/></button>{!isLoading && <Link to={isAuthenticated ? "/dashboard" : "/login"} className="rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-800">{isAuthenticated ? "Go to Dashboard" : "Sign in"}</Link>}</div>
       </div>

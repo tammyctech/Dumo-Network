@@ -79,6 +79,7 @@ export default defineConfig({
         "logos/votewatch-icon.svg",
         "logos/votewatch-icon.png",
         "logos/votewatch-primary.svg",
+        "logos/votewatch-dark.svg",
         "logos/votewatch-reversed.svg",
         "logos/votewatch-stacked.svg",
       ],

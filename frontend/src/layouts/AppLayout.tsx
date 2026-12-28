@@ -334,7 +334,7 @@ export default function AppLayout() {
         <div className="app-sidebar-header flex h-[76px] shrink-0 items-center justify-between border-b px-5">
 
           <div className="flex min-w-0 items-center">
-            <img src={DEFAULT_DARK_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-12 w-[190px] max-w-full shrink object-contain object-left" />
+            <img src={themeMode === "dark" ? DEFAULT_DARK_LOGO_URL : DEFAULT_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-12 w-[190px] max-w-full shrink object-contain object-left" />
 
           </div>
 

@@ -10,7 +10,7 @@ export default function LandingFooter() {
         <div className="landing-footer-grid">
           <div className="landing-footer-brand">
             <div className="flex items-center gap-3">
-              <img src="/logos/votewatch-primary.svg" alt="VoteWatch Election Monitoring" className="h-14 w-60 max-w-full object-contain object-left" />
+              <img src="/logos/votewatch-dark.svg" alt="VoteWatch Election Monitoring" className="h-14 w-60 max-w-full object-contain object-left" />
             </div>
             <p className="mt-4">Rivers State’s election monitoring platform for real-time reporting, coverage tracking and unofficial results from all 23 LGAs.</p>
           </div>

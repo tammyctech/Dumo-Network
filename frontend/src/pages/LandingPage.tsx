@@ -485,7 +485,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 text-slate-950 shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-5 lg:px-8">
           <Link to="/" className="flex items-center gap-3 text-slate-950">
-            <img src="/logos/votewatch-primary.svg" alt="VoteWatch Election Monitoring" className="h-12 w-56 max-w-[55vw] object-contain object-left" />
+            <img src={themeMode === "dark" ? "/logos/votewatch-dark.svg" : "/logos/votewatch-primary.svg"} alt="VoteWatch Election Monitoring" className="h-12 w-56 max-w-[55vw] object-contain object-left" />
           </Link>
 
           <nav className="hidden items-center gap-7 md:flex">

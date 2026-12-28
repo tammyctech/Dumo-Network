@@ -5,7 +5,7 @@ const API_URL = import.meta.env.DEV
   : "";
 
 export const DEFAULT_LOGO_URL = "/logos/votewatch-primary.svg";
-export const DEFAULT_DARK_LOGO_URL = "/logos/votewatch-reversed.svg";
+export const DEFAULT_DARK_LOGO_URL = "/logos/votewatch-dark.svg";
 export const DEFAULT_ICON_URL = "/logos/votewatch-icon.svg";
 
 export type Branding = {
