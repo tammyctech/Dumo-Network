@@ -24,26 +24,41 @@ class PollOutcome:
 def poll_once(fetch: Callable[[str, str], str], store: StateStore,
               election_id: str, ward_id: str, *, complete: bool = False) -> PollOutcome:
     checked = datetime.now(timezone.utc).isoformat()
+    # Validate and canonicalize before fetching so all storage keys agree.
+    from app.services.irev_source_adapter import ELECTION_ID
+    if not isinstance(election_id, str) or not ELECTION_ID.fullmatch(election_id):
+        raise ValueError("Invalid election ID")
+    if not isinstance(ward_id, str) or not ward_id.strip() or len(ward_id.strip()) > 100:
+        raise ValueError("Invalid ward ID")
+    election_id, ward_id = election_id.lower(), ward_id.strip()
     try:
         raw = fetch(election_id, ward_id)
-        snapshot = normalize_response(raw, election_id, ward_id, complete=complete)
-        snapshot["live"] = True
-        snapshot["checked_at"] = checked
-        snapshot["persisted"] = False
-        # Sort to avoid treating response ordering as a change.
-        canonical = sorted(snapshot["records"], key=lambda row: row["code"])
-        digest = hashlib.sha256(json.dumps(
-            {"complete": complete, "records": canonical}, sort_keys=True,
-            separators=(",", ":")).encode()).hexdigest()
-        if store.get_hash(election_id, ward_id) == digest:
-            return PollOutcome("unchanged", checked, snapshot)
-        store.save(election_id, ward_id, digest, snapshot)
-        snapshot["persisted"] = True
-        return PollOutcome("changed", checked, snapshot)
     except (TimeoutError, OSError):
+        if hasattr(store, "record_failure"):
+            store.record_failure(election_id, ward_id, "source_unavailable")
         return PollOutcome("source_unavailable", checked)
+    try:
+        snapshot = normalize_response(raw, election_id, ward_id, complete=complete)
     except ValueError:
+        if hasattr(store, "record_failure"):
+            store.record_failure(election_id, ward_id, "invalid_response")
         return PollOutcome("invalid_response", checked)
+    snapshot["live"] = True
+    snapshot["checked_at"] = checked
+    snapshot["persisted"] = False
+    canonical = sorted(snapshot["records"], key=lambda row: row["code"])
+    digest = hashlib.sha256(json.dumps(
+        {"complete": complete, "records": canonical}, sort_keys=True,
+        separators=(",", ":")).encode()).hexdigest()
+    if hasattr(store, "record_check"):
+        # One atomic transaction determines change and records every successful check.
+        changed = store.record_check(election_id, ward_id, digest, snapshot)
+    else:
+        changed = store.get_hash(election_id, ward_id) != digest
+        if changed:
+            store.save(election_id, ward_id, digest, snapshot)
+    snapshot["persisted"] = True
+    return PollOutcome("changed" if changed else "unchanged", checked, snapshot)
 
 
 def run_loop(fetch, store, election_id, ward_id, *, interval=60, complete=False,
