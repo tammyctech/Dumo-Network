@@ -12,7 +12,7 @@ def normalize_snapshot(raw: str) -> dict:
         data = json.loads(raw)
     except (ValueError, TypeError):
         raise ValueError("Snapshot must be valid JSON.")
-    if not isinstance(data, dict) or data.get("state", "").strip().casefold() != "rivers":
+    if not isinstance(data, dict) or not isinstance(data.get("state"), str) or data["state"].strip().casefold() != "rivers":
         raise ValueError("Snapshot must contain state: Rivers and an lgas array.")
     seen = set()
     count = 0
