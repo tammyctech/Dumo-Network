@@ -51,7 +51,7 @@ export default function Login() {
       <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-[1120px] flex-col">
         <header className="flex items-center justify-between border-b border-slate-200/80 pb-5">
           <Link to="/" aria-label="VoteWatch home" className="inline-flex items-center focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-4">
-            <img src="/logos/votewatch.svg" alt="VoteWatch" className="h-9 w-auto max-w-[180px] object-contain object-left" />
+            <img src="/logos/votewatch-primary.svg" alt="VoteWatch" className="h-9 w-auto max-w-[180px] object-contain object-left" />
           </Link>
           <Link to="/" className="text-sm font-medium text-slate-600 transition hover:text-slate-950">
             Back to public site <ArrowUpRight size={15} className="ml-1 inline" />
