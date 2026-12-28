@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Activity,
@@ -15,8 +15,6 @@ import {
   Menu,
   Radio,
   RefreshCw,
-  ShieldCheck,
-  UploadCloud,
   X,
 } from "lucide-react";
 import { partyColor } from "../constants/partyColors";
@@ -85,37 +83,6 @@ type GeoFeature = {
   };
 };
 type GeoJson = { type: "FeatureCollection"; features: GeoFeature[] };
-type IncidentOption = { id: number; name: string };
-type IncidentUnit = IncidentOption & { code: string; lga: string; ward: string };
-
-function PublicIncidentSection() {
-  const [elections, setElections] = useState<IncidentOption[]>([]);
-  const [units, setUnits] = useState<IncidentUnit[]>([]);
-  const [selectedLga, setSelectedLga] = useState("");
-  const [selectedWard, setSelectedWard] = useState("");
-  const [selectedUnit, setSelectedUnit] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const lgas = useMemo(() => [...new Set(units.map(unit => unit.lga))].sort(), [units]);
-  const wards = useMemo(() => [...new Set(units.filter(unit => unit.lga === selectedLga).map(unit => unit.ward))].sort(), [units, selectedLga]);
-  const pollingUnits = useMemo(() => units.filter(unit => unit.lga === selectedLga && unit.ward === selectedWard), [units, selectedLga, selectedWard]);
-  useEffect(() => { void fetch(`${API_URL}/api/operations/public/incidents/options`).then(r => r.ok ? r.json() : Promise.reject()).then(data => { setElections(data.elections || []); setUnits(data.polling_units || []); }).catch(() => setError("Incident reporting options are temporarily unavailable.")); }, []);
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(""); setMessage("");
-    const data = new FormData(event.currentTarget);
-    const files = data.getAll("files") as File[];
-    if (files.length > 3 || files.some(file => file.size > 100 * 1024 * 1024)) { setError("Choose up to 3 videos, no more than 100 MB each."); setBusy(false); return; }
-    try {
-      const response = await fetch(`${API_URL}/api/operations/public/incidents`, { method: "POST", body: data });
-      if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(typeof body.detail === "string" ? body.detail : "Could not submit the incident report."); }
-      event.currentTarget.reset(); setSelectedLga(""); setSelectedWard(""); setSelectedUnit(""); setMessage("Thank you. Your incident and video evidence were sent to the monitoring team.");
-    } catch (caught) { setError(caught instanceof Error ? caught.message : "Could not submit the incident report."); }
-    finally { setBusy(false); }
-  }
-  return <section id="report-incident" className="scroll-mt-20 border-y border-sky-100 bg-sky-50 py-20 text-slate-950"><div className="mx-auto grid max-w-7xl gap-10 px-5 lg:grid-cols-[0.75fr_1.25fr] lg:px-8"><div><p className="text-sm font-black uppercase tracking-[0.2em] text-sky-700">Community incident reporting</p><h2 className="mt-4 text-4xl font-black tracking-tight text-sky-950 sm:text-5xl">Witnessed something at a polling unit?</h2><p className="mt-5 max-w-xl leading-7 text-slate-600">Send a report with video evidence directly to the election monitoring team. Reports are reviewed privately and are not published automatically.</p><div className="mt-7 flex gap-3 rounded-2xl border border-sky-200 bg-white p-4 text-sm text-sky-950 shadow-sm"><ShieldCheck className="shrink-0 text-sky-700"/><p>Only authorized administrators can access visitor-submitted videos. For immediate danger, contact emergency services first.</p></div></div><form onSubmit={submit} className="grid gap-4 rounded-3xl border border-sky-200 bg-white p-6 text-slate-900 shadow-xl shadow-sky-950/5 sm:grid-cols-2 sm:p-8"><h3 className="text-xl font-black text-sky-950 sm:col-span-2">Report a polling-unit incident</h3>{error&&<p className="rounded-xl bg-red-50 p-3 text-sm text-red-700 sm:col-span-2">{error}</p>}{message&&<p className="rounded-xl bg-sky-50 p-3 text-sm text-sky-800 sm:col-span-2">{message}</p>}<label className="text-sm font-bold">Your name<input name="reporter_name" required minLength={2} maxLength={150} className="input mt-2"/></label><label className="text-sm font-bold">Phone number<input name="reporter_phone" required type="tel" className="input mt-2"/></label><label className="text-sm font-bold sm:col-span-2">Election<select name="election_id" required className="input mt-2"><option value="">Select election</option>{elections.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label className="text-sm font-bold">LGA<select required value={selectedLga} onChange={event=>{setSelectedLga(event.target.value);setSelectedWard("");setSelectedUnit("");}} className="input mt-2"><option value="">Select LGA</option>{lgas.map(lga=><option key={lga} value={lga}>{lga}</option>)}</select></label><label className="text-sm font-bold">Ward<select required disabled={!selectedLga} value={selectedWard} onChange={event=>{setSelectedWard(event.target.value);setSelectedUnit("");}} className="input mt-2"><option value="">Select ward</option>{wards.map(ward=><option key={ward} value={ward}>{ward}</option>)}</select></label><label className="text-sm font-bold sm:col-span-2">Polling unit<select name="polling_unit_id" required disabled={!selectedWard} value={selectedUnit} onChange={event=>setSelectedUnit(event.target.value)} className="input mt-2"><option value="">Select polling unit</option>{pollingUnits.map(item=><option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</select></label><label className="text-sm font-bold">Category<select name="category" required className="input mt-2"><option value="">Select category</option>{["Violence or intimidation","Vote buying","Equipment failure","Missing or late materials","Access restriction","Result-sheet problem","Other"].map(item=><option key={item}>{item}</option>)}</select></label><label className="text-sm font-bold">Severity<select name="severity" defaultValue="medium" className="input mt-2"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label><label className="text-sm font-bold sm:col-span-2">What happened?<textarea name="description" required minLength={5} maxLength={3000} rows={4} className="input mt-2" placeholder="Describe what happened, when it happened, and who may be at risk."/></label><label className="rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/50 p-5 text-sm font-bold sm:col-span-2"><span className="flex items-center gap-2"><UploadCloud className="text-sky-700"/>Video evidence</span><span className="mt-1 block text-xs font-normal text-slate-500">Upload 1–3 MP4, WebM, or MOV videos. Maximum 100 MB each, suitable for many 5–10 minute phone recordings.</span><input name="files" required type="file" multiple accept="video/mp4,video/webm,video/quicktime" className="mt-3 block w-full text-sm"/></label><button disabled={busy} className="landing-action rounded-xl bg-sky-700 px-5 py-3 font-black text-white hover:bg-sky-800 disabled:opacity-50 sm:col-span-2">{busy ? "Submitting report…" : "Submit incident report"}</button></form></div></section>;
-}
-
 function normalizeLga(value: string): string {
   const normalized = value
     .toLowerCase()
@@ -835,63 +802,35 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <PublicIncidentSection />
-
-        <section
-          id="methodology"
-          className="relative scroll-mt-20 overflow-hidden border-y border-sky-100 bg-sky-50 py-24"
-        >
-          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-200/50 blur-3xl" />
-          <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
-            <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-              <div>
-                <p className="text-sm font-black uppercase tracking-[0.2em]" style={{color:lt("method_eyebrow").color}}>{lt("method_eyebrow").text}</p>
-                <h2 className="mt-4 max-w-xl text-4xl font-black leading-tight tracking-[-0.035em] sm:text-5xl" style={{color:lt("method_heading").color}}>{lt("method_heading").text}</h2>
-                <p className="mt-5 max-w-lg text-base font-medium leading-7" style={{color:lt("method_description").color}}>
-                  {lt("method_description").text}
-                </p>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {[
-                  { icon: MapPin, title: "Assigned monitors", text: "Authorized agents submit only for polling units assigned to them." },
-                  { icon: Database, title: "Structured records", text: "Votes, accreditation figures, timestamps, and result evidence are stored together." },
-                  { icon: BarChart3, title: "Live aggregation", text: "Public totals and LGA leaders are recalculated from received submissions." },
-                  { icon: ShieldCheck, title: "Clear status", text: "Every public figure is labeled unofficial and coverage is shown alongside leads." },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.title} className="rounded-2xl border border-sky-200 bg-white p-6 shadow-md shadow-sky-950/5">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-100 text-sky-700"><Icon size={21} /></div>
-                      <h3 className="mt-5 font-black text-slate-950">{item.title}</h3>
-                      <p className="mt-2 text-sm leading-6 text-slate-600">{item.text}</p>
-                    </div>
-                  );
-                })}
-              </div>
+        <section className="border-y border-sky-100 bg-sky-50 py-12">
+          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 px-5 sm:flex-row sm:items-center lg:px-8">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-sky-700">Community reporting</p>
+              <h2 className="mt-2 text-2xl font-black text-slate-950 sm:text-3xl">Witnessed an election incident?</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Send a confidential report to the VoteWatch monitoring team. Reports are not published automatically.</p>
             </div>
-            <div className="command-center-card mt-14 flex flex-col gap-6 rounded-3xl bg-sky-900 p-7 text-white sm:flex-row sm:items-center sm:justify-between sm:p-10">
-              <div>
-                <p className="text-sm font-bold" style={{color:lt("cta_label").color}}>{lt("cta_label").text}</p>
-                <h3 className="command-center-title mt-2 text-3xl font-black" style={{color:lt("cta_heading").color}}>{lt("cta_heading").text}</h3>
-              </div>
-              <Link
-                to={accountPath}
-                className={`landing-action group inline-flex min-h-13 shrink-0 items-center justify-center gap-2 rounded-full bg-sky-800 px-6 py-3.5 font-black text-white shadow-xl shadow-sky-950/20 transition duration-200 hover:-translate-y-0.5 hover:bg-sky-700 hover:shadow-sky-950/30 active:translate-y-0 ${user ? "landing-dashboard-link" : ""}`}
-              >
-                {user?<LayoutDashboard size={18} aria-hidden="true"/>:<LogIn size={18} aria-hidden="true"/>}
-                <span style={{color:lt("cta_button").color}}>{user?accountLabel:lt("cta_button").text}</span>
-                <ChevronRight
-                  size={18}
-                  aria-hidden="true"
-                  className="transition-transform group-hover:translate-x-1"
-                />
-              </Link>
-            </div>
+            <Link to="/report-incident" className="landing-action inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 py-3 font-bold text-white">
+              Report an incident <ArrowRight size={18} />
+            </Link>
           </div>
         </section>
       </main>
 
       <LandingFooter />
+      <nav aria-label="Quick actions" className="landing-bottom-nav fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-3 pb-[max(.55rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,.10)] backdrop-blur">
+        <div className="mx-auto grid max-w-xl grid-cols-3 gap-2">
+          <Link to="/submit-result" className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
+            <UploadCloud size={20} aria-hidden="true" /><span>Submit Result</span>
+          </Link>
+          <Link to="/report-incident" className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
+            <ShieldCheck size={20} aria-hidden="true" /><span>Report Incident</span>
+          </Link>
+          <Link to="/live-results" className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
+            <Radio size={20} aria-hidden="true" /><span>Live Results</span>
+          </Link>
+        </div>
+      </nav>
+
 
     </div>
   );
