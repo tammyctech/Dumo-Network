@@ -120,13 +120,13 @@ def _extract_pdf(content: bytes) -> dict:
         page_text = []
         for page in doc:
             native = page.get_text("text").strip()
-            if len(re.sub(r"\\s+", "", native)) >= 40:
+            if len(re.sub(r"\s+", "", native)) >= 40:
                 page_text.append(native)
             else:
                 pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
                 image = Image.open(BytesIO(pixmap.tobytes("png"))).convert("L")
                 page_text.append(pytesseract.image_to_string(image, config="--oem 1 --psm 6"))
-        raw = "\\n".join(page_text)[:30000]
+        raw = "\n".join(page_text)[:30000]
     finally:
         doc.close()
 
@@ -243,12 +243,12 @@ def _check(db, source):
     discovered = list(parser.links)
     decoded_html = unescape(html)
     embedded = re.findall(
-        r"""https?://[^"'<>\\\\\\s]+|https?:\\\\/\\\\/[^"'<>\\\\\\s]+|\\\\/[^"'<>\\\\\\s]+""",
+        r"""https?://[^"'<>\\\s]+|https?:\\/\\/[^"'<>\\\s]+|\\/[^"'<>\\\s]+""",
         decoded_html,
         flags=re.I,
     )
     for candidate in embedded:
-        candidate = candidate.replace(r"\\/", "/").replace(r"\\u0026", "&").rstrip("),;]")
+        candidate = candidate.replace(r"\/", "/").replace(r"\u0026", "&").rstrip("),;]")
         if ".pdf" in candidate.lower() or "pdf" in candidate.lower():
             discovered.append((candidate, "Embedded public-page document reference"))
     new_count = 0
