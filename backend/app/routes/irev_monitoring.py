@@ -4,6 +4,7 @@ import logging
 import os
 import re
 from datetime import datetime, timedelta, timezone
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -116,28 +117,41 @@ def _extract_pdf(content: bytes) -> dict:
     try:
         if not 1 <= doc.page_count <= 8:
             raise ValueError("Automatic extraction supports PDF documents of 1–8 pages.")
-        raw = "\n".join(
-            pytesseract.image_to_string(
-                Image.open(BytesIO(page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False).tobytes("png"))).convert("L"),
-                config="--oem 1 --psm 6",
-            ) for page in doc
-        )[:30000]
+        page_text = []
+        for page in doc:
+            native = page.get_text("text").strip()
+            if len(re.sub(r"\\s+", "", native)) >= 40:
+                page_text.append(native)
+            else:
+                pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+                image = Image.open(BytesIO(pixmap.tobytes("png"))).convert("L")
+                page_text.append(pytesseract.image_to_string(image, config="--oem 1 --psm 6"))
+        raw = "\\n".join(page_text)[:30000]
     finally:
         doc.close()
 
     lines = [re.sub(r"\s+", " ", line).strip() for line in raw.splitlines() if line.strip()]
     parties = {}
+    party_warnings = []
     for acronym, full_name in REGISTERED_POLITICAL_PARTIES:
         for line in lines:
             upper = line.upper()
-            if re.search(rf"(?<![A-Z]){re.escape(acronym)}(?![A-Z])", upper) or full_name.upper() in upper:
-                values = re.findall(r"(?<![A-Z])\d[\d,]*(?![A-Z])", upper)
-                if values:
-                    try:
-                        parties[acronym] = int(values[-1].replace(",", ""))
-                    except ValueError:
-                        pass
-                break
+            token = re.search(rf"(?<![A-Z]){re.escape(acronym)}(?![A-Z])", upper)
+            if not token and full_name.upper() in upper:
+                token = re.search(re.escape(full_name.upper()), upper)
+            if not token:
+                continue
+            # Only accept a vote figure appearing after the party label.
+            # This avoids treating serial numbers elsewhere in the row as votes.
+            values = re.findall(r"(?<![A-Za-z])\\d[\\d,]*", upper[token.end():])
+            if values:
+                try:
+                    parties[acronym] = int(values[-1].replace(",", ""))
+                except ValueError:
+                    party_warnings.append(f"Could not parse the {acronym} row.")
+            else:
+                party_warnings.append(f"No vote figure found after {acronym}.")
+            break
 
     def field(pattern):
         for i, line in enumerate(lines):
@@ -153,6 +167,7 @@ def _extract_pdf(content: bytes) -> dict:
     return {
         "polling_unit_codes": sorted(set(PU_CODE.findall(raw))),
         "party_results": parties,
+        "party_extraction_warnings": party_warnings,
         "accredited_voters": field(r"accredit"),
         "valid_votes": field(r"valid\s+votes?"),
         "rejected_votes": field(r"reject(?:ed|ions?)\s+(?:votes?|ballots?)"),
@@ -226,13 +241,14 @@ def _check(db, source):
     # to ordinary anchors, inspect URL strings embedded in its public HTML/JSON
     # bootstrap payload. This does not call private APIs or bypass access controls.
     discovered = list(parser.links)
+    decoded_html = unescape(html)
     embedded = re.findall(
-        r"""https?://[^\\s"'<>\\\\]+|https?:\\\\/\\\\/[^\\s"'<>\\\\]+|\\\\/[^\\s"'<>\\\\]+""",
-        html,
+        r"""https?://[^"'<>\\\\\\s]+|https?:\\\\/\\\\/[^"'<>\\\\\\s]+|\\\\/[^"'<>\\\\\\s]+""",
+        decoded_html,
         flags=re.I,
     )
     for candidate in embedded:
-        candidate = candidate.replace(r"\\\\/", "/").replace(r"\\\\u0026", "&").rstrip("),;]")
+        candidate = candidate.replace(r"\\/", "/").replace(r"\\u0026", "&").rstrip("),;]")
         if ".pdf" in candidate.lower() or "pdf" in candidate.lower():
             discovered.append((candidate, "Embedded public-page document reference"))
     new_count = 0
