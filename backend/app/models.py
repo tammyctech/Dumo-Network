@@ -343,7 +343,7 @@ class AgentEmailDelivery(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     import_id: Mapped[int] = mapped_column(ForeignKey("agent_imports.id", ondelete="CASCADE"), nullable=False, index=True)
-    agent_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    agent_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
     email_type: Mapped[str] = mapped_column(String(40), default="bulk_assignment", nullable=False)
     recipient: Mapped[str] = mapped_column(String(255), nullable=False)
     status: Mapped[str] = mapped_column(String(20), default="queued", nullable=False, index=True)
@@ -937,6 +937,7 @@ class TrendingVideo(Base):
     uploader_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     author_alias: Mapped[str] = mapped_column(String(40), nullable=False)
     caption: Mapped[str] = mapped_column(String(500), nullable=False)
+    state: Mapped[str] = mapped_column(String(100), nullable=False, default="Rivers")
     lga: Mapped[str] = mapped_column(String(100), nullable=False)
     ward: Mapped[str] = mapped_column(String(100), nullable=False)
     polling_unit_name: Mapped[str] = mapped_column(String(250), nullable=False)
