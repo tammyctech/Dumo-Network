@@ -302,7 +302,7 @@ export default function AppLayout() {
 
   return (
     <div
-      className="app-shell min-h-screen bg-canvas"
+      className="app-shell min-h-dvh bg-canvas"
       data-compact={sidebarCollapsed}
       data-agent-mode={user?.role === "agent"}
     >
@@ -482,7 +482,7 @@ export default function AppLayout() {
           MAIN APPLICATION
       ================================================= */}
 
-      <div className="app-workspace flex min-h-screen min-w-0 flex-col lg:pl-72">
+      <div className="app-workspace flex min-h-dvh min-w-0 flex-col lg:pl-72">
 
         {/* TOP HEADER */}
 
