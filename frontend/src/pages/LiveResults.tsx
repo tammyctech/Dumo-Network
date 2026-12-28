@@ -132,13 +132,13 @@ export default function LiveResults() {
     </header>
 
     <main>
-      <section className="border-b border-slate-200 bg-[#071722] text-white">
+      <section className="border-b border-slate-200 bg-[#12233D] text-white">
         <div className="mx-auto max-w-7xl px-5 py-6 lg:px-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <label className="block text-sm font-bold text-white">
                 Election results
-                <select className="ml-0 mt-2 block min-h-11 max-w-full rounded-xl border border-white/15 bg-[#071722] px-3 text-sm font-semibold text-white sm:ml-3 sm:mt-0 sm:inline-block"
+                <select className="ml-0 mt-2 block min-h-11 max-w-full rounded-xl border border-white/15 bg-[#12233D] px-3 text-sm font-semibold text-white sm:ml-3 sm:mt-0 sm:inline-block"
                   value={selectedElectionId} onChange={event => {
                     setOverviewStatus("loading");
                     setOverview({ election: null, total_polling_units: 0, submitted_polling_units: 0, submission_coverage_percent: null, party_totals: [], lga_results: [], last_updated: null });
@@ -189,7 +189,7 @@ export default function LiveResults() {
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">{visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <button key={state} onClick={()=>setSelectedState(state)} className={`min-h-14 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selectedState===state?"border-sky-700 bg-sky-700 text-white shadow-lg shadow-sky-900/15":"border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-sky-300 hover:text-sky-800"}`}>{state}<small className="mt-1 block font-medium opacity-70">{row?.total_wards??0} wards · {row?.total_polling_units??0} units</small></button>})}</div>
             </div>
           </div>
-          <aside className="rounded-3xl border border-slate-200 bg-[#071722] p-6 text-white shadow-xl shadow-slate-950/10 sm:p-8">
+          <aside className="rounded-3xl border border-slate-200 bg-[#12233D] p-6 text-white shadow-xl shadow-slate-950/10 sm:p-8">
             <MapPin className="text-sky-400" />
             <p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-sky-300">LGA result summary</p>
             <h2 className="mt-3 text-4xl font-black !text-white">{selectedState}</h2>

@@ -22,9 +22,9 @@ logger = logging.getLogger(__name__)
 EMAIL_TEMPLATES = {
     "field_readiness": {"name": "Polling-unit readiness", "subject": "Prepare for polling-unit duty", "body": "Please review your polling-unit assignment, charge your phone, confirm your login works, and arrive with the materials required for your monitoring duty."},
     "result_reporting": {"name": "Result submission reminder", "subject": "Remember to submit complete polling-unit results", "body": "After counting, enter every party's votes carefully, confirm the totals, and upload a clear photograph of the result sheet before leaving your polling unit."},
-    "security": {"name": "Account security reminder", "subject": "Keep your DYN monitoring account secure", "body": "Never share your password, verification information, or access to your monitoring account. Report suspicious activity to the Dumo Youth Network team immediately."},
+    "security": {"name": "Account security reminder", "subject": "Keep your DYN monitoring account secure", "body": "Never share your password, verification information, or access to your monitoring account. Report suspicious activity to the VoteChecker team immediately."},
     "civic_education": {"name": "Credible monitoring guidance", "subject": "A reminder about neutral election monitoring", "body": "Remain peaceful, factual, and non-partisan. Record only what you observe, protect voter privacy, and remember that agent-submitted results are unofficial."},
-    "community": {"name": "Community mobilisation", "subject": "Help strengthen grassroots election monitoring", "body": "Tell responsible people in your LGA about Dumo Youth Network and encourage credible, peaceful participation in grassroots election monitoring."},
+    "community": {"name": "Community mobilisation", "subject": "Help strengthen grassroots election monitoring", "body": "Tell responsible people in your LGA about VoteChecker and encourage credible, peaceful participation in grassroots election monitoring."},
 }
 FREQUENCIES = {"once": None, "daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": timedelta(days=30)}
 
@@ -162,7 +162,7 @@ def _send_welcome_emails(notifications: list[dict[str, str]], sender_name: str) 
     for item in notifications:
         plain = f"""Hello {item['full_name']},
 
-Welcome to Dumo Youth Network. We are pleased to have you serving as a polling-unit agent.
+Welcome to VoteChecker. We are pleased to have you serving as a polling-unit agent.
 
 Your polling-unit assignment:
 LGA: {item['lga']}
@@ -171,13 +171,13 @@ Polling unit: {item['polling_unit_code']} - {item['polling_unit_name']}
 
 Sign in to your account: {login_url}
 
-Please tell responsible people around your LGA about the opportunity to become Dumo Youth Network polling-unit agents. Interested people can contact the Dumo Youth Network team for details.
+Please tell responsible people around your LGA about the opportunity to become VoteChecker polling-unit agents. Interested people can contact the VoteChecker team for details.
 
 Thank you for supporting credible grassroots election monitoring.
 """
-        html = f"""<h2>Welcome to Dumo Youth Network</h2><p>Hello {escape(item['full_name'])},</p><p>We are pleased to have you serving as a polling-unit agent.</p><p><strong>Your polling-unit assignment</strong><br>LGA: {escape(item['lga'])}<br>Ward: {escape(item['ward'])}<br>Polling unit: {escape(item['polling_unit_code'])} &middot; {escape(item['polling_unit_name'])}</p><p>Account login: <a href="{escape(login_url)}">{escape(login_url)}</a></p><p>Please tell responsible people around your LGA about the opportunity to become Dumo Youth Network polling-unit agents. Interested people can contact the Dumo Youth Network team for details.</p><p>Thank you for supporting credible grassroots election monitoring.</p>"""
+        html = f"""<h2>Welcome to VoteChecker</h2><p>Hello {escape(item['full_name'])},</p><p>We are pleased to have you serving as a polling-unit agent.</p><p><strong>Your polling-unit assignment</strong><br>LGA: {escape(item['lga'])}<br>Ward: {escape(item['ward'])}<br>Polling unit: {escape(item['polling_unit_code'])} &middot; {escape(item['polling_unit_name'])}</p><p>Account login: <a href="{escape(login_url)}">{escape(login_url)}</a></p><p>Please tell responsible people around your LGA about the opportunity to become VoteChecker polling-unit agents. Interested people can contact the VoteChecker team for details.</p><p>Thank you for supporting credible grassroots election monitoring.</p>"""
         try:
-            sent, error = send_system_email(recipient=item["email"], subject="Your Dumo Youth Network polling-unit assignment", plain_text=plain, html=html, sender_name=sender_name)
+            sent, error = send_system_email(recipient=item["email"], subject="Your VoteChecker polling-unit assignment", plain_text=plain, html=html, sender_name=sender_name)
         except Exception as exc:
             logger.exception("Welcome email failed for agent %s", item["agent_id"])
             sent, error = False, f"Email delivery error: {type(exc).__name__}."

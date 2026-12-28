@@ -16,13 +16,13 @@ function routeHtmlPages(): Plugin {
       const home = bundle["index.html"];
       if (!home || home.type !== "asset" || typeof home.source !== "string") return;
       const organization = {
-        "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "Dumo Youth Network",
+        "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "VoteChecker",
         url: `${SITE_URL}/`, logo: { "@type": "ImageObject", url: `${SITE_URL}/dyn-favicon-512.png` },
         areaServed: { "@type": "AdministrativeArea", name: "Rivers State, Nigeria" },
       };
       const website = {
         "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: `${SITE_URL}/`,
-        name: "Dumo Youth Network Election Monitoring System", publisher: { "@id": `${SITE_URL}/#organization` }, inLanguage: "en-NG",
+        name: "VoteChecker Election Monitoring System", publisher: { "@id": `${SITE_URL}/#organization` }, inLanguage: "en-NG",
       };
       for (const [path, page] of Object.entries(SEO_PAGES)) {
         if (path === "/") continue;
@@ -44,9 +44,9 @@ function routeHtmlPages(): Plugin {
         updateMeta('name="description"', page.description);
         updateMeta('name="robots"', page.indexable ? "index, follow, max-image-preview:large" : "noindex, nofollow, noarchive");
         for (const [key, value] of Object.entries({
-          "og:type": "website", "og:site_name": "Dumo Youth Network", "og:title": page.title,
+          "og:type": "website", "og:site_name": "VoteChecker", "og:title": page.title,
           "og:description": page.description, "og:url": canonical, "og:image": SOCIAL_IMAGE,
-          "og:image:alt": "Dumo Youth Network logo", "og:image:width": "1200", "og:image:height": "630",
+          "og:image:alt": "VoteChecker logo", "og:image:width": "1200", "og:image:height": "630",
           "twitter:card": "summary_large_image", "twitter:title": page.title,
           "twitter:description": page.description, "twitter:image": SOCIAL_IMAGE,
         })) updateMeta(`${key.startsWith("og:") ? "property" : "name"}="${key}"`, value);
@@ -79,13 +79,13 @@ export default defineConfig({
         "ems-mark.svg",
       ],
 
-      // Dumo Youth Network Election Monitoring System app configuration
+      // VoteChecker Election Monitoring System app configuration
       manifest: {
         id: "/",
-        name: "Dumo Youth Network Election Monitoring System",
+        name: "VoteChecker Election Monitoring System",
         short_name: "DYN",
         description:
-          "Dumo Youth Network Election Monitoring System",
+          "VoteChecker Election Monitoring System",
 
         theme_color: "#064e3b",
         background_color: "#ffffff",

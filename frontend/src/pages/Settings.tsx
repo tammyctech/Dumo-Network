@@ -52,15 +52,15 @@ type OrganizationForm = {
 };
 
 const emptyOrganization: OrganizationForm = {
-  organization_name: "Dumo Youth Network", official_email: "", official_phone: "",
+  organization_name: "VoteChecker", official_email: "", official_phone: "",
   office_address: "", website: "", logo_data_url: null, notification_emails: "",
-  logo_title: "Dumo Youth Network", logo_subtitle: "Election Monitoring System",
+  logo_title: "VoteChecker", logo_subtitle: "Election Monitoring System",
   login_heading: "Welcome back.", login_description: "Enter your registered email or phone number to continue to your monitoring dashboard.",
-  primary_color: "#047857", background_color: "#f6f8f7", text_color: "#0f172a",
+  primary_color: "#25B7A2", background_color: "#FFFFFF", text_color: "#12233D",
   font_family: "Inter", font_size: 16, font_style: "normal",
   background_image_data_url: null, favicon_data_url: null,
   landing_text: defaultLandingText,
-  email_sender_name: "Dumo Youth Network", sms_sender_name: "",
+  email_sender_name: "VoteChecker", sms_sender_name: "",
 };
 
 const landingTextLabels: Record<string, string> = {
@@ -155,18 +155,18 @@ export default function Settings() {
         if (!response.ok) throw new Error("Unable to load organization settings.");
         const data = await response.json();
         if (!controller.signal.aborted) setOrganization({
-          organization_name: data.organization_name || "Dumo Youth Network",
+          organization_name: data.organization_name || "VoteChecker",
           official_email: data.official_email || "", official_phone: data.official_phone || "",
           office_address: data.office_address || "", website: data.website || "",
           logo_data_url: data.logo_data_url || null,
-          logo_title: data.logo_title || "Dumo Youth Network", logo_subtitle: data.logo_subtitle || "Election Monitoring System",
+          logo_title: data.logo_title || "VoteChecker", logo_subtitle: data.logo_subtitle || "Election Monitoring System",
           login_heading: data.login_heading || "Welcome back.", login_description: data.login_description || "Enter your registered email or phone number to continue to your monitoring dashboard.",
-          primary_color: data.primary_color || "#047857", background_color: data.background_color || "#f6f8f7", text_color: data.text_color || "#0f172a",
+          primary_color: data.primary_color || "#25B7A2", background_color: data.background_color || "#FFFFFF", text_color: data.text_color || "#12233D",
           font_family: data.font_family || "Inter", font_size: data.font_size || 16, font_style: data.font_style || "normal",
           background_image_data_url: data.background_image_data_url || null, favicon_data_url: data.favicon_data_url || null,
           landing_text: { ...defaultLandingText, ...(data.landing_text || {}) },
           notification_emails: Array.isArray(data.notification_emails) ? data.notification_emails.join("\n") : "",
-          email_sender_name: data.email_sender_name || "Dumo Youth Network",
+          email_sender_name: data.email_sender_name || "VoteChecker",
           sms_sender_name: data.sms_sender_name || "",
         });
       } catch (error) {
@@ -461,7 +461,7 @@ export default function Settings() {
             </h1>
 
             <p className="text-sm text-slate-500">
-              Manage your Dumo Youth Network Election Monitoring System account and preferences.
+              Manage your VoteChecker Election Monitoring System account and preferences.
             </p>
           </div>
         </div>
@@ -551,7 +551,7 @@ export default function Settings() {
 
                   <div>
                     <p className="settings-profile-name text-lg font-semibold">
-                      {user?.full_name || "Dumo User"}
+                      {user?.full_name || "VoteChecker User"}
                     </p>
 
                     <p className="settings-profile-role text-sm capitalize">
@@ -755,7 +755,7 @@ export default function Settings() {
 
                     <p className="mt-1 text-sm text-slate-500">
                       Manage your password and protect your
-                      Dumo Youth Network Election Monitoring System account.
+                      VoteChecker Election Monitoring System account.
                     </p>
                   </div>
                 </div>
@@ -1057,7 +1057,7 @@ export default function Settings() {
                   <section className="space-y-4 rounded-xl border border-slate-200 p-5">
                     <h3 className="font-bold text-slate-900">Notifications and sender names</h3>
                     <label className="block text-sm font-medium text-slate-700">Admin notification email addresses<textarea rows={4} value={organization.notification_emails} onChange={(e)=>updateOrganization("notification_emails",e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3" placeholder={"admin@example.com\nresults@example.com"}/><span className="mt-1 block text-xs font-normal text-slate-500">Enter one address per line. Up to 20 addresses.</span></label>
-                    <div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium text-slate-700">Email sender name<input required minLength={2} maxLength={100} value={organization.email_sender_name} onChange={(e)=>updateOrganization("email_sender_name",e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"/></label><label className="text-sm font-medium text-slate-700">SMS sender name<input minLength={3} maxLength={11} value={organization.sms_sender_name} onChange={(e)=>updateOrganization("sms_sender_name",e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="DumoNetwork"/><span className="mt-1 block text-xs font-normal text-slate-500">Must also be approved in Termii.</span></label></div>
+                    <div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium text-slate-700">Email sender name<input required minLength={2} maxLength={100} value={organization.email_sender_name} onChange={(e)=>updateOrganization("email_sender_name",e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"/></label><label className="text-sm font-medium text-slate-700">SMS sender name<input minLength={3} maxLength={11} value={organization.sms_sender_name} onChange={(e)=>updateOrganization("sms_sender_name",e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="VoteChecker"/><span className="mt-1 block text-xs font-normal text-slate-500">Must also be approved in Termii.</span></label></div>
                     <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">Provider credentials remain securely configured in Render environment variables. This page never displays SMTP passwords or the Termii API key.</p>
                   </section>
                   <button type="submit" disabled={organizationSaving} className="flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50">{organizationSaving?<Loader2 size={18} className="animate-spin"/>:<Save size={18}/>} {organizationSaving?"Saving…":"Save organization settings"}</button>

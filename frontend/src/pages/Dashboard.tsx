@@ -42,7 +42,7 @@ function PartyAxisTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payl
   const logo = partyLogoUrls[party.toUpperCase()];
   return <g transform={`translate(${x},${y})`}>
     {logo ? <image href={logo} x={-10} y={7} width={20} height={20} preserveAspectRatio="xMidYMid meet"/> : <rect x={-10} y={7} width={20} height={20} rx={4} fill="#f1f5f9" stroke="#cbd5e1"/>}
-    <text x={0} y={40} textAnchor="middle" fill="#475569" fontSize={11} fontWeight={700}>{party}</text>
+    <text x={0} y={40} textAnchor="middle" fill="#64748B" fontSize={11} fontWeight={700}>{party}</text>
   </g>;
 }
 

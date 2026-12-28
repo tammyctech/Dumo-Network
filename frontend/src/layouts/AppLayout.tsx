@@ -320,7 +320,7 @@ export default function AppLayout() {
           app-sidebar
           fixed inset-y-0 left-0 z-50
           flex w-72 flex-col
-          border-r border-slate-800 bg-[#071722] text-white shadow-xl shadow-slate-950/25
+          border-r border-slate-800 bg-[#12233D] text-white shadow-xl shadow-slate-950/25
           transition-transform duration-300
           lg:translate-x-0
           ${
@@ -463,7 +463,7 @@ export default function AppLayout() {
             <div className="min-w-0 flex-1">
 
               <p className="app-sidebar-profile-name truncate text-sm font-semibold">
-                {user?.full_name || "Dumo User"}
+                {user?.full_name || "VoteChecker User"}
               </p>
 
               <p className="app-sidebar-profile-role text-xs capitalize">
@@ -528,7 +528,7 @@ export default function AppLayout() {
             <div className="min-w-0">
 
               <h1 className="truncate text-base font-semibold tracking-tight text-slate-900">
-                {currentPage?.name ?? "Dumo Youth Network Election Monitoring System"}
+                {currentPage?.name ?? "VoteChecker Election Monitoring System"}
               </h1>
 
               <p className="hidden text-[11px] font-medium text-sky-700 sm:block">
@@ -665,7 +665,7 @@ export default function AppLayout() {
             <div ref={profileRef} className="topbar-account relative border-l border-slate-200 pl-3 sm:pl-4">
               <button
                 type="button"
-                aria-label={`Account options for ${user?.full_name || "Dumo User"}`}
+                aria-label={`Account options for ${user?.full_name || "VoteChecker User"}`}
                 aria-expanded={profileOpen}
                 onClick={() => {
                   setNotificationsOpen(false);
@@ -678,7 +678,7 @@ export default function AppLayout() {
                 </span>
                 <span className="hidden min-w-0 md:block">
                   <span className="topbar-account-name block max-w-36 truncate text-sm font-semibold">
-                    {user?.full_name || "Dumo User"}
+                    {user?.full_name || "VoteChecker User"}
                   </span>
                   <span className="topbar-account-role block text-xs capitalize">
                     {user?.role || "User"}
@@ -743,7 +743,7 @@ export default function AppLayout() {
         <footer className="border-t border-slate-200/80 bg-white/80 px-4 py-4 text-center sm:px-6">
 
           <p className="text-xs text-slate-400">
-            © {CURRENT_YEAR} Dumo Youth Network Election Monitoring System.
+            © {CURRENT_YEAR} VoteChecker Election Monitoring System.
           </p>
 
           <p className="mt-1 text-xs font-medium text-amber-950">

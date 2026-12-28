@@ -12,7 +12,7 @@ from ..models import AuditLog, OrganizationSettings, User
 from ..security import get_current_user
 
 router = APIRouter(prefix="/api/admin/organization", tags=["Organization Settings"])
-DEFAULT_NAME = "Dumo Youth Network"
+DEFAULT_NAME = "VoteChecker"
 LOGO_PATTERN = re.compile(r"^data:image/(png|jpeg|webp|svg\+xml);base64,", re.I)
 FAVICON_PATTERN = re.compile(r"^data:image/(png|jpeg|webp|x-icon|vnd\.microsoft\.icon|svg\+xml);base64,", re.I)
 HEX_COLOR_PATTERN = re.compile(r"^#[0-9a-f]{6}$", re.I)
@@ -29,7 +29,7 @@ DEFAULT_LANDING_TEXT = {
     "hero_description": {"text": "Follow unofficial reports submitted by assigned monitors across all 23 local government areas.", "color": "#475569"},
     "hero_results_button": {"text": "Explore the results", "color": "#ffffff"},
     "hero_login_button": {"text": "Monitor sign in", "color": "#1e293b"},
-    "hero_disclaimer": {"text": "Unofficial — Agent-Submitted Data. Dumo Youth Network Election Monitoring System does not declare election winners; only authorized electoral bodies do.", "color": "#475569"},
+    "hero_disclaimer": {"text": "Unofficial — Agent-Submitted Data. VoteChecker does not declare election winners; only authorized electoral bodies do.", "color": "#64748B"},
     "map_eyebrow": {"text": "Rivers State · LGA overview", "color": "#0284c7"},
     "map_heading": {"text": "See where submitted results currently lead.", "color": "#0f172a"},
     "map_description": {"text": "Map colors show the party currently leading from reports received in each LGA. Always check the reporting coverage percentage before interpreting the result.", "color": "#1e293b"},
@@ -72,9 +72,9 @@ class OrganizationSettingsPayload(BaseModel):
     logo_subtitle: str = Field(default="Election Monitoring System", min_length=2, max_length=200)
     login_heading: str = Field(default="Welcome back.", min_length=2, max_length=200)
     login_description: str = Field(default="Enter your registered email or phone number to continue to your monitoring dashboard.", min_length=2, max_length=500)
-    primary_color: str = "#0284c7"
-    background_color: str = "#f6f8f7"
-    text_color: str = "#0f172a"
+    primary_color: str = "#25B7A2"
+    background_color: str = "#FFFFFF"
+    text_color: str = "#12233D"
     font_family: str = "Inter"
     font_size: int = Field(default=16, ge=12, le=22)
     font_style: str = "normal"

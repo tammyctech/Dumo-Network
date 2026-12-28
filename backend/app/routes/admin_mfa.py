@@ -27,7 +27,7 @@ def setup(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     admin.mfa_enabled = False
     admin.mfa_recovery_codes = None
     db.commit()
-    uri = pyotp.TOTP(secret).provisioning_uri(name=admin.email, issuer_name="Dumo Network")
+    uri = pyotp.TOTP(secret).provisioning_uri(name=admin.email, issuer_name="VoteChecker")
     return {"secret": secret, "provisioning_uri": uri}
 
 @router.post("/enable")

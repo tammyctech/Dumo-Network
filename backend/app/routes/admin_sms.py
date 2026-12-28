@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 VOTE_AWARENESS_MESSAGE = """YOUR FUTURE IS WORTH MORE THAN ₦5,000 OR ₦10,000!
 
-Dear Dumo Youth Network Members, as we approach the 2027 elections, remember that selling your vote means risking years of good governance for temporary financial gain. Your vote is your voice, your power, and your future. Say NO to vote buying. Together, let's build a better Rivers State.
+Dear VoteChecker Members, as we approach the 2027 elections, remember that selling your vote means risking years of good governance for temporary financial gain. Your vote is your voice, your power, and your future. Say NO to vote buying. Together, let's build a better Rivers State.
 
 Tell someone to tell someone to vote Chief Dumo Lulu-Briggs come February 6, 2027.
 
@@ -62,7 +62,7 @@ def _assignment_login_message(
         else "Use your existing password, or Forgot password if needed."
     )
     return (
-        f"Hello {first_name}. Your Dumo Youth Network polling unit: {assignment}. "
+        f"Hello {first_name}. Your VoteChecker polling unit: {assignment}. "
         f"Login phone: {phone}. Sign in: {login_url}. {password_details}"
     )
 

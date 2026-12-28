@@ -83,8 +83,8 @@ from .imports import agent_routes
 # =====================================================
 
 app = FastAPI(
-    title="Dumo Youth Network Election Monitoring System API",
-    description="Dumo Youth Network Election Monitoring System",
+    title="VoteChecker Election Monitoring System API",
+    description="VoteChecker Election Monitoring System",
     version="1.0.0",
 )
 
@@ -262,8 +262,8 @@ app.include_router(agent_routes.router)
 @app.get("/")
 def home():
     return {
-        "application": "Dumo Youth Network Election Monitoring System",
-        "message": "Welcome to the Dumo Youth Network Election Monitoring System",
+        "application": "VoteChecker Election Monitoring System",
+        "message": "Welcome to the VoteChecker Election Monitoring System",
         "status": "running",
     }
 

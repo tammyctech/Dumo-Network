@@ -533,7 +533,7 @@ export default function AgentResults() {
           />
 
           <p className="results-unofficial-notice-text text-sm">
-            Results displayed and submitted through the Dumo Youth Network
+            Results displayed and submitted through the VoteChecker
             Election Monitoring System are
             unofficial monitoring figures, not officially declared
             election results.
@@ -693,7 +693,7 @@ export default function AgentResults() {
             assignments.length === 0 && (
               <p className="mt-3 text-sm text-amber-700">
                 No polling units are assigned to your account yet.
-                Contact your Dumo Youth Network Election Monitoring System administrator.
+                Contact your VoteChecker Election Monitoring System administrator.
               </p>
             )}
 
