@@ -657,7 +657,7 @@ export default function LandingPage() {
         </section>
 
         <section id="results" className="scroll-mt-24 bg-slate-100 py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-2 sm:px-5 lg:px-8">
+          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.2em]" style={{color:lt("map_eyebrow").color}}>
@@ -681,7 +681,7 @@ export default function LandingPage() {
               </div>
             )}
 
-            <div className="mt-8 -mx-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-[0_20px_60px_-30px_rgba(15,23,42,0.25)] sm:mx-0 sm:mt-10 sm:rounded-[1.75rem] sm:p-5">
+            <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-1 shadow-[0_20px_60px_-30px_rgba(15,23,42,0.25)] sm:mt-10 sm:rounded-[1.75rem] sm:p-5">
               <MapPanel
                 geoJson={geoJson}
                 lgaResults={displayOverview.lga_results}
