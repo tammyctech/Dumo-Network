@@ -18,6 +18,7 @@ export default function Trending() {
   const [category, setCategory] = useState("all");
   const [updatedAt, setUpdatedAt] = useState("");
   const [loading, setLoading] = useState(true);
+  const [playbackMessage, setPlaybackMessage] = useState("");
   const [uploadOpen, setUploadOpen] = useState(false);
   const [caption, setCaption] = useState("");
   const [lga, setLga] = useState("");
@@ -53,10 +54,12 @@ export default function Trending() {
       if (disposed || document.hidden) return;
       activeVideoRef.current = video;
       video.preload = "auto";
-      if (video.paused) void video.play().catch(() => undefined);
+      video.defaultMuted = true;
+      video.muted = true;
+      if (video.paused) void video.play().then(() => { if (!disposed && activeVideoRef.current === video) setPlaybackMessage(""); }).catch(() => { if (!disposed && activeVideoRef.current === video) setPlaybackMessage("Tap the video to play"); });
     };
     const pause = () => {
-      activeVideoRef.current?.pause();
+      elements.forEach(video => video.pause());
       activeVideoRef.current = null;
     };
     const selectNearest = () => {
@@ -70,10 +73,12 @@ export default function Trending() {
         const old = best.getBoundingClientRect();
         return Math.abs((r.top + r.bottom) / 2 - center) < Math.abs((old.top + old.bottom) / 2 - center) ? video : best;
       }, null);
-      if (!nearest || nearest === activeVideoRef.current) return;
+      if (!nearest) return;
+      if (nearest === activeVideoRef.current) return;
       pause();
       const index = elements.indexOf(nearest);
       if (elements[index + 1]) elements[index + 1].preload = "auto";
+      elements.forEach(video => { if (video !== nearest) video.pause(); });
       play(nearest);
     };
     const observer = "IntersectionObserver" in window ? new IntersectionObserver(selectNearest, { root: feed, threshold: [0, 0.5, 0.75] }) : null;
@@ -119,10 +124,11 @@ export default function Trending() {
       </div>
       {error && <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
       {loading ? <p className="py-16 text-center text-slate-600">Loading trending updates…</p> : tab === "reels" ? (
-        <section ref={reelFeedRef} onTouchEnd={() => { const v = activeVideoRef.current; if (v?.paused) void v.play().catch(() => undefined); }} className="trending-reels mx-auto h-[calc(100dvh-170px)] max-w-md snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none]">
+        <section ref={reelFeedRef}  className="trending-reels mx-auto h-[calc(100dvh-170px)] max-w-md snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none]">
           {videos.map(video => <article key={video.id} className="relative h-full w-full shrink-0 snap-start snap-always overflow-hidden bg-black sm:rounded-2xl">
             <div className="relative h-full w-full bg-black">
-              <video data-trending-reel src={video.video_url} autoPlay controls muted playsInline loop preload="metadata" className="h-full w-full object-contain" aria-label={video.caption || `Community reel from ${video.lga}`}/>
+              <video data-trending-reel src={video.video_url} controls muted playsInline loop preload="metadata" onClick={e => { const v = e.currentTarget; if (v.paused) void v.play().then(() => setPlaybackMessage("")).catch(() => setPlaybackMessage("Video unavailable. Please try again.")); }} onPlay={() => setPlaybackMessage("")} onError={() => setPlaybackMessage("Video could not load. Try refreshing the feed.")} className="h-full w-full object-contain" aria-label={video.caption || `Community reel from ${video.lga}`}/>
+              {playbackMessage && <button type="button" onClick={e => { const v = e.currentTarget.parentElement?.querySelector("video"); if (v) { activeVideoRef.current = v; void v.play().then(() => setPlaybackMessage("")).catch(() => setPlaybackMessage("Video unavailable. Please try again.")); } }} className="absolute inset-x-4 top-1/2 mx-auto w-fit rounded-full bg-black/80 px-5 py-3 text-sm font-bold text-white">{playbackMessage}</button>}
               <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold">For You</span>
               <div className="absolute bottom-16 left-3 right-3 pointer-events-none"><p className="text-sm font-bold drop-shadow">{video.alias}</p><p className="mt-1 text-xs text-white/80">{video.lga}, {video.state || "Rivers"} State</p></div>
             </div>
