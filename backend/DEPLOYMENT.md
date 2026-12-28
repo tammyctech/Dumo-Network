@@ -57,7 +57,7 @@ SMTP_PORT=587
 SMTP_USERNAME=your-smtp-username
 SMTP_PASSWORD=your-smtp-password
 SMTP_FROM_EMAIL=no-reply@your-domain.com
-SMTP_FROM_NAME=Dumo Youth Network
+SMTP_FROM_NAME=VoteWatch
 SMTP_USE_TLS=true
 SMTP_USE_SSL=false
 FRONTEND_URL=https://dumo-network.vercel.app
@@ -76,7 +76,7 @@ GMAIL_CLIENT_ID=your-google-oauth-client-id
 GMAIL_CLIENT_SECRET=your-google-oauth-client-secret
 GMAIL_REFRESH_TOKEN=your-revocable-refresh-token
 GMAIL_SENDER_EMAIL=your-account@gmail.com
-SMTP_FROM_NAME=Dumo Youth Network
+SMTP_FROM_NAME=VoteWatch
 ```
 
 Do not commit OAuth credentials or refresh tokens. Personal Gmail accounts are

@@ -4,7 +4,7 @@ const API_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "")
   : "";
 
-const DEFAULT_LOGO_URL = "/votechecker-mark.svg";
+const DEFAULT_LOGO_URL = "/logos/votewatch-icon.svg";
 
 export type Branding = {
   organization_name: string;
@@ -26,7 +26,7 @@ export type Branding = {
 
 export const defaultLandingText: Record<string, { text: string; color: string }> = {
   nav_results:{text:"Live results",color:"#64748B"}, nav_updates:{text:"Updates",color:"#64748B"}, nav_methodology:{text:"Methodology",color:"#64748B"}, nav_login:{text:"Monitor login",color:"#FFFFFF"},
-  hero_line_1:{text:"See what’s",color:"#12233D"}, hero_line_2:{text:"happening at",color:"#25B7A2"}, hero_line_3:{text:"the polling unit.",color:"#12233D"}, hero_description:{text:"Follow unofficial reports submitted by assigned monitors across all 23 local government areas.",color:"#64748B"}, hero_results_button:{text:"Explore the results",color:"#FFFFFF"}, hero_login_button:{text:"Monitor sign in",color:"#12233D"}, hero_disclaimer:{text:"Unofficial — Agent-Submitted Data. VoteChecker does not declare election winners; only authorized electoral bodies do.",color:"#64748B"},
+  hero_line_1:{text:"See what’s",color:"#12233D"}, hero_line_2:{text:"happening at",color:"#25B7A2"}, hero_line_3:{text:"the polling unit.",color:"#12233D"}, hero_description:{text:"Follow unofficial reports submitted by assigned monitors across all 23 local government areas.",color:"#64748B"}, hero_results_button:{text:"Explore the results",color:"#FFFFFF"}, hero_login_button:{text:"Monitor sign in",color:"#12233D"}, hero_disclaimer:{text:"Unofficial — Agent-Submitted Data. VoteWatch does not declare election winners; only authorized electoral bodies do.",color:"#64748B"},
   map_eyebrow:{text:"Rivers State · LGA overview",color:"#25B7A2"}, map_heading:{text:"See where submitted results currently lead.",color:"#12233D"}, map_description:{text:"Map colors show the party currently leading from reports received in each LGA. Always check the reporting coverage percentage before interpreting the result.",color:"#12233D"},
   totals_eyebrow:{text:"Statewide totals",color:"#25B7A2"}, totals_heading:{text:"Reported vote position",color:"#12233D"}, totals_description:{text:"Totals update as monitors submit polling-unit records. These figures remain provisional and unofficial.",color:"#64748B"},
   updates_eyebrow:{text:"Election updates",color:"#25B7A2"}, updates_heading:{text:"Latest field reports",color:"#12233D"}, updates_description:{text:"A privacy-safe stream of the newest polling-unit submissions. Agent identities are not published.",color:"#64748B"},
@@ -35,9 +35,9 @@ export const defaultLandingText: Record<string, { text: string; color: string }>
 };
 
 export const defaultBranding: Branding = {
-  organization_name: "VoteChecker",
+  organization_name: "VoteWatch",
   logo_data_url: DEFAULT_LOGO_URL,
-  logo_title: "VoteChecker",
+  logo_title: "VoteWatch",
   logo_subtitle: "Election Monitoring System",
   login_heading: "Welcome back.",
   login_description: "Enter your registered email or phone number to continue to your monitoring dashboard.",
@@ -53,7 +53,7 @@ export const defaultBranding: Branding = {
 };
 
 function normalizeLegacyBranding(value: Partial<Branding>): Partial<Branding> {
-  const legacyNames = ["Dumo Youth Network", "Dumo Network"];
+  const legacyNames = ["Dumo Youth Network", "Dumo Network", "VoteChecker"];
   if (!legacyNames.includes(value.organization_name || "") && !legacyNames.includes(value.logo_title || "")) {
     return value;
   }
@@ -71,7 +71,10 @@ function normalizeLegacyBranding(value: Partial<Branding>): Partial<Branding> {
       key,
       {
         ...item,
-        text: item.text.replaceAll("Dumo Youth Network", "VoteChecker").replaceAll("Dumo Network", "VoteChecker"),
+        text: item.text
+          .replaceAll("Dumo Youth Network", "VoteWatch")
+          .replaceAll("Dumo Network", "VoteWatch")
+          .replaceAll("VoteChecker", "VoteWatch"),
         color: legacyColors[item.color.toLowerCase()] || item.color,
       },
     ])
@@ -92,7 +95,7 @@ function normalizeLegacyBranding(value: Partial<Branding>): Partial<Branding> {
 }
 
 let currentBranding = defaultBranding;
-const BRANDING_EVENT = "dumo-branding-change";
+const BRANDING_EVENT = "votewatch-branding-change";
 
 export function applyBranding(value: Partial<Branding>) {
   const normalized = normalizeLegacyBranding(value);

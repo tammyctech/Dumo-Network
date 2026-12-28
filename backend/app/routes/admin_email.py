@@ -22,9 +22,9 @@ logger = logging.getLogger(__name__)
 EMAIL_TEMPLATES = {
     "field_readiness": {"name": "Polling-unit readiness", "subject": "Prepare for polling-unit duty", "body": "Please review your polling-unit assignment, charge your phone, confirm your login works, and arrive with the materials required for your monitoring duty."},
     "result_reporting": {"name": "Result submission reminder", "subject": "Remember to submit complete polling-unit results", "body": "After counting, enter every party's votes carefully, confirm the totals, and upload a clear photograph of the result sheet before leaving your polling unit."},
-    "security": {"name": "Account security reminder", "subject": "Keep your VoteChecker monitoring account secure", "body": "Never share your password, verification information, or access to your monitoring account. Report suspicious activity to the VoteChecker team immediately."},
+    "security": {"name": "Account security reminder", "subject": "Keep your VoteWatch monitoring account secure", "body": "Never share your password, verification information, or access to your monitoring account. Report suspicious activity to the VoteWatch team immediately."},
     "civic_education": {"name": "Credible monitoring guidance", "subject": "A reminder about neutral election monitoring", "body": "Remain peaceful, factual, and non-partisan. Record only what you observe, protect voter privacy, and remember that agent-submitted results are unofficial."},
-    "community": {"name": "Community mobilisation", "subject": "Help strengthen grassroots election monitoring", "body": "Tell responsible people in your LGA about VoteChecker and encourage credible, peaceful participation in grassroots election monitoring."},
+    "community": {"name": "Community mobilisation", "subject": "Help strengthen grassroots election monitoring", "body": "Tell responsible people in your LGA about VoteWatch and encourage credible, peaceful participation in grassroots election monitoring."},
 }
 FREQUENCIES = {"once": None, "daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": timedelta(days=30)}
 
@@ -78,9 +78,9 @@ def _send_scheduled_campaign(campaign_id: int) -> None:
             if user.id in unsubscribed or not _deliverable(user.email):
                 skipped += 1; continue
             unsubscribe_url = f"{base_url}/api/admin/email/unsubscribe?token={_unsubscribe_token(user)}"
-            plain = f"Hello {user.full_name},\n\n{campaign.body}\n\nUnsubscribe from optional VoteChecker campaign emails: {unsubscribe_url}"
+            plain = f"Hello {user.full_name},\n\n{campaign.body}\n\nUnsubscribe from optional VoteWatch campaign emails: {unsubscribe_url}"
             safe_body = escape(campaign.body).replace("\n", "<br>")
-            html = f'<p>Hello {escape(user.full_name)},</p><p>{safe_body}</p><p style="margin-top:28px;border-top:1px solid #e2e8f0;padding-top:16px;font-size:12px;color:#64748b">You are receiving an optional VoteChecker campaign email. <a href="{escape(unsubscribe_url)}" style="color:#25B7A2">Unsubscribe</a></p>'
+            html = f'<p>Hello {escape(user.full_name)},</p><p>{safe_body}</p><p style="margin-top:28px;border-top:1px solid #e2e8f0;padding-top:16px;font-size:12px;color:#64748b">You are receiving an optional VoteWatch campaign email. <a href="{escape(unsubscribe_url)}" style="color:#25B7A2">Unsubscribe</a></p>'
             delivered, _ = send_system_email(recipient=user.email, subject=campaign.subject, plain_text=plain, html=html, sender_name=sender)
             sent += int(delivered); failed += int(not delivered)
         now = datetime.now(timezone.utc)
@@ -149,7 +149,7 @@ def unsubscribe_email(token: str, db: Session = Depends(get_db)):
         raise HTTPException(400, "This unsubscribe link is invalid.")
     if not db.scalar(select(EmailUnsubscribe).where(EmailUnsubscribe.user_id == user.id)):
         db.add(EmailUnsubscribe(user_id=user.id, email=user.email)); db.commit()
-    return """<!doctype html><html><body style='margin:0;background:#f1f5f9;font-family:Arial;color:#12233D'><main style='max-width:560px;margin:80px auto;background:white;padding:40px;border-radius:24px;text-align:center'><h1>You have been unsubscribed</h1><p>You will no longer receive optional VoteChecker campaign emails. Essential account, assignment, and security messages may still be sent.</p></main></body></html>"""
+    return """<!doctype html><html><body style='margin:0;background:#f1f5f9;font-family:Arial;color:#12233D'><main style='max-width:560px;margin:80px auto;background:white;padding:40px;border-radius:24px;text-align:center'><h1>You have been unsubscribed</h1><p>You will no longer receive optional VoteWatch campaign emails. Essential account, assignment, and security messages may still be sent.</p></main></body></html>"""
 
 
 def _deliverable(email: str) -> bool:
@@ -162,7 +162,7 @@ def _send_welcome_emails(notifications: list[dict[str, str]], sender_name: str) 
     for item in notifications:
         plain = f"""Hello {item['full_name']},
 
-Welcome to VoteChecker. We are pleased to have you serving as a polling-unit agent.
+Welcome to VoteWatch. We are pleased to have you serving as a polling-unit agent.
 
 Your polling-unit assignment:
 LGA: {item['lga']}
@@ -171,13 +171,13 @@ Polling unit: {item['polling_unit_code']} - {item['polling_unit_name']}
 
 Sign in to your account: {login_url}
 
-Please tell responsible people around your LGA about the opportunity to become VoteChecker polling-unit agents. Interested people can contact the VoteChecker team for details.
+Please tell responsible people around your LGA about the opportunity to become VoteWatch polling-unit agents. Interested people can contact the VoteWatch team for details.
 
 Thank you for supporting credible grassroots election monitoring.
 """
-        html = f"""<h2>Welcome to VoteChecker</h2><p>Hello {escape(item['full_name'])},</p><p>We are pleased to have you serving as a polling-unit agent.</p><p><strong>Your polling-unit assignment</strong><br>LGA: {escape(item['lga'])}<br>Ward: {escape(item['ward'])}<br>Polling unit: {escape(item['polling_unit_code'])} &middot; {escape(item['polling_unit_name'])}</p><p>Account login: <a href="{escape(login_url)}">{escape(login_url)}</a></p><p>Please tell responsible people around your LGA about the opportunity to become VoteChecker polling-unit agents. Interested people can contact the VoteChecker team for details.</p><p>Thank you for supporting credible grassroots election monitoring.</p>"""
+        html = f"""<h2>Welcome to VoteWatch</h2><p>Hello {escape(item['full_name'])},</p><p>We are pleased to have you serving as a polling-unit agent.</p><p><strong>Your polling-unit assignment</strong><br>LGA: {escape(item['lga'])}<br>Ward: {escape(item['ward'])}<br>Polling unit: {escape(item['polling_unit_code'])} &middot; {escape(item['polling_unit_name'])}</p><p>Account login: <a href="{escape(login_url)}">{escape(login_url)}</a></p><p>Please tell responsible people around your LGA about the opportunity to become VoteWatch polling-unit agents. Interested people can contact the VoteWatch team for details.</p><p>Thank you for supporting credible grassroots election monitoring.</p>"""
         try:
-            sent, error = send_system_email(recipient=item["email"], subject="Your VoteChecker polling-unit assignment", plain_text=plain, html=html, sender_name=sender_name)
+            sent, error = send_system_email(recipient=item["email"], subject="Your VoteWatch polling-unit assignment", plain_text=plain, html=html, sender_name=sender_name)
         except Exception as exc:
             logger.exception("Welcome email failed for agent %s", item["agent_id"])
             sent, error = False, f"Email delivery error: {type(exc).__name__}."

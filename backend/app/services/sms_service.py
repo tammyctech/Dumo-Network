@@ -174,7 +174,7 @@ def send_agent_approval_sms(
     return send_sms(
         recipient=recipient,
         message=(
-            f"Hello {full_name}, your VoteChecker agent account is approved. Assignment: "
+            f"Hello {full_name}, your VoteWatch agent account is approved. Assignment: "
             f"{lga} LGA, {ward}, {polling_unit}. Login phone: {recipient}. "
             f"Temporary password: {temporary_password}. Login: {login_url}. "
             "Change your password after signing in."

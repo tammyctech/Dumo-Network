@@ -93,7 +93,7 @@ export default function ActivateAgent() {
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50">
             <ShieldCheck className="h-8 w-8 text-emerald-700" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">VoteChecker Election Monitoring System</h1>
+          <h1 className="text-3xl font-bold tracking-tight">VoteWatch Election Monitoring System</h1>
           <p className="mt-2 text-sm text-slate-600">Secure Polling-Unit Agent Activation</p>
         </header>
 

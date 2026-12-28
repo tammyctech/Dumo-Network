@@ -65,18 +65,19 @@ class OrganizationSettingsTests(unittest.TestCase):
                 logo_data_url="data:text/plain;base64,SGVsbG8=",
             )
 
-    def test_votechecker_migration_rebrands_saved_settings(self):
-        migration_path = (
-            Path(__file__).parents[1]
-            / "alembic"
-            / "versions"
-            / "e7c4a18b2d90_rebrand_votechecker.py"
-        )
-        spec = importlib.util.spec_from_file_location("votechecker_brand_migration", migration_path)
-        self.assertIsNotNone(spec)
-        self.assertIsNotNone(spec.loader)
-        migration = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(migration)
+    def test_votewatch_migration_rebrands_saved_settings(self):
+        migrations_dir = Path(__file__).parents[1] / "alembic" / "versions"
+        migrations = []
+        for module_name, filename in (
+            ("votechecker_brand_migration", "e7c4a18b2d90_rebrand_votechecker.py"),
+            ("votewatch_brand_migration", "f4b9d1c6a203_rebrand_votewatch.py"),
+        ):
+            spec = importlib.util.spec_from_file_location(module_name, migrations_dir / filename)
+            self.assertIsNotNone(spec)
+            self.assertIsNotNone(spec.loader)
+            migration = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(migration)
+            migrations.append(migration)
 
         metadata = MetaData()
         settings = Table(
@@ -95,7 +96,8 @@ class OrganizationSettingsTests(unittest.TestCase):
             Column("email_sender_name", String),
             Column("landing_text", JSON),
         )
-        with self.engine.begin() as connection:
+        migration_engine = create_engine("sqlite://")
+        with migration_engine.begin() as connection:
             metadata.create_all(connection)
             connection.execute(
                 settings.insert().values(
@@ -123,11 +125,12 @@ class OrganizationSettingsTests(unittest.TestCase):
                 )
             )
             with Operations.context(MigrationContext.configure(connection)):
-                migration.upgrade()
+                for migration in migrations:
+                    migration.upgrade()
 
             saved = connection.execute(select(settings)).mappings().one()
-            self.assertEqual(saved["organization_name"], "VoteChecker")
-            self.assertEqual(saved["logo_title"], "VoteChecker")
+            self.assertEqual(saved["organization_name"], "VoteWatch")
+            self.assertEqual(saved["logo_title"], "VoteWatch")
             self.assertIsNone(saved["logo_data_url"])
             self.assertIsNone(saved["background_image_data_url"])
             self.assertIsNone(saved["favicon_data_url"])
@@ -136,13 +139,14 @@ class OrganizationSettingsTests(unittest.TestCase):
             self.assertEqual(saved["text_color"], "#12233D")
             self.assertEqual(
                 saved["landing_text"]["hero_disclaimer"]["text"],
-                "VoteChecker reports are unofficial.",
+                "VoteWatch reports are unofficial.",
             )
             self.assertEqual(saved["landing_text"]["hero_disclaimer"]["color"], "#64748B")
             self.assertEqual(
                 saved["landing_text"]["custom"]["text"],
                 "A custom landing message.",
             )
+        migration_engine.dispose()
 
 
 if __name__ == "__main__":

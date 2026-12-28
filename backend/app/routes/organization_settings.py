@@ -12,7 +12,7 @@ from ..models import AuditLog, OrganizationSettings, User
 from ..security import get_current_user
 
 router = APIRouter(prefix="/api/admin/organization", tags=["Organization Settings"])
-DEFAULT_NAME = "VoteChecker"
+DEFAULT_NAME = "VoteWatch"
 LOGO_PATTERN = re.compile(r"^data:image/(png|jpeg|webp|svg\+xml);base64,", re.I)
 FAVICON_PATTERN = re.compile(r"^data:image/(png|jpeg|webp|x-icon|vnd\.microsoft\.icon|svg\+xml);base64,", re.I)
 HEX_COLOR_PATTERN = re.compile(r"^#[0-9a-f]{6}$", re.I)
@@ -29,7 +29,7 @@ DEFAULT_LANDING_TEXT = {
     "hero_description": {"text": "Follow unofficial reports submitted by assigned monitors across all 23 local government areas.", "color": "#64748B"},
     "hero_results_button": {"text": "Explore the results", "color": "#FFFFFF"},
     "hero_login_button": {"text": "Monitor sign in", "color": "#12233D"},
-    "hero_disclaimer": {"text": "Unofficial — Agent-Submitted Data. VoteChecker does not declare election winners; only authorized electoral bodies do.", "color": "#64748B"},
+    "hero_disclaimer": {"text": "Unofficial — Agent-Submitted Data. VoteWatch does not declare election winners; only authorized electoral bodies do.", "color": "#64748B"},
     "map_eyebrow": {"text": "Rivers State · LGA overview", "color": "#25B7A2"},
     "map_heading": {"text": "See where submitted results currently lead.", "color": "#12233D"},
     "map_description": {"text": "Map colors show the party currently leading from reports received in each LGA. Always check the reporting coverage percentage before interpreting the result.", "color": "#12233D"},

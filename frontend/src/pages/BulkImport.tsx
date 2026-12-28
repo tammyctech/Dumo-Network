@@ -148,7 +148,7 @@ export default function BulkImport() {
     const description = isWardPreview(preview)
       ? `${preview.ready_count} new wards`
       : `${preview.new_wards} new wards and ${preview.new_polling_units} new polling units`;
-    if ((await ask({ title: "Confirm import", message: `Import ${description} into VoteChecker Election Monitoring System?`, confirmLabel: "Import records" })) === null) return;
+    if ((await ask({ title: "Confirm import", message: `Import ${description} into VoteWatch Election Monitoring System?`, confirmLabel: "Import records" })) === null) return;
     setImporting(true);
     setError("");
     try {
@@ -171,7 +171,7 @@ export default function BulkImport() {
     <div className="space-y-8">
       <header>
         <h1 className="text-3xl font-bold text-slate-900">Bulk Data Import</h1>
-        <p className="mt-2 text-sm text-slate-500">Preview and validate electoral records before saving them to the VoteChecker Election Monitoring System.</p>
+        <p className="mt-2 text-sm text-slate-500">Preview and validate electoral records before saving them to the VoteWatch Election Monitoring System.</p>
       </header>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

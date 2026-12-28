@@ -19,7 +19,7 @@ export default function LandingFooter({ branding }: { branding: Branding }) {
             <div className="flex items-center gap-3">
               {logo}
               <div className="min-w-0">
-                <strong className="block">{branding.logo_title === "VoteChecker" ? "VoteChecker" : branding.logo_title}</strong>
+                <strong className="block">{branding.logo_title === "VoteWatch" ? "VoteWatch" : branding.logo_title}</strong>
                 <span>{branding.organization_name}</span>
               </div>
             </div>
@@ -53,7 +53,7 @@ export default function LandingFooter({ branding }: { branding: Branding }) {
             <p>Figures remain unofficial until declared by the authorized electoral body.</p>
           </div>
         </div>
-        <div className="landing-footer-bottom">© {new Date().getFullYear()} VoteChecker. All Rights Reserved.</div>
+        <div className="landing-footer-bottom">© {new Date().getFullYear()} VoteWatch. All Rights Reserved.</div>
       </div>
     </footer>
   );

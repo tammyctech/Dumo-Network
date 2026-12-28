@@ -179,7 +179,7 @@ def comparison_submissions(
 @router.get("/{submission_id}")
 def list_comparisons(submission_id: int, db: Session = Depends(get_db), _: User = Depends(require_admin)):
     if db.get(ResultSubmission, submission_id) is None:
-        raise HTTPException(404, "VoteChecker result submission not found.")
+        raise HTTPException(404, "VoteWatch result submission not found.")
     records = db.scalars(
         select(IrevComparison).where(IrevComparison.submission_id == submission_id)
         .order_by(IrevComparison.imported_at.desc(), IrevComparison.id.desc())
@@ -201,7 +201,7 @@ async def import_irev_result(
 ):
     submission = db.get(ResultSubmission, submission_id)
     if submission is None:
-        raise HTTPException(404, "VoteChecker result submission not found.")
+        raise HTTPException(404, "VoteWatch result submission not found.")
     election = db.get(Election, submission.election_id)
     unit = db.get(PollingUnit, submission.polling_unit_id)
     if not election or not unit or (election.state or "").strip().lower() != "rivers" or (unit.state or "").strip().lower() != "rivers":

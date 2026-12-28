@@ -82,7 +82,7 @@ def _send_reassignment_sms(db: Session, agent: User, old_unit: PollingUnit, new_
         return send_sms(
             recipient=agent.phone_number,
             message=(
-                f"Hello {agent.full_name}, your VoteChecker polling-unit assignment changed from "
+                f"Hello {agent.full_name}, your VoteWatch polling-unit assignment changed from "
                 f"{old_unit.lga}, {old_unit.ward}, {old_unit.code} to "
                 f"{new_unit.lga}, {new_unit.ward}, {new_unit.code}. This applies to all elections."
             ), sender_name=sms_sender_name(db),

@@ -250,7 +250,7 @@ function LoadingScreen() {
     >
       <div className="flex flex-col items-center text-center">
         <p className="app-loading-name text-sm font-extrabold uppercase tracking-[0.12em] text-slate-900">
-          VoteChecker
+          VoteWatch
         </p>
         <p className="app-loading-subtitle mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-800">
           Election Monitoring System

@@ -39,7 +39,7 @@ def _send_assignment_emails(notifications: list[dict[str, str]]) -> None:
         password_html = f"<strong>Temporary password:</strong> {escape(temporary_password)}<br>" if temporary_password else "<strong>Password:</strong> Use your existing account password.<br>"
         plain = f"""Hello {item['full_name']},
 
-You have been registered as a VoteChecker polling-unit agent and assigned to a permanent polling unit.
+You have been registered as a VoteWatch polling-unit agent and assigned to a permanent polling unit.
 
 Your details:
 Name: {item['full_name']}
@@ -54,12 +54,12 @@ This assignment applies to all current and future elections.
 Login: {login_url}
 """
         html = f"""<h2 style="color:#047857">Polling-unit assignment</h2>
-<p>Hello {escape(item['full_name'])},</p><p>You have been registered as a VoteChecker polling-unit agent and assigned to a permanent polling unit.</p>
+<p>Hello {escape(item['full_name'])},</p><p>You have been registered as a VoteWatch polling-unit agent and assigned to a permanent polling unit.</p>
 <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:18px;margin:16px 0"><strong>Your details</strong><br>Name: {escape(item['full_name'])}<br><strong>Phone / login ID:</strong> {escape(item['phone_number'])}<br>{password_html}</div>
 <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:18px;margin:16px 0"><strong>Polling-unit assignment</strong><br>LGA: {escape(item['lga'])}<br>Ward: {escape(item['ward'])}<br>Polling unit: {escape(item['polling_unit_code'])} &middot; {escape(item['polling_unit_name'])}</div>
 <p>This assignment applies to <strong>all current and future elections</strong>.</p><p><a href="{escape(login_url)}">Log in to your account</a></p>"""
         try:
-            sent, error = send_system_email(recipient=item["email"], subject="Your VoteChecker polling-unit assignment and login details", plain_text=plain, html=html)
+            sent, error = send_system_email(recipient=item["email"], subject="Your VoteWatch polling-unit assignment and login details", plain_text=plain, html=html)
             delivery_id = int(item.get("delivery_id", "0"))
             if delivery_id:
                 with SessionLocal() as delivery_db:
