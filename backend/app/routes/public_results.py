@@ -319,8 +319,10 @@ def public_irev_publications(
                 "source_label": source.label,
                 "document_url": item.document_url,
                 "polling_unit_code": item.polling_unit_code or (
-                    (item.extraction_data or {}).get("polling_unit_codes") or [None]
-                )[0],
+                    (item.extraction_data or {}).get("polling_unit_codes", [])[0]
+                    if len((item.extraction_data or {}).get("polling_unit_codes", [])) == 1
+                    else None
+                ),
                 "polling_unit_name": item.polling_unit_name,
                 "first_seen_at": item.first_seen_at.isoformat(),
                 "extraction_status": item.extraction_status,
