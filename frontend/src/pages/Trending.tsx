@@ -22,6 +22,8 @@ export default function Trending() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const reelFeedRef = useRef<HTMLElement>(null);
+  const activeVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const loadVideos = useCallback(async () => {
     try { const r = await fetch(`${API}/api/trending/videos`); const d = await r.json(); setVideos(d.videos || []); }
@@ -40,19 +42,51 @@ export default function Trending() {
   }, [loadVideos, loadX]);
 
   useEffect(() => {
-    if (tab !== "reels") return;
-    const elements = Array.from(document.querySelectorAll<HTMLVideoElement>("[data-trending-reel]"));
-    if (!("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        const video = entry.target as HTMLVideoElement;
-        if (entry.isIntersecting) void video.play().catch(() => undefined);
-        else video.pause();
-      });
-    }, { threshold: 0.65 });
-    elements.forEach(video => observer.observe(video));
-    return () => observer.disconnect();
-  }, [tab, videos]);
+    const feed = reelFeedRef.current;
+    if (tab !== "reels" || !feed) return;
+    const elements = Array.from(feed.querySelectorAll<HTMLVideoElement>("[data-trending-reel]"));
+    let disposed = false;
+    const play = (video: HTMLVideoElement) => {
+      if (disposed || document.hidden) return;
+      activeVideoRef.current = video;
+      video.preload = "auto";
+      if (video.paused) void video.play().catch(() => undefined);
+    };
+    const pause = () => {
+      activeVideoRef.current?.pause();
+      activeVideoRef.current = null;
+    };
+    const selectNearest = () => {
+      if (document.hidden) { pause(); return; }
+      const bounds = feed.getBoundingClientRect();
+      const center = (bounds.top + bounds.bottom) / 2;
+      const nearest = elements.reduce<HTMLVideoElement | null>((best, video) => {
+        const r = video.getBoundingClientRect();
+        if (r.bottom <= bounds.top || r.top >= bounds.bottom) return best;
+        if (!best) return video;
+        const old = best.getBoundingClientRect();
+        return Math.abs((r.top + r.bottom) / 2 - center) < Math.abs((old.top + old.bottom) / 2 - center) ? video : best;
+      }, null);
+      if (!nearest || nearest === activeVideoRef.current) return;
+      pause();
+      const index = elements.indexOf(nearest);
+      if (elements[index + 1]) elements[index + 1].preload = "auto";
+      play(nearest);
+    };
+    const observer = "IntersectionObserver" in window ? new IntersectionObserver(selectNearest, { root: feed, threshold: [0, 0.5, 0.75] }) : null;
+    elements.forEach(video => observer?.observe(video));
+    feed.addEventListener("scroll", selectNearest, { passive: true });
+    document.addEventListener("visibilitychange", selectNearest);
+    const frame = requestAnimationFrame(selectNearest);
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      feed.removeEventListener("scroll", selectNearest);
+      document.removeEventListener("visibilitychange", selectNearest);
+      pause();
+    };
+  }, [tab, videos, loading]);
 
   async function submitVideo(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError("");
@@ -82,16 +116,16 @@ export default function Trending() {
       </div>
       {error && <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
       {loading ? <p className="py-16 text-center text-slate-600">Loading trending updates…</p> : tab === "reels" ? (
-        <section className="trending-reels mx-auto flex max-h-[calc(100dvh-190px)] max-w-md snap-y snap-mandatory flex-col gap-5 overflow-y-auto overscroll-contain pr-1">
-          {videos.map(video => <article key={video.id} className="snap-start overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
-            <div className="relative aspect-[9/14] max-h-[650px] bg-black">
-              <video data-trending-reel src={video.video_url} controls muted playsInline loop preload="metadata" className="h-full w-full object-contain" aria-label={video.caption}/>
+        <section ref={reelFeedRef} onTouchEnd={() => { const v = activeVideoRef.current; if (v?.paused) void v.play().catch(() => undefined); }} className="trending-reels mx-auto h-[calc(100dvh-170px)] max-w-md snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none]">
+          {videos.map(video => <article key={video.id} className="relative h-full w-full shrink-0 snap-start snap-always overflow-hidden bg-black sm:rounded-2xl">
+            <div className="relative h-full w-full bg-black">
+              <video data-trending-reel src={video.video_url} autoPlay controls muted playsInline loop preload="metadata" className="h-full w-full object-contain" aria-label={video.caption || `Community reel from ${video.lga}`}/>
               <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold">For You</span>
-              <div className="absolute bottom-3 left-3 right-3 pointer-events-none"><p className="text-sm font-bold drop-shadow">{video.alias}</p><p className="mt-1 text-xs text-white/80">{video.lga}, {video.state || "Rivers"} State</p></div>
+              <div className="absolute bottom-16 left-3 right-3 pointer-events-none"><p className="text-sm font-bold drop-shadow">{video.alias}</p><p className="mt-1 text-xs text-white/80">{video.lga}, {video.state || "Rivers"} State</p></div>
             </div>
-            <div className="p-4"><p className="text-sm leading-6 text-slate-700">{video.caption}</p><p className="mt-3 flex items-center gap-2 text-xs text-slate-600"><ShieldCheck size={14}/> Community upload · Not independently verified</p><button onClick={() => navigator.share ? void navigator.share({title:"VoteWatch polling-unit video",url:window.location.origin+video.video_url}) : void navigator.clipboard.writeText(window.location.origin+video.video_url)} className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-teal-700"><Share2 size={14}/> Share</button></div>
+            <div className="absolute bottom-28 left-3 right-3 pointer-events-none"><p className="text-sm leading-6 text-white">{video.caption}</p><p className="mt-3 flex items-center gap-2 text-xs text-white"><ShieldCheck size={14}/> Community upload · Not independently verified</p><button onClick={() => navigator.share ? void navigator.share({title:"VoteWatch polling-unit video",url:window.location.origin+video.video_url}) : void navigator.clipboard.writeText(window.location.origin+video.video_url)} className="pointer-events-auto mt-3 inline-flex items-center gap-2 text-xs font-bold text-teal-300"><Share2 size={14}/> Share</button></div>
           </article>)}
-          {!videos.length && <div className="rounded-3xl border border-dashed border-slate-300 p-12 text-center"><Radio className="mx-auto mb-3 text-teal-700" size={32}/><h2 className="font-bold">No videos yet</h2><p className="mt-2 text-sm text-slate-600">Be the first to share what is happening at a Rivers State polling unit.</p></div>}
+          {!videos.length && <div className="rounded-3xl border border-dashed border-slate-300 p-12 text-center"><Radio className="mx-auto mb-3 text-teal-700" size={32}/><h2 className="font-bold">No videos yet</h2><p className="mt-2 text-sm text-slate-600">Be the first to share what is happening in your Rivers State LGA.</p></div>}
         </section>
       ) : <section className="grid gap-6 lg:grid-cols-[.8fr_1.2fr]">
         <div className="rounded-3xl border border-slate-200 bg-white p-5"><h2 className="flex items-center gap-2 text-lg font-black"><Flame className="text-orange-400"/> Trending hashtags</h2>{xMessage && <p className="mt-3 text-sm text-amber-200">{xMessage}</p>}{topics.map((topic,index)=><div key={topic.name} className="flex items-center justify-between border-b border-slate-200 py-4"><div><p className="text-xs text-slate-500">#{index+1} · Rivers election conversation</p><p className="mt-1 font-bold">{topic.name}</p></div><span className="text-xs text-slate-600">{topic.mentions} mentions</span></div>)}{!topics.length && <p className="py-8 text-sm text-slate-600">Live hashtags will appear when X API access is connected.</p>}</div>
