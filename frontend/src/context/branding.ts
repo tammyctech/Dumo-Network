@@ -4,7 +4,9 @@ const API_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "")
   : "";
 
-const DEFAULT_LOGO_URL = "/logos/votewatch-icon.svg";
+export const DEFAULT_LOGO_URL = "/logos/votewatch-primary.svg";
+export const DEFAULT_DARK_LOGO_URL = "/logos/votewatch-reversed.svg";
+export const DEFAULT_ICON_URL = "/logos/votewatch-icon.svg";
 
 export type Branding = {
   organization_name: string;
@@ -122,7 +124,7 @@ export function applyBranding(value: Partial<Branding>) {
     favicon.rel = "icon";
     document.head.appendChild(favicon);
   }
-  favicon.href = currentBranding.favicon_data_url || currentBranding.logo_data_url || DEFAULT_LOGO_URL;
+  favicon.href = currentBranding.favicon_data_url || DEFAULT_ICON_URL;
   window.dispatchEvent(new CustomEvent(BRANDING_EVENT, { detail: currentBranding }));
   return currentBranding;
 }

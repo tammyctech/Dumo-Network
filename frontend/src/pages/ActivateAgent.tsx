@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, ShieldCheck, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, XCircle } from "lucide-react";
 
 const API_URL = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "") : "";
 type ActivationStatus = "ready" | "submitting" | "success" | "error";
@@ -90,10 +90,8 @@ export default function ActivateAgent() {
     <main className="auth-screen min-h-screen bg-canvas px-4 py-12 text-slate-900 sm:px-6">
       <div className="mx-auto w-full max-w-md">
         <header className="mb-8 text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50">
-            <ShieldCheck className="h-8 w-8 text-emerald-700" />
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight">VoteWatch Election Monitoring System</h1>
+          <img src="/logos/votewatch-primary.svg" alt="VoteWatch Election Monitoring" className="mx-auto mb-5 h-auto w-64 max-w-full" />
+          <h1 className="text-3xl font-bold tracking-tight">Activate your account</h1>
           <p className="mt-2 text-sm text-slate-600">Secure Polling-Unit Agent Activation</p>
         </header>
 

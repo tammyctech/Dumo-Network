@@ -1,27 +1,27 @@
-import { Activity, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
-import type { Branding } from "../context/branding";
+import { DEFAULT_LOGO_URL, type Branding } from "../context/branding";
 
 const mapSource = "https://github.com/wmgeolab/geoBoundaries";
 
 export default function LandingFooter({ branding }: { branding: Branding }) {
-  const logo = branding.logo_data_url ? (
-    <img src={branding.logo_data_url} alt={`${branding.logo_title} logo`} className="h-11 w-11 rounded-xl bg-white object-contain p-1" />
-  ) : (
-    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-white"><Activity size={20} /></span>
-  );
-
   return (
     <footer className="landing-footer">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="landing-footer-grid">
           <div className="landing-footer-brand">
             <div className="flex items-center gap-3">
-              {logo}
-              <div className="min-w-0">
-                <strong className="block">{branding.logo_title === "VoteWatch" ? "VoteWatch" : branding.logo_title}</strong>
-                <span>{branding.organization_name}</span>
-              </div>
+              {branding.logo_data_url === DEFAULT_LOGO_URL ? (
+                <img src={DEFAULT_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-14 w-60 max-w-full object-contain object-left" />
+              ) : (
+                <>
+                  <img src={branding.logo_data_url || DEFAULT_LOGO_URL} alt="" className="h-11 w-11 rounded-xl bg-white object-contain p-1" />
+                  <div className="min-w-0">
+                    <strong className="block">{branding.logo_title}</strong>
+                    <span>{branding.organization_name}</span>
+                  </div>
+                </>
+              )}
             </div>
             <p className="mt-4">Rivers State’s election monitoring platform for real-time reporting, coverage tracking and unofficial results from all 23 LGAs.</p>
           </div>

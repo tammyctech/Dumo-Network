@@ -9,7 +9,6 @@ import {
 } from "react-router-dom";
 
 import {
-  Activity,
   LayoutDashboard,
   Users,
   FileText,
@@ -39,7 +38,11 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
-import { useBranding } from "../context/branding";
+import {
+  DEFAULT_DARK_LOGO_URL,
+  DEFAULT_LOGO_URL,
+  useBranding,
+} from "../context/branding";
 import { useTheme } from "../context/theme";
 
 // =====================================================
@@ -337,25 +340,21 @@ export default function AppLayout() {
 
           <div className="flex min-w-0 items-center gap-2.5">
 
-            {branding.logo_data_url ? (
-              <img src={branding.logo_data_url} alt="" className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain p-1 shadow-sm" />
+            {branding.logo_data_url === DEFAULT_LOGO_URL ? (
+              <img src={DEFAULT_DARK_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-12 w-[190px] max-w-full shrink object-contain object-left" />
             ) : (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400 shadow-sm shadow-slate-950/20">
-                <Activity size={15} className="text-slate-950" />
+              <div className="flex min-w-0 items-center gap-2.5">
+                <img src={branding.logo_data_url || DEFAULT_DARK_LOGO_URL} alt="" className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain p-1 shadow-sm" />
+                <div className="min-w-0">
+                  <p className="app-sidebar-logo-title text-[13px] font-bold tracking-[0.07em]">
+                    {branding.logo_title.toUpperCase()}
+                  </p>
+                  <p className="app-sidebar-logo-subtitle text-[10px]">
+                    {branding.logo_subtitle.toUpperCase()}
+                  </p>
+                </div>
               </div>
             )}
-
-            <div className="min-w-0">
-
-              <p className="app-sidebar-logo-title text-[13px] font-bold tracking-[0.07em]">
-                {branding.logo_title.toUpperCase()}
-              </p>
-
-              <p className="app-sidebar-logo-subtitle text-[10px]">
-                {branding.logo_subtitle.toUpperCase()}
-              </p> 
-
-            </div>
 
           </div>
 
