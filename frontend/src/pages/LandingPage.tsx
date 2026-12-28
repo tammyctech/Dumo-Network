@@ -555,25 +555,27 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section className="relative isolate overflow-hidden border-b border-slate-200 bg-slate-50 pb-12 pt-12 text-slate-950 sm:pb-20 sm:pt-20">
+        <section className="landing-hero relative isolate overflow-hidden border-b border-slate-200 bg-slate-50 pb-12 pt-12 text-slate-950 sm:pb-20 sm:pt-20">
+          <div aria-hidden="true" className="landing-hero-orb landing-hero-orb-one" />
+          <div aria-hidden="true" className="landing-hero-orb landing-hero-orb-two" />
           <div className="relative mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16 lg:px-8">
             <div>
-              <div className="inline-flex items-center gap-2.5 rounded-lg border border-sky-200 bg-white px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-sky-800 shadow-sm">
+              <div className="landing-hero-enter inline-flex items-center gap-2.5 rounded-lg border border-sky-200 bg-white px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-sky-800 shadow-sm">
                 <span className={`relative flex h-2 w-2 ${loading ? "animate-pulse" : ""}`}>
                   <span className="absolute inline-flex h-full w-full rounded-full bg-sky-600 opacity-40" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-sky-600" />
                 </span>
                 {loading ? "Loading public results · Rivers State" : "Public results · Rivers State"}
               </div>
-              <h1 className="mt-7 max-w-2xl text-[2.8rem] font-semibold leading-[1.04] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[4.2rem]">
+              <h1 className="landing-hero-enter landing-delay-1 mt-7 max-w-2xl text-[2.8rem] font-semibold leading-[1.04] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[4.2rem]">
                 <span className="block text-slate-950">{lt("hero_line_1").text}</span>
                 <span className="landing-brand-blue-text block">{lt("hero_line_2").text}</span>
                 <span className="block text-slate-950">{lt("hero_line_3").text}</span>
               </h1>
-              <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
+              <p className="landing-hero-enter landing-delay-2 mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
                 {lt("hero_description").text}
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="landing-hero-enter landing-delay-3 mt-8 flex flex-wrap gap-3">
                 <Link
                   to="/live-results"
                   className="landing-hero-cta landing-hero-cta-primary group inline-flex min-h-12 items-center gap-2 rounded-lg bg-sky-700 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-sky-800"
@@ -592,13 +594,13 @@ export default function LandingPage() {
                   <span>{user?accountLabel:lt("hero_login_button").text}</span>
                 </Link>
               </div>
-              <div className="mt-8 flex max-w-xl items-start gap-3 border-l-2 border-amber-500 pl-4 text-sm leading-6 text-slate-600">
+              <div className="landing-hero-enter landing-delay-4 mt-8 flex max-w-xl items-start gap-3 border-l-2 border-amber-500 pl-4 text-sm leading-6 text-slate-600">
                 <ShieldCheck size={18} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
                 <p>{lt("hero_disclaimer").text}</p>
               </div>
             </div>
 
-            <div className="relative rounded-2xl border border-sky-800/70 bg-white p-5 shadow-[0_32px_90px_-35px_rgba(0,0,0,0.65)] sm:p-7">
+            <div className="landing-hero-enter landing-delay-3 relative rounded-2xl border border-sky-800/70 bg-white p-5 shadow-[0_32px_90px_-35px_rgba(0,0,0,0.65)] sm:p-7">
               <div className="absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r from-[#25B7A2] via-[#64748B] to-[#12233D]" />
               <div className="relative flex items-start justify-between gap-4">
                 <div>
@@ -666,7 +668,7 @@ export default function LandingPage() {
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.label} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+                <div key={item.label} className="landing-feature-card flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
                     <Icon size={17} aria-hidden="true" />
                   </span>
@@ -774,7 +776,7 @@ export default function LandingPage() {
                         aria-valuemax={100}
                         aria-valuenow={Math.round((party.votes / maximum) * 100)}
                       >
-                        <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${(party.votes / maximum) * 100}%`, backgroundColor: partyColor(party.party) }} />
+                        <div className="landing-result-bar h-full rounded-full transition-[width] duration-700" style={{ width: `${(party.votes / maximum) * 100}%`, backgroundColor: partyColor(party.party) }} />
                       </div>
                     </div>
                   );
