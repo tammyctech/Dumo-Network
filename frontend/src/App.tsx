@@ -24,6 +24,7 @@ const ActivateAgent = lazy(() => import("./pages/ActivateAgent"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const LiveResults = lazy(() => import("./pages/LiveResults"));
 const PublicResultSubmission = lazy(() => import("./pages/PublicResultSubmission"));
+const PublicIncidentReport = lazy(() => import("./pages/PublicIncidentReport"));
 const AgentApplicationForm = lazy(() => import("./pages/AgentApplicationForm"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
@@ -106,6 +107,7 @@ export default function App() {
           />
 
           <Route path="/submit-result" element={<PublicResultSubmission />} />
+          <Route path="/report-incident" element={<PublicIncidentReport />} />
 
           <Route
             path="/activate-agent"
