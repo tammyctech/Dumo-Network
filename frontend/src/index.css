@@ -24,7 +24,7 @@
 }
 
 /* ==========================================
-   DUMO YOUTH NETWORK ELECTION MONITORING SYSTEM — GLOBAL STYLES
+   VOTEWATCH ELECTION MONITORING SYSTEM — GLOBAL STYLES
 ========================================== */
 
 :root {
@@ -842,22 +842,22 @@ html.dark body #root :is(main, header, section, article, aside, dialog, [role="d
   color: #faf5ef !important;
 }
 
-/* Termii-inspired landing page: layered navy surfaces and restrained contrast. */
+/* VoteWatch landing page: layered navy surfaces and restrained contrast. */
 :root.dark .landing-page {
-  --landing-bg: var(--dark-surface-base);
-  --landing-section: #141720;
-  --landing-card: var(--dark-surface-card);
-  --landing-card-hover: var(--dark-surface-raised);
-  --landing-border: var(--dark-border);
-  --landing-copy: #dce0e7;
-  --landing-heading: #eceef2;
-  --landing-accent: #a2afff;
+  --landing-bg: #12233D;
+  --landing-section: #172B46;
+  --landing-card: #1B304B;
+  --landing-card-hover: #233953;
+  --landing-border: #64748B;
+  --landing-copy: #CBD5E1;
+  --landing-heading: #FFFFFF;
+  --landing-accent: #25B7A2;
   background: var(--landing-bg) !important;
 }
 
 :root.dark .landing-page > header {
-  border-color: rgb(64 93 251 / 0.18) !important;
-  background: rgb(18 21 31 / 0.88) !important;
+  border-color: rgb(100 116 139 / 0.45) !important;
+  background: rgb(18 35 61 / 0.94) !important;
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.03), 0 12px 32px rgb(0 0 0 / 0.2) !important;
 }
 
@@ -868,9 +868,9 @@ html.dark body #root :is(main, header, section, article, aside, dialog, [role="d
 
 :root.dark .landing-page .nav-sign-in,
 :root.dark .landing-page .nav-sign-in:hover {
-  border: 1px solid #a2afff;
-  background: #a2afff !important;
-  color: #10131c !important;
+  border: 1px solid #12233D;
+  background: #12233D !important;
+  color: #FFFFFF !important;
 }
 
 :root.dark .landing-page .nav-sign-in:hover {
@@ -878,9 +878,9 @@ html.dark body #root :is(main, header, section, article, aside, dialog, [role="d
 }
 
 :root.dark .landing-page .nav-logo-mark {
-  background-color: #a2afff !important;
-  color: #10131c !important;
-  box-shadow: 0 6px 18px rgb(64 93 251 / 0.2);
+  background-color: #25B7A2 !important;
+  color: #12233D !important;
+  box-shadow: 0 6px 18px rgb(37 183 162 / 0.2);
 }
 
 :root.dark .landing-page main > section {
@@ -899,7 +899,7 @@ html.dark body #root :is(main, header, section, article, aside, dialog, [role="d
 }
 
 :root.dark .landing-page :is(article, form, .bg-white, .bg-slate-50\/70):hover {
-  border-color: rgb(64 93 251 / 0.48) !important;
+  border-color: rgb(37 183 162 / 0.55) !important;
 }
 
 :root.dark .landing-page :is(.bg-sky-50, .bg-sky-50\/50, .bg-sky-50\/70, .bg-sky-100, .bg-sky-200\/50, .bg-slate-100, .bg-slate-200\/80) {
@@ -913,6 +913,9 @@ html.dark body #root :is(main, header, section, article, aside, dialog, [role="d
 :root.dark .landing-page main :is(p, time, label),
 :root.dark .landing-page main p[style*="color"] {
   color: var(--landing-copy) !important;
+}
+:root.dark .landing-page main :is(.text-sky-600, .text-sky-700, .text-sky-800, .text-sky-950):not(svg) {
+  color: var(--landing-accent) !important;
 }
 
 :root.dark .landing-page main :is(h1, h2, h3),
@@ -963,7 +966,7 @@ html.dark body #root :is(main, header, section, article, aside, dialog, [role="d
 
 :root.dark .landing-page footer {
   border-color: var(--landing-border) !important;
-  background: #010712 !important;
+  background: #12233D !important;
 }
 
 :root.dark .landing-page footer :is(p, span, a) {
@@ -2021,51 +2024,95 @@ html.dark { background: #10131c; }
   color: inherit !important;
 }
 
-:root.dark .landing-page a.landing-hero-cta-primary {
-  background: var(--landing-copy) !important;
-  border-color: var(--landing-copy) !important;
-  color: #0c4a6e !important;
+:is(.landing-page, :root.dark .landing-page) a.nav-sign-in,
+:is(.landing-page, :root.dark .landing-page) a.landing-hero-cta-primary {
+  background: #12233D !important;
+  border-color: #12233D !important;
+  color: #FFFFFF !important;
 }
 
-:root.dark .landing-page a.landing-hero-cta-primary:is(:hover, :active) {
-  background: #7dd3fc !important;
-  border-color: #7dd3fc !important;
-  color: #0c4a6e !important;
+:is(.landing-page, :root.dark .landing-page) a.landing-hero-cta-secondary,
+:is(.landing-page, :root.dark .landing-page) a.landing-report-link {
+  background: #FFFFFF !important;
+  border-color: #64748B !important;
+  color: #12233D !important;
 }
 
-:is(.landing-page, :root.dark .landing-page) :is(a.nav-sign-in, a.landing-hero-cta-secondary, a.landing-action, button.landing-action) {
-  background: #005b8f !important;
-  border-color: #005b8f !important;
-  color: #fff !important;
+:is(.landing-page, :root.dark .landing-page) :is(a, button).landing-action,
+:is(.landing-page, :root.dark .landing-page) :is(a, button).bg-emerald-700 {
+  background: #25B7A2 !important;
+  border-color: #25B7A2 !important;
+  color: #12233D !important;
 }
 
-:is(.landing-page, :root.dark .landing-page) :is(a.nav-sign-in, a.landing-hero-cta-secondary, a.landing-action, button.landing-action):is(:hover, :active):not(:disabled) {
-  background: #0000ff !important;
-  border-color: #0000ff !important;
-  color: #fff !important;
+:is(.landing-page, :root.dark .landing-page) a.nav-sign-in:hover,
+:is(.landing-page, :root.dark .landing-page) a.landing-hero-cta-primary:hover {
+  background: #25B7A2 !important;
+  border-color: #25B7A2 !important;
+  color: #12233D !important;
 }
 
-:is(.landing-page, :root.dark .landing-page) :is(a.nav-sign-in, a.landing-hero-cta-secondary, a.landing-action, button.landing-action) :is(span, svg) {
+:is(.landing-page, :root.dark .landing-page) :is(a, button).landing-action:hover,
+:is(.landing-page, :root.dark .landing-page) :is(a, button).bg-emerald-700:hover {
+  background: #1FA48F !important;
+  border-color: #1FA48F !important;
+  color: #12233D !important;
+}
+
+:is(.landing-page, :root.dark .landing-page) :is(a.landing-hero-cta-secondary, a.landing-report-link):hover {
+  background: #E8F7F4 !important;
+  border-color: #25B7A2 !important;
+  color: #12233D !important;
+}
+
+:is(.landing-page, :root.dark .landing-page) :is(a.nav-sign-in, a.landing-hero-cta, a.landing-action, a.landing-report-link, button.landing-action) :is(span, svg) {
   color: inherit !important;
 }
 
-.landing-page .landing-heading-accent { color: #25B7A2; }
-:root.dark .landing-page main .landing-heading-accent { color: #7dd3fc !important; }
-.landing-page main .landing-brand-blue-text,
-:root.dark .landing-page main .landing-brand-blue-text { color: #005b8f !important; }
+.landing-page .landing-heading-accent,
+.landing-page main .landing-brand-blue-text { color: #25B7A2 !important; }
 
-:root.dark .landing-page footer { background: var(--dark-deep) !important; }
+:root.dark .landing-page :is(a, button).landing-hero-cta-primary,
+:root.dark .landing-page :is(a, button).nav-sign-in { box-shadow: none !important; }
+
+:root.dark .landing-page :is(a.landing-hero-cta-secondary, a.landing-report-link) {
+  background: #1B304B !important;
+  border-color: #64748B !important;
+  color: #FFFFFF !important;
+}
+
+:root.dark .landing-page :is(a.landing-hero-cta-secondary, a.landing-report-link):hover {
+  background: #25B7A2 !important;
+  border-color: #25B7A2 !important;
+  color: #12233D !important;
+}
+
+:root.dark .landing-page :is(a, button).landing-action,
+:root.dark .landing-page :is(a, button).bg-emerald-700 {
+  background: #25B7A2 !important;
+  border-color: #25B7A2 !important;
+  color: #12233D !important;
+}
+
+:root.dark .landing-page :is(a, button).landing-action:hover,
+:root.dark .landing-page :is(a, button).bg-emerald-700:hover {
+  background: #1FA48F !important;
+  border-color: #1FA48F !important;
+  color: #12233D !important;
+}
+
+:root.dark .landing-page footer { background: #12233D !important; }
 
 :is(footer.landing-footer, :root.dark footer.landing-footer) {
   --footer-heading: #f8fafc;
-  --footer-link: #dce0e7;
-  --footer-copy: #a1aabb;
-  --footer-base: #090b11;
-  --footer-border: #252d3d;
-  --footer-blue: #245cff;
-  --footer-blue-hover: #5381ff;
-  --footer-blue-surface: #111c35;
-  --footer-orange: #ff7a1a;
+  --footer-link: #CBD5E1;
+  --footer-copy: #CBD5E1;
+  --footer-base: #12233D;
+  --footer-border: #64748B;
+  --footer-blue: #25B7A2;
+  --footer-blue-hover: #25B7A2;
+  --footer-blue-surface: #172B46;
+  --footer-orange: #64748B;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -2174,7 +2221,7 @@ html.dark { background: #10131c; }
 :root.dark :is(.app-sidebar-logo-subtitle, .app-sidebar-eyebrow, .app-sidebar-notice-icon) { color: var(--dark-link); }
 :root.dark .app-shell footer { background: var(--dark-nav); }
 :root.dark .app-loading-screen .loading-progress { background: var(--dark-accent); }
-:root.dark .landing-page .nav-logo-mark { background: var(--dark-accent) !important; color: white !important; }
+:root.dark .landing-page .nav-logo-mark { background: #25B7A2 !important; color: #12233D !important; }
 
 @media (width >= 64rem) {
   .app-shell[data-compact="true"] .app-sidebar { width: 4.75rem; }

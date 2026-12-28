@@ -490,10 +490,10 @@ export default function LandingPage() {
 
           <nav className="hidden items-center gap-7 md:flex">
             <Link to="/live-results" className="inline-flex items-center gap-2 rounded-xl border border-sky-950/20 bg-white px-3.5 py-2 text-sm font-bold text-sky-950 shadow-sm transition hover:border-sky-950 hover:text-sky-950">
-              <span className="relative flex h-2.5 w-2.5" aria-hidden="true"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"/><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"/></span>
+              <span className="relative flex h-2.5 w-2.5" aria-hidden="true"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25B7A2] opacity-75"/><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#25B7A2]"/></span>
               Live Results
             </Link>
-            <Link to="/submit-result" className="rounded-xl bg-emerald-700 px-3.5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800">Submit result sheet</Link>
+            <Link to="/submit-result" className="rounded-xl bg-emerald-700 px-3.5 py-2 text-sm font-bold text-[#12233D] shadow-sm transition hover:bg-emerald-800">Submit result sheet</Link>
             <a
               href="#updates"
               className="relative py-2 text-sm font-semibold text-slate-600 transition hover:text-sky-700"
@@ -506,7 +506,7 @@ export default function LandingPage() {
             >
               <span>{lt("nav_methodology").text}</span>
             </a>
-            <a href="#report-incident" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-100">Report incident</a>
+            <a href="#report-incident" className="landing-report-link rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 transition">Report incident</a>
             <button type="button" onClick={toggleTheme} className="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-sky-950 transition hover:border-sky-950" aria-label={`Turn ${themeMode==="dark"?"on light":"on dark"} mode`}>{themeMode==="dark"?<Sun size={19}/>:<Moon size={19}/>}</button>
             <Link
               to={accountPath}
@@ -532,10 +532,10 @@ export default function LandingPage() {
           <nav id="mobile-navigation" className="border-t border-slate-200 bg-white px-5 py-5 shadow-lg md:hidden">
             <div className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
               <Link to="/live-results" onClick={() => setMobileMenuOpen(false)} className="inline-flex items-center gap-2 rounded-xl border border-sky-950/20 bg-white px-3 py-3 font-bold text-sky-950 transition hover:border-sky-950 hover:text-sky-950">
-                <span className="relative flex h-2.5 w-2.5" aria-hidden="true"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"/><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"/></span>
+                <span className="relative flex h-2.5 w-2.5" aria-hidden="true"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25B7A2] opacity-75"/><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#25B7A2]"/></span>
                 Live Results
               </Link>
-              <Link to="/submit-result" onClick={() => setMobileMenuOpen(false)} className="rounded-xl bg-emerald-700 px-3 py-3 text-center font-bold text-white">Submit result sheet</Link>
+              <Link to="/submit-result" onClick={() => setMobileMenuOpen(false)} className="rounded-xl bg-emerald-700 px-3 py-3 text-center font-bold text-[#12233D]">Submit result sheet</Link>
               <a
                 href="#updates"
                 onClick={() => setMobileMenuOpen(false)}
@@ -550,7 +550,7 @@ export default function LandingPage() {
               >
                 <span style={{color:lt("nav_methodology").color}}>{lt("nav_methodology").text}</span>
               </a>
-              <a href="#report-incident" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-3 font-bold text-red-700 hover:bg-red-50">Report incident</a>
+              <a href="#report-incident" onClick={() => setMobileMenuOpen(false)} className="landing-report-link rounded-lg border border-slate-300 bg-white px-3 py-3 font-bold text-slate-800 transition">Report incident</a>
               <button type="button" onClick={toggleTheme} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 font-bold text-sky-950"><span>{themeMode==="dark"?<Sun size={18}/>:<Moon size={18}/>}</span>{themeMode==="dark"?"Light mode":"Dark mode"}</button>
               <Link
                 to={accountPath}
@@ -566,7 +566,7 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section className="relative isolate overflow-hidden border-b border-slate-200 bg-[#eef2f6] pb-12 pt-12 text-slate-950 sm:pb-20 sm:pt-20">
+        <section className="relative isolate overflow-hidden border-b border-slate-200 bg-slate-50 pb-12 pt-12 text-slate-950 sm:pb-20 sm:pt-20">
           <div className="relative mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16 lg:px-8">
             <div>
               <div className="inline-flex items-center gap-2.5 rounded-lg border border-sky-200 bg-white px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-sky-800 shadow-sm">
@@ -590,8 +590,8 @@ export default function LandingPage() {
                   className="landing-hero-cta landing-hero-cta-primary group inline-flex min-h-12 items-center gap-2 rounded-lg bg-sky-700 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-sky-800"
                 >
                   <span aria-hidden="true" className="relative inline-flex h-2.5 w-2.5 shrink-0">
-                    <span className="absolute inset-0 rounded-full bg-emerald-500 motion-safe:animate-ping" />
-                    <span className="relative h-full w-full rounded-full bg-emerald-500 ring-1 ring-emerald-950/25" />
+                    <span className="absolute inset-0 rounded-full bg-[#25B7A2] motion-safe:animate-ping" />
+                    <span className="relative h-full w-full rounded-full bg-[#25B7A2] ring-1 ring-[#12233D]/25" />
                   </span>
                   <span>See Live Results</span>
                 </Link>
@@ -610,7 +610,7 @@ export default function LandingPage() {
             </div>
 
             <div className="relative rounded-2xl border border-sky-800/70 bg-white p-5 shadow-[0_32px_90px_-35px_rgba(0,0,0,0.65)] sm:p-7">
-              <div className="absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r from-sky-600 via-sky-400 to-amber-400" />
+              <div className="absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r from-[#25B7A2] via-[#64748B] to-[#12233D]" />
               <div className="relative flex items-start justify-between gap-4">
                 <div>
                   <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-sky-800">
@@ -633,7 +633,7 @@ export default function LandingPage() {
                 </button>
               </div>
               <div className="relative mt-6 grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-slate-200/80 bg-[#f8faf8] p-4 transition hover:border-sky-200">
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-4 transition hover:border-sky-200">
                   <p className="text-[11px] font-medium text-slate-500">
                     Reports received
                   </p>
@@ -643,7 +643,7 @@ export default function LandingPage() {
                       : "—"}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200/80 bg-[#f8faf8] p-4 transition hover:border-sky-200">
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-4 transition hover:border-sky-200">
                   <p className="text-[11px] font-medium text-slate-500">
                     State coverage
                   </p>
@@ -653,13 +653,13 @@ export default function LandingPage() {
                       : `${displayOverview.submission_coverage_percent.toFixed(1)}%`}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200/80 bg-[#f8faf8] p-4 transition hover:border-sky-200">
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-4 transition hover:border-sky-200">
                   <p className="text-[11px] font-medium text-slate-500">Reported votes</p>
                   <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-950 sm:text-3xl">
                     {hasUploadedResults ? formatNumber(totalVotes) : "—"}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200/80 bg-[#f8faf8] p-4 transition hover:border-sky-200">
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-4 transition hover:border-sky-200">
                   <p className="text-[11px] font-medium text-slate-500">Current statewide lead</p>
                   {hasUploadedResults && leadingParty ? <p className="mt-2 flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl"><PartyLogo party={leadingParty.party} className="h-9 w-9"/><span className="truncate">{leadingParty.party}</span></p> : <p className="mt-2 text-2xl font-bold text-slate-950 sm:text-3xl">—</p>}
                 </div>
@@ -803,7 +803,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="updates" className="scroll-mt-24 border-y border-slate-200/80 bg-[#f2f5f2] py-20 text-slate-950 sm:py-24">
+        <section id="updates" className="scroll-mt-24 border-y border-slate-200/80 bg-slate-50 py-20 text-slate-950 sm:py-24">
           <div className="mx-auto max-w-7xl px-5 lg:px-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
