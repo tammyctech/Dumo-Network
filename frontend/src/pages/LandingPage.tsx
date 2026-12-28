@@ -601,67 +601,8 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="landing-hero-enter landing-delay-3 relative rounded-2xl border border-sky-800/70 bg-white p-5 shadow-[0_32px_90px_-35px_rgba(0,0,0,0.65)] sm:p-7">
-              <div className="absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r from-[#25B7A2] via-[#64748B] to-[#12233D]" />
-              <div className="relative flex items-start justify-between gap-4">
-                <div>
-                  <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-sky-800">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50"><Activity size={14} aria-hidden="true" /></span>
-                    {displayOverview.election ? "Current election" : "Election status"}
-                  </p>
-                  <h2 className="mt-3 max-w-sm text-lg font-bold leading-snug text-slate-950 sm:text-xl">
-                    {displayOverview.election?.name || "No election data available"}
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setRefreshKey((value) => value + 1)}
-                  aria-label="Refresh election data"
-                  title="Refresh election data"
-                  disabled={loading}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-sky-300 hover:text-sky-800 disabled:cursor-wait disabled:opacity-60"
-                >
-                  <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
-                </button>
-              </div>
-              <div className="relative mt-6 grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-4 transition hover:border-sky-200">
-                  <p className="text-[11px] font-medium text-slate-500">
-                    Reports received
-                  </p>
-                  <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-950 sm:text-3xl">
-                    {displayOverview.election
-                      ? formatNumber(displayOverview.submitted_polling_units)
-                      : "—"}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-4 transition hover:border-sky-200">
-                  <p className="text-[11px] font-medium text-slate-500">
-                    State coverage
-                  </p>
-                  <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-950 sm:text-3xl">
-                    {displayOverview.submission_coverage_percent == null
-                      ? "—"
-                      : `${displayOverview.submission_coverage_percent.toFixed(1)}%`}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-4 transition hover:border-sky-200">
-                  <p className="text-[11px] font-medium text-slate-500">Reported votes</p>
-                  <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-950 sm:text-3xl">
-                    {hasUploadedResults ? formatNumber(totalVotes) : "—"}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-4 transition hover:border-sky-200">
-                  <p className="text-[11px] font-medium text-slate-500">Current statewide lead</p>
-                  {hasUploadedResults && leadingParty ? <p className="mt-2 flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl"><PartyLogo party={leadingParty.party} className="h-9 w-9"/><span className="truncate">{leadingParty.party}</span></p> : <p className="mt-2 text-2xl font-bold text-slate-950 sm:text-3xl">—</p>}
-                </div>
-              </div>
-              <p className="relative mt-5 flex items-center gap-2 border-t border-slate-200 pt-4 text-xs text-slate-500">
-                <Clock3 size={14} /> Last update: {formatDate(displayOverview.last_updated)}
-              </p>
-            </div>
+            <div className="landing-hero-enter landing-delay-3 min-w-0"><LandingLive3D parties={displayOverview.party_totals} totalVotes={totalVotes} reports={displayOverview.submitted_polling_units} coverage={displayOverview.submission_coverage_percent}/></div>
           </div>
-          <div className="relative mx-auto mt-8 max-w-7xl px-5 lg:px-8"><LandingLive3D parties={displayOverview.party_totals} totalVotes={totalVotes} reports={displayOverview.submitted_polling_units} coverage={displayOverview.submission_coverage_percent}/></div>
           <div className="relative mx-auto mt-12 grid max-w-7xl grid-cols-1 gap-3 px-5 sm:grid-cols-3 lg:px-8">
             {[
               { label: "Geographic coverage", value: "23 local government areas", icon: MapPin },
