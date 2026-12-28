@@ -1,3 +1,11 @@
+/* Keep authenticated workspace and footer aligned to the visible mobile viewport. */
+@media (width < 64rem) {
+  .app-shell,
+  .app-shell .app-workspace {
+    min-height: 100dvh;
+  }
+}
+
 /* Centered floating mobile navigation with a raised primary action. */
 @media (width < 64rem) {
   /* Keep the footer at the end of the page; reserve nav space inside content only. */
