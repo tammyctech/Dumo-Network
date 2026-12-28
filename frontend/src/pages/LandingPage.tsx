@@ -22,6 +22,7 @@ import { useBranding } from "../context/branding";
 import { PartyLogo } from "../constants/partyLogos";
 import { useAuth } from "../context/AuthContext";
 import LandingFooter from "../components/LandingFooter";
+import LandingLive3D from "../components/LandingLive3D";
 
 const API_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "")
@@ -660,6 +661,7 @@ export default function LandingPage() {
               </p>
             </div>
           </div>
+          <div className="relative mx-auto mt-8 max-w-7xl px-5 lg:px-8"><LandingLive3D parties={displayOverview.party_totals} totalVotes={totalVotes} reports={displayOverview.submitted_polling_units} coverage={displayOverview.submission_coverage_percent}/></div>
           <div className="relative mx-auto mt-12 grid max-w-7xl grid-cols-1 gap-3 px-5 sm:grid-cols-3 lg:px-8">
             {[
               { label: "Geographic coverage", value: "23 local government areas", icon: MapPin },
