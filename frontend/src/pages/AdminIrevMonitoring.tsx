@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Activity, ExternalLink, FileSearch, Plus, RefreshCw, ShieldAlert } from "lucide-react";
+import { Activity, ExternalLink, FileSearch, Plus, RefreshCw, ShieldAlert, Save } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "") : "";
 type Source = {id:number;label:string;source_url:string;state:string;enabled:boolean;access_confirmed:boolean;check_interval_seconds:number;last_checked_at:string|null;last_status:string;last_error:string|null};
-type Publication = {id:number;document_url:string;link_label:string|null;polling_unit_code:string|null;polling_unit_name:string|null;first_seen_at:string;extraction_status:string;mapping_status:string;votewatch_polling_unit_id:number|null;extraction_data:{party_results?:Record<string,number>;needs_human_review?:boolean;polling_unit_codes?:string[]}|null};
+type Publication = {id:number;document_url:string;link_label:string|null;polling_unit_code:string|null;polling_unit_name:string|null;first_seen_at:string;extraction_status:string;mapping_status:string;votewatch_polling_unit_id:number|null;extraction_data:{party_results?:Record<string,number>;needs_human_review?:boolean;polling_unit_codes?:string[];polling_unit_code?:string;accredited_voters?:number|null;valid_votes?:number|null;rejected_votes?:number|null;reviewed_data?:{polling_unit_code?:string;party_results?:Record<string,number>;accredited_voters?:number;valid_votes?:number;rejected_votes?:number}}|null};
 type CheckResult = {page_url:string;page_title:string|null;links_seen:number;pdf_links:number;new_publications:number;note:string};
 const starterLinks=[
  "https://www.inecelectionresults.ng/elections/types/5f129a04df41d910dcdc1d51?type=gov",
@@ -21,6 +21,14 @@ export default function AdminIrevMonitoring() {
  const [loading,setLoading]=useState(false),[checking,setChecking]=useState<number|null>(null);
  const [error,setError]=useState(""),[notice,setNotice]=useState("");
  const [lastCheck,setLastCheck]=useState<CheckResult|null>(null),[termsConfirmed,setTermsConfirmed]=useState(false);
+ const [reviewing,setReviewing]=useState<number|null>(null);
+ const [reviewCode,setReviewCode]=useState("");
+ const [reviewParties,setReviewParties]=useState("{}");
+ const [reviewAccredited,setReviewAccredited]=useState("");
+ const [reviewValid,setReviewValid]=useState("");
+ const [reviewRejected,setReviewRejected]=useState("");
+ const [reviewNotes,setReviewNotes]=useState("");
+
 
  const request=useCallback(async(path:string,init:RequestInit={})=>{
   const response=await fetch(API+"/api/admin/irev-monitoring"+path,{
@@ -70,6 +78,30 @@ export default function AdminIrevMonitoring() {
   }catch(e){setError(e instanceof Error?e.message:"Unable to update monitoring settings.");}
  }
 
+ function beginReview(item:Publication){
+  const data=item.extraction_data?.reviewed_data||item.extraction_data||{};
+  setReviewing(item.id);
+  setReviewCode(data.polling_unit_code||item.polling_unit_code||"");
+  setReviewParties(JSON.stringify(data.party_results||{},null,2));
+  setReviewAccredited(String(data.accredited_voters??""));
+  setReviewValid(String(data.valid_votes??""));
+  setReviewRejected(String(data.rejected_votes??""));
+  setReviewNotes("");
+ }
+ async function saveReview(id:number){
+  setError("");setNotice("");
+  try{
+   const parties=JSON.parse(reviewParties);
+   if(!parties||typeof parties!=="object"||Array.isArray(parties))throw new Error("Party figures must be a JSON object.");
+   const data=await request("/publications/"+id+"/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    polling_unit_code:reviewCode,party_results:parties,
+    accredited_voters:Number(reviewAccredited),valid_votes:Number(reviewValid),
+    rejected_votes:Number(reviewRejected),notes:reviewNotes
+   })});
+   setNotice("Administrator review saved. Reviewed figures now appear on the public IReV feed as unverified source data.");
+   setReviewing(null);await load();
+  }catch(e){setError(e instanceof Error?e.message:"Could not save reviewed figures.");}
+ }
  async function extract(id:number){
   setError("");
   try{await request("/publications/"+id+"/extract",{method:"POST"});setNotice("PDF processed. Extracted figures are proposals requiring human review.");await load();}
@@ -120,7 +152,21 @@ export default function AdminIrevMonitoring() {
     <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1"><h3 className="font-bold">{item.polling_unit_name||item.link_label||"IReV result document"}</h3><p className="mt-1 text-xs text-slate-500">{item.polling_unit_code||"Polling-unit code not found in link label"} · {item.mapping_status.replaceAll("_"," ")}</p><p className="mt-1 text-xs text-slate-500">First detected: {new Date(item.first_seen_at).toLocaleString("en-NG")} · Extraction: {item.extraction_status}</p><a href={item.document_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 underline"><ExternalLink size={13}/>Open original IReV document</a></div>
      {item.extraction_status!=="needs_human_review"&&<button onClick={()=>void extract(item.id)} className="rounded-lg border px-3 py-2 text-xs font-bold">Extract PDF</button>}
     </div>
-    {item.extraction_data?.party_results&&<div className="mt-3 rounded-lg bg-amber-50 p-3"><p className="text-xs font-bold text-amber-900">OCR proposal — human review required</p><div className="mt-2 flex flex-wrap gap-3 text-xs">{Object.entries(item.extraction_data.party_results).map(([party,votes])=><span key={party}><strong>{party}</strong> {votes.toLocaleString()}</span>)}</div></div>}
+    {item.extraction_data?.party_results&&<div className="mt-3 rounded-lg bg-amber-50 p-3"><p className="text-xs font-bold text-amber-900">{item.extraction_data?.reviewed_data?"Administrator-reviewed figures":"OCR proposal — human review required"}</p><div className="mt-2 flex flex-wrap gap-3 text-xs">{Object.entries(item.extraction_data.party_results).map(([party,votes])=><span key={party}><strong>{party}</strong> {votes.toLocaleString()}</span>)}</div></div>}
+    {item.extraction_data?.reviewed_data&&<p className="mt-2 text-xs font-bold text-emerald-700">Admin-reviewed figures saved · still unofficial</p>}
+    <button type="button" onClick={()=>beginReview(item)} className="mt-3 rounded-lg border px-3 py-2 text-xs font-bold">{item.extraction_data?.reviewed_data?"Edit reviewed figures":"Review / correct figures"}</button>
+    {reviewing===item.id&&<div className="mt-4 space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
+     <h4 className="font-bold">Administrator review</h4>
+     <label className="block text-xs font-semibold">Polling-unit code<input value={reviewCode} onChange={e=>setReviewCode(e.target.value)} placeholder="32/08/16/006" className="mt-1 w-full rounded-lg border bg-white p-2 font-mono"/></label>
+     <label className="block text-xs font-semibold">Party votes (JSON object)<textarea value={reviewParties} onChange={e=>setReviewParties(e.target.value)} rows={7} className="mt-1 w-full rounded-lg border bg-white p-2 font-mono text-xs"/></label>
+     <div className="grid grid-cols-3 gap-2">
+      <label className="text-xs font-semibold">Accredited<input type="number" min="0" value={reviewAccredited} onChange={e=>setReviewAccredited(e.target.value)} className="mt-1 w-full rounded-lg border bg-white p-2"/></label>
+      <label className="text-xs font-semibold">Valid votes<input type="number" min="0" value={reviewValid} onChange={e=>setReviewValid(e.target.value)} className="mt-1 w-full rounded-lg border bg-white p-2"/></label>
+      <label className="text-xs font-semibold">Rejected<input type="number" min="0" value={reviewRejected} onChange={e=>setReviewRejected(e.target.value)} className="mt-1 w-full rounded-lg border bg-white p-2"/></label>
+     </div>
+     <label className="block text-xs font-semibold">Review notes<textarea value={reviewNotes} onChange={e=>setReviewNotes(e.target.value)} rows={2} className="mt-1 w-full rounded-lg border bg-white p-2"/></label>
+     <div className="flex gap-2"><button type="button" onClick={()=>void saveReview(item.id)} className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white"><Save size={14}/>Save review</button><button type="button" onClick={()=>setReviewing(null)} className="rounded-lg border bg-white px-3 py-2 text-xs font-bold">Cancel</button></div>
+    </div>}
    </article>)}</div>}
   </section>
   <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-xs leading-5 text-sky-900"><ShieldAlert className="mb-1 inline" size={15}/> This monitor checks links exposed in returned public HTML on approved INEC domains. It does not bypass login, CAPTCHA or other controls. OCR figures remain proposals for human review and are never silently written over agent submissions. JavaScript-rendered pages may need an additional permitted browser adapter.</div>

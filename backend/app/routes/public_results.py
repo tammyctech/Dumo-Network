@@ -326,11 +326,21 @@ def public_irev_publications(
                 "polling_unit_name": item.polling_unit_name,
                 "first_seen_at": item.first_seen_at.isoformat(),
                 "extraction_status": item.extraction_status,
-                "party_results": (item.extraction_data or {}).get("party_results", {}),
-                "accredited_voters": (item.extraction_data or {}).get("accredited_voters"),
-                "valid_votes": (item.extraction_data or {}).get("valid_votes"),
-                "rejected_votes": (item.extraction_data or {}).get("rejected_votes"),
+                "party_results": ((item.extraction_data or {}).get("reviewed_data") or {}).get(
+                    "party_results", (item.extraction_data or {}).get("party_results", {})
+                ),
+                "accredited_voters": ((item.extraction_data or {}).get("reviewed_data") or {}).get(
+                    "accredited_voters", (item.extraction_data or {}).get("accredited_voters")
+                ),
+                "valid_votes": ((item.extraction_data or {}).get("reviewed_data") or {}).get(
+                    "valid_votes", (item.extraction_data or {}).get("valid_votes")
+                ),
+                "rejected_votes": ((item.extraction_data or {}).get("reviewed_data") or {}).get(
+                    "rejected_votes", (item.extraction_data or {}).get("rejected_votes")
+                ),
                 "needs_human_review": bool((item.extraction_data or {}).get("needs_human_review", True)),
+                "reviewed_by_name": ((item.extraction_data or {}).get("reviewed_data") or {}).get("reviewed_by_name"),
+                "reviewed_at": ((item.extraction_data or {}).get("reviewed_data") or {}).get("reviewed_at"),
                 "official_declaration": False,
             }
             for item, source in rows

@@ -16,7 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import SessionLocal, get_db
-from ..models import IrevPortalPublication, IrevPortalSource, PollingUnit, User
+from ..models import AuditLog, IrevPortalPublication, IrevPortalSource, PollingUnit, User
 from ..political_parties import REGISTERED_POLITICAL_PARTIES
 from ..security import require_admin
 from ..services.irev_links import HOSTS, resolve_irev_link
@@ -42,6 +42,15 @@ class EnableSource(BaseModel):
     enabled: bool
     access_confirmed: bool = False
     check_interval_seconds: int = Field(default=300, ge=300, le=3600)
+
+
+class PublicationReview(BaseModel):
+    polling_unit_code: str = Field(min_length=1, max_length=50)
+    party_results: dict[str, int]
+    accredited_voters: int = Field(ge=0)
+    valid_votes: int = Field(ge=0)
+    rejected_votes: int = Field(ge=0)
+    notes: str | None = Field(default=None, max_length=2000)
 
 
 class LinkParser(HTMLParser):
@@ -115,22 +124,50 @@ def _extract_pdf(content: bytes) -> dict:
         raise ValueError("The document is not a valid PDF within the 20 MB limit.")
     import fitz
     import pytesseract
-    from PIL import Image
+    from PIL import Image, ImageOps, ImageEnhance
+    from pytesseract import Output
     from io import BytesIO
 
     doc = fitz.open(stream=content, filetype="pdf")
+    page_text = []
+    layout_words = []
     try:
         if not 1 <= doc.page_count <= 8:
             raise ValueError("Automatic extraction supports PDF documents of 1–8 pages.")
-        page_text = []
         for page in doc:
             native = page.get_text("text").strip()
+            pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+            image = Image.open(BytesIO(pixmap.tobytes("png"))).convert("L")
+            image = ImageOps.autocontrast(image)
+            image = ImageEnhance.Contrast(image).enhance(1.35)
             if len(re.sub(r"\s+", "", native)) >= 40:
                 page_text.append(native)
+                if page.number == 0:
+                    layout_words = []
             else:
-                pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
-                image = Image.open(BytesIO(pixmap.tobytes("png"))).convert("L")
-                page_text.append(pytesseract.image_to_string(image, config="--oem 1 --psm 6"))
+                # Sparse-text mode preserves table cells better than a single
+                # page-wide OCR pass on photographed EC8B forms.
+                data = pytesseract.image_to_data(
+                    image, config="--oem 1 --psm 11", output_type=Output.DICT
+                )
+                words = []
+                for i, value in enumerate(data["text"]):
+                    token = str(value).strip()
+                    if not token or int(data["conf"][i]) < 15:
+                        continue
+                    words.append({
+                        "text": token,
+                        "x": int(data["left"][i]),
+                        "y": int(data["top"][i]),
+                        "w": int(data["width"][i]),
+                        "h": int(data["height"][i]),
+                        "confidence": float(data["conf"][i]),
+                        "page_width": image.width,
+                        "page_height": image.height,
+                    })
+                if page.number == 0:
+                    layout_words = words
+                page_text.append(pytesseract.image_to_string(image, config="--oem 1 --psm 11"))
         raw = "\n".join(page_text)[:30000]
     finally:
         doc.close()
@@ -138,25 +175,50 @@ def _extract_pdf(content: bytes) -> dict:
     lines = [re.sub(r"\s+", " ", line).strip() for line in raw.splitlines() if line.strip()]
     parties = {}
     party_warnings = []
-    for acronym, full_name in REGISTERED_POLITICAL_PARTIES:
-        for line in lines:
-            upper = line.upper()
-            token = re.search(rf"(?<![A-Z]){re.escape(acronym)}(?![A-Z])", upper)
-            if not token and full_name.upper() in upper:
-                token = re.search(re.escape(full_name.upper()), upper)
-            if not token:
+    # EC8B party rows are a fixed table: party acronyms occupy the left column
+    # and handwritten vote figures occupy the immediately adjacent figures
+    # column. Pair OCR words by their vertical position, not by whole-page line
+    # order, which often interleaves signatures and words-in-figures.
+    if layout_words:
+        width = layout_words[0]["page_width"]
+        height = layout_words[0]["page_height"]
+        for acronym, _full_name in REGISTERED_POLITICAL_PARTIES:
+            labels = [
+                word for word in layout_words
+                if word["text"].upper().strip(".,:;|") == acronym
+                and 0.34 <= word["y"] / height <= 0.79
+                and 0.13 <= word["x"] / width <= 0.34
+            ]
+            if not labels:
                 continue
-            # Only accept a vote figure appearing after the party label.
-            # This avoids treating serial numbers elsewhere in the row as votes.
-            values = re.findall(r"(?<![A-Za-z])\d[\d,]*", upper[token.end():])
-            if values:
-                try:
-                    parties[acronym] = int(values[-1].replace(",", ""))
-                except ValueError:
-                    party_warnings.append(f"Could not parse the {acronym} row.")
+            label = labels[0]
+            row_y = label["y"] + label["h"] / 2
+            candidates = [
+                word for word in layout_words
+                if 0.30 <= word["x"] / width <= 0.49
+                and abs((word["y"] + word["h"] / 2) - row_y) <= height * 0.012
+                and re.fullmatch(r"\d{1,4}", word["text"].replace(",", ""))
+            ]
+            if candidates:
+                candidate = min(candidates, key=lambda word: abs((word["y"] + word["h"] / 2) - row_y))
+                parties[acronym] = int(candidate["text"].replace(",", ""))
             else:
-                party_warnings.append(f"No vote figure found after {acronym}.")
-            break
+                party_warnings.append(f"No confidently read figure found in the figures column for {acronym}.")
+    # Retain a conservative text fallback only where layout OCR did not identify
+    # any party rows. It remains a proposal and is never auto-published as final.
+    if not parties:
+        for acronym, full_name in REGISTERED_POLITICAL_PARTIES:
+            for line in lines:
+                upper = line.upper()
+                token = re.search(rf"(?<![A-Z]){re.escape(acronym)}(?![A-Z])", upper)
+                if not token and full_name.upper() in upper:
+                    token = re.search(re.escape(full_name.upper()), upper)
+                if not token:
+                    continue
+                values = re.findall(r"(?<![A-Za-z])\d[\d,]*", upper[token.end():])
+                if values:
+                    parties[acronym] = int(values[-1].replace(",", ""))
+                break
 
     def field(pattern):
         for i, line in enumerate(lines):
@@ -169,17 +231,96 @@ def _extract_pdf(content: bytes) -> dict:
                         pass
         return None
 
+    # The four INEC geographic code boxes are printed separately on the form.
+    # Read their values from the upper-right code column and preserve leading
+    # zeroes when a four-part polling-unit code can be assembled.
+    code_parts = []
+    if layout_words:
+        width = layout_words[0]["page_width"]
+        height = layout_words[0]["page_height"]
+        code_parts = [
+            word["text"].zfill(2 if index < 3 else 3)
+            for index, word in enumerate(sorted(
+                [
+                    word for word in layout_words
+                    if 0.72 <= word["x"] / width <= 0.94
+                    and 0.10 <= word["y"] / height <= 0.23
+                    and re.fullmatch(r"\d{1,3}", word["text"])
+                ],
+                key=lambda word: word["y"]
+            )[:4])
+        ]
+    code_candidates = sorted(set(PU_CODE.findall(raw)))
+    if not code_candidates and len(code_parts) == 4:
+        code_candidates = ["/".join(code_parts)]
+
     return {
-        "polling_unit_codes": sorted(set(PU_CODE.findall(raw))),
+        "polling_unit_codes": code_candidates,
         "party_results": parties,
         "party_extraction_warnings": party_warnings,
         "accredited_voters": field(r"accredit"),
         "valid_votes": field(r"valid\s+votes?"),
         "rejected_votes": field(r"reject(?:ed|ions?)\s+(?:votes?|ballots?)"),
         "raw_text": raw,
+        "ocr_method": "ec8b_layout_aware_tesseract" if layout_words else "embedded_pdf_text",
         "needs_human_review": True,
         "official": False,
     }
+
+
+@router.post("/publications/{publication_id}/review")
+def review_publication(
+    publication_id: int,
+    payload: PublicationReview,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    """Save administrator-corrected IReV figures separately from raw OCR output."""
+    item = db.get(IrevPortalPublication, publication_id)
+    if item is None:
+        raise HTTPException(404, "IReV publication not found.")
+    code = re.sub(r"\s+", "", payload.polling_unit_code.strip())
+    if not re.fullmatch(r"\d{2}/\d{2}/\d{2}/\d{3}", code):
+        raise HTTPException(400, "Polling-unit code must use the format 00/00/00/000.")
+    normalized = {}
+    for party, votes in payload.party_results.items():
+        acronym = str(party).strip().upper()
+        if acronym not in {name for name, _ in REGISTERED_POLITICAL_PARTIES}:
+            raise HTTPException(400, f"Unrecognised political party: {acronym}.")
+        if isinstance(votes, bool) or not isinstance(votes, int) or votes < 0:
+            raise HTTPException(400, f"Vote count for {acronym} must be a nonnegative integer.")
+        normalized[acronym] = votes
+    if not normalized:
+        raise HTTPException(400, "Enter at least one party vote figure.")
+    before = dict(item.extraction_data or {})
+    old_status = item.extraction_status
+    old_code = item.polling_unit_code
+    reviewed = {
+        "polling_unit_code": code,
+        "party_results": normalized,
+        "accredited_voters": payload.accredited_voters,
+        "valid_votes": payload.valid_votes,
+        "rejected_votes": payload.rejected_votes,
+        "notes": payload.notes.strip() if payload.notes and payload.notes.strip() else None,
+        "reviewed_by": admin.id,
+        "reviewed_by_name": admin.full_name,
+        "reviewed_at": datetime.now(timezone.utc).isoformat(),
+        "needs_human_review": False,
+        "official": False,
+    }
+    item.extraction_data = {**before, "reviewed_data": reviewed, "needs_human_review": False}
+    item.polling_unit_code = code
+    item.extraction_status = "reviewed"
+    db.add(AuditLog(
+        user_id=admin.id, action="review_irev_publication",
+        table_name="irev_portal_publications", record_id=item.id,
+        old_data={"extraction_status": old_status, "polling_unit_code": old_code, "extraction_data": before},
+        new_data={"polling_unit_code": code, "party_results": normalized,
+                  "accredited_voters": payload.accredited_voters,
+                  "valid_votes": payload.valid_votes, "rejected_votes": payload.rejected_votes},
+    ))
+    db.commit()
+    return {"publication": _publication_json(db, item)}
 
 
 def _download_and_extract(item: IrevPortalPublication) -> None:
@@ -248,7 +389,7 @@ def _check(db, source):
     discovered = list(parser.links)
     decoded_html = unescape(html)
     embedded = re.findall(
-        r"""https?://[^"'<>\\\s]+|https?:\\/\\/[^"'<>\\\s]+|\\/[^"'<>\\\s]+""",
+        r"""https?://[^"'<>\\s]+|https?:\/\/[^"'<>\\s]+|\/[^"'<>\\s]+""",
         decoded_html,
         flags=re.I,
     )
