@@ -87,8 +87,27 @@ export async function verifyAdministratorMfa(challengeToken:string,code:string){
  if(!response.ok){let message="Invalid authenticator or recovery code.";try{const data=await response.json();if(typeof data.detail==="string")message=data.detail}catch{}throw new Error(message)}
 }
 
+const SESSION_TIMEOUT_MS = 20_000;
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit = {},
+  timeoutMs = SESSION_TIMEOUT_MS
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      ...init,
+      signal: controller.signal,
+    });
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
+
 export async function refreshSession(refreshToken: string) {
-  const response = await fetch(`${API_URL}/api/auth/refresh`, {
+  const response = await fetchWithTimeout(`${API_URL}/api/auth/refresh`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -107,7 +126,7 @@ export async function refreshSession(refreshToken: string) {
 export async function getCurrentUser(
   token: string
 ): Promise<User> {
-  const response = await fetch(`${API_URL}/api/auth/me`, {
+  const response = await fetchWithTimeout(`${API_URL}/api/auth/me`, {
     credentials: "include",
     headers: {
       ...(token && token !== "cookie-session" ? {Authorization: `Bearer ${token}`} : {}),

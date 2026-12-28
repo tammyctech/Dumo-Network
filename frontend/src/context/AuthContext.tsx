@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -75,6 +76,7 @@ export function AuthProvider({
 
   const [isLoading, setIsLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const sessionRevisionRef = useRef(0);
 
   // ========================================
   // RESTORE SESSION
@@ -82,6 +84,10 @@ export function AuthProvider({
 
   useEffect(() => {
     let cancelled = false;
+    const revision = sessionRevisionRef.current;
+
+    const isStale = () =>
+      cancelled || revision !== sessionRevisionRef.current;
 
     async function restoreSession() {
       try {
@@ -90,17 +96,19 @@ export function AuthProvider({
         try {
           profile = await getCurrentUser("");
         } catch (error) {
+          if (isStale()) return;
           if (!(error instanceof ApiRequestError) || error.status !== 401) throw error;
           await refreshSession("");
+          if (isStale()) return;
           profile = await getCurrentUser("");
         }
 
-        if (cancelled) return;
+        if (isStale()) return;
 
         setToken("cookie-session");
         setUser(profile);
       } catch (error) {
-        if (cancelled) return;
+        if (isStale()) return;
 
         if (
           error instanceof ApiRequestError &&
@@ -115,7 +123,7 @@ export function AuthProvider({
           );
         }
       } finally {
-        if (!cancelled) {
+        if (!isStale()) {
           setIsLoading(false);
         }
       }
@@ -160,9 +168,11 @@ export function AuthProvider({
 
     const profile = await getCurrentUser("");
 
+    sessionRevisionRef.current += 1;
     setToken("cookie-session");
     setUser(profile);
     setAuthError(null);
+    setIsLoading(false);
   }
 
   // ========================================
@@ -194,12 +204,14 @@ export function AuthProvider({
   // ========================================
 
   function logout(): void {
+    sessionRevisionRef.current += 1;
     void fetch(`${import.meta.env.DEV?(import.meta.env.VITE_API_URL||"http://127.0.0.1:8000").replace(/\/$/,""):""}/api/auth/logout`, {method:"POST"});
     clearSession();
 
     setToken(null);
     setUser(null);
     setAuthError(null);
+    setIsLoading(false);
   }
 
   // ========================================

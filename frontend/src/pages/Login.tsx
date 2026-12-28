@@ -6,11 +6,10 @@ import { useBranding } from "../context/branding";
 import { MfaRequiredError, verifyAdministratorMfa } from "../services/api";
 
 export default function Login(){
- const navigate=useNavigate();const {login,user,token,isLoading}=useAuth();
+ const navigate=useNavigate();const {login,user,token}=useAuth();
  const branding=useBranding();
  const [identifier,setIdentifier]=useState(""),[password,setPassword]=useState(""),[showPassword,setShowPassword]=useState(false),[error,setError]=useState(""),[loading,setLoading]=useState(false),[mfaChallenge,setMfaChallenge]=useState(""),[mfaCode,setMfaCode]=useState("");
  async function handleSubmit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(loading)return;setError("");setLoading(true);try{if(mfaChallenge){await verifyAdministratorMfa(mfaChallenge,mfaCode);window.location.assign("/dashboard");return}await login(identifier.trim(),password);navigate("/dashboard",{replace:true})}catch(err){if(err instanceof MfaRequiredError){setMfaChallenge(err.challengeToken);setError("")}else setError(err instanceof Error?err.message:"Unable to sign in. Please try again.")}finally{setLoading(false)}}
- if(isLoading)return <main className="auth-screen grid min-h-screen place-items-center bg-[#f1f5f9]"><div className="text-center"><LoaderCircle className="mx-auto animate-spin text-sky-700"/><p className="mt-3 text-sm font-semibold text-slate-600">Checking your session…</p></div></main>;
  if(user&&token)return <Navigate to={user.must_change_password?"/change-password":"/dashboard"} replace/>;
  return <main className="auth-screen grid min-h-screen place-items-center bg-slate-100 px-4 py-8">
   <section aria-labelledby="login-heading" className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
