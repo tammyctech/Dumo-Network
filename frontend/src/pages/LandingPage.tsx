@@ -6,7 +6,6 @@ import {
   BarChart3,
   Clock3,
   Info,
-  Flame,
   LayoutDashboard,
   LogIn,
   Map as MapIcon,
@@ -477,9 +476,6 @@ export default function LandingPage() {
           </Link>
 
           <nav className="hidden items-center gap-7 md:flex">
-            <Link to="/trending" className="inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2 text-sm font-bold text-orange-800 shadow-sm transition hover:border-orange-400">
-              <Flame size={16} /> Trending
-            </Link>
             <Link to="/live-results" className="inline-flex items-center gap-2 rounded-xl border border-sky-950/20 bg-white px-3.5 py-2 text-sm font-bold text-sky-950 shadow-sm transition hover:border-sky-950 hover:text-sky-950">
               <span className="relative flex h-2.5 w-2.5" aria-hidden="true"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25B7A2] opacity-75"/><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#25B7A2]"/></span>
               Live Results
@@ -507,7 +503,6 @@ export default function LandingPage() {
             </Link>
           </nav>
 
-          <Link to="/trending" className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-orange-100 px-2 text-xs font-bold text-orange-800 md:hidden"><Flame size={16}/> Trending</Link>
           <button
             type="button"
             aria-label="Toggle navigation"
@@ -529,11 +524,6 @@ export default function LandingPage() {
               <button type="button" aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-close"><X size={18} /></button>
             </div>
             <div className="landing-side-nav-links">
-              <Link to="/trending" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link">
-                <span className="landing-side-nav-icon"><Flame size={19} /></span>
-                <span><strong>Trending</strong><small>Polling-unit reels and public conversation</small></span>
-                <ArrowRight size={16} className="landing-side-nav-arrow" />
-              </Link>
               <Link to="/live-results" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link landing-side-nav-live">
                 <span className="landing-side-nav-icon"><Radio size={19} /></span>
                 <span><strong>Live Results</strong><small>Follow reported election figures</small></span>
@@ -594,7 +584,6 @@ export default function LandingPage() {
                   </span>
                   <span>See Live Results</span>
                 </Link>
-                <Link to="/trending" className="landing-hero-cta inline-flex min-h-12 items-center gap-2 rounded-lg bg-orange-100 px-5 py-3 text-sm font-bold text-orange-800"><Flame size={18}/> Watch Trending Reels</Link>
                 <Link
                   to={accountPath}
                   className={`landing-hero-cta landing-hero-cta-secondary group inline-flex min-h-12 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-sky-300 hover:text-sky-800 ${user ? "landing-dashboard-link" : ""}`}
