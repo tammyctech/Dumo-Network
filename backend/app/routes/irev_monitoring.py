@@ -222,14 +222,30 @@ def _check(db, source):
     html, final_url = _fetch_page(source.source_url)
     parser = LinkParser()
     parser.feed(html)
+    # IReV is a JavaScript-rendered application on some elections. In addition
+    # to ordinary anchors, inspect URL strings embedded in its public HTML/JSON
+    # bootstrap payload. This does not call private APIs or bypass access controls.
+    discovered = list(parser.links)
+    embedded = re.findall(
+        r"""(?:(?:https?:)?\\?/\\?/[^\\s"'<>\\\\]+|(?:\\/[^\\s"'<>\\\\]+))""",
+        html,
+        flags=re.I,
+    )
+    for candidate in embedded:
+        candidate = candidate.replace(r"\\/", "/").replace(r"\\u0026", "&").rstrip("),;]")
+        if ".pdf" in candidate.lower() or "pdf" in candidate.lower():
+            discovered.append((candidate, "Embedded public-page document reference"))
     new_count = 0
     documents = []
-    for href, label in parser.links:
+    seen_urls = set()
+    for href, label in discovered:
         url = _safe_url(href, final_url)
-        if not url:
+        if not url or url in seen_urls:
             continue
-        path = urlsplit(url).path.lower()
-        if not (path.endswith(".pdf") or ("pdf" in path and re.search(r"result|ec8", label, re.I))):
+        seen_urls.add(url)
+        parts = urlsplit(url)
+        combined = (parts.path + "?" + parts.query).lower()
+        if ".pdf" not in combined and not ("pdf" in combined and re.search(r"result|ec8", label, re.I)):
             continue
         key = hashlib.sha256(url.encode()).hexdigest()
         item = db.scalar(select(IrevPortalPublication).where(
@@ -261,7 +277,7 @@ def _check(db, source):
             "page_title": re.sub(r"\s+", " ", title.group(1)).strip()[:200] if title else None,
             "links_seen": len(parser.links), "pdf_links": len(documents),
             "new_publications": new_count, "publications": documents,
-            "note": "Only PDF links exposed in returned public HTML are discovered. JavaScript-rendered result lists may require a separately authorised browser adapter."}
+            "note": "Discovered PDF references exposed in public HTML anchors and embedded page data. Results loaded only after browser execution may still require an authorised browser adapter."}
 
 
 @router.get("/sources")
