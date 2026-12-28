@@ -484,10 +484,36 @@ function ReportedPartyTotals({ totals }: { totals: PartyTotal[] }) {
 
 function NigeriaMap({data,resultsByLga,selectedState,onSelect}:{data:MapData;resultsByLga:Map<string,LgaResult>;selectedState:string;onSelect:(state:string)=>void}) {
   const riversFeatures=useMemo(()=>{const wanted=new Set(RIVERS_LGAS.map(normalize));return data.features.filter(feature=>wanted.has(normalize(feature.properties.shapeName)));},[data]);
-  const projection = useMemo(()=>{
-    const points=riversFeatures.flatMap(feature=>feature.geometry.type==="Polygon"?(feature.geometry.coordinates as number[][][]).flat(1):(feature.geometry.coordinates as number[][][][]).flat(2));
-    const xs=points.map(point=>point[0]),ys=points.map(point=>point[1]);const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);const width=620,height=460,padding=18,scale=Math.min((width-padding*2)/(maxX-minX),(height-padding*2)/(maxY-minY));return {width,height,project:([x,y]:number[])=>[padding+(x-minX)*scale,height-(padding+(y-minY)*scale)]};
-  },[riversFeatures]);
+  const projection = useMemo(() => {
+    const points = riversFeatures.flatMap(feature =>
+      feature.geometry.type === "Polygon"
+        ? (feature.geometry.coordinates as number[][][]).flat(1)
+        : (feature.geometry.coordinates as number[][][][]).flat(2)
+    );
+    const xs = points.map(point => point[0]);
+    const ys = points.map(point => point[1]);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const width = 450;
+    const height = 500;
+    const padding = 14;
+    const scale = Math.min(
+      (width - padding * 2) / (maxX - minX),
+      (height - padding * 2) / (maxY - minY)
+    );
+    const offsetX = (width - (maxX - minX) * scale) / 2;
+    const offsetY = (height - (maxY - minY) * scale) / 2;
+    return {
+      width,
+      height,
+      project: ([x, y]: number[]) => [
+        offsetX + (x - minX) * scale,
+        height - (offsetY + (y - minY) * scale),
+      ],
+    };
+  }, [riversFeatures]);
   function stateName(raw:string){return raw==="Abuja Federal Capital Territory"?"FCT":raw;}
   function path(feature:MapFeature){const polygons=feature.geometry.type==="Polygon"?[feature.geometry.coordinates as number[][][]]:feature.geometry.coordinates as number[][][][];return polygons.flatMap(polygon=>polygon.map(ring=>ring.map((point,index)=>{const [x,y]=projection.project(point);return `${index?"L":"M"}${x.toFixed(1)},${y.toFixed(1)}`;}).join(" ")+" Z")).join(" ");}
   const partyLegend = [...new Set(
@@ -519,8 +545,8 @@ function NigeriaMap({data,resultsByLga,selectedState,onSelect}:{data:MapData;res
         </span>
       </div>
       <svg viewBox={`0 0 ${projection.width} ${projection.height}`} role="group"
-      aria-label="Rivers State map. Select an LGA to open its result" className="mb-7 block h-[min(118vw,760px)] w-full sm:h-[min(68vw,900px)] lg:h-[min(58vw,980px)]" preserveAspectRatio="xMidYMid meet">
-      <g transform="translate(-35 -24) scale(1.12)">\n      {riversFeatures.map(feature => {
+      aria-label="Rivers State map. Select an LGA to open its result" className="mb-7 block h-[620px] w-full sm:h-[720px] lg:h-[820px]" preserveAspectRatio="xMidYMid meet">
+      {riversFeatures.map(feature => {
         const mapName = stateName(feature.properties.shapeName);
         const key = normalize(mapName);
         const result = resultsByLga.get(key);
