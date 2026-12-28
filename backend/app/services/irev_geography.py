@@ -33,7 +33,7 @@ def normalize_snapshot(raw: str) -> dict:
         result = {"id": ident, "name": name.strip()}
         if level == "polling_unit":
             code = value.get("code")
-            if not isinstance(code, str) or not re.fullmatch(r"30/\\d{2}/\\d{2}/\\d{3}", code):
+            if not isinstance(code, str) or not re.fullmatch(r"30/\d{2}/\d{2}/\d{3}", code):
                 raise ValueError("Polling units require a Rivers INEC code, e.g. 30/18/07/001.")
             result["code"] = code
         if children:
