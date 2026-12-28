@@ -12,6 +12,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import ViewportPortal from "../components/ViewportPortal";
 import { PartyLogo } from "../constants/partyLogos";
+import { DEFAULT_LOGO_URL } from "../context/branding";
 
 const API_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "")
@@ -515,14 +516,12 @@ export default function AgentResults() {
         </div>
         </ViewportPortal>
       )}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Submit Polling Unit Result
-        </h1>
-
-        <p className="mt-2 text-sm text-slate-500">
-          Rivers State · Unofficial Monitoring Data
-        </p>
+      <div className="flex min-h-12 items-center">
+        <img
+          src={DEFAULT_LOGO_URL}
+          alt="VoteWatch Election Monitoring"
+          className="h-12 w-48 max-w-full object-contain object-left"
+        />
       </div>
 
       <div className="results-unofficial-notice rounded-xl border p-4">
