@@ -6,7 +6,7 @@ class IrevLinkTests(unittest.TestCase):
         a = resolve_irev_link("https://www.inecelectionresults.ng/elections/types/5f129a04df41d910dcdc1d51?type=gov")
         b = resolve_irev_link("https://www.inecelectionresults.ng/elections/6407de35ce35006e92182776/context")
         self.assertEqual(a["kind"], "election_type")
-        self.assertEqual(a["scope"], "national election-type listing")
+        self.assertEqual(a["scope"], "election-type listing")
         self.assertEqual(b["identifier"], "6407de35ce35006e92182776")
         self.assertFalse(b["verified"])
     def test_future_identifier_is_not_hardcoded(self):
