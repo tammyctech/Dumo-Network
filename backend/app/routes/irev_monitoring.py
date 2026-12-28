@@ -143,7 +143,7 @@ def _extract_pdf(content: bytes) -> dict:
                 continue
             # Only accept a vote figure appearing after the party label.
             # This avoids treating serial numbers elsewhere in the row as votes.
-            values = re.findall(r"(?<![A-Za-z])\\d[\\d,]*", upper[token.end():])
+            values = re.findall(r"(?<![A-Za-z])\d[\d,]*", upper[token.end():])
             if values:
                 try:
                     parties[acronym] = int(values[-1].replace(",", ""))
