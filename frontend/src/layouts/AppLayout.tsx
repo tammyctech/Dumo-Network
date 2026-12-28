@@ -290,9 +290,10 @@ export default function AppLayout() {
       ? ["/dashboard", "/results", "/agent-results", "/incidents", "/settings"].includes(path)
       : ["/dashboard", "/agent-results", "/results", "/analytics", "/settings"].includes(path)
   ).sort((a, b) => {
-    if (user?.role !== "agent") return 0;
-    const agentOrder = ["/dashboard", "/results", "/agent-results", "/incidents", "/settings"];
-    return agentOrder.indexOf(a.path) - agentOrder.indexOf(b.path);
+    const navOrder = user?.role === "agent"
+      ? ["/dashboard", "/results", "/agent-results", "/incidents", "/settings"]
+      : ["/dashboard", "/results", "/agent-results", "/analytics", "/settings"];
+    return navOrder.indexOf(a.path) - navOrder.indexOf(b.path);
   });
 
   // ===================================================
