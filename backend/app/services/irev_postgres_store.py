@@ -41,6 +41,9 @@ class PostgresIrevStore:
             ), dict(e=key[0], w=key[1])).scalar_one_or_none()
 
     def save(self, election_id, ward_id, digest, snapshot):
+        self.record_check(election_id, ward_id, digest, snapshot)
+
+    def record_check(self, election_id, ward_id, digest, snapshot):
         """Atomically update the latest snapshot and record a changed/unchanged check.
 
         PostgreSQL advisory lock serializes concurrent writes for the same ward.
