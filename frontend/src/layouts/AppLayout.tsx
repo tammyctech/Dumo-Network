@@ -38,11 +38,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
-import {
-  DEFAULT_DARK_LOGO_URL,
-  DEFAULT_LOGO_URL,
-  useBranding,
-} from "../context/branding";
+import { DEFAULT_DARK_LOGO_URL, DEFAULT_LOGO_URL } from "../context/branding";
 import { useTheme } from "../context/theme";
 
 // =====================================================
@@ -201,7 +197,6 @@ export default function AppLayout() {
   const profileRef = useRef<HTMLDivElement>(null);
 
   const { user, logout } = useAuth();
-  const branding = useBranding();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const isDashboardPage = pathname === "/dashboard";
@@ -338,23 +333,8 @@ export default function AppLayout() {
 
         <div className="app-sidebar-header flex h-[76px] shrink-0 items-center justify-between border-b px-5">
 
-          <div className="flex min-w-0 items-center gap-2.5">
-
-            {branding.logo_data_url === DEFAULT_LOGO_URL ? (
-              <img src={DEFAULT_DARK_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-12 w-[190px] max-w-full shrink object-contain object-left" />
-            ) : (
-              <div className="flex min-w-0 items-center gap-2.5">
-                <img src={branding.logo_data_url || DEFAULT_DARK_LOGO_URL} alt="" className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain p-1 shadow-sm" />
-                <div className="min-w-0">
-                  <p className="app-sidebar-logo-title text-[13px] font-bold tracking-[0.07em]">
-                    {branding.logo_title.toUpperCase()}
-                  </p>
-                  <p className="app-sidebar-logo-subtitle text-[10px]">
-                    {branding.logo_subtitle.toUpperCase()}
-                  </p>
-                </div>
-              </div>
-            )}
+          <div className="flex min-w-0 items-center">
+            <img src={DEFAULT_DARK_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-12 w-[190px] max-w-full shrink object-contain object-left" />
 
           </div>
 
@@ -462,7 +442,7 @@ export default function AppLayout() {
             <div className="min-w-0 flex-1">
 
               <p className="app-sidebar-profile-name truncate text-sm font-semibold">
-                {user?.full_name || "VoteWatch User"}
+                {user?.full_name || "User"}
               </p>
 
               <p className="app-sidebar-profile-role text-xs capitalize">
@@ -527,7 +507,7 @@ export default function AppLayout() {
             <div className="min-w-0">
 
               <h1 className="truncate text-base font-semibold tracking-tight text-slate-900">
-                {currentPage?.name ?? "VoteWatch Election Monitoring System"}
+                {currentPage?.name ?? "Workspace"}
               </h1>
 
               <p className="hidden text-[11px] font-medium text-sky-700 sm:block">
@@ -664,7 +644,7 @@ export default function AppLayout() {
             <div ref={profileRef} className="topbar-account relative border-l border-slate-200 pl-3 sm:pl-4">
               <button
                 type="button"
-                aria-label={`Account options for ${user?.full_name || "VoteWatch User"}`}
+                aria-label={`Account options for ${user?.full_name || "User"}`}
                 aria-expanded={profileOpen}
                 onClick={() => {
                   setNotificationsOpen(false);
@@ -677,7 +657,7 @@ export default function AppLayout() {
                 </span>
                 <span className="hidden min-w-0 md:block">
                   <span className="topbar-account-name block max-w-36 truncate text-sm font-semibold">
-                    {user?.full_name || "VoteWatch User"}
+                    {user?.full_name || "User"}
                   </span>
                   <span className="topbar-account-role block text-xs capitalize">
                     {user?.role || "User"}
@@ -741,9 +721,10 @@ export default function AppLayout() {
 
         <footer className="border-t border-slate-200/80 bg-white/80 px-4 py-4 text-center sm:px-6">
 
-          <p className="text-xs text-slate-400">
-            © {CURRENT_YEAR} VoteWatch Election Monitoring System.
-          </p>
+          <div className="flex items-center justify-center gap-2">
+            <img src={DEFAULT_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-8 w-32 object-contain" />
+            <span className="text-xs text-slate-400">© {CURRENT_YEAR}</span>
+          </div>
 
           <p className="mt-1 text-xs font-medium text-amber-950">
             Unofficial — Agent-Submitted Data

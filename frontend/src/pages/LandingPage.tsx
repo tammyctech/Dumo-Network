@@ -22,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { partyColor } from "../constants/partyColors";
-import { DEFAULT_LOGO_URL, useBranding } from "../context/branding";
+import { useBranding } from "../context/branding";
 import { PartyLogo } from "../constants/partyLogos";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/theme";
@@ -485,21 +485,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 text-slate-950 shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-5 lg:px-8">
           <Link to="/" className="flex items-center gap-3 text-slate-950">
-            {branding.logo_data_url === DEFAULT_LOGO_URL ? (
-              <img src={DEFAULT_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-12 w-56 max-w-[55vw] object-contain object-left" />
-            ) : (
-              <>
-                <img src={branding.logo_data_url || DEFAULT_LOGO_URL} alt="" className="nav-logo-mark h-10 w-10 rounded-xl bg-white object-contain p-1"/>
-                <span>
-                  <span className="block text-sm font-black tracking-[0.12em]">
-                    {branding.logo_title.toUpperCase()}
-                  </span>
-                  <span className="mt-0.5 block text-[10px] uppercase tracking-[0.2em] text-slate-500">
-                    {branding.logo_subtitle}
-                  </span>
-                </span>
-              </>
-            )}
+            <img src="/logos/votewatch-primary.svg" alt="VoteWatch Election Monitoring" className="h-12 w-56 max-w-[55vw] object-contain object-left" />
           </Link>
 
           <nav className="hidden items-center gap-7 md:flex">
@@ -911,7 +897,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <LandingFooter branding={branding} />
+      <LandingFooter />
 
     </div>
   );
