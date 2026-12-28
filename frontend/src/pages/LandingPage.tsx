@@ -13,11 +13,9 @@ import {
   Map as MapIcon,
   MapPin,
   Menu,
-  Moon,
   Radio,
   RefreshCw,
   ShieldCheck,
-  Sun,
   UploadCloud,
   X,
 } from "lucide-react";
@@ -25,7 +23,6 @@ import { partyColor } from "../constants/partyColors";
 import { useBranding } from "../context/branding";
 import { PartyLogo } from "../constants/partyLogos";
 import { useAuth } from "../context/AuthContext";
-import { useTheme } from "../context/theme";
 import LandingFooter from "../components/LandingFooter";
 
 const API_URL = import.meta.env.DEV
@@ -371,7 +368,6 @@ export default function LandingPage() {
   const [mapError, setMapError] = useState("");
   const [error, setError] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { mode: themeMode, toggleTheme } = useTheme();
   useEffect(() => {
     const sectionId = window.location.hash.slice(1);
     if (!sectionId) return;
@@ -485,7 +481,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 text-slate-950 shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-5 lg:px-8">
           <Link to="/" className="flex items-center gap-3 text-slate-950">
-            <img src={themeMode === "dark" ? "/logos/votewatch-dark.svg" : "/logos/votewatch-primary.svg"} alt="VoteWatch Election Monitoring" className="h-12 w-56 max-w-[55vw] object-contain object-left" />
+            <img src="/logos/votewatch-primary.svg" alt="VoteWatch Election Monitoring" className="h-12 w-56 max-w-[55vw] object-contain object-left" />
           </Link>
 
           <nav className="hidden items-center gap-7 md:flex">
@@ -507,7 +503,6 @@ export default function LandingPage() {
               <span>{lt("nav_methodology").text}</span>
             </a>
             <a href="#report-incident" className="landing-report-link rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 transition">Report incident</a>
-            <button type="button" onClick={toggleTheme} className="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-sky-950 transition hover:border-sky-950" aria-label={`Turn ${themeMode==="dark"?"on light":"on dark"} mode`}>{themeMode==="dark"?<Sun size={19}/>:<Moon size={19}/>}</button>
             <Link
               to={accountPath}
               className={`nav-sign-in group inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-bold text-white shadow-md transition hover:bg-sky-800 ${user ? "landing-dashboard-link" : ""}`}
@@ -551,7 +546,6 @@ export default function LandingPage() {
                 <span style={{color:lt("nav_methodology").color}}>{lt("nav_methodology").text}</span>
               </a>
               <a href="#report-incident" onClick={() => setMobileMenuOpen(false)} className="landing-report-link rounded-lg border border-slate-300 bg-white px-3 py-3 font-bold text-slate-800 transition">Report incident</a>
-              <button type="button" onClick={toggleTheme} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 font-bold text-sky-950"><span>{themeMode==="dark"?<Sun size={18}/>:<Moon size={18}/>}</span>{themeMode==="dark"?"Light mode":"Dark mode"}</button>
               <Link
                 to={accountPath}
                 className={`nav-sign-in mt-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 font-bold text-white shadow-md transition hover:bg-sky-800 ${user ? "landing-dashboard-link" : ""}`}

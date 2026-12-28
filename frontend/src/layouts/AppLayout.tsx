@@ -33,13 +33,10 @@ import {
   AlertTriangle,
   MessageSquareText,
   Scale,
-  Moon,
-  Sun,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
-import { DEFAULT_DARK_LOGO_URL, DEFAULT_LOGO_URL } from "../context/branding";
-import { useTheme } from "../context/theme";
+import { DEFAULT_LOGO_URL } from "../context/branding";
 
 // =====================================================
 // NAVIGATION MENU
@@ -192,7 +189,6 @@ export default function AppLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const { mode: themeMode, toggleTheme } = useTheme();
   const notificationsRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -334,7 +330,7 @@ export default function AppLayout() {
         <div className="app-sidebar-header flex h-[76px] shrink-0 items-center justify-between border-b px-5">
 
           <div className="flex min-w-0 items-center">
-            <img src={themeMode === "dark" ? DEFAULT_DARK_LOGO_URL : DEFAULT_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-12 w-[190px] max-w-full shrink object-contain object-left" />
+            <img src={DEFAULT_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-12 w-[190px] max-w-full shrink object-contain object-left" />
 
           </div>
 
@@ -532,8 +528,6 @@ export default function AppLayout() {
 
             <div className="flex flex-col items-end">
             </div>
-
-            <button type="button" onClick={toggleTheme} className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white text-sky-950 transition hover:border-sky-950 hover:bg-sky-50" aria-label={`Turn ${themeMode==="dark"?"on light":"on dark"} mode`} title={themeMode==="dark"?"Switch to light mode":"Switch to dark mode"}>{themeMode==="dark"?<Sun size={18}/>:<Moon size={18}/>}</button>
 
             {/* NOTIFICATIONS */}
 

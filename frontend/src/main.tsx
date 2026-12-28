@@ -11,19 +11,15 @@ window.fetch = (input, init = {}) => nativeFetch(input, {
   ...init,
   credentials: init.credentials ?? "include",
 });
-import { initializeTheme, ThemeProvider } from "./context/theme";
 import { loadBranding } from "./context/branding";
 import { AppPromptProvider } from "./context/AppPrompt";
 
-initializeTheme();
 void loadBranding();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <ThemeProvider>
-      <AppPromptProvider>
-        <App />
-      </AppPromptProvider>
-    </ThemeProvider>
+    <AppPromptProvider>
+      <App />
+    </AppPromptProvider>
   </React.StrictMode>
 );
