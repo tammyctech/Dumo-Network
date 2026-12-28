@@ -1,6 +1,5 @@
-import hashlib
-import hmac
 import os
+import logging
 import re
 from collections import Counter
 from datetime import datetime, timezone
@@ -14,7 +13,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import PollingUnit, TrendingVideo
+from ..models import TrendingVideo
+
+logger = logging.getLogger(__name__)
+LGAS = ["Abua/Odual","Ahoada East","Ahoada West","Akuku-Toru","Andoni","Asari-Toru","Bonny","Degema","Eleme","Emohua","Etche","Gokana","Ikwerre","Khana","Obio/Akpor","Ogba/Egbema/Ndoni","Ogu/Bolo","Okrika","Omuma","Opobo/Nkoro","Oyigbo","Port Harcourt","Tai"]
 
 router = APIRouter(prefix="/api/trending", tags=["Trending"])
 VIDEO_DIR = Path(os.getenv("VOTEWATCH_VIDEO_DIR", "uploads/trending")).resolve()
@@ -27,6 +29,7 @@ def _public_video(row: TrendingVideo) -> dict:
         "id": row.id,
         "alias": row.author_alias,
         "caption": row.caption,
+        "state": row.state,
         "lga": row.lga,
         "ward": row.ward,
         "polling_unit": row.polling_unit_name,
@@ -51,13 +54,16 @@ def list_videos(db: Session = Depends(get_db)):
 @router.post("/videos", status_code=201)
 async def upload_video(
     caption: str = Form(..., min_length=3, max_length=500),
-    polling_unit_id: int = Form(..., gt=0),
+    state: str = Form(...),
+    lga: str = Form(...),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
-    unit = db.get(PollingUnit, polling_unit_id)
-    if not unit or (unit.state or "").strip().lower() != "rivers":
-        raise HTTPException(400, "Choose a valid Rivers State polling unit.")
+    if state.strip().casefold() not in {"rivers", "rivers state"}:
+        raise HTTPException(400, "Choose Rivers State.")
+    lga = next((name for name in LGAS if name.casefold() == lga.strip().casefold()), None)
+    if not lga:
+        raise HTTPException(400, "Choose a valid Rivers State LGA.")
     extension = ALLOWED_TYPES.get((file.content_type or "").lower())
     if not extension:
         raise HTTPException(415, "Upload an MP4, WebM or MOV video.")
@@ -69,10 +75,10 @@ async def upload_video(
         raise HTTPException(400, "The uploaded file does not appear to be a supported video.")
     alias_suffix = uuid4().hex[:8].upper()
     alias = f"Observer_{alias_suffix}"
-    VIDEO_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
     filename = f"{uuid4().hex}{extension}"
     path = VIDEO_DIR / filename
     try:
+        VIDEO_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
         with path.open("xb") as output:
             output.write(content)
         path.chmod(0o600)
@@ -80,9 +86,10 @@ async def upload_video(
             uploader_id=None,
             author_alias=alias,
             caption=caption.strip(),
-            lga=unit.lga,
-            ward=unit.ward,
-            polling_unit_name=f"{unit.name} ({unit.code})",
+            state="Rivers",
+            lga=lga,
+            ward="",
+            polling_unit_name="",
             file_path=str(path),
             content_type=file.content_type or "video/mp4",
             file_size=len(content),
@@ -94,8 +101,12 @@ async def upload_video(
         return _public_video(row)
     except Exception:
         db.rollback()
-        path.unlink(missing_ok=True)
-        raise HTTPException(500, "The video could not be saved. Please try again.")
+        logger.exception("Reel save failed")
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            logger.exception("Could not clean failed reel")
+        raise HTTPException(500, "The video could not be saved. The server storage or database is unavailable; please try again later.")
 
 
 @router.get("/videos/{video_id}/file")
