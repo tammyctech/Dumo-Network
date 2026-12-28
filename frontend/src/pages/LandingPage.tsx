@@ -818,17 +818,17 @@ export default function LandingPage() {
 
       <LandingFooter />
       <nav aria-label="Quick navigation" className="app-mobile-nav landing-bottom-nav lg:hidden">
+        <NavLink to="/submit-result" aria-label="Submit Result" className="app-mobile-nav-item">
+          <span className="app-mobile-nav-icon"><UploadCloud size={20} strokeWidth={2} aria-hidden="true" /></span>
+          <span className="app-mobile-nav-label">Submit Result</span>
+        </NavLink>
+        <NavLink to="/live-results" aria-label="Live Results" className="app-mobile-nav-item app-mobile-nav-fab">
+          <span className="app-mobile-nav-icon"><Radio size={22} strokeWidth={2.4} aria-hidden="true" /></span>
+          <span className="app-mobile-nav-label">Live Results</span>
+        </NavLink>
         <NavLink to="/report-incident" aria-label="Report Incident" className="app-mobile-nav-item">
           <span className="app-mobile-nav-icon"><ShieldCheck size={20} strokeWidth={2} aria-hidden="true" /></span>
           <span className="app-mobile-nav-label">Report Incident</span>
-        </NavLink>
-        <NavLink to="/submit-result" aria-label="Submit Result" className="app-mobile-nav-item app-mobile-nav-fab">
-          <span className="app-mobile-nav-icon"><UploadCloud size={22} strokeWidth={2.4} aria-hidden="true" /></span>
-          <span className="app-mobile-nav-label">Submit Result</span>
-        </NavLink>
-        <NavLink to="/live-results" aria-label="Live Results" className="app-mobile-nav-item">
-          <span className="app-mobile-nav-icon"><Radio size={20} strokeWidth={2} aria-hidden="true" /></span>
-          <span className="app-mobile-nav-label">Live Results</span>
         </NavLink>
       </nav>
 
