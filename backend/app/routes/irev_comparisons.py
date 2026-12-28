@@ -282,3 +282,23 @@ def get_source(comparison_id: int, db: Session = Depends(get_db), _: User = Depe
         raise HTTPException(404, "IReV source image is unavailable.")
     media_type = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
     return FileResponse(path, media_type=media_type, filename=record.source_filename)
+
+
+@router.post("/historical-2023/ocr")
+async def preview_historical_2023_irev_sheet(
+    file: UploadFile = File(...),
+    election_id: str = Form(..., min_length=24, max_length=24),
+    _: User = Depends(require_admin),
+):
+    """OCR an uploaded 2023 Rivers EC8A image for review; never persists or collates it."""
+    if election_id != "6407de35ce35006e92182776":
+        raise HTTPException(400, "This test endpoint only supports the 2023 Rivers governorship election.")
+    content, _extension = _read_image(file)
+    try:
+        from ..services.irev_historical_ocr import extract_historical_sheet
+        return extract_historical_sheet(content, election_id)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    except Exception:
+        logger.exception("Historical IReV OCR preview failed")
+        raise HTTPException(422, "Could not process this sheet. Try a clearer EC8A image.")
