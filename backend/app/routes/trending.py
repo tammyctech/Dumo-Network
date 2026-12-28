@@ -53,7 +53,7 @@ def list_videos(db: Session = Depends(get_db)):
 
 @router.post("/videos", status_code=201)
 async def upload_video(
-    caption: str = Form(..., min_length=3, max_length=500),
+    caption: str = Form("", max_length=500),
     state: str = Form(...),
     lga: str = Form(...),
     file: UploadFile = File(...),
