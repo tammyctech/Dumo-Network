@@ -50,7 +50,7 @@ export default function Login() {
     <main className="min-h-[100dvh] bg-[#f3f5f8] px-4 py-8 sm:px-6">
       <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-[1120px] flex-col">
         <header className="flex items-center justify-between border-b border-slate-200/80 pb-5">
-          <Link to="/" aria-label="VoteWatch home" className="inline-flex items-center focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-4">
+          <Link to="/" aria-label="VoteWatch home" className="inline-flex items-center focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-4">
             <img src="/logos/votewatch.svg" alt="VoteWatch" className="h-9 w-auto max-w-[180px] object-contain object-left" />
           </Link>
           <Link to="/" className="text-sm font-medium text-slate-600 transition hover:text-slate-950">
@@ -60,9 +60,9 @@ export default function Login() {
 
         <div className="flex flex-1 items-center justify-center py-10 sm:py-14">
           <div className="grid w-full max-w-[900px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_55px_-35px_rgba(15,23,42,0.35)] md:grid-cols-[1fr_1.05fr]">
-            <aside className="hidden flex-col justify-between bg-[#14283f] p-9 text-white md:flex lg:p-11">
+            <aside className="hidden flex-col justify-between bg-[#f1f5f9] p-9 text-slate-800 md:flex lg:p-11">
               <div>
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-600">
                   <span className="h-2 w-2 rounded-full bg-teal-400" />
                   Rivers State, Nigeria
                 </div>
@@ -73,7 +73,7 @@ export default function Login() {
                   A secure workspace for authorised monitoring personnel to manage field submissions, review activity and access election-monitoring reports.
                 </p>
               </div>
-              <div className="border-t border-white/15 pt-5">
+              <div className="border-t border-slate-300 pt-5">
                 <p className="text-xs leading-6 text-slate-400">
                   VoteWatch supports transparent observation. Information displayed on this platform is unofficial and does not replace results declared by the electoral authority.
                 </p>
@@ -115,7 +115,7 @@ export default function Login() {
                         value={mfaCode}
                         onChange={(event) => setMfaCode(event.target.value)}
                         placeholder="Enter your authenticator or recovery code"
-                        className="mt-2 h-12 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
+                        className="mt-2 h-12 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
                       />
                     </label>
                   ) : (
@@ -144,7 +144,7 @@ export default function Login() {
                       <label className="block text-sm font-medium text-slate-700" htmlFor="password">
                         <span className="flex items-center justify-between gap-3">
                           <span>Password</span>
-                          <Link to="/forgot-password" className="text-xs font-semibold text-blue-800 hover:text-blue-950 hover:underline">Forgot password?</Link>
+                          <Link to="/forgot-password" className="text-xs font-semibold text-teal-800 hover:text-teal-950 hover:underline">Forgot password?</Link>
                         </span>
                         <span className="relative mt-2 block">
                           <LockKeyhole size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -171,7 +171,7 @@ export default function Login() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#174a72] px-5 text-sm font-semibold text-white transition hover:bg-[#103b5d] focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0f766e] px-5 text-sm font-semibold text-white transition hover:bg-[#115e59] focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {loading ? <><LoaderCircle size={17} className="animate-spin" /> Signing in…</> : (mfaChallenge ? "Verify and continue" : "Sign in")}
                   </button>
