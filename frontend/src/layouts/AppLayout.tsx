@@ -514,16 +514,12 @@ export default function AppLayout() {
               <Menu size={19} />
             </button>
 
-            <div className="min-w-0">
-
-              <h1 className="truncate text-base font-semibold tracking-tight text-slate-900">
-                {currentPage?.name ?? "Workspace"}
-              </h1>
-
-              <p className="hidden text-[11px] font-medium text-sky-700 sm:block">
-                {currentPage?.section ?? "Rivers State"}
-              </p>
-
+            <div className="flex min-w-0 items-center">
+              <img
+                src={DEFAULT_LOGO_URL}
+                alt="VoteWatch Election Monitoring"
+                className="h-10 w-40 max-w-[45vw] object-contain object-left"
+              />
             </div>
 
           </div>
