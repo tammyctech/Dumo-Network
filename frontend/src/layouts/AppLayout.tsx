@@ -285,7 +285,6 @@ export default function AppLayout() {
 
     return true;
   });
-  const currentPage = navigation.find((item) => item.path === pathname);
   const mobileLinks = visibleNavigation.filter(({ path }) =>
     user?.role === "agent"
       ? ["/dashboard", "/results", "/agent-results", "/incidents", "/settings"].includes(path)
