@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Flame, Play, Plus, Radio, Share2, ShieldCheck, Upload, X } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
 
 const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "") : "";
 type Reel = { id: number; alias: string; caption: string; lga: string; ward: string; polling_unit: string; created_at: string; video_url: string; likes: number };
@@ -9,7 +8,6 @@ type Topic = { name: string; mentions: number };
 type Post = { id: string; text: string; created_at?: string; likes: number; reposts: number; url: string };
 
 export default function Trending() {
-  const { isAuthenticated } = useAuth();
   const [tab, setTab] = useState<"reels" | "x">("reels");
   const [videos, setVideos] = useState<Reel[]>([]);
   const [topics, setTopics] = useState<Topic[]>([]);
@@ -57,9 +55,9 @@ export default function Trending() {
   }, [tab, videos]);
 
   useEffect(() => {
-    if (!uploadOpen || !isAuthenticated) return;
+    if (!uploadOpen) return;
     fetch(`${API}/api/public-result-reports/options`).then(r => r.json()).then(d => setUnits(d.polling_units || [])).catch(() => setError("Could not load polling units."));
-  }, [uploadOpen, isAuthenticated]);
+  }, [uploadOpen]);
 
   async function submitVideo(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError("");
@@ -79,7 +77,7 @@ export default function Trending() {
     <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/90 px-4 py-4 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between">
         <div className="flex items-center gap-3"><Link to="/" className="rounded-full p-2 hover:bg-white/10" aria-label="Back home"><ArrowLeft size={20}/></Link><div><p className="text-xs font-bold uppercase tracking-[.2em] text-teal-300">VoteWatch</p><h1 className="text-xl font-black">Trending</h1></div></div>
-        <button onClick={() => { if (!isAuthenticated) { window.location.href = "/login"; return; } setUploadOpen(true); }} className="flex items-center gap-2 rounded-full bg-teal-400 px-4 py-2.5 text-sm font-bold text-slate-950"><Plus size={18}/> Upload</button>
+        <button onClick={() => { setUploadOpen(true); }} className="flex items-center gap-2 rounded-full bg-teal-400 px-4 py-2.5 text-sm font-bold text-slate-950"><Plus size={18}/> Upload</button>
       </div>
     </header>
     <div className="mx-auto max-w-6xl px-4 py-6">
@@ -110,7 +108,7 @@ export default function Trending() {
       <label className="mb-2 block text-sm font-bold">Video (MP4, WebM or MOV · max 100 MB)</label><input ref={fileRef} type="file" accept="video/mp4,video/webm,video/quicktime" onChange={e => setFile(e.target.files?.[0] || null)} className="mb-4 block w-full text-sm"/>
       <label className="mb-2 block text-sm font-bold">Polling unit</label><select value={unitId} onChange={e=>setUnitId(e.target.value)} required className="mb-4 w-full rounded-xl border border-slate-300 p-3 text-sm"><option value="">Select polling unit</option>{units.map(unit=><option key={unit.id} value={unit.id}>{unit.lga} · {unit.ward} · {unit.name} ({unit.code})</option>)}</select>
       <label className="mb-2 block text-sm font-bold">Caption</label><textarea value={caption} onChange={e=>setCaption(e.target.value)} required minLength={3} maxLength={500} rows={3} placeholder="Describe what is happening. Avoid claims you cannot substantiate." className="mb-4 w-full rounded-xl border border-slate-300 p-3 text-sm"/>
-      <p className="mb-4 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">Do not upload videos showing voters' ballots, private information, children, or people who have not consented where consent is required. Your public alias is anonymous; VoteWatch retains account details privately for safety.</p>
+      <p className="mb-4 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">Do not upload videos showing voters' ballots, private information, children, or people who have not consented where consent is required. Your public alias is anonymous; This upload does not require an account. The platform may retain technical request information for safety.</p>
       {error && <p role="alert" className="mb-3 text-sm text-rose-600">{error}</p>}
       <button disabled={uploading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 p-3 font-bold text-white disabled:opacity-50"><Upload size={17}/>{uploading ? "Uploading…" : "Publish anonymously"}</button>
     </form></div>}
