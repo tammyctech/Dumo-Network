@@ -51,6 +51,7 @@ from .routes import (
     irev_comparisons,
     irev_monitoring,
     public_result_reports,
+    trending,
 )
 
 
@@ -248,6 +249,7 @@ app.include_router(termii_webhooks.router)
 app.include_router(irev_comparisons.router)
 app.include_router(irev_monitoring.router)
 app.include_router(public_result_reports.router)
+app.include_router(trending.router)
 
 
 # =====================================================
@@ -322,6 +324,7 @@ def health(db: Session = Depends(get_db)):
                 "agent_application_links",
                 "agent_applications",
                 "public_result_reports",
+                "trending_videos",
             }
             - tables
         )
