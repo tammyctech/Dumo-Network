@@ -288,9 +288,13 @@ export default function AppLayout() {
   const currentPage = navigation.find((item) => item.path === pathname);
   const mobileLinks = visibleNavigation.filter(({ path }) =>
     user?.role === "agent"
-      ? ["/dashboard", "/agent-results", "/results", "/incidents", "/settings"].includes(path)
+      ? ["/dashboard", "/results", "/agent-results", "/incidents", "/settings"].includes(path)
       : ["/dashboard", "/agent-results", "/results", "/analytics", "/settings"].includes(path)
-  );
+  ).sort((a, b) => {
+    if (user?.role !== "agent") return 0;
+    const agentOrder = ["/dashboard", "/results", "/agent-results", "/incidents", "/settings"];
+    return agentOrder.indexOf(a.path) - agentOrder.indexOf(b.path);
+  });
 
   // ===================================================
   // MAIN LAYOUT
