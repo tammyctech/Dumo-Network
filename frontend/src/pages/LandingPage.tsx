@@ -507,6 +507,7 @@ export default function LandingPage() {
             </Link>
           </nav>
 
+          <Link to="/trending" className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-orange-100 px-2 text-xs font-bold text-orange-800 md:hidden"><Flame size={16}/> Trending</Link>
           <button
             type="button"
             aria-label="Toggle navigation"
@@ -593,6 +594,7 @@ export default function LandingPage() {
                   </span>
                   <span>See Live Results</span>
                 </Link>
+                <Link to="/trending" className="landing-hero-cta inline-flex min-h-12 items-center gap-2 rounded-lg bg-orange-100 px-5 py-3 text-sm font-bold text-orange-800"><Flame size={18}/> Watch Trending Reels</Link>
                 <Link
                   to={accountPath}
                   className={`landing-hero-cta landing-hero-cta-secondary group inline-flex min-h-12 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-sky-300 hover:text-sky-800 ${user ? "landing-dashboard-link" : ""}`}
