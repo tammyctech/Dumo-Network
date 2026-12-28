@@ -2274,3 +2274,29 @@ html.dark { background: #10131c; }
     color: var(--dark-link, #075985);
   }
 }
+
+
+/* Public landing navigation mirrors the dashboard's floating mobile navigation. */
+@media (width < 64rem) {
+  .landing-bottom-nav {
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+  .landing-bottom-nav .app-mobile-nav-fab {
+    color: var(--dark-link, #075985);
+    font-weight: 750;
+  }
+  .landing-bottom-nav .app-mobile-nav-fab .app-mobile-nav-icon {
+    width: 2.55rem;
+    height: 2.55rem;
+    display: grid;
+    place-items: center;
+    border-radius: 9999px;
+    background: var(--dark-accent, #25B7A2);
+    color: #102A43;
+    box-shadow: 0 4px 12px rgb(37 183 162 / .28);
+  }
+  .landing-bottom-nav .app-mobile-nav-fab[aria-current="page"] {
+    background: transparent;
+  }
+}
