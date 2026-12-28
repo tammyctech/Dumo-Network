@@ -187,14 +187,25 @@ function MapPanel({
     ? results.get(normalizeLga(selected))
     : null;
 
+  const partyLegend = [...new Set(
+    lgaResults
+      .map((item) => item.leader?.party)
+      .filter((party): party is string => Boolean(party))
+  )]
+    .map((party) => ({
+      party,
+      lgaCount: lgaResults.filter((item) => item.leader?.party === party).length,
+    }))
+    .sort((a, b) => b.lgaCount - a.lgaCount || a.party.localeCompare(b.party));
+
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.55fr)]">
       <div className="relative min-h-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-white p-1 shadow-sm sm:rounded-3xl sm:p-6">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(14,165,233,0.10),transparent_55%)]" />
         <div className="relative z-10 mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-slate-200 bg-white/95 px-3 py-3 shadow-sm sm:mb-4 sm:px-4">
           <span className="mr-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">LGA leading party</span>
-          {[...new Set(lgaResults.map((item) => item.leader?.party).filter((party): party is string => Boolean(party)))].sort().map((party) => (
-            <span key={party} className="inline-flex items-center gap-2 text-xs font-bold text-slate-700">
+          {partyLegend.map(({ party, lgaCount }) => (
+            <span key={party} className="inline-flex items-center gap-2 text-xs font-bold text-slate-700" title={`${lgaCount} LGAs`}>
               <span aria-hidden="true" className="h-3 w-3 rounded-sm ring-1 ring-black/10" style={{ backgroundColor: partyColor(party) }} />
               {party}
             </span>
