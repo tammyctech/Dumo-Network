@@ -42,6 +42,21 @@ export default function Trending() {
   }, [loadVideos, loadX]);
 
   useEffect(() => {
+    if (tab !== "reels") return;
+    const elements = Array.from(document.querySelectorAll<HTMLVideoElement>("[data-trending-reel]"));
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const video = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting) void video.play().catch(() => undefined);
+        else video.pause();
+      });
+    }, { threshold: 0.65 });
+    elements.forEach(video => observer.observe(video));
+    return () => observer.disconnect();
+  }, [tab, videos]);
+
+  useEffect(() => {
     if (!uploadOpen || !isAuthenticated) return;
     fetch(`${API}/api/public-result-reports/options`).then(r => r.json()).then(d => setUnits(d.polling_units || [])).catch(() => setError("Could not load polling units."));
   }, [uploadOpen, isAuthenticated]);
