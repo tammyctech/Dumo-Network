@@ -29,7 +29,7 @@ DEFAULT_LANDING_TEXT = {
     "hero_description": {"text": "Follow unofficial reports submitted by assigned monitors across all 23 local government areas.", "color": "#64748B"},
     "hero_results_button": {"text": "Explore the results", "color": "#FFFFFF"},
     "hero_login_button": {"text": "Monitor sign in", "color": "#12233D"},
-    "hero_disclaimer": {"text": "Unofficial — Agent-Submitted Data. PollEye does not declare election winners; only authorized electoral bodies do.", "color": "#64748B"},
+    "hero_disclaimer": {"text": "Unofficial — PollEye does not declare election winners; only authorized electoral bodies do.", "color": "#64748B"},
     "map_eyebrow": {"text": "Rivers State · LGA overview", "color": "#25B7A2"},
     "map_heading": {"text": "See where submitted results currently lead.", "color": "#12233D"},
     "map_description": {"text": "Map colors show the party currently leading from reports received in each LGA. Always check the reporting coverage percentage before interpreting the result.", "color": "#12233D"},
@@ -45,7 +45,7 @@ DEFAULT_LANDING_TEXT = {
     "cta_label": {"text": "Part of the monitoring network?", "color": "#FFFFFF"},
     "cta_heading": {"text": "Sign in to your command center.", "color": "#FFFFFF"},
     "cta_button": {"text": "Open monitoring workspace", "color": "#FFFFFF"},
-    "footer_notice": {"text": "Unofficial — Agent-Submitted Data", "color": "#64748B"},
+    "footer_notice": {"text": "Unofficial", "color": "#64748B"},
 }
 
 
