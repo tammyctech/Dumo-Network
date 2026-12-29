@@ -1,0 +1,32 @@
+# Temporary: updates vulnerable frontend packages once. Removed after it runs.
+name: One-time npm audit fix
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/one-time-audit-fix.yml]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm ci
+      # Exits non-zero while moderate advisories remain; the audit below is the real gate.
+      - run: npm audit fix || true
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run build
+      - name: Commit updated package files
+        run: |
+          if git diff --quiet -- package.json package-lock.json; then echo "Nothing to update"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update vulnerable frontend packages" package.json package-lock.json
+          git pull --rebase origin main
+          git push origin HEAD:main
