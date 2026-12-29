@@ -1,3 +1,4 @@
+import { partyColor } from "../constants/partyColors";
 import { useEffect, useRef, useState } from "react";
 import "./landingLive3d.css";
 
@@ -40,10 +41,10 @@ export default function LandingLive3D({ parties, totalVotes, reports, coverage }
           <div><small>Coverage</small><strong>{coverage == null ? "—" : coverage.toFixed(1)+"%"}</strong></div>
         </div>
         <div className="vw3d-chart" aria-label="Unofficial party vote totals">
-          {parties.length ? parties.slice(0, 5).map((p, i) => (
+          {parties.length ? parties.slice(0, 5).map((p) => (
             <div className="vw3d-column" key={p.party}>
               <div className="vw3d-value"><Counter value={p.votes}/></div>
-              <div className="vw3d-bar-space"><div className="vw3d-bar" style={{"--bar-height": Math.max(3,p.votes/maximum*100)+"%", "--bar-color":["#25b7a2","#478fba","#e4a94b","#8593c8","#70a985"][i]} as React.CSSProperties}><span/></div></div>
+              <div className="vw3d-bar-space"><div className="vw3d-bar" style={{"--bar-height": Math.max(3,p.votes/maximum*100)+"%", "--bar-color":partyColor(p.party)} as React.CSSProperties}><span/></div></div>
               <small title={p.party}>{p.party}</small>
             </div>
           )) : <div className="vw3d-empty">Waiting for submitted results<div className="vw3d-empty-bars"><i/><i/><i/></div></div>}
