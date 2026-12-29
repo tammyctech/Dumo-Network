@@ -31,13 +31,15 @@ def distance(a,b,c,d):
     return 12742000*asin(sqrt(min(1,max(0,x))))
 @router.post("/search")
 def nearby(location:Location,db:Session=Depends(get_db)):
+    mapped=db.scalar(text("SELECT count(*) FROM polling_unit_coordinates")) or 0
+    total=db.scalar(text("SELECT count(*) FROM polling_units WHERE state='Rivers'")) or 0
     rows=db.execute(text("""SELECT p.id,p.code,p.name,p.lga,p.ward,c.latitude,c.longitude,c.source,c.source_date FROM polling_units p JOIN polling_unit_coordinates c ON c.polling_unit_id=p.id WHERE p.state='Rivers'""")).mappings()
     units=[]
     for row in rows:
         d=distance(location.latitude,location.longitude,row["latitude"],row["longitude"])
         if d<=location.radius_km*1000: units.append({**dict(row),"source_date":row["source_date"].isoformat(),"distance_m":round(d)})
     units.sort(key=lambda r:(r["distance_m"],r["code"]))
-    return {"units":units[:100],"count":len(units),"limited":len(units)>100,"accuracy_m":location.accuracy}
+    return {"units":units[:100],"count":len(units),"limited":len(units)>100,"accuracy_m":location.accuracy,"mapped_count":mapped,"total_count":total}
 @router.post("/coordinates")
 def import_coordinates(payload:Batch,db:Session=Depends(get_db),user:User=Depends(require_role("admin"))):
     codes=[r.code for r in payload.records]
