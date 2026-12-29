@@ -4,10 +4,7 @@ import {
   Route,
   Routes,
 } from "react-router-dom";
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, Flame, Home, Menu, Radio, ShieldCheck, UploadCloud, X } from "lucide-react";
-import { useAuth } from "./context/AuthContext";
+import { lazy, Suspense, useEffect } from "react";
 
 // Authentication
 import { AuthProvider } from "./context/AuthContext";
@@ -64,36 +61,6 @@ const AdminCoordinateImport = lazy(() => import("./pages/AdminCoordinateImport")
 const BulkImport = lazy(() => import("./pages/BulkImport"));
 
 
-function PublicPageNavigation() {
-  const { pathname } = useLocation();
-  const { user } = useAuth();
-  const [open, setOpen] = useState(false);
-  const appPaths = ["/dashboard", "/polling-units", "/agent-results", "/results", "/incidents", "/analytics", "/settings", "/change-password"];
-  const isAppPage = appPaths.includes(pathname) || pathname.startsWith("/admin/");
-  if (isAppPage || pathname === "/" || pathname === "/login" || pathname === "/live-results" || pathname === "/trending") return null;
-
-  return (
-    <div className="md:hidden">
-      <button type="button" aria-label="Open navigation" aria-expanded={open} aria-controls="public-page-navigation" onClick={() => setOpen(value => !value)} className="fixed right-4 top-4 z-[70] flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-md">
-        {open ? <X size={21} /> : <Menu size={21} />}
-      </button>
-      {open && (
-        <nav id="public-page-navigation" aria-label="Public navigation" className="landing-side-nav">
-          <div className="landing-side-nav-heading"><div><p className="landing-side-nav-eyebrow">NAVIGATION</p><p className="landing-side-nav-title">Explore PollEye</p></div><button type="button" aria-label="Close navigation" onClick={() => setOpen(false)} className="landing-side-nav-close"><X size={18} /></button></div>
-          <div className="landing-side-nav-links">
-            <Link to="/" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><Home size={19} /></span><span><strong>Home</strong><small>Rivers State overview</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
-            <Link to="/trending" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><Flame size={19} /></span><span><strong>Trending</strong><small>Polling-unit reels and public conversation</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
-            <Link to="/live-results" onClick={() => setOpen(false)} className="landing-side-nav-link landing-side-nav-live"><span className="landing-side-nav-icon"><Radio size={19} /></span><span><strong>Live Results</strong><small>Follow reported figures</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
-            <Link to="/submit-result" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><UploadCloud size={19} /></span><span><strong>Submit Result</strong><small>Upload a polling-unit result</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
-            <Link to="/report-incident" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><ShieldCheck size={19} /></span><span><strong>Report Incident</strong><small>Share an election incident</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
-          </div>
-          <Link to={user ? "/dashboard" : "/login"} onClick={() => setOpen(false)} className="landing-side-nav-account">{user ? "Go to Dashboard" : "Sign in"}<ArrowRight size={16} /></Link>
-        </nav>
-      )}
-    </div>
-  );
-}
-
 export default function App() {
   useEffect(() => {
     let frame: number | undefined;
@@ -121,7 +88,6 @@ export default function App() {
         <SeoMetadata />
         <SiteVisitTracker />
         <AuthProvider>
-          <PublicPageNavigation />
           <Suspense fallback={<LoadingScreen />}>
             <Routes>
 
