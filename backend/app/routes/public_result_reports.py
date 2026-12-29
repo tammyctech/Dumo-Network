@@ -1,4 +1,6 @@
 import json
+import asyncio
+import subprocess
 import logging
 import shutil
 from io import BytesIO
@@ -54,31 +56,40 @@ def public_options(db: Session = Depends(get_db)):
     }
 
 
+def _scan_public_sheet(content: bytes, extension: str) -> dict:
+    import pytesseract
+
+    clean = _clean_image(content, extension)
+    with Image.open(BytesIO(clean)) as source:
+        image = ImageOps.grayscale(source)
+        image.thumbnail((2400, 3200), Image.Resampling.LANCZOS)
+        if image.width < 1800 and image.height < 2400:
+            scale = min(1800 / image.width, 2400 / image.height)
+            image = image.resize((int(image.width * scale), int(image.height * scale)), Image.Resampling.LANCZOS)
+        text = pytesseract.image_to_string(image, config="--oem 1 --psm 6", timeout=18)
+    parsed = _extract_irev_figures(text)
+    return {
+        "accredited_voters": parsed["accredited_voters"],
+        "valid_votes": parsed.get("valid_votes"),
+        "rejected_votes": parsed.get("rejected_votes"),
+        "party_results": parsed["party_results"],
+        "raw_text": parsed["raw_text"],
+        "needs_review": True,
+    }
+
+
 @router.post("/ocr")
 async def scan_result_sheet(file: UploadFile = File(...)):
-    content, extension = _read_image(file)
-    if not shutil.which("tesseract"):
-        raise HTTPException(503, "Sheet scanning is temporarily unavailable. Please try again later.")
     try:
-        import pytesseract
-
-        clean = _clean_image(content, extension)
-        with Image.open(BytesIO(clean)) as image:
-            image = ImageOps.grayscale(image)
-            if image.width < 1800:
-                scale = 1800 / image.width
-                image = image.resize((1800, int(image.height * scale)))
-            parsed = _extract_irev_figures(pytesseract.image_to_string(image, config="--oem 1 --psm 6"))
-        return {
-            "accredited_voters": parsed["accredited_voters"],
-            "valid_votes": parsed.get("valid_votes"),
-            "rejected_votes": parsed.get("rejected_votes"),
-            "party_results": parsed["party_results"],
-            "raw_text": parsed["raw_text"],
-            "needs_review": True,
-        }
+        content, extension = _read_image(file)
+        if not shutil.which("tesseract"):
+            raise HTTPException(503, "OCR engine is unavailable on the server. You can enter figures manually.")
+        return await asyncio.to_thread(_scan_public_sheet, content, extension)
     except HTTPException:
         raise
+    except (RuntimeError, subprocess.TimeoutExpired):
+        logger.exception("Public result sheet OCR timed out")
+        raise HTTPException(504, "Scanning timed out. Retry with a clearer, smaller photo or enter figures manually.")
     except Exception:
         logger.exception("Public result sheet OCR failed")
         raise HTTPException(422, "Could not read this sheet. Enter or correct the figures manually.")
