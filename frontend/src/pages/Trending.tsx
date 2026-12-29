@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUpRight, Flame, Play, Plus, Radio, Share2, ShieldCheck, Upload, X } from "lucide-react";
-import BrandLogo from "../components/BrandLogo";
-import ThemeToggle from "../components/ThemeToggle";
+
+import { Flame, Play, Plus, Radio, Share2, ShieldCheck, Upload, X } from "lucide-react";
+import PublicPageHeader from "../components/PublicPageHeader";
 
 const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "") : "";
 type Reel = { id: number; alias: string; caption: string; state: string; lga: string; created_at: string; video_url: string; likes: number };
@@ -113,13 +112,7 @@ export default function Trending() {
   }
 
   return <main className="min-h-screen bg-slate-50 pb-16 text-slate-900">
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-        <Link to="/" aria-label="PollEye home" className="inline-flex min-w-0 items-center"><BrandLogo alt="PollEye Election Monitoring" className="h-10 w-44 max-w-[42vw] object-contain object-left"/></Link>
-        <div className="flex items-center gap-2 sm:gap-4"><Link to="/" className="inline-flex whitespace-nowrap text-xs font-medium text-slate-600 transition hover:text-slate-950 sm:text-sm">Back to public site <ArrowUpRight size={15} className="ml-1 inline"/></Link><ThemeToggle/><button onClick={() => { setUploadOpen(true); }} className="flex items-center gap-2 shrink-0 rounded-full bg-teal-600 px-4 py-2.5 text-sm font-bold text-white"><Plus size={18}/> <span>Upload</span></button></div>
-      </div>
-    </header>
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-6xl px-4 py-8"><PublicPageHeader className="mb-6"><button onClick={() => { setUploadOpen(true); }} className="flex items-center gap-2 shrink-0 rounded-full bg-teal-600 px-4 py-2.5 text-sm font-bold text-white"><Plus size={18}/> <span>Upload</span></button></PublicPageHeader>
       <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl bg-white p-1">
         <button onClick={() => setTab("reels")} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold ${tab === "reels" ? "bg-teal-600 text-white" : "text-slate-600"}`}><Play size={16}/> Community Reels</button>
         <button onClick={() => setTab("x")} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold ${tab === "x" ? "bg-teal-600 text-white" : "text-slate-600"}`}><Flame size={16}/> X Conversations</button>
