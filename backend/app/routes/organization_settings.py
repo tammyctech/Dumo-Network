@@ -29,7 +29,7 @@ DEFAULT_LANDING_TEXT = {
     "hero_description": {"text": "Follow unofficial reports submitted by assigned monitors across all 23 local government areas.", "color": "#64748B"},
     "hero_results_button": {"text": "Explore the results", "color": "#FFFFFF"},
     "hero_login_button": {"text": "Monitor sign in", "color": "#12233D"},
-    "hero_disclaimer": {"text": "Unofficial — PollEye does not declare election winners; only authorized electoral bodies do.", "color": "#64748B"},
+    "hero_disclaimer": {"text": "Only authorized electoral bodies can declare election winners.", "color": "#64748B"},
     "map_eyebrow": {"text": "Rivers State · LGA overview", "color": "#25B7A2"},
     "map_heading": {"text": "See where submitted results currently lead.", "color": "#12233D"},
     "map_description": {"text": "Map colors show the party currently leading from reports received in each LGA. Always check the reporting coverage percentage before interpreting the result.", "color": "#12233D"},
