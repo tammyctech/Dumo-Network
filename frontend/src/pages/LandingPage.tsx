@@ -8,6 +8,7 @@ import {
   BarChart3,
   UploadCloud,
   Info,
+  LogIn,
   Map as MapIcon,
   MapPin,
   Menu,
@@ -533,6 +534,7 @@ export default function LandingPage() {
             </Link>
             <Link to="/submit-result" className="inline-flex items-center gap-1 rounded-xl bg-sky-700 px-3.5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-sky-800"><UploadCloud size={16}/> Submit Result</Link>
             <a href="#report-incident" className="landing-report-link rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 transition">Report incident</a>
+            <Link to="/login" className="inline-flex items-center gap-2 rounded-xl border border-sky-700 bg-white px-4 py-2 text-sm font-bold text-sky-800 shadow-sm transition hover:bg-sky-50"><LogIn size={16} /> Login</Link>
           </nav>
 
           <div className="flex items-center gap-2 md:ml-3">
@@ -572,6 +574,11 @@ export default function LandingPage() {
               <Link to="/report-incident" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link">
                 <span className="landing-side-nav-icon"><ShieldCheck size={19} /></span>
                 <span><strong>Report Incident</strong><small>Share an election incident</small></span>
+                <ArrowRight size={16} className="landing-side-nav-arrow" />
+              </Link>
+              <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link">
+                <span className="landing-side-nav-icon"><LogIn size={19} /></span>
+                <span><strong>Login</strong><small>Access your PollEye account</small></span>
                 <ArrowRight size={16} className="landing-side-nav-arrow" />
               </Link>
             </div>
