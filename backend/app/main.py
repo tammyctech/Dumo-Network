@@ -198,6 +198,8 @@ def get_db():
 # =====================================================
 
 # Polling Unit Management
+from .routes.nearby_polling_units import router as nearby_polling_units_router
+app.include_router(nearby_polling_units_router)
 app.include_router(polling_units.router)
 
 # Authentication
