@@ -4,21 +4,17 @@ import {
   ArrowRight,
   BarChart3,
   Info,
-  LayoutDashboard,
-  LogIn,
   Map as MapIcon,
   MapPin,
   Menu,
   Radio,
   RefreshCw,
   ShieldCheck,
-  UploadCloud,
   X,
 } from "lucide-react";
 import { partyColor } from "../constants/partyColors";
 import { useBranding } from "../context/branding";
 import { PartyLogo } from "../constants/partyLogos";
-import { useAuth } from "../context/AuthContext";
 import LandingFooter from "../components/LandingFooter";
 import LandingLive3D from "../components/LandingLive3D";
 
@@ -381,9 +377,6 @@ function MapPanel({
 
 export default function LandingPage() {
   const branding = useBranding();
-  const {user}=useAuth();
-  const accountPath=user?"/dashboard":"/login";
-  const accountLabel=user?"Dashboard":"Sign in";
   const lt = (key: string) => branding.landing_text[key];
   const [overview, setOverview] = useState<PublicOverview | null>(null);
   const [geoJson, setGeoJson] = useState<GeoJson | null>(null);
@@ -519,15 +512,7 @@ export default function LandingPage() {
               Live Results
             </Link>
             <Link to="/find-polling-unit" className="inline-flex items-center gap-1 text-sm font-bold text-emerald-800"><MapPin size={17}/> Find My Polling Unit</Link>
-            <Link to="/submit-result" className="rounded-xl bg-emerald-700 px-3.5 py-2 text-sm font-bold text-[#12233D] shadow-sm transition hover:bg-emerald-800">Submit result sheet</Link>
             <a href="#report-incident" className="landing-report-link rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 transition">Report incident</a>
-            <Link
-              to={accountPath}
-              className={`nav-sign-in group inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-bold text-white shadow-md transition hover:bg-sky-800 ${user ? "landing-dashboard-link" : ""}`}
-            >
-              {user?<LayoutDashboard size={17} aria-hidden="true"/>:<LogIn size={17} aria-hidden="true"/>}
-              <span>{accountLabel}</span>
-            </Link>
           </nav>
 
           <button
@@ -557,21 +542,12 @@ export default function LandingPage() {
                 <ArrowRight size={16} className="landing-side-nav-arrow" />
               </Link>
               <Link to="/find-polling-unit" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><MapPin size={19}/></span><span><strong>Find My Polling Unit</strong><small>Locate nearby voting centres</small></span><ArrowRight size={16}/></Link>
-              <Link to="/submit-result" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link">
-                <span className="landing-side-nav-icon"><UploadCloud size={19} /></span>
-                <span><strong>Submit Result</strong><small>Upload a polling unit result</small></span>
-                <ArrowRight size={16} className="landing-side-nav-arrow" />
-              </Link>
               <Link to="/report-incident" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link">
                 <span className="landing-side-nav-icon"><ShieldCheck size={19} /></span>
                 <span><strong>Report Incident</strong><small>Share an election incident</small></span>
                 <ArrowRight size={16} className="landing-side-nav-arrow" />
               </Link>
             </div>
-            <Link to={accountPath} onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-account">
-              {user?<LayoutDashboard size={18} aria-hidden="true"/>:<LogIn size={18} aria-hidden="true"/>}
-              <span>{accountLabel}</span><ArrowRight size={16} />
-            </Link>
           </nav>
         )}
       </header>
@@ -609,13 +585,6 @@ export default function LandingPage() {
                   <span>See Live Results</span>
                 </Link>
                 <Link to="/find-polling-unit" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-emerald-700 bg-white px-5 py-3 text-sm font-bold text-emerald-800"><MapPin size={18}/>Find My Polling Unit</Link>
-                <Link
-                  to={accountPath}
-                  className={`landing-hero-cta landing-hero-cta-secondary group inline-flex min-h-12 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-sky-300 hover:text-sky-800 ${user ? "landing-dashboard-link" : ""}`}
-                >
-                  {user?<LayoutDashboard size={18} aria-hidden="true"/>:<LogIn size={18} aria-hidden="true"/>}
-                  <span>{user?accountLabel:lt("hero_login_button").text}</span>
-                </Link>
               </div>
               <div className="landing-hero-enter landing-delay-4"><ElectionCountdown election={displayOverview.election} /></div>
             </div>
@@ -748,50 +717,3 @@ export default function LandingPage() {
             <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {displayOverview.updates.slice(0, 9).map((update) => (
                 <article key={update.id} className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.03] transition duration-200 hover:-translate-y-1 hover:border-sky-300 hover:shadow-lg hover:shadow-sky-950/[0.06]">
-                  <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
-                    <span className="rounded-full bg-sky-50 px-2.5 py-1 font-bold text-sky-800">{update.lga}</span>
-                    <time>{formatDate(update.submitted_at)}</time>
-                  </div>
-                  <h3 className="mt-5 text-lg font-bold leading-snug text-slate-900">Result received from {update.polling_unit_name}</h3>
-                  <p className="mt-2 text-sm text-slate-600">{update.ward} ward · {update.polling_unit_code}</p>
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-                    <span className="text-xs text-slate-500">Reported leader</span>
-                    <span className="flex items-center gap-2 font-bold text-slate-800">
-                      <PartyLogo party={update.leading_party?.party} className="h-7 w-7" />
-                      {update.leading_party?.party || "Pending totals"}
-                    </span>
-                  </div>
-                </article>
-              ))}
-              {!displayOverview.updates.length && (
-                <div className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-12 text-center">
-                  <Radio className="mx-auto text-slate-400" size={25} aria-hidden="true" />
-                  <p className="mt-4 font-semibold text-slate-800">No field reports yet</p>
-                  <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">New polling-unit submissions will appear here when reporting begins.</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <section className="border-y border-sky-100 bg-sky-50 py-12">
-          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 px-5 sm:flex-row sm:items-center lg:px-8">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-sky-700">Community reporting</p>
-              <h2 className="mt-2 text-2xl font-black text-slate-950 sm:text-3xl">Witnessed an election incident?</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Send a confidential report to the VoteWatch monitoring team. Reports are not published automatically.</p>
-            </div>
-            <Link to="/report-incident" className="landing-action inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 py-3 font-bold text-white">
-              Report an incident <ArrowRight size={18} />
-            </Link>
-          </div>
-        </section>
-      </main>
-
-      <LandingFooter />
-
-
-
-    </div>
-  );
-}
