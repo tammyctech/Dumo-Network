@@ -596,7 +596,7 @@ export default function LandingPage() {
         <section className="landing-hero relative isolate overflow-hidden border-b border-slate-200 bg-slate-50 pb-12 pt-12 text-slate-950 sm:pb-20 sm:pt-20">
           <div aria-hidden="true" className="landing-hero-orb landing-hero-orb-one" />
           <div aria-hidden="true" className="landing-hero-orb landing-hero-orb-two" />
-          <div className="relative mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16 lg:px-8">
+          <div className="relative mx-auto grid w-full max-w-screen-2xl gap-8 px-5 md:grid-cols-2 md:items-center md:gap-6 lg:gap-12 lg:px-8 xl:gap-16">
             <div>
               <div className="landing-hero-enter inline-flex items-center gap-2.5 rounded-lg border border-sky-200 bg-white px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-sky-800 shadow-sm">
                 <span className={`relative flex h-2 w-2 ${loading ? "animate-pulse" : ""}`}>
@@ -610,9 +610,10 @@ export default function LandingPage() {
                 <span className="landing-brand-blue-text block">{lt("hero_line_2").text}</span>
                 <span className="block text-slate-950">{lt("hero_line_3").text}</span>
               </h1>
-              <p className="landing-hero-enter landing-delay-2 mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-                {lt("hero_description").text}
-              </p>
+              <div className="landing-hero-enter landing-delay-2 mt-6 flex max-w-xl items-start gap-3 border-l-2 border-amber-500 pl-4 text-sm leading-6 text-slate-600 sm:text-base">
+                <ShieldCheck size={18} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
+                <p>{lt("hero_disclaimer").text}</p>
+              </div>
               <div className="landing-hero-enter landing-delay-3 mt-8 flex flex-wrap gap-3">
                 <Link
                   to="/live-results"
@@ -632,13 +633,9 @@ export default function LandingPage() {
                   <span>{user?accountLabel:lt("hero_login_button").text}</span>
                 </Link>
               </div>
-              <div className="landing-hero-enter landing-delay-4 mt-8 flex max-w-xl items-start gap-3 border-l-2 border-amber-500 pl-4 text-sm leading-6 text-slate-600">
-                <ShieldCheck size={18} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
-                <p>{lt("hero_disclaimer").text}</p>
-              </div>
+              <div className="landing-hero-enter landing-delay-4"><ElectionCountdown election={displayOverview.election} /></div>
             </div>
 
-            <div className="landing-hero-enter landing-delay-4"><ElectionCountdown election={displayOverview.election} /></div>
             <div className="landing-hero-enter landing-delay-3 min-w-0"><LandingLive3D parties={topParties} totalVotes={totalVotes} reports={displayOverview.submitted_polling_units} coverage={displayOverview.submission_coverage_percent}/></div>
           </div>
           <div className="relative mx-auto mt-12 grid max-w-7xl grid-cols-1 gap-3 px-5 sm:grid-cols-3 lg:px-8">
