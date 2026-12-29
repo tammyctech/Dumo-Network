@@ -506,7 +506,7 @@ export default function LandingPage() {
     );
 
   return (
-    <div className="landing-page min-h-screen bg-slate-100 pb-24 text-slate-950">
+    <div className="landing-page flex min-h-screen flex-col bg-slate-100 text-slate-950">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 text-slate-950 shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-5 lg:px-8">
           <Link to="/" className="flex items-center gap-3 text-slate-950">
@@ -592,7 +592,7 @@ export default function LandingPage() {
         )}
       </header>
 
-      <main>
+      <main className="flex-1">
         <section className="landing-hero relative isolate overflow-hidden border-b border-slate-200 bg-slate-50 pb-12 pt-12 text-slate-950 sm:pb-20 sm:pt-20">
           <div aria-hidden="true" className="landing-hero-orb landing-hero-orb-one" />
           <div aria-hidden="true" className="landing-hero-orb landing-hero-orb-two" />
@@ -637,26 +637,6 @@ export default function LandingPage() {
             </div>
 
             <div className="landing-hero-enter landing-delay-3 min-w-0"><LandingLive3D parties={topParties} totalVotes={totalVotes} reports={displayOverview.submitted_polling_units} coverage={displayOverview.submission_coverage_percent}/></div>
-          </div>
-          <div className="relative mx-auto mt-12 grid max-w-7xl grid-cols-1 gap-3 px-5 sm:grid-cols-3 lg:px-8">
-            {[
-              { label: "Geographic coverage", value: "23 local government areas", icon: MapPin },
-              { label: "Reporting model", value: "Polling-unit submissions", icon: Radio },
-              { label: "Public status", value: "Provisional & transparent", icon: ShieldCheck },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.label} className="landing-feature-card flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
-                    <Icon size={17} aria-hidden="true" />
-                  </span>
-                  <span>
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">{item.label}</span>
-                    <span className="mt-0.5 block text-sm font-semibold text-slate-900">{item.value}</span>
-                  </span>
-                </div>
-              );
-            })}
           </div>
         </section>
 
