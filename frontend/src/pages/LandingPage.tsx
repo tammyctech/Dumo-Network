@@ -385,7 +385,7 @@ export default function LandingPage() {
   // Saved text colors are chosen for white pages; follow the theme for the standard ones.
   const lt = (key: string) => {
     const item = branding.landing_text[key];
-    const themed: Record<string, string> = { "#12233d": "var(--ui-text)", "#64748b": "var(--ui-muted)", "#25b7a2": "var(--ui-link)" };
+    const themed: Record<string, string> = { "#12233d": "var(--ui-text)", "#64748b": "var(--ui-muted)", "#25b7a2": "var(--ui-link)", "#ffffff": "var(--ui-on-dark)" };
     return { ...item, color: themed[item.color.toLowerCase()] || item.color };
   };
   const [overview, setOverview] = useState<PublicOverview | null>(null);

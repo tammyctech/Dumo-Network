@@ -533,7 +533,7 @@ export default function AppLayout() {
             <div className="flex min-w-0 items-center">
               <BrandLogo
                 alt="PollEye Election Monitoring"
-                className="h-10 w-40 max-w-[45vw] object-contain object-left"
+                className="h-10 w-40 max-w-[34vw] object-contain object-left sm:max-w-none"
               />
             </div>
 
@@ -541,7 +541,7 @@ export default function AppLayout() {
 
           {/* RIGHT HEADER */}
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
 
             {/* OPERATING AREA */}
 

@@ -136,7 +136,7 @@ body {
   --workspace-line: var(--ui-border);
   --workspace-ink: var(--ui-text);
   --workspace-muted: var(--ui-muted);
-  --workspace-accent: #25B7A2;
+  --workspace-accent: #0F766E;
   background: var(--workspace-bg);
   color: var(--workspace-ink);
 }
@@ -209,7 +209,7 @@ body {
 
 .app-shell :is(button, a).bg-emerald-700:hover,
 .app-shell :is(button, a).bg-emerald-600:hover {
-  background-color: #25B7A2 !important;
+  background-color: #115E59 !important;
 }
 
 .app-shell select.input {
@@ -313,7 +313,7 @@ header h3 {
 }
 
 .landing-page main .command-center-title {
-  color: #fff;
+  color: var(--ui-on-dark);
 }
 
 .coverage-total-label {
@@ -442,23 +442,23 @@ header h3 {
   color: var(--ui-text);
 }
 
-:root[data-custom-brand="true"] .bg-emerald-700,
-:root[data-custom-brand="true"] .bg-emerald-600 {
-  background-color: var(--brand-primary) !important;
+:root[data-custom-brand="true"]:not(.dark) .bg-emerald-700,
+:root[data-custom-brand="true"]:not(.dark) .bg-emerald-600 {
+  background-color: color-mix(in srgb, var(--brand-primary) 65%, black) !important;
 }
 
-:root[data-custom-brand="true"] .text-emerald-700,
-:root[data-custom-brand="true"] .text-emerald-600 {
-  color: var(--brand-primary) !important;
+:root[data-custom-brand="true"]:not(.dark) .text-emerald-700,
+:root[data-custom-brand="true"]:not(.dark) .text-emerald-600 {
+  color: color-mix(in srgb, var(--brand-primary) 65%, black) !important;
 }
 
-:root[data-custom-brand="true"] .border-emerald-600,
-:root[data-custom-brand="true"] .border-emerald-500 {
+:root[data-custom-brand="true"]:not(.dark) .border-emerald-600,
+:root[data-custom-brand="true"]:not(.dark) .border-emerald-500 {
   border-color: var(--brand-primary) !important;
 }
 
-:root[data-custom-brand="true"] .dashboard-canvas,
-:root[data-custom-brand="true"] .bg-canvas {
+:root[data-custom-brand="true"]:not(.dark) .dashboard-canvas,
+:root[data-custom-brand="true"]:not(.dark) .bg-canvas {
   background-color: color-mix(in srgb, var(--brand-background) 92%, white) !important;
   background-image: var(--brand-background-image) !important;
   background-position: center;
@@ -466,13 +466,13 @@ header h3 {
   background-attachment: fixed;
 }
 
-:root[data-custom-brand="true"] .dashboard-canvas :is(.text-slate-950, .text-slate-900, .text-slate-800),
-:root[data-custom-brand="true"] .bg-canvas :is(.text-slate-950, .text-slate-900, .text-slate-800) {
+:root[data-custom-brand="true"]:not(.dark) .dashboard-canvas :is(.text-slate-950, .text-slate-900, .text-slate-800),
+:root[data-custom-brand="true"]:not(.dark) .bg-canvas :is(.text-slate-950, .text-slate-900, .text-slate-800) {
   color: var(--brand-text) !important;
 }
 
-:root[data-custom-brand="true"] :is(.hover\:bg-emerald-800, .hover\:bg-emerald-700):hover {
-  background-color: color-mix(in srgb, var(--brand-primary) 82%, black) !important;
+:root[data-custom-brand="true"]:not(.dark) :is(.hover\:bg-emerald-800, .hover\:bg-emerald-700):hover {
+  background-color: color-mix(in srgb, var(--brand-primary) 52%, black) !important;
 }
 
 /* ==========================================
@@ -627,7 +627,7 @@ header h3 {
 
 .submit-unofficial-result {
   background: #0F766E;
-  color: #fff;
+  color: var(--ui-on-dark);
   box-shadow: 0 8px 18px rgb(4 120 87 / 0.2);
 }
 
@@ -958,7 +958,7 @@ header h3 {
 .app-prompt-input.input { border-color: var(--prompt-line); color: var(--prompt-ink); }
 .app-prompt-cancel { border-color: var(--prompt-line); color: var(--prompt-ink); background: var(--prompt-surface); }
 .app-prompt-cancel:hover { background: var(--prompt-icon-surface); }
-.app-prompt-confirm { background: var(--prompt-accent); color: #fff; }
+.app-prompt-confirm { background: var(--prompt-accent); color: var(--ui-on-dark); }
 .app-prompt-confirm:hover { background: var(--prompt-accent-hover); }
 
 .viewport-popup-panel {
@@ -1180,7 +1180,7 @@ header h3 {
   border-color: #b8e4dd;
   background: linear-gradient(115deg, var(--ui-accent-soft), var(--ui-surface) 78%);
 }
-.landing-side-nav-live .landing-side-nav-icon { background: #25B7A2; color: #ffffff; }
+.landing-side-nav-live .landing-side-nav-icon { background: #25B7A2; color: var(--ui-on-dark); }
 .landing-side-nav-simple { justify-content: space-between; padding-block: .65rem; }
 .landing-side-nav-simple strong { font-size: .82rem; }
 .landing-side-nav-account {
@@ -1192,7 +1192,7 @@ header h3 {
   padding: .75rem 1rem;
   border-radius: .95rem;
   background: var(--ui-brand);
-  color: #ffffff !important;
+  color: var(--ui-on-dark) !important;
   font-size: .88rem;
   font-weight: 800;
   transition: background .18s ease, transform .18s ease;
@@ -1238,20 +1238,20 @@ header h3 {
 }
 
 /* Filled teal/brand action buttons always use white text, including hover and dark mode. */
-:is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-sky-700, .bg-brand-600, .bg-brand-700, .landing-hero-cta-primary, .nav-sign-in):not(.landing-hero-cta-secondary), :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-sky-700, .bg-brand-600, .bg-brand-700, .landing-hero-cta-primary, .nav-sign-in):not(.landing-hero-cta-secondary):is(:hover, :active, :focus-visible) { color: #fff !important; }
+:is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-sky-700, .bg-brand-600, .bg-brand-700, .landing-hero-cta-primary, .nav-sign-in):not(.landing-hero-cta-secondary), :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-sky-700, .bg-brand-600, .bg-brand-700, .landing-hero-cta-primary, .nav-sign-in):not(.landing-hero-cta-secondary):is(:hover, :active, :focus-visible) { color: var(--ui-on-dark) !important; }
 :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-sky-700, .bg-brand-600, .bg-brand-700, .landing-hero-cta-primary, .nav-sign-in):not(.landing-hero-cta-secondary) :is(span, strong) { color: inherit; }
 
 /* Solid teal action controls: keep white text and icons across themes and states. */
 :where(:root) :is(button, a, input[type="submit"], input[type="button"]):is(.bg-teal-500,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-sky-600,.bg-sky-700,.bg-brand-600,.bg-brand-700,.landing-hero-cta-primary,.nav-sign-in):not(.landing-hero-cta-secondary),
 :root :is(button, a, input[type="submit"], input[type="button"]):is(.bg-teal-500,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-sky-600,.bg-sky-700,.bg-brand-600,.bg-brand-700,.landing-hero-cta-primary,.nav-sign-in):not(.landing-hero-cta-secondary):is(:hover,:focus,:active,:disabled),
 :root :is(button, a):is(.bg-teal-500,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-sky-600,.bg-sky-700,.bg-brand-600,.bg-brand-700,.landing-hero-cta-primary,.nav-sign-in):not(.landing-hero-cta-secondary) :is(span,strong,svg) {
-  color: #ffffff !important;
+  color: var(--ui-on-dark) !important;
 }
 
 /* Final foreground rule: solid teal controls must win over page/theme text overrides. */
 :root body :is(button,a,[role="button"],input[type="submit"],input[type="button"]):is(.bg-teal-500,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-sky-600,.bg-sky-700,.bg-brand-600,.bg-brand-700,.landing-hero-cta-primary,.nav-sign-in):not(.landing-hero-cta-secondary):not(.outline):not(.bg-transparent),
 :root body :is(button,a,[role="button"]):is(.bg-teal-500,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-sky-600,.bg-sky-700,.bg-brand-600,.bg-brand-700,.landing-hero-cta-primary,.nav-sign-in):not(.landing-hero-cta-secondary):not(.outline):not(.bg-transparent) :is(span,strong,small,p,svg) {
-  color: #fff !important;
+  color: var(--ui-on-dark) !important;
 }
 
 /* Swap the default logo for its light version in dark mode. */
@@ -1464,6 +1464,9 @@ header h3 {
   --background-color-sky-900: var(--color-sky-900);
   --background-color-sky-950: var(--color-sky-950);
   --background-color-white: #FFFFFF;
+  --background-color-teal-600: var(--color-teal-600);
+  --background-color-emerald-600: var(--color-emerald-600);
+  --text-color-white: #FFFFFF;
 }
 
 :root {
@@ -1477,6 +1480,7 @@ header h3 {
   --ui-border: #E2E8F0;
   --ui-border-strong: #12233D;
   --ui-accent-soft: #E6F7F4;
+  --ui-on-dark: #FFFFFF;
 }
 
 :root.dark {
@@ -1487,8 +1491,10 @@ header h3 {
   --ui-surface: #12233D;
   --ui-subtle: #182B48;
   --ui-brand: #1A2E4D;
-  --ui-text: #F1F5F9;
-  --ui-muted: #A3B3C9;
+  --ui-text: #D6DEE9;
+  --ui-on-dark: #E1E7F0;
+  --text-color-white: #E1E7F0;
+  --ui-muted: #9DADC4;
   --ui-link: #5FD3C2;
   --ui-border: #243A5C;
   --ui-border-strong: #3D5A86;
@@ -1503,12 +1509,12 @@ header h3 {
   --background-color-slate-900: #2A4167;
   --background-color-slate-950: #24395C;
   --text-color-slate-400: #8FA1BA;
-  --text-color-slate-500: #A3B3C9;
-  --text-color-slate-600: #C2CEDD;
-  --text-color-slate-700: #DBE4F0;
-  --text-color-slate-800: #E8EEF6;
-  --text-color-slate-900: #F1F5F9;
-  --text-color-slate-950: #F8FAFC;
+  --text-color-slate-500: #9DADC4;
+  --text-color-slate-600: #B3C0D2;
+  --text-color-slate-700: #C3CEDD;
+  --text-color-slate-800: #CCD6E4;
+  --text-color-slate-900: #D6DEE9;
+  --text-color-slate-950: #DDE4EE;
   --border-color-slate-100: #1E3352;
   --border-color-slate-200: #243A5C;
   --border-color-slate-300: #33507A;
@@ -1699,6 +1705,10 @@ header h3 {
 :root.dark .data-quality-review-icon, :root.dark .results-unofficial-notice-icon, :root.dark .results-unofficial-notice-text { color: #FCD34D; }
 :root.dark :is(.data-quality-error, .form-submission-popup.is-error) { border-color: #7F2D35; background: #35171F; color: #FCA5A5; }
 
+:root.dark .bg-canvas { background-color: var(--ui-page) !important; }
+:root.dark { --background-color-teal-600: #0F766E; --background-color-emerald-600: #0F766E; }
+:root.dark .app-loading-screen, :root.dark .app-loading-surface { background: var(--ui-page); }
+
 :root.dark .brand-logo-light { display: none !important; }
 :root.dark .brand-logo-dark { display: block !important; }
 
@@ -1731,4 +1741,9 @@ header h3 {
 @media (min-width: 1024px) {
   .landing-hero h1 .landing-hero-every-unit { font-size: 4.2rem !important; }
 }
-:root.dark .landing-hero h1 .landing-hero-eyes-on { color: #F1F5F9 !important; }
+:root.dark .landing-hero h1 .landing-hero-eyes-on { color: var(--ui-text) !important; }
+
+/* Borders with no colour class follow the theme instead of the text colour. */
+@layer base {
+  :root.dark *, :root.dark ::before, :root.dark ::after { border-color: var(--ui-border); }
+}
