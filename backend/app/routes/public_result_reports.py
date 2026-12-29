@@ -8,7 +8,7 @@ from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from PIL import Image, ImageOps
 from sqlalchemy import select
@@ -91,26 +91,42 @@ def _scan_public_sheet(content: bytes, extension: str) -> dict:
     }
 
 
-@router.post("/ocr")
-async def scan_result_sheet(file: UploadFile = File(...)):
+# Process-local jobs: deployments/restarts may discard pending scans.
+_scan_jobs: dict[str, dict] = {}
+
+def _run_scan_job(job_id: str, content: bytes, extension: str):
     try:
-        content, extension = _read_image(file, max_size=25 * 1024 * 1024)
-        if not shutil.which("tesseract"):
-            raise HTTPException(503, "OCR engine is unavailable on the server. You can enter figures manually.")
-        started = time.monotonic()
-        result = await asyncio.to_thread(_scan_public_sheet, content, extension)
-        logger.info("Public result sheet OCR completed in %.1f seconds", time.monotonic() - started)
-        return result
-    except HTTPException:
-        raise
-    except (RuntimeError, subprocess.TimeoutExpired):
-        logger.exception("Public result sheet OCR timed out")
-        raise HTTPException(504, "Scanning timed out after 90 seconds. Retry or enter figures manually.")
+        result = _scan_public_sheet(content, extension)
+        _scan_jobs[job_id] = {"status": "complete", "result": result}
     except Exception:
-        logger.exception("Public result sheet OCR failed")
-        raise HTTPException(422, "Could not read this sheet. Enter or correct the figures manually.")
+        logger.exception("Background public sheet OCR failed")
+        _scan_jobs[job_id] = {"status": "failed", "message": "Scanning failed. You can retry or enter figures manually."}
+
+@router.post("/ocr", status_code=202)
+async def scan_result_sheet(background: BackgroundTasks, file: UploadFile = File(...)):
+    try:
+        if not shutil.which("tesseract"):
+            raise HTTPException(503, "OCR engine is unavailable on the server.")
+        content, extension = _read_image(file, max_size=25 * 1024 * 1024)
+        if len(_scan_jobs) >= 100:
+            finished = next((key for key, value in _scan_jobs.items() if value["status"] != "pending"), None)
+            if finished:
+                _scan_jobs.pop(finished, None)
+            else:
+                raise HTTPException(503, "Scanner is busy. Please retry.")
+        job_id = uuid4().hex
+        _scan_jobs[job_id] = {"status": "pending"}
+        background.add_task(_run_scan_job, job_id, content, extension)
+        return {"job_id": job_id, "status": "pending"}
     finally:
         await file.close()
+
+@router.get("/ocr/{job_id}")
+def scan_status(job_id: str):
+    job = _scan_jobs.get(job_id)
+    if job is None:
+        raise HTTPException(404, "Scan expired or server restarted. Please retry.")
+    return job
 
 
 @router.post("", status_code=201)
