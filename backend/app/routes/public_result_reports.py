@@ -5,7 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from PIL import Image, ImageOps
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -17,7 +17,6 @@ from .irev_comparisons import _read_image
 from .ec8a_vision import configured, scan_ec8a, VisionUnavailable
 
 router = APIRouter(prefix="/api/public-result-reports", tags=["Public Result Sheet Reports"])
-UPLOAD_DIR = Path("uploads/public_result_sheets").resolve()
 logger = logging.getLogger(__name__)
 
 
@@ -133,16 +132,12 @@ async def submit_public_report(
     content, extension = _read_image(file, max_size=25 * 1024 * 1024)
     clean = _clean_image(content, extension)
     filename = f"{uuid4().hex}{extension}"
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
-    path = UPLOAD_DIR / filename
     try:
-        with path.open("xb") as output:
-            output.write(clean)
-        path.chmod(0o600)
         report = PublicResultReport(
             election_id=election.id,
             polling_unit_id=unit.id,
-            image_path=str(path),
+            image_path=filename,
+            image_data=clean,
             accredited_voters=accredited_voters,
             valid_votes=valid_votes,
             rejected_votes=rejected_votes,
@@ -159,7 +154,6 @@ async def submit_public_report(
         }
     except Exception:
         db.rollback()
-        path.unlink(missing_ok=True)
         logger.exception("Could not save public result report")
         raise HTTPException(500, "Could not save this result sheet. Please try again.")
     finally:
@@ -198,7 +192,12 @@ def get_public_report_sheet(report_id: int, db: Session = Depends(get_db)):
     report = db.get(PublicResultReport, report_id)
     if report is None:
         raise HTTPException(404, "Public result report not found.")
+    if report.image_data:
+        media_type = "image/png" if report.image_path.lower().endswith(".png") else "image/jpeg"
+        return Response(content=report.image_data, media_type=media_type)
+    # Backward compatibility for older reports stored on local disk.
     path = Path(report.image_path).resolve()
-    if not path.is_relative_to(UPLOAD_DIR) or not path.is_file():
+    legacy_upload_dir = Path("uploads/public_result_sheets").resolve()
+    if not path.is_relative_to(legacy_upload_dir) or not path.is_file():
         raise HTTPException(404, "Result-sheet image is unavailable.")
     return FileResponse(path, media_type="image/png" if path.suffix.lower() == ".png" else "image/jpeg")
