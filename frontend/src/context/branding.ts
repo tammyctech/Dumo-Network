@@ -143,7 +143,7 @@ export function applyBranding(value: Partial<Branding>) {
   root.style.setProperty("--brand-font-family", `"${currentBranding.font_family}", sans-serif`);
   root.style.setProperty("--brand-font-style", currentBranding.font_style);
   root.style.setProperty("--brand-background-image", currentBranding.background_image_data_url ? `url("${currentBranding.background_image_data_url}")` : "none");
-  document.title = currentBranding.logo_title || currentBranding.organization_name;
+  document.title = "PollEye - Rivers People Votes Must Count";
 
   let favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
   if (!favicon) {
