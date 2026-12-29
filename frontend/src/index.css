@@ -1724,10 +1724,10 @@ header h3 {
 
 
 /* Keep the PollEye hero headline hierarchy consistent across themes. */
-.landing-hero h1 .landing-hero-eyes-on {
+ .landing-hero h1 .landing-hero-eyes-on {
   display: block;
-  margin-bottom: 0.8em;
-  font-size: 1.625rem !important;
+  margin-bottom: 0.2em;
+  font-size: 3rem !important;
   color: #12233D !important;
 }
 .landing-hero h1 .landing-hero-every-unit {
@@ -1735,10 +1735,11 @@ header h3 {
   color: #25B7A2 !important;
 }
 @media (min-width: 640px) {
-  .landing-hero h1 .landing-hero-eyes-on { font-size: 1.875rem !important; }
+  .landing-hero h1 .landing-hero-eyes-on { font-size: 4rem !important; }
   .landing-hero h1 .landing-hero-every-unit { font-size: 3.75rem !important; }
 }
 @media (min-width: 1024px) {
+  .landing-hero h1 .landing-hero-eyes-on { font-size: 4.6rem !important; }
   .landing-hero h1 .landing-hero-every-unit { font-size: 4.2rem !important; }
 }
 :root.dark .landing-hero h1 .landing-hero-eyes-on { color: var(--ui-text) !important; }
