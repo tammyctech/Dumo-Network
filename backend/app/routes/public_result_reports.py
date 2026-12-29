@@ -4,7 +4,7 @@ from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, Response
 from PIL import Image, ImageOps
 from sqlalchemy import select
@@ -14,7 +14,6 @@ from ..database import get_db
 from ..models import Election, PollingUnit, PublicResultReport
 from ..political_parties import REGISTERED_PARTY_ACRONYMS, REGISTERED_POLITICAL_PARTIES
 from .irev_comparisons import _read_image
-from .ec8a_vision import configured, scan_ec8a, VisionUnavailable
 
 router = APIRouter(prefix="/api/public-result-reports", tags=["Public Result Sheet Reports"])
 logger = logging.getLogger(__name__)
@@ -51,48 +50,6 @@ def public_options(db: Session = Depends(get_db)):
         ],
         "parties": [{"acronym": acronym, "name": name} for acronym, name in REGISTERED_POLITICAL_PARTIES],
     }
-
-
-def _scan_public_sheet(content: bytes, extension: str) -> dict:
-    return scan_ec8a(content)
-
-
-# Process-local jobs: deployments/restarts may discard pending scans.
-_scan_jobs: dict[str, dict] = {}
-
-def _run_scan_job(job_id: str, content: bytes, extension: str):
-    try:
-        result = _scan_public_sheet(content, extension)
-        _scan_jobs[job_id] = {"status": "complete", "result": result}
-    except Exception as exc:
-        logger.warning("Public sheet AI scan failed: %s", exc)
-        _scan_jobs[job_id] = {"status": "failed", "message": str(exc) if isinstance(exc, (VisionUnavailable, ValueError)) else "AI scanning failed. You can enter figures manually."}
-
-@router.post("/ocr", status_code=202)
-async def scan_result_sheet(background: BackgroundTasks, file: UploadFile = File(...)):
-    try:
-        if not configured():
-            raise HTTPException(503, "AI scanner is not configured. You can enter figures manually.")
-        content, extension = _read_image(file, max_size=25 * 1024 * 1024)
-        if len(_scan_jobs) >= 100:
-            finished = next((key for key, value in _scan_jobs.items() if value["status"] != "pending"), None)
-            if finished:
-                _scan_jobs.pop(finished, None)
-            else:
-                raise HTTPException(503, "Scanner is busy. Please retry.")
-        job_id = uuid4().hex
-        _scan_jobs[job_id] = {"status": "pending"}
-        background.add_task(_run_scan_job, job_id, content, extension)
-        return {"job_id": job_id, "status": "pending"}
-    finally:
-        await file.close()
-
-@router.get("/ocr/{job_id}")
-def scan_status(job_id: str):
-    job = _scan_jobs.get(job_id)
-    if job is None:
-        raise HTTPException(404, "Scan expired or server restarted. Please retry.")
-    return job
 
 
 @router.post("", status_code=201)
