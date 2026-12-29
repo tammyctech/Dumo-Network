@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AlertTriangle, Camera, CheckCircle2, FileImage, LoaderCircle, ShieldCheck, UploadCloud } from "lucide-react";
-import { Link } from "react-router-dom";
 import PublicPageHeader from "../components/PublicPageHeader";
 import SubmissionUnitFinder from "../components/SubmissionUnitFinder";
 
