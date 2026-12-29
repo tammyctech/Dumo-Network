@@ -23,8 +23,6 @@ type MapFeature = { properties: { shapeName: string }; geometry: { type: "Polygo
 type MapData = { features: MapFeature[] };
 type PartyTotal={party:string;votes:number};
 type IrevPublicPublication={id:number;source_label:string;document_url:string;polling_unit_code:string|null;polling_unit_name:string|null;first_seen_at:string;extraction_status:string;party_results:Record<string,number>;accredited_voters:number|null;valid_votes:number|null;rejected_votes:number|null;needs_human_review:boolean;reviewed_by_name:string|null;reviewed_at:string|null;official_declaration:false};
-type GeographyUnit = { id:number; code:string; name:string; result_status:"submitted"|"awaiting"; accredited_voters:number|null; valid_votes:number|null; rejected_votes:number|null; party_totals:PartyTotal[] };
-type GeographyWard = { id:number; name:string; ward_number:number; total_polling_units:number; submitted_polling_units:number; units:GeographyUnit[] };
 
 type LgaResult={lga:string;total_wards:number;total_polling_units:number;submitted_polling_units:number;coverage_percent:number|null;leader:PartyTotal|null;leader_percentage:number;party_totals:PartyTotal[]};
 type Overview={election:{id:number;name:string;election_date:string}|null;total_polling_units:number;submitted_polling_units:number;submission_coverage_percent:number|null;party_totals:PartyTotal[];lga_results:LgaResult[];last_updated:string|null};
