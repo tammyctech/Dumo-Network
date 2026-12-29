@@ -25,7 +25,6 @@ type PartyTotal={party:string;votes:number};
 type IrevPublicPublication={id:number;source_label:string;document_url:string;polling_unit_code:string|null;polling_unit_name:string|null;first_seen_at:string;extraction_status:string;party_results:Record<string,number>;accredited_voters:number|null;valid_votes:number|null;rejected_votes:number|null;needs_human_review:boolean;reviewed_by_name:string|null;reviewed_at:string|null;official_declaration:false};
 type GeographyUnit = { id:number; code:string; name:string; result_status:"submitted"|"awaiting"; accredited_voters:number|null; valid_votes:number|null; rejected_votes:number|null; party_totals:PartyTotal[] };
 type GeographyWard = { id:number; name:string; ward_number:number; total_polling_units:number; submitted_polling_units:number; units:GeographyUnit[] };
-type LgaGeography = { lga:string; total_wards:number; total_polling_units:number; submitted_polling_units:number; wards:GeographyWard[] };
 
 type LgaResult={lga:string;total_wards:number;total_polling_units:number;submitted_polling_units:number;coverage_percent:number|null;leader:PartyTotal|null;leader_percentage:number;party_totals:PartyTotal[]};
 type Overview={election:{id:number;name:string;election_date:string}|null;total_polling_units:number;submitted_polling_units:number;submission_coverage_percent:number|null;party_totals:PartyTotal[];lga_results:LgaResult[];last_updated:string|null};
@@ -289,7 +288,7 @@ function CandidateLgaBreakdown({ party, results }: { party: string; results: Lga
             const share = votes !== undefined && lgaVotes > 0 ? (votes / lgaVotes) * 100 : null;
             return (
               <li key={row.lga}>
-                <Link to={"/live-results/lga/" + encodeURIComponent(row.lga)} className="block rounded-xl bg-slate-50 p-3 text-sm transition hover:bg-sky-50 hover:ring-1 hover:ring-sky-200">
+                <Link to={"/live-results/lga/" + riversLgaSlug(row.lga)} className="block rounded-xl bg-slate-50 p-3 text-sm transition hover:bg-sky-50 hover:ring-1 hover:ring-sky-200">
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-semibold text-slate-900">{row.lga}</p>
                     <span className="text-xs font-bold text-sky-700">Open LGA <span aria-hidden="true">→</span></span>
@@ -309,10 +308,6 @@ function CandidateLgaBreakdown({ party, results }: { party: string; results: Lga
       )}
     </section>
   );
-}
-
-function Metric({label,value}:{label:string;value:string}) {
-  return <div className="rounded-xl border border-white/10 bg-white/5 p-4"><span className="block text-xs text-slate-400">{label}</span><strong className="mt-2 block text-xl text-white">{value}</strong></div>;
 }
 
 function Stat({value,label}:{value:string;label:string}) {
@@ -349,31 +344,6 @@ function PartyVoteChart({ totals }: { totals: PartyTotal[] }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </div>
-  );
-}
-
-function ReportedPartyTotals({ totals }: { totals: PartyTotal[] }) {
-  const rankedTotals = rankPartyTotals(totals);
-
-  return (
-    <div className="mt-4">
-      <h3 className="text-sm font-bold">Reported votes by party</h3>
-      {totals.length === 0 ? <p className="mt-2 text-sm">No party totals reported yet.</p> : (
-        <ul className="mt-2 divide-y divide-slate-400/25 text-sm">
-          {rankedTotals.map(({ party, votes }) => (
-            <li key={party} className="py-2">
-              <div className="flex justify-between gap-2">
-                <span className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm" style={{ backgroundColor: partyColor(party) }} aria-hidden="true" />
-                  {party}
-                </span>
-                <span className="font-semibold tabular-nums">{votes.toLocaleString("en-NG")}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
