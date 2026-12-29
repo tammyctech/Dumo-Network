@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, ShieldCheck, UploadCloud } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, ShieldCheck, UploadCloud } from "lucide-react";
+import ThemeToggle from "../components/ThemeToggle";
 import BrandLogo from "../components/BrandLogo";
 
 const API_URL = import.meta.env.DEV
