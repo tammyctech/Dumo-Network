@@ -6,7 +6,7 @@ import {
 } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, Flame, Home, MapPin, Menu, Radio, ShieldCheck, UploadCloud, X } from "lucide-react";
+import { ArrowRight, Flame, Home, Menu, Radio, ShieldCheck, UploadCloud, X } from "lucide-react";
 import { useAuth } from "./context/AuthContext";
 
 // Authentication
