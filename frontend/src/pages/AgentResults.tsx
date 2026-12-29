@@ -132,6 +132,7 @@ export default function AgentResults() {
     null
   );
   const [imageUploaded, setImageUploaded] = useState(false);
+  const [submissionStep, setSubmissionStep] = useState(1);
 
   useEffect(() => {
     const message = success || error;
@@ -498,6 +499,7 @@ export default function AgentResults() {
     setRejectedVotes("");
     setPartyResults((previous) => previous.map((party) => ({ ...party, votes: "" })));
     setCurrentPartyIndex(0);
+    setSubmissionStep(1);
     setSuccess("");
     setError("");
     if (user?.role === "admin") setSelectedPollingUnitId("");
@@ -582,7 +584,7 @@ export default function AgentResults() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
 
-        {/* ASSIGNMENT SELECTION */}
+{submissionStep===1&&<>        {/* ASSIGNMENT SELECTION */}
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="mb-5 text-lg font-semibold text-slate-900">
@@ -741,7 +743,9 @@ export default function AgentResults() {
           )}
         </section>
 
-        {/* RESULT SHEET FIRST — upload evidence before entering figures */}
+<div className="mt-5 flex justify-end"><button type="button" disabled={!selectedAssignment||loadingAssignments||submitting} onClick={()=>setSubmissionStep(2)} className="rounded-xl bg-teal-700 px-6 py-3 font-bold text-white disabled:opacity-40">Next: Upload result sheet <ChevronRight className="ml-1 inline" size={18}/></button></div></>}
+
+        {submissionStep===2&&<>        {/* RESULT SHEET FIRST — upload evidence before entering figures */}
         <section className="rounded-2xl border border-teal-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-start gap-3">
             <div className="rounded-xl bg-teal-50 p-3 text-teal-700"><FileImage size={25} /></div>
@@ -766,7 +770,9 @@ export default function AgentResults() {
           {imageUploaded && <p className="mt-3 text-sm font-semibold text-emerald-700">Result sheet photograph uploaded successfully.</p>}
         </section>
 
-        {/* VOTER FIGURES */}
+<div className="mt-5 flex justify-between gap-3"><button type="button" onClick={()=>setSubmissionStep(1)} className="rounded-xl border px-5 py-3 font-semibold">Back</button><button type="button" disabled={!resultSheet} onClick={()=>setSubmissionStep(3)} className="rounded-xl bg-teal-700 px-6 py-3 font-bold text-white disabled:opacity-40">Next: Enter figures <ChevronRight className="ml-1 inline" size={18}/></button></div></>}
+
+        {submissionStep===3&&<>        {/* VOTER FIGURES */}
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="mb-5 text-lg font-semibold text-slate-900">
@@ -912,6 +918,8 @@ export default function AgentResults() {
           </div>
         </section>
 
+        <div className="flex justify-start"><button type="button" onClick={()=>setSubmissionStep(2)} className="rounded-xl border px-5 py-3 font-semibold">Back to result sheet</button></div>
+
         {/* SUBMIT */}
 
         {savedSubmissionId === null ? (
@@ -962,6 +970,7 @@ export default function AgentResults() {
             )}
           </div>
         )}
+</>}
       </form>
     </div>
   );
