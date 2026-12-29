@@ -4,7 +4,7 @@ import {ArrowLeft,ChevronRight,MapPin,Search} from "lucide-react";
 import BrandLogo from "../components/BrandLogo";
 import ThemeToggle from "../components/ThemeToggle";
 import LandingFooter from "../components/LandingFooter";
-const riversLgaSlug = (name: string) => name.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const riversLgaSlug = (name: string) => name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const RIVERS_LGAS = ["Abua/Odual", "Ahoada East", "Ahoada West", "Akuku-Toru", "Andoni", "Asari-Toru", "Bonny", "Degema", "Eleme", "Emohua", "Etche", "Gokana", "Ikwerre", "Khana", "Obio/Akpor", "Ogba/Egbema/Ndoni", "Ogu/Bolo", "Okrika", "Omuma", "Opobo/Nkoro", "Oyigbo", "Port Harcourt", "Tai"];
 const lgaNameFromSlug = (slug: string) => RIVERS_LGAS.find(name => riversLgaSlug(name) === slug) || slug;
 type Ward={id:number;name:string;ward_number:number;total_polling_units:number;submitted_polling_units:number;registered_voters:number|null;units:unknown[]};
