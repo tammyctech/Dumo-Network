@@ -1,3 +1,4 @@
+import ThemeToggle from "../components/ThemeToggle";
 import BrandLogo from "../components/BrandLogo";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -379,7 +380,12 @@ function MapPanel({
 
 export default function LandingPage() {
   const branding = useBranding();
-  const lt = (key: string) => branding.landing_text[key];
+  // Saved text colors are chosen for white pages; follow the theme for the standard ones.
+  const lt = (key: string) => {
+    const item = branding.landing_text[key];
+    const themed: Record<string, string> = { "#12233d": "var(--ui-text)", "#64748b": "var(--ui-muted)", "#25b7a2": "var(--ui-link)" };
+    return { ...item, color: themed[item.color.toLowerCase()] || item.color };
+  };
   const [overview, setOverview] = useState<PublicOverview | null>(null);
   const [geoJson, setGeoJson] = useState<GeoJson | null>(null);
   const [loading, setLoading] = useState(true);
@@ -518,6 +524,8 @@ export default function LandingPage() {
             <a href="#report-incident" className="landing-report-link rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 transition">Report incident</a>
           </nav>
 
+          <div className="flex items-center gap-2 md:ml-3">
+          <ThemeToggle />
           <button
             type="button"
             aria-label="Toggle navigation"
@@ -528,6 +536,7 @@ export default function LandingPage() {
           >
             {mobileMenuOpen ? <X /> : <Menu />}
           </button>
+          </div>
         </div>
         {mobileMenuOpen && (
           <nav id="mobile-navigation" aria-label="Mobile navigation" className="landing-side-nav md:hidden">

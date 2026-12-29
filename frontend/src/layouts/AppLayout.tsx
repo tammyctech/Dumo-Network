@@ -1,3 +1,4 @@
+import ThemeToggle from "../components/ThemeToggle";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -553,6 +554,7 @@ export default function AppLayout() {
             <div className="flex flex-col items-end">
             </div>
 
+            <ThemeToggle />
             {/* NOTIFICATIONS */}
 
             {<div ref={notificationsRef} className="relative">
@@ -741,7 +743,7 @@ export default function AppLayout() {
 
           <div className="flex items-center justify-center gap-2">
             <BrandLogo alt="PollEye Election Monitoring" className="h-8 w-32 object-contain" />
-            <span className="text-xs text-slate-400">© {CURRENT_YEAR}</span>
+            <span className="text-xs text-slate-500">© {CURRENT_YEAR}</span>
           </div>
 
           <p className="mt-1 text-xs font-medium text-amber-950">

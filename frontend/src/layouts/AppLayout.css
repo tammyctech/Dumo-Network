@@ -8,7 +8,7 @@
 
 /* Centered floating mobile navigation with a raised primary action. */
 @media (width < 64rem) {
-  /* Keep the footer at the end of the page; reserve nav space inside content only. */
+  /* Keep the footer at the end of the page, reserve nav space inside content only. */
   .app-shell .app-workspace {
     padding-bottom: 0;
   }
@@ -32,7 +32,7 @@
     padding: .45rem .55rem;
     border: 1px solid rgb(148 163 184 / .22);
     border-radius: 1.5rem;
-    background: #fff;
+    background: var(--ui-surface);
     box-shadow: 0 12px 34px rgb(15 23 42 / .18), 0 2px 8px rgb(15 23 42 / .08);
     isolation: isolate;
   }
@@ -48,7 +48,7 @@
     justify-content: center;
     gap: .2rem;
     border-radius: 1rem;
-    color: #64748b;
+    color: var(--ui-muted);
     text-decoration: none;
     font-size: .64rem;
     line-height: 1;
@@ -72,8 +72,8 @@
   }
 
   .app-mobile-nav .app-mobile-nav-item[aria-current="page"]:not(.app-mobile-nav-fab) {
-    color: #087f78;
-    background: #e8f7f4;
+    color: var(--ui-link);
+    background: var(--ui-accent-soft);
   }
 
   .app-mobile-nav .app-mobile-nav-fab {
@@ -89,7 +89,7 @@
   .app-mobile-nav-fab .app-mobile-nav-icon {
     width: 3.35rem;
     height: 3.35rem;
-    border: 4px solid #fff;
+    border: 4px solid var(--ui-border);
     border-radius: 9999px;
     background: #087f78;
     color: #fff;
@@ -98,7 +98,7 @@
   }
 
   .app-mobile-nav-fab .app-mobile-nav-label {
-    color: #087f78;
+    color: var(--ui-link);
     font-size: .62rem;
     font-weight: 750;
   }
@@ -111,35 +111,6 @@
   .app-mobile-nav .app-mobile-nav-item:active .app-mobile-nav-icon {
     transform: scale(.94);
   }
-
-  :root.dark .app-mobile-nav {
-    border-color: #344258;
-    background: #171f2d;
-    box-shadow: 0 12px 34px rgb(0 0 0 / .42);
-  }
-
-  :root.dark .app-mobile-nav .app-mobile-nav-item {
-    color: #a8b6c9;
-  }
-
-  :root.dark .app-mobile-nav .app-mobile-nav-item[aria-current="page"]:not(.app-mobile-nav-fab) {
-    color: #8ce0d2;
-    background: rgb(37 183 162 / .15);
-  }
-
-  :root.dark .app-mobile-nav-fab .app-mobile-nav-icon {
-    border-color: #171f2d;
-    background: #25b7a2;
-    color: #102b31;
-  }
-
-  :root.dark .app-mobile-nav-fab .app-mobile-nav-label {
-    color: #8ce0d2;
-  }
-
-  :root.dark .app-mobile-nav-fab[aria-current="page"] .app-mobile-nav-icon {
-    background: #36cbb5;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -148,7 +119,6 @@
     transition: none;
   }
 }
-
 
 /* Agent workspace: use the bottom navigation as the only primary navigation. */
 @media (width >= 64rem) {
@@ -195,3 +165,5 @@
     padding-bottom: 7rem;
   }
 }
+
+:root.dark .app-mobile-nav .app-mobile-nav-fab, :root.dark .app-mobile-nav-fab .app-mobile-nav-label { color: var(--ui-link); }

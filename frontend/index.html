@@ -3,6 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="theme-color" content="#12233D" />
+    <script>
+      (() => {
+        let saved = null;
+        try {
+          if (localStorage.getItem("polleye-theme-user-set") === "true") saved = localStorage.getItem("polleye-theme");
+        } catch {}
+        const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/logos/polleye-icon.svg" />
     <link rel="icon" type="image/svg+xml" href="/logos/polleye-icon-light.svg" media="(prefers-color-scheme: light)" />
     <link rel="apple-touch-icon" href="/logos/polleye-icon.png" />

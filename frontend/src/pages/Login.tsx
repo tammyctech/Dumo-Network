@@ -1,3 +1,4 @@
+import ThemeToggle from "../components/ThemeToggle";
 import BrandLogo from "../components/BrandLogo";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
@@ -48,15 +49,18 @@ export default function Login() {
   }
 
   return (
-    <main className="min-h-[100dvh] bg-[#f3f5f8] px-4 py-8 sm:px-6">
+    <main className="min-h-[100dvh] bg-slate-50 px-4 py-8 sm:px-6">
       <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-[1120px] flex-col">
         <header className="flex items-center justify-between border-b border-slate-200/80 pb-5">
           <Link to="/" aria-label="PollEye home" className="inline-flex items-center focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-4">
             <BrandLogo alt="PollEye" className="h-9 w-auto max-w-[180px] object-contain object-left" />
           </Link>
+          <div className="flex items-center gap-3">
           <Link to="/" className="text-sm font-medium text-slate-600 transition hover:text-slate-950">
             Back to public site <ArrowUpRight size={15} className="ml-1 inline" />
           </Link>
+          <ThemeToggle />
+          </div>
         </header>
 
         <div className="flex flex-1 items-center justify-center py-10 sm:py-14">
@@ -172,7 +176,7 @@ export default function Login() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0f766e] px-5 text-sm font-semibold text-white transition hover:bg-[#115e59] focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {loading ? <><LoaderCircle size={17} className="animate-spin" /> Signing in…</> : (mfaChallenge ? "Verify and continue" : "Sign in")}
                   </button>

@@ -13,13 +13,17 @@ window.fetch = (input, init = {}) => nativeFetch(input, {
 });
 import { loadBranding } from "./context/branding";
 import { AppPromptProvider } from "./context/AppPrompt";
+import { initializeTheme, ThemeProvider } from "./context/theme";
 
+initializeTheme();
 void loadBranding();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <AppPromptProvider>
-      <App />
-    </AppPromptProvider>
+    <ThemeProvider>
+      <AppPromptProvider>
+        <App />
+      </AppPromptProvider>
+    </ThemeProvider>
   </React.StrictMode>
 );

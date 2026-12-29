@@ -982,7 +982,7 @@ export default function Settings() {
                 </h2>
 
                 <p className="text-sm text-slate-500">
-                  The workspace uses a consistent light theme with accessible green accents.
+                  Switch between light and dark with the sun or moon button. Until you choose, the site follows your device.
                 </p>
 
                 <div className="settings-appearance-card flex items-center gap-4 rounded-2xl border border-emerald-200 p-5">
