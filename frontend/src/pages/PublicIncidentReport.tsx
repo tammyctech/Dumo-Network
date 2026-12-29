@@ -62,10 +62,10 @@ export default function PublicIncidentReport() {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 pb-12 text-slate-900 sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-4xl">
-        <div className="mb-8 flex items-center justify-between gap-4">
-          <Link to="/" aria-label="Back to PollEye home" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-sky-800"><ArrowLeft size={18}/> Home</Link>
-          <BrandLogo alt="PollEye Election Monitoring" className="h-10 w-40 object-contain object-right"/>
-        </div>
+        <header className="mb-8 flex items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
+          <Link to="/" aria-label="PollEye home" className="inline-flex items-center"><BrandLogo alt="PollEye Election Monitoring" className="h-9 w-auto max-w-[180px] object-contain object-left"/></Link>
+          <div className="flex items-center gap-3"><Link to="/" className="text-sm font-medium text-slate-600 transition hover:text-slate-950">Back to public site <ArrowUpRight size={15} className="ml-1 inline"/></Link><ThemeToggle/></div>
+        </header>
         <div className="mb-7">
           <p className="text-xs font-black uppercase tracking-[0.2em] text-sky-700">Community incident reporting</p>
           <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Report an election incident</h1>
