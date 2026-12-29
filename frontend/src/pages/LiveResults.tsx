@@ -480,12 +480,12 @@ function NigeriaMap({data,resultsByLga,selectedState,onSelect}:{data:MapData;res
         <span className="mr-1 text-[11px] font-black uppercase tracking-[.16em] text-slate-500">LGA leading party</span>
         {partyLegend.map(({ party, lgaCount }) => (
           <span key={party} title={`${lgaCount} LGAs`} className="inline-flex items-center gap-2 text-sm font-bold text-slate-700">
-            <span aria-hidden="true" className="h-4 w-4 rounded-sm ring-1 ring-black/10" style={{ backgroundColor: partyColor(party) }} />
+            <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-black/10" style={{ backgroundColor: partyColor(party) }} />
             {party}
           </span>
         ))}
         <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500">
-          <span aria-hidden="true" className="h-4 w-4 rounded-sm bg-[var(--map-idle,#d5dde7)] ring-1 ring-black/10" />
+          <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-full bg-[var(--map-idle,#d5dde7)] ring-1 ring-black/10" />
           No reported leader
         </span>
       </div>
