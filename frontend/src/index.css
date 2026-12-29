@@ -2444,3 +2444,10 @@ html.dark { background: #10131c; }
 :root :is(button, a):is(.bg-teal-500,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-sky-600,.bg-sky-700,.bg-brand-600,.bg-brand-700,.landing-hero-cta-primary,.nav-sign-in):not(.landing-hero-cta-secondary) :is(span,strong,svg) {
   color: #ffffff !important;
 }
+
+
+/* Final foreground rule: solid teal controls must win over page/theme text overrides. */
+:root body :is(button,a,[role="button"],input[type="submit"],input[type="button"]):is(.bg-teal-500,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-sky-600,.bg-sky-700,.bg-brand-600,.bg-brand-700,.landing-hero-cta-primary,.nav-sign-in):not(.landing-hero-cta-secondary):not(.outline):not(.bg-transparent),
+:root body :is(button,a,[role="button"]):is(.bg-teal-500,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-sky-600,.bg-sky-700,.bg-brand-600,.bg-brand-700,.landing-hero-cta-primary,.nav-sign-in):not(.landing-hero-cta-secondary):not(.outline):not(.bg-transparent) :is(span,strong,small,p,svg) {
+  color: #fff !important;
+}
