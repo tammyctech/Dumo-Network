@@ -12,7 +12,7 @@ export default function PublicPageHeader({ children, className = "" }: Props) {
       <Link to="/" aria-label="PollEye home" className="inline-flex min-w-0 items-center">
         <BrandLogo alt="PollEye" className="h-9 w-auto max-w-[180px] object-contain object-left" />
       </Link>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
         <Link to="/" className="inline-flex whitespace-nowrap text-xs font-medium text-slate-600 transition hover:text-slate-950 sm:text-sm">
           Back to public site <ArrowUpRight size={15} className="ml-1 inline" />
         </Link>
