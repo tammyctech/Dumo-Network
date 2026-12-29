@@ -1221,7 +1221,8 @@ header h3 {
   to { transform: scaleX(1); }
 }
 .landing-hero-orb { position:absolute; pointer-events:none; border-radius:50%; width:32rem; height:32rem; filter:blur(80px); opacity:.12; z-index:-1; }
-.landing-hero-orb-one { top:-15rem; right:-8rem; background:#25b7a2; }
+/* Remove the top-right hero glow; retain the lower-left ambient accent. */
+.landing-hero-orb-one { display:none; }
 .landing-hero-orb-two { bottom:-22rem; left:-10rem; background:#0f766e; }
 @media (prefers-reduced-motion: no-preference) {
   .landing-hero-enter { animation:landing-rise-in .65s cubic-bezier(.2,.7,.3,1) both; }
