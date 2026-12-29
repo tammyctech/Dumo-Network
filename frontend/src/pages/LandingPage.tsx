@@ -292,7 +292,7 @@ function MapPanel({
               </p>
             </div>
             <div className="mt-5 space-y-3">
-              {selectedResult.party_totals.slice(0, 5).map((party) => (
+              {[...selectedResult.party_totals].sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party)).slice(0, 5).map((party) => (
                 <div key={party.party} className="flex items-center justify-between">
                   <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
                     <PartyLogo party={party.party} className="h-7 w-7" />
@@ -458,6 +458,7 @@ export default function LandingPage() {
   }, [refreshKey]);
 
   const displayOverview = overview ?? EMPTY_OVERVIEW;
+  const topParties = [...displayOverview.party_totals].sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party)).slice(0, 5);
   const totalVotes =
     displayOverview.party_totals.reduce(
       (sum, party) => sum + party.votes,
@@ -597,7 +598,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="landing-hero-enter landing-delay-3 min-w-0"><LandingLive3D parties={displayOverview.party_totals} totalVotes={totalVotes} reports={displayOverview.submitted_polling_units} coverage={displayOverview.submission_coverage_percent}/></div>
+            <div className="landing-hero-enter landing-delay-3 min-w-0"><LandingLive3D parties={topParties} totalVotes={totalVotes} reports={displayOverview.submitted_polling_units} coverage={displayOverview.submission_coverage_percent}/></div>
           </div>
           <div className="relative mx-auto mt-12 grid max-w-7xl grid-cols-1 gap-3 px-5 sm:grid-cols-3 lg:px-8">
             {[
@@ -657,7 +658,7 @@ export default function LandingPage() {
             </div>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              {displayOverview.party_totals.slice(0, 8).map((party) => (
+              {topParties.map((party) => (
                 <div key={party.party} className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm shadow-sm">
                   <PartyLogo party={party.party} className="h-7 w-7" />
                   <strong>{party.party}</strong>
@@ -691,8 +692,8 @@ export default function LandingPage() {
                   <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-800">Unofficial</span>
                 </div>
                 <div className="space-y-6">
-                {displayOverview.party_totals.slice(0, 7).map((party, index) => {
-                  const maximum = displayOverview.party_totals[0]?.votes || 1;
+                {topParties.map((party, index) => {
+                  const maximum = Math.max(1, topParties[0]?.votes || 0);
                   const share = totalVotes > 0 ? (party.votes / totalVotes) * 100 : 0;
                   return (
                     <div key={party.party}>
