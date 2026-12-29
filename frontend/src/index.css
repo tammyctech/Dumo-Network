@@ -1715,7 +1715,7 @@ header h3 {
 /* Faint labels need a darker grey on light cards; dark panels keep the lighter one. */
 :root:not(.dark) :is(.bg-white, .bg-slate-50) .text-slate-400 { color: #64748B; }
 /* Headings inside navy panels take the panel's text color. */
-.text-white :is(h2, h3) { color: inherit; }
+.text-white :is(h1, h2, h3) { color: inherit; }
 
 /* Keep the decorative footer shapes inside the footer (they caused sideways scrolling) and on brand. */
 .landing-footer { position: relative; isolation: isolate; overflow: hidden; --footer-orange: #12877A; }
