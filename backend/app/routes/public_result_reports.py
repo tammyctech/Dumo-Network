@@ -1,5 +1,6 @@
 import json
 import asyncio
+import time
 import subprocess
 import logging
 import shutil
@@ -66,7 +67,7 @@ def _scan_public_sheet(content: bytes, extension: str) -> dict:
         if image.width < 1800 and image.height < 2400:
             scale = min(1800 / image.width, 2400 / image.height)
             image = image.resize((int(image.width * scale), int(image.height * scale)), Image.Resampling.LANCZOS)
-        text = pytesseract.image_to_string(image, config="--oem 1 --psm 6", timeout=18)
+        text = pytesseract.image_to_string(image, config="--oem 1 --psm 6", timeout=90)
     parsed = _extract_irev_figures(text)
     return {
         "accredited_voters": parsed["accredited_voters"],
@@ -81,15 +82,18 @@ def _scan_public_sheet(content: bytes, extension: str) -> dict:
 @router.post("/ocr")
 async def scan_result_sheet(file: UploadFile = File(...)):
     try:
-        content, extension = _read_image(file)
+        content, extension = _read_image(file, max_size=25 * 1024 * 1024)
         if not shutil.which("tesseract"):
             raise HTTPException(503, "OCR engine is unavailable on the server. You can enter figures manually.")
-        return await asyncio.to_thread(_scan_public_sheet, content, extension)
+        started = time.monotonic()
+        result = await asyncio.to_thread(_scan_public_sheet, content, extension)
+        logger.info("Public result sheet OCR completed in %.1f seconds", time.monotonic() - started)
+        return result
     except HTTPException:
         raise
     except (RuntimeError, subprocess.TimeoutExpired):
         logger.exception("Public result sheet OCR timed out")
-        raise HTTPException(504, "Scanning timed out. Retry with a clearer, smaller photo or enter figures manually.")
+        raise HTTPException(504, "Scanning timed out after 90 seconds. Retry or enter figures manually.")
     except Exception:
         logger.exception("Public result sheet OCR failed")
         raise HTTPException(422, "Could not read this sheet. Enter or correct the figures manually.")
@@ -131,7 +135,7 @@ async def submit_public_report(
     except (TypeError, ValueError, json.JSONDecodeError):
         raise HTTPException(400, "Check the party figures. Their total must equal valid votes, and votes cannot exceed accredited voters.")
 
-    content, extension = _read_image(file)
+    content, extension = _read_image(file, max_size=25 * 1024 * 1024)
     clean = _clean_image(content, extension)
     filename = f"{uuid4().hex}{extension}"
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
