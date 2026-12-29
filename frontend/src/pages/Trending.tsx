@@ -116,7 +116,7 @@ export default function Trending() {
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
         <Link to="/" aria-label="PollEye home" className="inline-flex min-w-0 items-center"><BrandLogo alt="PollEye Election Monitoring" className="h-10 w-44 max-w-[42vw] object-contain object-left"/></Link>
-        <div className="flex items-center gap-2 sm:gap-4"><Link to="/" className="hidden text-sm font-medium text-slate-600 transition hover:text-slate-950 sm:inline-flex">Back to public site <ArrowUpRight size={15} className="ml-1 inline"/></Link><ThemeToggle/><button onClick={() => { setUploadOpen(true); }} className="flex items-center gap-2 shrink-0 rounded-full bg-teal-600 px-4 py-2.5 text-sm font-bold text-white"><Plus size={18}/> <span>Upload</span></button></div>
+        <div className="flex items-center gap-2 sm:gap-4"><Link to="/" className="inline-flex whitespace-nowrap text-xs font-medium text-slate-600 transition hover:text-slate-950 sm:text-sm">Back to public site <ArrowUpRight size={15} className="ml-1 inline"/></Link><ThemeToggle/><button onClick={() => { setUploadOpen(true); }} className="flex items-center gap-2 shrink-0 rounded-full bg-teal-600 px-4 py-2.5 text-sm font-bold text-white"><Plus size={18}/> <span>Upload</span></button></div>
       </div>
     </header>
     <div className="mx-auto max-w-6xl px-4 py-6">
