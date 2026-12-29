@@ -1,7 +1,7 @@
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../constants/electionCandidates";
 import ThemeToggle from "../components/ThemeToggle";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowUpRight, CalendarDays, Share2, ShieldCheck, MapPin, Radio } from "lucide-react";
 import LandingFooter from "../components/LandingFooter";
@@ -40,6 +40,7 @@ function initials(name: string) {
 
 export default function LiveResults() {
   const { isAuthenticated, isLoading } = useAuth();
+  const navigate = useNavigate();
   const [race,setRace]=useState<"governorship"|"presidential">("governorship");
   const [overviewStatus, setOverviewStatus] = useState<"loading" | "ready" | "error">("loading");
   const [selectedState, setSelectedState] = useState("Port Harcourt");
@@ -169,9 +170,9 @@ export default function LiveResults() {
           <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-950/5 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.16em] text-sky-700">Rivers State map</p><h2 className="mt-2 text-2xl font-black">Select an LGA</h2></div><span className="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800">23 LGAs</span></div>
             <div className="mt-5 rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-1 sm:p-2">
-              {mapData?<NigeriaMap data={mapData} resultsByLga={lgaByName} selectedState={selectedState} onSelect={setSelectedState}/>:<div className="mb-7 flex h-[300px] items-center justify-center rounded-xl border border-dashed border-sky-200 bg-white px-6 text-center text-sm font-semibold text-slate-500 sm:h-[390px]">{mapError||"Loading Rivers State map…"}</div>}
+              {mapData?<NigeriaMap data={mapData} resultsByLga={lgaByName} selectedState={selectedState} onSelect={state=>navigate("/live-results/lga/"+encodeURIComponent(state))}/>:<div className="mb-7 flex h-[300px] items-center justify-center rounded-xl border border-dashed border-sky-200 bg-white px-6 text-center text-sm font-semibold text-slate-500 sm:h-[390px]">{mapError||"Loading Rivers State map…"}</div>}
               <p className="mb-4 text-sm text-slate-600">Colors show the leading party from submitted results. Gray means no party has recorded votes yet.</p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">{visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <button key={state} onClick={()=>setSelectedState(state)} className={`min-h-14 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selectedState===state?"border-sky-700 bg-sky-700 text-white shadow-lg shadow-sky-900/15":"border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-sky-300 hover:text-sky-800"}`}>{state}<small className="mt-1 block font-medium opacity-70">{row?.total_wards??0} wards · {row?.total_polling_units??0} units</small></button>})}</div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">{visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <button key={state} onClick={()=>navigate("/live-results/lga/"+encodeURIComponent(state))} className={`min-h-14 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selectedState===state?"border-sky-700 bg-sky-700 text-white shadow-lg shadow-sky-900/15":"border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-sky-300 hover:text-sky-800"}`}>{state}<small className="mt-1 block font-medium opacity-70">{row?.total_wards??0} wards · {row?.total_polling_units??0} units</small></button>})}</div>
             </div>
           </div>
           <aside className="rounded-3xl border border-slate-200 bg-[#12233D] p-6 text-white shadow-xl shadow-slate-950/10 sm:p-8">
@@ -323,56 +324,6 @@ function DeskMetric({label,value,note,icon}:{label:string;value:string;note:stri
 }
 
 
-
-function LgaWardExplorer({ electionId, lga }: { electionId:number; lga:string }) {
-  const [data,setData]=useState<LgaGeography|null>(null);
-  const [loading,setLoading]=useState(true);
-  const [error,setError]=useState(false);
-  const [expandedWard,setExpandedWard]=useState<number|null>(null);
-  useEffect(()=>{
-    const controller=new AbortController();
-    setLoading(true);
-    const query=new URLSearchParams({lga,election_id:String(electionId)});
-    fetch(API+"/api/public/lga-geography?"+query.toString(),{cache:"no-store",signal:controller.signal})
-      .then(response=>{if(!response.ok)throw new Error("Ward details unavailable");return response.json() as Promise<LgaGeography>;})
-      .then(result=>{if(!controller.signal.aborted){setData(result);setError(false);setLoading(false);}})
-      .catch(()=>{if(!controller.signal.aborted){setError(true);setLoading(false);}});
-    return ()=>controller.abort();
-  },[electionId,lga]);
-  return <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-lg sm:p-7 lg:col-span-2">
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><p className="text-xs font-black uppercase tracking-widest text-sky-700">Ward and polling-unit explorer</p><h3 className="mt-2 text-2xl font-black">{lga} wards</h3><p className="mt-1 text-sm text-slate-500">All registered polling units, including units awaiting results.</p></div>
-      {data&&<div className="flex gap-2 text-xs font-bold"><span className="rounded-full bg-emerald-50 px-3 py-2 text-emerald-800">{data.submitted_polling_units} submitted</span><span className="rounded-full bg-slate-100 px-3 py-2 text-slate-700">{data.total_polling_units-data.submitted_polling_units} awaiting</span></div>}
-    </div>
-    {loading?<p className="mt-5 text-sm text-slate-500">Loading ward and polling-unit register…</p>:error?<p role="alert" className="mt-5 text-sm text-red-700">Ward details could not be loaded. Refresh the page to try again.</p>:data&&<>
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat value={String(data.total_wards)} label="Wards"/>
-        <Stat value={data.total_polling_units.toLocaleString("en-NG")} label="Polling units"/>
-        <Stat value={data.submitted_polling_units.toLocaleString("en-NG")} label="Results submitted"/>
-        <Stat value="Pending source data" label="Registered voters by LGA"/>
-      </div>
-      <div className="mt-5 space-y-3">
-        {data.wards.map(ward=>{
-          const open=expandedWard===ward.id;
-          return <article key={ward.id} className="overflow-hidden rounded-2xl border border-slate-200">
-            <button type="button" aria-expanded={open} onClick={()=>setExpandedWard(open?null:ward.id)} className="flex min-h-16 w-full flex-wrap items-center justify-between gap-3 p-4 text-left hover:bg-slate-50">
-              <span><strong className="block">{"Ward "+String(ward.ward_number).padStart(2,"0")+" · "+ward.name}</strong><small className="mt-1 block text-slate-500">{ward.total_polling_units} polling units</small></span>
-              <span className="flex items-center gap-3 text-sm"><strong className="text-emerald-700">{ward.submitted_polling_units} submitted</strong><span className="text-slate-400">{open?"−":"+"}</span></span>
-            </button>
-            {open&&<div className="border-t border-slate-200 bg-slate-50 p-3">
-              {ward.units.length===0?<p className="p-3 text-sm text-slate-500">No polling units are registered under this ward yet.</p>:<div className="space-y-2">
-                {ward.units.map(unit=><div key={unit.id} className="rounded-xl border border-slate-200 bg-white p-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><strong className="block text-sm">{unit.name}</strong><span className="font-mono text-xs text-slate-500">{unit.code}</span></div><span className={unit.result_status==="submitted"?"rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800":"rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600"}>{unit.result_status==="submitted"?"Result submitted":"Awaiting result"}</span></div>
-                  {unit.result_status==="submitted"?<><div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3"><span>Accredited: <strong>{unit.accredited_voters?.toLocaleString("en-NG")??"—"}</strong></span><span>Valid: <strong>{unit.valid_votes?.toLocaleString("en-NG")??"—"}</strong></span><span>Rejected: <strong>{unit.rejected_votes?.toLocaleString("en-NG")??"—"}</strong></span></div><ReportedPartyTotals totals={unit.party_totals}/></>:<p className="mt-2 text-xs text-slate-500">No result has been uploaded for this polling unit.</p>}
-                </div>)}
-              </div>}
-            </div>}
-          </article>;
-        })}
-      </div>
-    </>}
-  </section>;
-}
 
 function rankPartyTotals(totals: PartyTotal[]) {
   return [...totals].sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party));
