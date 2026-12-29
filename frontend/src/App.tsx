@@ -6,7 +6,7 @@ import {
 } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, Flame, Home, Menu, Radio, ShieldCheck, UploadCloud, X } from "lucide-react";
+import { ArrowRight, Flame, Home, MapPin, Menu, Radio, ShieldCheck, UploadCloud, X } from "lucide-react";
 import { useAuth } from "./context/AuthContext";
 
 // Authentication
@@ -29,6 +29,7 @@ const LiveResults = lazy(() => import("./pages/LiveResults"));
 // Public Trending feed: keep this import on its own line for TypeScript.
 const Trending = lazy(() => import("./pages/Trending"));
 const PublicResultSubmission = lazy(() => import("./pages/PublicResultSubmission"));
+const FindPollingUnit = lazy(() => import("./pages/FindPollingUnit"));
 const PublicIncidentReport = lazy(() => import("./pages/PublicIncidentReport"));
 const AgentApplicationForm = lazy(() => import("./pages/AgentApplicationForm"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
@@ -84,6 +85,7 @@ function PublicPageNavigation() {
             <Link to="/trending" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><Flame size={19} /></span><span><strong>Trending</strong><small>Polling-unit reels and public conversation</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
             <Link to="/live-results" onClick={() => setOpen(false)} className="landing-side-nav-link landing-side-nav-live"><span className="landing-side-nav-icon"><Radio size={19} /></span><span><strong>Live Results</strong><small>Follow reported figures</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
             <Link to="/submit-result" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><UploadCloud size={19} /></span><span><strong>Submit Result</strong><small>Upload a polling-unit result</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
+            <Link to="/find-polling-unit" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><MapPin size={19} /></span><span><strong>Find My Polling Unit</strong><small>Locate nearby voting centres</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
             <Link to="/report-incident" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><ShieldCheck size={19} /></span><span><strong>Report Incident</strong><small>Share an election incident</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
           </div>
           <Link to={user ? "/dashboard" : "/login"} onClick={() => setOpen(false)} className="landing-side-nav-account">{user ? "Go to Dashboard" : "Sign in"}<ArrowRight size={16} /></Link>
@@ -144,6 +146,7 @@ export default function App() {
           />
 
           <Route path="/trending" element={<Trending />} />
+          <Route path="/find-polling-unit" element={<FindPollingUnit />} />
           <Route path="/submit-result" element={<PublicResultSubmission />} />
           <Route path="/report-incident" element={<PublicIncidentReport />} />
 
