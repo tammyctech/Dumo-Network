@@ -26,14 +26,14 @@ logger = logging.getLogger(__name__)
 PARTY_NAMES = dict(REGISTERED_POLITICAL_PARTIES)
 
 
-def _read_image(file: UploadFile) -> tuple[bytes, str]:
+def _read_image(file: UploadFile, max_size: int = MAX_FILE_SIZE) -> tuple[bytes, str]:
     if file.content_type not in ALLOWED:
         raise HTTPException(400, "Upload an IReV result sheet image in JPEG or PNG format.")
-    content = file.file.read(MAX_FILE_SIZE + 1)
+    content = file.file.read(max_size + 1)
     if not content:
         raise HTTPException(400, "The uploaded image is empty.")
-    if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(413, "The image must not exceed 5 MB.")
+    if len(content) > max_size:
+        raise HTTPException(413, f"The image must not exceed {max_size // (1024 * 1024)} MB.")
     extension, signature = ALLOWED[file.content_type]
     if not content.startswith(signature):
         raise HTTPException(400, "File contents do not match the selected image type.")
