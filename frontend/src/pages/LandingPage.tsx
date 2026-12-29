@@ -598,8 +598,7 @@ export default function LandingPage() {
               </div>
               <h1 className="landing-hero-enter landing-delay-1 mt-7 max-w-2xl text-[2.8rem] font-semibold leading-[1.04] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[4.2rem]">
                 <span className="block text-slate-950">{lt("hero_line_1").text}</span>
-                <span className="landing-brand-blue-text block">{lt("hero_line_2").text}</span>
-                <span className="block text-slate-950">{lt("hero_line_3").text}</span>
+                <span className="block text-slate-950">{lt("hero_line_2").text}{" "}<strong className="landing-brand-blue-text font-bold">{lt("hero_line_3").text}</strong></span>
               </h1>
               <div className="landing-hero-enter landing-delay-2 mt-6 flex max-w-xl items-start gap-3 border-l-2 border-amber-500 pl-4 text-sm leading-6 text-slate-600 sm:text-base">
                 <ShieldCheck size={18} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
