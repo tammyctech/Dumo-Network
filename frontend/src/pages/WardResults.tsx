@@ -27,4 +27,4 @@ export default function WardResults(){
  <p className="mt-3 text-xs text-slate-500">Registered-voter figures are shown as unavailable until an approved, unit-level register dataset is loaded. A dash does not mean zero.</p>
  </main><LandingFooter/></div>;
 }
-function Metric({label,value}:{label:string;value:number|string}){return <div className="rounded-xl border border-white/10 bg-white/5 p-3"><strong className="block text-2xl font-black">{value.toLocaleString("en-NG")}</strong><span className="text-xs text-slate-300">{label}</span></div>}
+function Metric({label,value}:{label:string;value:number|string}){return <div className="rounded-xl border border-white/10 bg-white/5 p-3"><strong className="block text-2xl font-black">{typeof value === "number" ? value.toLocaleString("en-NG") : value}</strong><span className="text-xs text-slate-300">{label}</span></div>}
