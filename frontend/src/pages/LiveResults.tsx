@@ -100,7 +100,6 @@ export default function LiveResults() {
     [],
   );
   const lgaByName=useMemo(()=>new Map(overview.lga_results.map(row=>[normalize(row.lga),row])),[overview.lga_results]);
-  const activeLga=lgaByName.get(normalize(selectedState));
   const totalVotes=overview.party_totals.reduce((sum,row)=>sum+row.votes,0);
   const electionDay=overview.election?.election_date?new Date(overview.election.election_date):(race==="governorship"?GOVERNORSHIP_ELECTION_DAY:PRESIDENTIAL_ELECTION_DAY);
   const hasKnownRoster = overview.election
@@ -168,7 +167,7 @@ export default function LiveResults() {
       </section>
 
       <section className="py-12 sm:py-16">
-        <div className="mx-auto grid max-w-[96rem] gap-5 px-3 sm:px-5 lg:px-8">
+        <div className="mx-auto max-w-[96rem] px-3 sm:px-5 lg:px-8">
           <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-950/5 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.16em] text-sky-700">Rivers State map</p><h2 className="mt-2 text-2xl font-black">Select an LGA</h2></div><span className="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800">23 LGAs</span></div>
             <div className="mt-5 rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-1 sm:p-2">
@@ -177,21 +176,7 @@ export default function LiveResults() {
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">{visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <a key={state} href={"/live-results/lga/"+riversLgaSlug(state)} className={`block min-h-14 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selectedState===state?"border-sky-700 bg-sky-700 text-white shadow-lg shadow-sky-900/15":"border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-sky-300 hover:text-sky-800"}`}>{state}<small className="mt-1 block font-medium opacity-70">{row?.total_wards??0} wards · {row?.total_polling_units??0} units</small></a>})}</div>
             </div>
           </div>
-          <aside className="rounded-3xl border border-slate-200 bg-[#12233D] p-6 text-white shadow-xl shadow-slate-950/10 sm:p-8">
-            <MapPin className="text-sky-400" />
-            <p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-sky-300">LGA result summary</p>
-            <h2 className="mt-3 text-4xl font-black !text-white">{selectedState}</h2>
-            <p className="mt-3 leading-7 text-slate-300">Unofficial totals from submitted polling-unit results.</p>
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <Metric label="Units reporting" value={String(activeLga?.submitted_polling_units ?? 0)} />
-              <Metric label="Coverage" value={activeLga?.coverage_percent == null ? "—" : `${activeLga.coverage_percent}%`} />
-              <Metric label="Wards" value={String(activeLga?.total_wards ?? "—")} />
-              <Metric label="Polling units" value={String(activeLga?.total_polling_units ?? "—")} />
-              <Metric label="Leading party" value={activeLga?.leader?.party ?? "—"} />
-              <Metric label="Share of reported votes" value={activeLga?.leader ? `${activeLga.leader_percentage}%` : "—"} />
-            </div>
-            <ReportedPartyTotals totals={activeLga?.party_totals ?? []} />
-          </aside>
+
         </div>
       </section>
 
