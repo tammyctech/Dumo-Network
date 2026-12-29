@@ -43,7 +43,7 @@ export default function LiveResults() {
   const navigate = useNavigate();
   const [race,setRace]=useState<"governorship"|"presidential">("governorship");
   const [overviewStatus, setOverviewStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [selectedState, setSelectedState] = useState("Port Harcourt");
+  const [selectedState] = useState("Port Harcourt");
   const [overview,setOverview]=useState<Overview>({election:null,total_polling_units:0,submitted_polling_units:0,submission_coverage_percent:0,party_totals:[],lga_results:[],last_updated:null});
   const [mapData, setMapData] = useState<MapData | null>(null);
   const [mapError, setMapError] = useState("");
