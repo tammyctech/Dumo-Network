@@ -69,6 +69,18 @@ def _scan_public_sheet(content: bytes, extension: str) -> dict:
             image = image.resize((int(image.width * scale), int(image.height * scale)), Image.Resampling.LANCZOS)
         text = pytesseract.image_to_string(image, config="--oem 1 --psm 6", timeout=90)
     parsed = _extract_irev_figures(text)
+    # Cell readings are used only when several printed labels match their rows.
+    # Keep the whole-page totals; never invent zero for unreadable party cells.
+    try:
+        from .ec8a_cells import scan_cells
+        cells = scan_cells(content, timeout=35)
+        if len(cells["party_results"]) >= 3:
+            parsed["party_results"] = cells["party_results"]
+            parsed["raw_text"] += "\\nCell readings:\\n" + cells["raw_text"]
+    except RuntimeError:
+        logger.warning("EC8A cell OCR exceeded its budget; using whole-page OCR")
+    except Exception:
+        logger.exception("EC8A cell OCR unavailable; using whole-page OCR")
     return {
         "accredited_voters": parsed["accredited_voters"],
         "valid_votes": parsed.get("valid_votes"),
