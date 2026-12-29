@@ -59,6 +59,7 @@ const AdminMfa = lazy(() => import("./pages/AdminMfa"));
 const AdminSms = lazy(() => import("./pages/AdminSms"));
 const AdminIrevComparisons = lazy(() => import("./pages/AdminIrevComparisons"));
 const AdminIrevMonitoring = lazy(() => import("./pages/AdminIrevMonitoring"));
+const AdminCoordinateImport = lazy(() => import("./pages/AdminCoordinateImport"));
 
 // Bulk Import Dashboard
 const BulkImport = lazy(() => import("./pages/BulkImport"));
@@ -246,6 +247,7 @@ export default function App() {
                 <Route path="/admin/sms" element={<AdminSms />} />
                 <Route path="/admin/irev-comparisons" element={<AdminIrevComparisons />} />
                 <Route path="/admin/irev-monitoring" element={<AdminIrevMonitoring />} />
+                <Route path="/admin/polling-unit-coordinates" element={<AdminCoordinateImport />} />
 
                 {/* User Management */}
                 <Route
