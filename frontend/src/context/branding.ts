@@ -70,7 +70,8 @@ function normalizeLegacyBranding(value: Partial<Branding>): Partial<Branding> {
   const legacyHero: Record<string, string> = { hero_line_1: "See what’s", hero_line_2: "happening at", hero_line_3: "the polling unit." };
   const newHero: Record<string, string> = { hero_line_1: "Watch Your", hero_line_2: "Vote", hero_line_3: "Count Live." };
   const heroKeys = Object.keys(legacyHero);
-  const previousHero: Record<string, string> = { hero_line_1: "Watch Your Vote", hero_line_2: "Count Live", hero_line_3: "" };\n  const previousPhrase: Record<string, string> = { hero_line_1: "Watch your vote", hero_line_2: "count live from", hero_line_3: "the polls." };
+  const previousHero: Record<string, string> = { hero_line_1: "Watch Your Vote", hero_line_2: "Count Live", hero_line_3: "" };
+  const previousPhrase: Record<string, string> = { hero_line_1: "Watch your vote", hero_line_2: "count live from", hero_line_3: "the polls." };
   const useNewHero = [legacyHero, previousHero, previousPhrase].some((preset) => heroKeys.every((key) => !value.landing_text?.[key] || value.landing_text[key].text === preset[key]));
   const landingText = Object.fromEntries(
     Object.entries(value.landing_text || {}).map(([key, item]) => [
