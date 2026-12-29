@@ -112,9 +112,9 @@ export default function App() {
             path="/live-results"
             element={<LiveResults />}
           />
-          <Route path="/live-results/lga/:lga" element={<LgaResults />} />
-          <Route path="/live-results/lga/:lga/ward/:wardId" element={<WardResults />} />
-          <Route path="/live-results/lga/:lga/ward/:wardId/unit/:unitId" element={<PollingUnitResults />} />
+          <Route path="/live-results/lga/:lgaSlug" element={<LgaResults />} />
+          <Route path="/live-results/lga/:lgaSlug/ward/:wardId" element={<WardResults />} />
+          <Route path="/live-results/lga/:lgaSlug/ward/:wardId/unit/:unitId" element={<PollingUnitResults />} />
 
           <Route path="/trending" element={<Trending />} />
           <Route path="/submit-result" element={<PublicResultSubmission />} />
