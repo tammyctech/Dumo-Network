@@ -518,6 +518,7 @@ export default function LandingPage() {
               <span className="relative flex h-2.5 w-2.5" aria-hidden="true"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25B7A2] opacity-75"/><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#25B7A2]"/></span>
               Live Results
             </Link>
+            <Link to="/find-polling-unit" className="inline-flex items-center gap-1 text-sm font-bold text-emerald-800"><MapPin size={17}/> Find My Polling Unit</Link>
             <Link to="/submit-result" className="rounded-xl bg-emerald-700 px-3.5 py-2 text-sm font-bold text-[#12233D] shadow-sm transition hover:bg-emerald-800">Submit result sheet</Link>
             <a href="#report-incident" className="landing-report-link rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 transition">Report incident</a>
             <Link
@@ -555,6 +556,7 @@ export default function LandingPage() {
                 <span><strong>Live Results</strong><small>Follow reported election figures</small></span>
                 <ArrowRight size={16} className="landing-side-nav-arrow" />
               </Link>
+              <Link to="/find-polling-unit" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><MapPin size={19}/></span><span><strong>Find My Polling Unit</strong><small>Locate nearby voting centres</small></span><ArrowRight size={16}/></Link>
               <Link to="/submit-result" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link">
                 <span className="landing-side-nav-icon"><UploadCloud size={19} /></span>
                 <span><strong>Submit Result</strong><small>Upload a polling unit result</small></span>
@@ -606,6 +608,7 @@ export default function LandingPage() {
                   </span>
                   <span>See Live Results</span>
                 </Link>
+                <Link to="/find-polling-unit" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-emerald-700 bg-white px-5 py-3 text-sm font-bold text-emerald-800"><MapPin size={18}/>Find My Polling Unit</Link>
                 <Link
                   to={accountPath}
                   className={`landing-hero-cta landing-hero-cta-secondary group inline-flex min-h-12 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-sky-300 hover:text-sky-800 ${user ? "landing-dashboard-link" : ""}`}
