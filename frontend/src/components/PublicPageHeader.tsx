@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import BrandLogo from "./BrandLogo";
 
-type Props = { children?: React.ReactNode; className?: string };
+type Props = { children?: ReactNode; className?: string };
 
 export default function PublicPageHeader({ children, className = "" }: Props) {
   return (
