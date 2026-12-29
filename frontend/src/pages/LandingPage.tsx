@@ -593,8 +593,8 @@ export default function LandingPage() {
                 {loading ? "Loading public results · Rivers State" : "Public results · Rivers State"}
               </div>
               <h1 className="landing-hero-enter landing-delay-1 mt-7 max-w-2xl text-[2.8rem] font-semibold leading-[1.04] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[4.2rem]">
-                <span className="block text-2xl font-bold leading-tight tracking-[-0.03em] text-slate-700 sm:text-3xl">{lt("hero_line_1").text}</span>
-                <span className="block text-[2.8rem] font-black leading-[1.04] tracking-[-0.055em] text-[#25B7A2] sm:text-6xl lg:text-[4.2rem]">{lt("hero_line_2").text}{lt("hero_line_3").text ? ` ${lt("hero_line_3").text}` : ""}</span>
+                <span className="landing-hero-eyes-on block font-bold leading-tight tracking-[-0.03em]">{lt("hero_line_1").text}</span>
+                <span className="landing-hero-every-unit block font-black leading-[1.04] tracking-[-0.055em]">{lt("hero_line_2").text}{lt("hero_line_3").text ? ` ${lt("hero_line_3").text}` : ""}</span>
               </h1>
               <div className="landing-hero-enter landing-delay-2 mt-6 flex max-w-xl items-start gap-3 border-l-2 border-amber-500 pl-4 text-sm leading-6 text-slate-600 sm:text-base">
                 <ShieldCheck size={18} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
