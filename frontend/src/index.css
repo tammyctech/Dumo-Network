@@ -2430,3 +2430,9 @@ html.dark { background: #10131c; }
   .landing-feature-card:hover { transform:translateY(-3px); box-shadow:0 12px 24px -16px #0f766e66; }
   .landing-result-bar { transform-origin:left center; animation:landing-bar-grow .85s cubic-bezier(.2,.7,.3,1) both; }
 }
+
+/* Filled teal/brand action buttons always use white text, including hover and dark mode. */
+:is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-sky-700, .bg-brand-600, .bg-brand-700, .landing-hero-cta-primary, .nav-sign-in):not(.landing-hero-cta-secondary),
+:is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-sky-700, .bg-brand-600, .bg-brand-700, .landing-hero-cta-primary, .nav-sign-in):not(.landing-hero-cta-secondary):is(:hover, :active, :focus-visible),
+:root.dark :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-sky-700, .bg-brand-600, .bg-brand-700, .landing-hero-cta-primary, .nav-sign-in):not(.landing-hero-cta-secondary):is(:hover, :active, :focus-visible) { color: #fff !important; }
+:is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-sky-700, .bg-brand-600, .bg-brand-700, .landing-hero-cta-primary, .nav-sign-in):not(.landing-hero-cta-secondary) :is(span, strong) { color: inherit; }
