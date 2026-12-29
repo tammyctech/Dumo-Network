@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { AlertTriangle, Camera, CheckCircle2, FileImage, LoaderCircle, ShieldCheck, UploadCloud } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Camera, CheckCircle2, FileImage, LoaderCircle, ShieldCheck, UploadCloud } from "lucide-react";
+import { Link } from "react-router-dom";
+import ThemeToggle from "../components/ThemeToggle";
 import BrandLogo from "../components/BrandLogo";
 import SubmissionUnitFinder from "../components/SubmissionUnitFinder";
 
@@ -81,7 +83,7 @@ export default function PublicResultSubmission() {
   }
 
   return <main className="min-h-screen bg-slate-50 px-4 py-10 text-slate-950 sm:px-6"><div className="mx-auto max-w-5xl space-y-7">
-    <header><a href="/" aria-label="PollEye home" className="inline-block"><BrandLogo alt="PollEye Election Monitoring" className="h-auto w-56 max-w-full"/></a><p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-emerald-700">Community result reporting</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">{choosingUnit?"Find your polling unit":"Submit result sheet"}</h1><p className="mt-3 max-w-3xl leading-7 text-slate-600">{choosingUnit?"Find the polling unit whose result you want to report. No account is needed.":"Upload a photo of the result sheet, then enter the figures for each party manually. No account is needed."}</p></header>
+    <header><div className="mb-8 flex items-center justify-between gap-4 border-b border-slate-200/80 pb-5"><Link to="/" aria-label="PollEye home" className="inline-flex items-center"><BrandLogo alt="PollEye Election Monitoring" className="h-9 w-auto max-w-[180px] object-contain object-left"/></Link><div className="flex items-center gap-3"><Link to="/" className="text-sm font-medium text-slate-600 transition hover:text-slate-950">Back to public site <ArrowUpRight size={15} className="ml-1 inline"/></Link><ThemeToggle/></div></div><p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-emerald-700">Community result reporting</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">{choosingUnit?"Find your polling unit":"Submit result sheet"}</h1><p className="mt-3 max-w-3xl leading-7 text-slate-600">{choosingUnit?"Find the polling unit whose result you want to report. No account is needed.":"Upload a photo of the result sheet, then enter the figures for each party manually. No account is needed."}</p></header>
     <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><AlertTriangle className="shrink-0" size={19}/><p>Enter the figures exactly as shown on the result sheet. Reports are public and marked unverified; they do not replace an assigned agent’s result or confirm an official result.</p></div>
     {error&&<p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}{message&&<p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">{message}</p>}
     {loading?<div className="rounded-2xl border bg-white p-10 text-center text-slate-500"><LoaderCircle className="mx-auto animate-spin"/></div>:choosingUnit?<SubmissionUnitFinder api={API} units={units} onSelect={selectUnit} onManual={()=>setChoosingUnit(false)}/>:<form onSubmit={submit} className="space-y-6 rounded-3xl border bg-white p-5 shadow-sm sm:p-8">
