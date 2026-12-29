@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Flame, Play, Plus, Radio, Share2, ShieldCheck, Upload, X } from "lucide-react";
+import { ArrowUpRight, Flame, Play, Plus, Radio, Share2, ShieldCheck, Upload, X } from "lucide-react";
+import BrandLogo from "../components/BrandLogo";
+import ThemeToggle from "../components/ThemeToggle";
 
 const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "") : "";
 type Reel = { id: number; alias: string; caption: string; state: string; lga: string; created_at: string; video_url: string; likes: number };
