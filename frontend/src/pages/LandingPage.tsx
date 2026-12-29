@@ -129,7 +129,7 @@ function ElectionCountdown({ election }: { election: Election | null }) {
     return Date.UTC(get("year"), get("month") - 1, get("day"));
   };
   const days = Math.round((dayNumber(date) - dayNumber(new Date(now))) / 86400000);
-  const label = days > 0 ? `${days} ${days === 1 ? "day" : "days"} to go` : days === 0 ? "Election Day" : "Election concluded";
+  const label = days > 0 ? (days === 1 ? "day to go" : "days to go") : days === 0 ? "Election Day" : "Election concluded";
   return (
     <aside aria-label="Active election countdown" className="mt-8 flex max-w-xl flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-sky-200 bg-white p-4 shadow-sm">
       <div className="border-r border-slate-200 pr-5">
