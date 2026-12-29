@@ -21,4 +21,4 @@ export default function LgaResults(){
  <p className="mt-3 text-xs text-slate-500">Registered-voter counts are not yet loaded at ward level. A dash is unavailable data, not zero.</p>
  </main><LandingFooter/></div>;
 }
-function Metric({label,value}:{label:string;value:number}){return <div className="rounded-xl border border-white/10 bg-white/5 p-3"><strong className="block text-2xl font-black">{value.toLocaleString("en-NG")}</strong><span className="text-xs text-slate-300">{label}</span></div>}
+function Metric({label,value}:{label:string;value:number|string}){return <div className="rounded-xl border border-white/10 bg-white/5 p-3"><strong className="block text-2xl font-black">{value.toLocaleString("en-NG")}</strong><span className="text-xs text-slate-300">{label}</span></div>}
