@@ -888,7 +888,7 @@ class OrganizationSettings(Base):
     office_address: Mapped[str | None] = mapped_column(String(500), nullable=True)
     website: Mapped[str | None] = mapped_column(String(500), nullable=True)
     logo_data_url: Mapped[str | None] = mapped_column(Text, nullable=True)
-    logo_title: Mapped[str] = mapped_column(String(200), nullable=False, default="VoteWatch")
+    logo_title: Mapped[str] = mapped_column(String(200), nullable=False, default="PollEye")
     logo_subtitle: Mapped[str] = mapped_column(String(200), nullable=False, default="Election Monitoring System")
     login_heading: Mapped[str] = mapped_column(String(200), nullable=False, default="Welcome back.")
     login_description: Mapped[str] = mapped_column(String(500), nullable=False, default="Enter your registered email or phone number to continue to your monitoring dashboard.")

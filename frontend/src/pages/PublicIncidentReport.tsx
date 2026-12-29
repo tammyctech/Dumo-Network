@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, ShieldCheck, UploadCloud } from "lucide-react";
-import { DEFAULT_LOGO_URL } from "../context/branding";
+import BrandLogo from "../components/BrandLogo";
 
 const API_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "")
@@ -62,13 +62,13 @@ export default function PublicIncidentReport() {
     <main className="min-h-screen bg-slate-50 px-4 py-8 pb-12 text-slate-900 sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-4xl">
         <div className="mb-8 flex items-center justify-between gap-4">
-          <Link to="/" aria-label="Back to VoteWatch home" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-sky-800"><ArrowLeft size={18}/> Home</Link>
-          <img src={DEFAULT_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-10 w-40 object-contain object-right"/>
+          <Link to="/" aria-label="Back to PollEye home" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-sky-800"><ArrowLeft size={18}/> Home</Link>
+          <BrandLogo alt="PollEye Election Monitoring" className="h-10 w-40 object-contain object-right"/>
         </div>
         <div className="mb-7">
           <p className="text-xs font-black uppercase tracking-[0.2em] text-sky-700">Community incident reporting</p>
           <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Report an election incident</h1>
-          <p className="mt-3 max-w-2xl leading-7 text-slate-600">Share what happened at a polling unit with the VoteWatch monitoring team. Reports are reviewed privately and are not published automatically.</p>
+          <p className="mt-3 max-w-2xl leading-7 text-slate-600">Share what happened at a polling unit with the PollEye monitoring team. Reports are reviewed privately and are not published automatically.</p>
         </div>
         <div className="mb-6 flex gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm leading-6 text-sky-950">
           <ShieldCheck className="mt-0.5 shrink-0 text-sky-700" size={21}/>
@@ -89,7 +89,7 @@ export default function PublicIncidentReport() {
           <label className="sm:col-span-2 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/60 p-5 text-sm font-bold"><span className="flex items-center gap-2"><UploadCloud className="text-sky-700"/> Video evidence</span><span className="mt-1 block text-xs font-normal text-slate-500">Attach 1–3 MP4, WebM, or MOV videos. Maximum 100 MB each.</span><input name="files" required type="file" multiple accept="video/mp4,video/webm,video/quicktime" className="mt-3 block w-full text-sm"/></label>
           <button disabled={busy} className="rounded-xl bg-sky-800 px-5 py-3.5 font-black text-white transition hover:bg-sky-900 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2">{busy ? "Submitting report…" : "Submit incident report"}</button>
         </form>
-        <p className="mt-6 text-center text-xs text-slate-500">VoteWatch publishes unofficial monitoring information. Incident reports are handled separately from result submissions.</p>
+        <p className="mt-6 text-center text-xs text-slate-500">PollEye publishes unofficial monitoring information. Incident reports are handled separately from result submissions.</p>
       </div>
     </main>
   );

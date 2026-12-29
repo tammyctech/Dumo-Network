@@ -25,7 +25,7 @@ class AdminSmsMessageTests(unittest.TestCase):
         )
         self.assertTrue(message.startswith("Hello Tamunotonye."))
         self.assertNotIn("Tamunotonye Emmanuel", message)
-        self.assertIn("Your VoteWatch polling unit", message)
+        self.assertIn("Your PollEye polling unit", message)
         self.assertIn(self.unit.name, message)
         self.assertIn("Temporary password: 12345", message)
 

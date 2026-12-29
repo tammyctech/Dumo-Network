@@ -38,7 +38,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
-import { DEFAULT_LOGO_URL } from "../context/branding";
+import BrandLogo from "../components/BrandLogo";
 import "./AppLayout.css";
 
 // =====================================================
@@ -359,7 +359,7 @@ export default function AppLayout() {
         <div className="app-sidebar-header flex h-[76px] shrink-0 items-center justify-between border-b px-5">
 
           <div className="flex min-w-0 items-center">
-            <img src={DEFAULT_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-12 w-[190px] max-w-full shrink object-contain object-left" />
+            <BrandLogo alt="PollEye Election Monitoring" className="h-12 w-[190px] max-w-full shrink object-contain object-left" />
 
           </div>
 
@@ -530,9 +530,8 @@ export default function AppLayout() {
             </button>
 
             <div className="flex min-w-0 items-center">
-              <img
-                src={DEFAULT_LOGO_URL}
-                alt="VoteWatch Election Monitoring"
+              <BrandLogo
+                alt="PollEye Election Monitoring"
                 className="h-10 w-40 max-w-[45vw] object-contain object-left"
               />
             </div>
@@ -741,7 +740,7 @@ export default function AppLayout() {
         <footer className="border-t border-slate-200/80 bg-white/80 px-4 py-4 text-center sm:px-6">
 
           <div className="flex items-center justify-center gap-2">
-            <img src={DEFAULT_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-8 w-32 object-contain" />
+            <BrandLogo alt="PollEye Election Monitoring" className="h-8 w-32 object-contain" />
             <span className="text-xs text-slate-400">© {CURRENT_YEAR}</span>
           </div>
 

@@ -113,7 +113,7 @@ export default function Trending() {
   return <main className="min-h-screen bg-slate-50 pb-16 text-slate-900">
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-        <div className="flex items-center gap-3"><Link to="/" className="rounded-full p-2 hover:bg-slate-100" aria-label="Back home"><ArrowLeft size={20}/></Link><div><p className="text-xs font-bold uppercase tracking-[.2em] text-teal-700">VoteWatch</p><h1 className="text-xl font-black">Trending</h1></div></div>
+        <div className="flex items-center gap-3"><Link to="/" className="rounded-full p-2 hover:bg-slate-100" aria-label="Back home"><ArrowLeft size={20}/></Link><div><p className="text-xs font-bold uppercase tracking-[.2em] text-teal-700">PollEye</p><h1 className="text-xl font-black">Trending</h1></div></div>
         <button onClick={() => { setUploadOpen(true); }} className="flex items-center gap-2 shrink-0 rounded-full bg-teal-600 px-4 py-2.5 text-sm font-bold text-white"><Plus size={18}/> <span>Upload</span></button>
       </div>
     </header>
@@ -132,7 +132,7 @@ export default function Trending() {
               <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold">For You</span>
               <div className="absolute bottom-16 left-3 right-3 pointer-events-none"><p className="text-sm font-bold drop-shadow">{video.alias}</p><p className="mt-1 text-xs text-white/80">{video.lga}, {video.state || "Rivers"} State</p></div>
             </div>
-            <div className="absolute bottom-28 left-3 right-3 pointer-events-none"><p className="text-sm leading-6 text-white">{video.caption}</p><p className="mt-3 flex items-center gap-2 text-xs text-white"><ShieldCheck size={14}/> Community upload · Not independently verified</p><button onClick={() => navigator.share ? void navigator.share({title:"VoteWatch polling-unit video",url:window.location.origin+video.video_url}) : void navigator.clipboard.writeText(window.location.origin+video.video_url)} className="pointer-events-auto mt-3 inline-flex items-center gap-2 text-xs font-bold text-teal-300"><Share2 size={14}/> Share</button></div>
+            <div className="absolute bottom-28 left-3 right-3 pointer-events-none"><p className="text-sm leading-6 text-white">{video.caption}</p><p className="mt-3 flex items-center gap-2 text-xs text-white"><ShieldCheck size={14}/> Community upload · Not independently verified</p><button onClick={() => navigator.share ? void navigator.share({title:"PollEye polling-unit video",url:window.location.origin+video.video_url}) : void navigator.clipboard.writeText(window.location.origin+video.video_url)} className="pointer-events-auto mt-3 inline-flex items-center gap-2 text-xs font-bold text-teal-300"><Share2 size={14}/> Share</button></div>
           </article>)}
           {!videos.length && <div className="rounded-3xl border border-dashed border-slate-300 p-12 text-center"><Radio className="mx-auto mb-3 text-teal-700" size={32}/><h2 className="font-bold">No videos yet</h2><p className="mt-2 text-sm text-slate-600">Be the first to share what is happening in your Rivers State LGA.</p></div>}
         </section>

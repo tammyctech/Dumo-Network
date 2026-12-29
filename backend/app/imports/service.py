@@ -29,7 +29,7 @@ MAX_ROWS = 10000
 # ============================================================
 
 # Alternative names commonly found in CSV files.
-# Each maps to the canonical LGA name used by the VoteWatch Election Monitoring System.
+# Each maps to the canonical LGA name used by the PollEye Election Monitoring System.
 
 LGA_ALIASES = {
     "abua odual": "Abua/Odual",

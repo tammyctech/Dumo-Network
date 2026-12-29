@@ -24,7 +24,7 @@
 }
 
 /* ==========================================
-   VOTEWATCH ELECTION MONITORING SYSTEM — GLOBAL STYLES
+   POLLEYE ELECTION MONITORING SYSTEM — GLOBAL STYLES
 ========================================== */
 
 :root {
@@ -842,7 +842,7 @@ html.dark body #root :is(main, header, section, article, aside, dialog, [role="d
   color: #faf5ef !important;
 }
 
-/* VoteWatch landing page: layered navy surfaces and restrained contrast. */
+/* PollEye landing page: layered navy surfaces and restrained contrast. */
 :root.dark .landing-page {
   --landing-bg: #12233D;
   --landing-section: #172B46;
@@ -2451,3 +2451,8 @@ html.dark { background: #10131c; }
 :root body :is(button,a,[role="button"]):is(.bg-teal-500,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-sky-600,.bg-sky-700,.bg-brand-600,.bg-brand-700,.landing-hero-cta-primary,.nav-sign-in):not(.landing-hero-cta-secondary):not(.outline):not(.bg-transparent) :is(span,strong,small,p,svg) {
   color: #fff !important;
 }
+
+/* Swap the default logo for its light version in dark mode. */
+.brand-logo-dark { display: none !important; }
+:root.dark .brand-logo-light { display: none !important; }
+:root.dark .brand-logo-dark { display: block !important; }

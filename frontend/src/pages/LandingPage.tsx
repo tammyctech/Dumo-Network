@@ -1,3 +1,4 @@
+import BrandLogo from "../components/BrandLogo";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -504,7 +505,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 text-slate-950 shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-5 lg:px-8">
           <Link to="/" className="flex items-center gap-3 text-slate-950">
-            <img src="/logos/votewatch-primary.svg" alt="VoteWatch Election Monitoring" className="h-12 w-56 max-w-[55vw] object-contain object-left" />
+            <BrandLogo alt="PollEye Election Monitoring" className="h-12 w-56 max-w-[55vw] object-contain object-left" />
           </Link>
 
           <nav className="hidden items-center gap-7 md:flex">
@@ -533,7 +534,7 @@ export default function LandingPage() {
             <div className="landing-side-nav-heading">
               <div>
                 <p className="landing-side-nav-eyebrow">NAVIGATION</p>
-                <p className="landing-side-nav-title">Explore VoteWatch</p>
+                <p className="landing-side-nav-title">Explore PollEye</p>
               </div>
               <button type="button" aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-close"><X size={18} /></button>
             </div>
@@ -759,7 +760,7 @@ export default function LandingPage() {
             <div>
               <p className="text-xs font-black uppercase tracking-[0.18em] text-sky-700">Community reporting</p>
               <h2 className="mt-2 text-2xl font-black text-slate-950 sm:text-3xl">Witnessed an election incident?</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Send a confidential report to the VoteWatch monitoring team. Reports are not published automatically.</p>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Send a confidential report to the PollEye monitoring team. Reports are not published automatically.</p>
             </div>
             <Link to="/report-incident" className="landing-action inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 py-3 font-bold text-white">
               Report an incident <ArrowRight size={18} />

@@ -13,27 +13,27 @@ logger = logging.getLogger(__name__)
 
 
 def _email_shell(subject: str, content: str) -> str:
-    """Wrap message-specific markup in an email-client-safe VoteWatch layout."""
+    """Wrap message-specific markup in an email-client-safe PollEye layout."""
     body_match = re.search(r"<body[^>]*>(.*?)</body>", content, re.I | re.S)
     inner = body_match.group(1) if body_match else content
     frontend_url = os.getenv("FRONTEND_URL", "https://dumo-network.vercel.app").strip().rstrip("/")
-    logo_url = f"{frontend_url}/logos/votewatch-icon.png"
+    logo_url = f"{frontend_url}/logos/polleye-icon.png"
     safe_subject = escape(subject)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>{safe_subject}</title></head>
 <body style="margin:0;padding:0;background:#f1f5f9;color:#12233D;font-family:Arial,'Helvetica Neue',sans-serif;-webkit-text-size-adjust:100%">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">{safe_subject} · VoteWatch</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">{safe_subject} · PollEye</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;background:#f1f5f9;border-collapse:collapse"><tr><td align="center" style="padding:28px 12px">
   <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="width:100%;max-width:620px;border-collapse:separate;background:#ffffff;border:1px solid #dce3e8;border-radius:22px;overflow:hidden;box-shadow:0 12px 30px rgba(18,35,61,.08)">
     <tr><td style="background:#12233D;padding:26px 30px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td width="58" valign="middle"><img src="{escape(logo_url)}" width="48" height="48" alt="VoteWatch" style="display:block;width:48px;height:48px;border-radius:13px;background:#ffffff;object-fit:contain"></td>
-        <td valign="middle"><div style="font-size:14px;line-height:18px;font-weight:800;letter-spacing:1.2px;color:#ffffff">VOTEWATCH</div><div style="margin-top:4px;font-size:10px;line-height:14px;font-weight:700;letter-spacing:1.5px;color:#25B7A2">ELECTION MONITORING SYSTEM</div></td>
+        <td width="58" valign="middle"><img src="{escape(logo_url)}" width="48" height="48" alt="PollEye" style="display:block;width:48px;height:48px;border-radius:13px;background:#ffffff;object-fit:contain"></td>
+        <td valign="middle"><div style="font-size:14px;line-height:18px;font-weight:800;letter-spacing:1.2px;color:#ffffff">POLLEYE</div><div style="margin-top:4px;font-size:10px;line-height:14px;font-weight:700;letter-spacing:1.5px;color:#25B7A2">ELECTION MONITORING SYSTEM</div></td>
       </tr></table>
     </td></tr>
     <tr><td style="padding:30px 30px 8px"><div style="display:inline-block;padding:6px 10px;border-radius:999px;background:#e8f8f5;color:#12233D;font-size:10px;line-height:12px;font-weight:800;letter-spacing:1.2px">OFFICIAL COMMUNICATION</div><h1 style="margin:14px 0 0;color:#12233D;font-size:24px;line-height:32px;font-weight:800">{safe_subject}</h1></td></tr>
     <tr><td class="email-content" style="padding:8px 30px 32px;font-size:15px;line-height:24px;color:#334155">{inner}</td></tr>
-    <tr><td style="border-top:1px solid #e2e8f0;background:#f8faf9;padding:22px 30px;text-align:center"><p style="margin:0;color:#64748B;font-size:12px;line-height:19px">This message was sent by VoteWatch Election Monitoring System.</p><p style="margin:5px 0 0;color:#94a3b8;font-size:11px;line-height:17px">Please do not share passwords or verification details with anyone.</p></td></tr>
+    <tr><td style="border-top:1px solid #e2e8f0;background:#f8faf9;padding:22px 30px;text-align:center"><p style="margin:0;color:#64748B;font-size:12px;line-height:19px">This message was sent by PollEye Election Monitoring System.</p><p style="margin:5px 0 0;color:#94a3b8;font-size:11px;line-height:17px">Please do not share passwords or verification details with anyone.</p></td></tr>
   </table>
 </td></tr></table>
 </body></html>"""
@@ -104,7 +104,7 @@ def _from_email() -> str:
 def _message(recipient: str, subject: str, plain_text: str, html: str, sender_name: str | None) -> EmailMessage:
     message = EmailMessage()
     message["Subject"] = subject
-    message["From"] = formataddr((sender_name or os.getenv("SMTP_FROM_NAME", "VoteWatch"), _from_email()))
+    message["From"] = formataddr((sender_name or os.getenv("SMTP_FROM_NAME", "PollEye"), _from_email()))
     message["To"] = recipient
     message.set_content(plain_text)
     message.add_alternative(_email_shell(subject, html), subtype="html")
@@ -153,7 +153,7 @@ def send_agent_approval_email(
         return False, "Email service configuration has an invalid SMTP_PORT."
     username = os.getenv("SMTP_USERNAME", "").strip()
     password = os.getenv("SMTP_PASSWORD", "")
-    from_name = sender_name or os.getenv("SMTP_FROM_NAME", "VoteWatch").strip()
+    from_name = sender_name or os.getenv("SMTP_FROM_NAME", "PollEye").strip()
     use_ssl = _enabled(os.getenv("SMTP_USE_SSL"))
     use_tls = _enabled(os.getenv("SMTP_USE_TLS"), default=not use_ssl)
     login_url = f"{os.getenv('FRONTEND_URL', 'http://localhost:5173').rstrip('/')}/login"
@@ -161,7 +161,7 @@ def send_agent_approval_email(
     subject = "Your polling-unit agent application has been approved"
     plain_text = f"""Hello {full_name},
 
-Your application has been approved. You are now a VoteWatch polling-unit agent.
+Your application has been approved. You are now a PollEye polling-unit agent.
 
 Assignment:
 LGA: {lga}
@@ -180,7 +180,7 @@ You will be required to change the temporary password after your first login.
 <div style="max-width:620px;margin:auto;padding:24px">
 <h2 style="color:#047857">Application approved</h2>
 <p>Hello {escape(full_name)},</p>
-<p>Your application has been approved. You are now a <strong>VoteWatch polling-unit agent</strong>.</p>
+<p>Your application has been approved. You are now a <strong>PollEye polling-unit agent</strong>.</p>
 <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:18px;margin:20px 0">
 <strong>Your assignment</strong><br>
 LGA: {escape(lga)}<br>
@@ -255,9 +255,9 @@ def send_bulk_system_email(*, recipients: list[tuple[str, str]], subject: str, b
             return 0, len(recipients), error
         sent = failed = 0
         for recipient, full_name in recipients:
-            plain = f"Hello {full_name},\n\n{body}\n\nVoteWatch"
+            plain = f"Hello {full_name},\n\n{body}\n\nPollEye"
             safe_body = escape(body).replace("\n", "<br>")
-            message = _message(recipient, subject, plain, f"<p>Hello {escape(full_name)},</p><p>{safe_body}</p><p>VoteWatch</p>", sender_name)
+            message = _message(recipient, subject, plain, f"<p>Hello {escape(full_name)},</p><p>{safe_body}</p><p>PollEye</p>", sender_name)
             delivered, _ = _send_gmail_message(message, token)
             sent += int(delivered); failed += int(not delivered)
         return sent, failed, None if not failed else f"{failed} Gmail API message(s) failed."
@@ -285,8 +285,8 @@ def send_bulk_system_email(*, recipients: list[tuple[str, str]], subject: str, b
                 safe_body = escape(body).replace("\n", "<br>")
                 message = _message(
                     recipient, subject,
-                    f"Hello {full_name},\n\n{body}\n\nVoteWatch",
-                    f"<p>Hello {escape(full_name)},</p><p>{safe_body}</p><p style=\"margin-top:24px\"><strong>VoteWatch</strong></p>",
+                    f"Hello {full_name},\n\n{body}\n\nPollEye",
+                    f"<p>Hello {escape(full_name)},</p><p>{safe_body}</p><p style=\"margin-top:24px\"><strong>PollEye</strong></p>",
                     sender_name,
                 )
                 try:

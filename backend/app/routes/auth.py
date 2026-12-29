@@ -89,7 +89,7 @@ def _send_first_login_welcome_email(db: Session, user: User) -> None:
     login_url = f"{os.getenv('FRONTEND_URL', 'http://localhost:5173').rstrip('/')}/login"
     plain = f"""Hello {user.full_name},
 
-Welcome to the VoteWatch Election Monitoring System. Your account setup is complete.
+Welcome to the PollEye Election Monitoring System. Your account setup is complete.
 
 Your permanent assignment:
 {location_text}
@@ -98,7 +98,7 @@ This assignment covers all current and future elections. Please submit accurate 
 
 Sign in: {login_url}
 """
-    html = f"""<h2 style="color:#047857">Welcome to VoteWatch</h2>
+    html = f"""<h2 style="color:#047857">Welcome to PollEye</h2>
 <p>Hello {escape(user.full_name)},</p><p>Your account setup is complete. You can now use the Election Monitoring System.</p>
 <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:18px"><strong>Your permanent assignment</strong><br>{location_html}</div>
 <p>Your assignment covers <strong>all current and future elections</strong>.</p>
@@ -107,7 +107,7 @@ Sign in: {login_url}
     try:
         sent, error = send_system_email(
             recipient=user.email,
-            subject="Welcome to VoteWatch Election Monitoring",
+            subject="Welcome to PollEye Election Monitoring",
             plain_text=plain,
             html=html,
         )
@@ -150,7 +150,7 @@ def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db
     safe_name = escape(user.full_name)
     sent, _ = send_system_email(
         recipient=user.email,
-        subject="Reset your VoteWatch password",
+        subject="Reset your PollEye password",
         plain_text=f"Hello {user.full_name},\n\nUse this link within 30 minutes to reset your password:\n{reset_url}\n\nIf you did not request this, ignore this email.",
         html=f'<p>Hello {safe_name},</p><p>Use the button below within 30 minutes to reset your password.</p><p><a href="{escape(reset_url)}">Reset password</a></p><p>If you did not request this, ignore this email.</p>',
     )

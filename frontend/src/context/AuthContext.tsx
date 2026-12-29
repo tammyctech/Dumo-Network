@@ -119,7 +119,7 @@ export function AuthProvider({
           setUser(null);
         } else {
           setAuthError(
-            "The VoteWatch Election Monitoring System could not restore your session because the API is temporarily unavailable. Your login has been preserved."
+            "The PollEye Election Monitoring System could not restore your session because the API is temporarily unavailable. Your login has been preserved."
           );
         }
       } finally {

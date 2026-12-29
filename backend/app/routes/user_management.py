@@ -141,7 +141,7 @@ User ID: {created_by.id}
             subject=subject,
             plain_text=plain_text,
             html=html,
-            sender_name="VoteWatch Security",
+            sender_name="PollEye Security",
         )
     except Exception as exc:
         logger.exception("Administrator creation notification failed for user %s", new_admin.id)

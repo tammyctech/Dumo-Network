@@ -1,3 +1,4 @@
+import BrandLogo from "../components/BrandLogo";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { AlertCircle, ArrowUpRight, Eye, EyeOff, LoaderCircle, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
@@ -50,8 +51,8 @@ export default function Login() {
     <main className="min-h-[100dvh] bg-[#f3f5f8] px-4 py-8 sm:px-6">
       <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-[1120px] flex-col">
         <header className="flex items-center justify-between border-b border-slate-200/80 pb-5">
-          <Link to="/" aria-label="VoteWatch home" className="inline-flex items-center focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-4">
-            <img src="/logos/votewatch-primary.svg" alt="VoteWatch" className="h-9 w-auto max-w-[180px] object-contain object-left" />
+          <Link to="/" aria-label="PollEye home" className="inline-flex items-center focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-4">
+            <BrandLogo alt="PollEye" className="h-9 w-auto max-w-[180px] object-contain object-left" />
           </Link>
           <Link to="/" className="text-sm font-medium text-slate-600 transition hover:text-slate-950">
             Back to public site <ArrowUpRight size={15} className="ml-1 inline" />
@@ -75,7 +76,7 @@ export default function Login() {
               </div>
               <div className="border-t border-slate-300 pt-5">
                 <p className="text-xs leading-6 text-slate-500">
-                  VoteWatch supports transparent observation. Information displayed on this platform is unofficial and does not replace results declared by the electoral authority.
+                  PollEye supports transparent observation. Information displayed on this platform is unofficial and does not replace results declared by the electoral authority.
                 </p>
               </div>
             </aside>
@@ -85,7 +86,7 @@ export default function Login() {
                 <div className="mb-7">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Authorised access</p>
                   <h1 id="login-heading" className="mt-2 text-[28px] font-semibold tracking-tight text-slate-950">
-                    {branding.login_heading || "Sign in to VoteWatch"}
+                    {branding.login_heading || "Sign in to PollEye"}
                   </h1>
                   <p className="mt-2 text-sm leading-6 text-slate-500">
                     {branding.login_description || "Enter your account details to access the monitoring workspace."}
@@ -191,8 +192,8 @@ export default function Login() {
         </div>
 
         <footer className="flex flex-col items-center justify-between gap-2 border-t border-slate-200/80 pt-4 text-[11px] text-slate-500 sm:flex-row">
-          <span>© {new Date().getFullYear()} VoteWatch. All rights reserved.</span>
-          <span>Rivers State Election Monitoring Platform · VoteWatch</span>
+          <span>© {new Date().getFullYear()} PollEye. All rights reserved.</span>
+          <span>Rivers State Election Monitoring Platform · PollEye</span>
         </footer>
       </div>
     </main>

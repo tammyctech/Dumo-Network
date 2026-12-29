@@ -33,7 +33,7 @@ def make_fetcher():
         url = template.replace("{election_id}", quote(election_id, safe="")).replace(
             "{ward_id}", quote(ward_id, safe=""))
         request = Request(url, headers={"Accept": "application/json",
-                                        "User-Agent": "VoteWatch/1.0"})
+                                        "User-Agent": "PollEye/1.0"})
         try:
             with opener.open(request, timeout=10) as response:
                 if response.status != 200:

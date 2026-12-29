@@ -9,7 +9,7 @@ from app.security import require_admin
 
 
 # ============================================================
-# VoteWatch
+# PollEye
 # WARD MANAGEMENT API
 # ============================================================
 

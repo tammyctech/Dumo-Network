@@ -16,13 +16,13 @@ function routeHtmlPages(): Plugin {
       const home = bundle["index.html"];
       if (!home || home.type !== "asset" || typeof home.source !== "string") return;
       const organization = {
-        "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "VoteWatch",
-        url: `${SITE_URL}/`, logo: { "@type": "ImageObject", url: `${SITE_URL}/logos/votewatch-icon.svg` },
+        "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "PollEye",
+        url: `${SITE_URL}/`, logo: { "@type": "ImageObject", url: `${SITE_URL}/logos/polleye-icon.svg` },
         areaServed: { "@type": "AdministrativeArea", name: "Rivers State, Nigeria" },
       };
       const website = {
         "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: `${SITE_URL}/`,
-        name: "VoteWatch Election Monitoring System", publisher: { "@id": `${SITE_URL}/#organization` }, inLanguage: "en-NG",
+        name: "PollEye Election Monitoring System", publisher: { "@id": `${SITE_URL}/#organization` }, inLanguage: "en-NG",
       };
       for (const [path, page] of Object.entries(SEO_PAGES)) {
         if (path === "/") continue;
@@ -44,9 +44,9 @@ function routeHtmlPages(): Plugin {
         updateMeta('name="description"', page.description);
         updateMeta('name="robots"', page.indexable ? "index, follow, max-image-preview:large" : "noindex, nofollow, noarchive");
         for (const [key, value] of Object.entries({
-          "og:type": "website", "og:site_name": "VoteWatch", "og:title": page.title,
+          "og:type": "website", "og:site_name": "PollEye", "og:title": page.title,
           "og:description": page.description, "og:url": canonical, "og:image": SOCIAL_IMAGE,
-          "og:image:alt": "VoteWatch logo", "og:image:width": "678", "og:image:height": "480",
+          "og:image:alt": "PollEye election monitoring", "og:image:width": "1200", "og:image:height": "630",
           "twitter:card": "summary_large_image", "twitter:title": page.title,
           "twitter:description": page.description, "twitter:image": SOCIAL_IMAGE,
         })) updateMeta(`${key.startsWith("og:") ? "property" : "name"}="${key}"`, value);
@@ -74,23 +74,24 @@ export default defineConfig({
       // Automatically update the installed application
       registerType: "autoUpdate",
 
-      // Include the VoteWatch logo assets in the offline cache.
+      // Include the PollEye logo assets in the offline cache.
       includeAssets: [
-        "logos/votewatch-icon.svg",
-        "logos/votewatch-icon.png",
-        "logos/votewatch-primary.svg",
-        "logos/votewatch-dark.svg",
-        "logos/votewatch-reversed.svg",
-        "logos/votewatch-stacked.svg",
+        "logos/polleye-icon.svg",
+        "logos/polleye-icon.png",
+        "logos/polleye-primary.svg",
+        "logos/polleye-dark.svg",
+        "logos/polleye-reversed.svg",
+        "logos/polleye-stacked.svg",
+        "logos/polleye-icon-light.svg",
       ],
 
-      // VoteWatch Election Monitoring System app configuration
+      // PollEye Election Monitoring System app configuration
       manifest: {
         id: "/",
-        name: "VoteWatch Election Monitoring System",
-        short_name: "VoteWatch",
+        name: "PollEye Election Monitoring System",
+        short_name: "PollEye",
         description:
-          "VoteWatch Election Monitoring System",
+          "PollEye Election Monitoring System",
 
         theme_color: "#12233D",
         background_color: "#FFFFFF",
@@ -103,13 +104,13 @@ export default defineConfig({
 
         icons: [
           {
-            src: "/logos/votewatch-icon.svg",
+            src: "/logos/polleye-icon.svg",
             sizes: "any",
             type: "image/svg+xml",
             purpose: "any",
           },
           {
-            src: "/logos/votewatch-icon.png",
+            src: "/logos/polleye-icon.png",
             sizes: "1024x1024",
             type: "image/png",
             purpose: "any",

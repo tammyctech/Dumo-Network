@@ -1,4 +1,4 @@
-# VoteWatch Trending deployment
+# PollEye Trending deployment
 
 The Trending page is available at `/trending`.
 
@@ -7,7 +7,7 @@ The Trending page is available at `/trending`.
 - `X_BEARER_TOKEN`: X API v2 bearer token. Without it, the X panel explicitly reports that live X data is not configured; no synthetic trends are shown.
 - `VOTEWATCH_VIDEO_DIR`: writable persistent directory for uploaded reel files. On Render, attach a persistent disk mounted at `/var/data` and set this to `/var/data/trending`.
 
-The upload API accepts authenticated VoteWatch accounts only (agents and administrators), MP4/WebM/MOV files up to 100 MB, and valid Rivers State polling-unit locations. Public display uses a stable generated `Observer_XXXX` alias and never returns the account name, email, phone number or uploader ID.
+The upload API accepts authenticated PollEye accounts only (agents and administrators), MP4/WebM/MOV files up to 100 MB, and valid Rivers State polling-unit locations. Public display uses a stable generated `Observer_XXXX` alias and never returns the account name, email, phone number or uploader ID.
 
 ## Database
 

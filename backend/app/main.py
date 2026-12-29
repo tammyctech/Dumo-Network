@@ -85,8 +85,8 @@ from .imports import agent_routes
 # =====================================================
 
 app = FastAPI(
-    title="VoteWatch Election Monitoring System API",
-    description="VoteWatch Election Monitoring System",
+    title="PollEye Election Monitoring System API",
+    description="PollEye Election Monitoring System",
     version="1.0.0",
 )
 
@@ -290,8 +290,8 @@ app.include_router(agent_routes.router)
 @app.get("/")
 def home():
     return {
-        "application": "VoteWatch Election Monitoring System",
-        "message": "Welcome to the VoteWatch Election Monitoring System",
+        "application": "PollEye Election Monitoring System",
+        "message": "Welcome to the PollEye Election Monitoring System",
         "status": "running",
     }
 

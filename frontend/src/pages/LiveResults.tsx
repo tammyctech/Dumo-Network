@@ -5,7 +5,7 @@ import { ArrowRight, CalendarDays, MapPin, Menu, Radio, Share2, ShieldCheck, Upl
 import LandingFooter from "../components/LandingFooter";
 import { PartyLogo } from "../constants/partyLogos";
 import { partyColor } from "../constants/partyColors";
-import { DEFAULT_LOGO_URL } from "../context/branding";
+import BrandLogo from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 
 const RIVERS_LGAS = ["Abua/Odual", "Ahoada East", "Ahoada West", "Akuku-Toru", "Andoni", "Asari-Toru", "Bonny", "Degema", "Eleme", "Emohua", "Etche", "Gokana", "Ikwerre", "Khana", "Obio/Akpor", "Ogba/Egbema/Ndoni", "Ogu/Bolo", "Okrika", "Omuma", "Opobo/Nkoro", "Oyigbo", "Port Harcourt", "Tai"];
@@ -142,11 +142,11 @@ export default function LiveResults() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 lg:px-8">
         <Link to="/" className="flex items-center gap-3">
-          <img src={DEFAULT_LOGO_URL} alt="VoteWatch Election Monitoring" className="h-12 w-56 max-w-[45vw] object-contain object-left"/>
+          <BrandLogo alt="PollEye Election Monitoring" className="h-12 w-56 max-w-[45vw] object-contain object-left"/>
         </Link>
         <div className="flex items-center gap-2 sm:gap-3"><span className="hidden items-center gap-2 live-results-badge rounded-full border border-emerald-500 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 md:inline-flex"><span aria-hidden="true" className="relative inline-flex h-2 w-2 shrink-0"><span className="absolute inset-0 rounded-full bg-emerald-500 motion-safe:animate-ping" /><span className="relative h-full w-full rounded-full bg-emerald-500" /></span>Live</span><time className="hidden text-xs font-bold tabular-nums text-slate-500 lg:block">{now.toLocaleTimeString("en-NG",{timeZone:"Africa/Lagos",hour:"2-digit",minute:"2-digit",second:"2-digit"})} WAT</time><button onClick={()=>void navigator.share?.({title:"2027 Presidential Election",url:window.location.href})} className="hidden rounded-xl border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 sm:block" aria-label="Share election page"><Share2 size={17}/></button>{!isLoading && <Link to={isAuthenticated ? "/dashboard" : "/login"} className="hidden rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-800 sm:inline-flex">{isAuthenticated ? "Go to Dashboard" : "Sign in"}</Link>}<button type="button" aria-label="Toggle navigation" aria-expanded={mobileMenuOpen} aria-controls="live-mobile-navigation" onClick={()=>setMobileMenuOpen(value=>!value)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 md:hidden">{mobileMenuOpen?<X size={21}/>:<Menu size={21}/>}</button></div>
       {mobileMenuOpen && <nav id="live-mobile-navigation" aria-label="Mobile navigation" className="landing-side-nav md:hidden">
-        <div className="landing-side-nav-heading"><div><p className="landing-side-nav-eyebrow">NAVIGATION</p><p className="landing-side-nav-title">Explore VoteWatch</p></div><button type="button" aria-label="Close navigation" onClick={()=>setMobileMenuOpen(false)} className="landing-side-nav-close"><X size={18}/></button></div>
+        <div className="landing-side-nav-heading"><div><p className="landing-side-nav-eyebrow">NAVIGATION</p><p className="landing-side-nav-title">Explore PollEye</p></div><button type="button" aria-label="Close navigation" onClick={()=>setMobileMenuOpen(false)} className="landing-side-nav-close"><X size={18}/></button></div>
         <div className="landing-side-nav-links">
           <Link to="/" onClick={()=>setMobileMenuOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><MapPin size={19}/></span><span><strong>Home</strong><small>Rivers State overview</small></span><ArrowRight size={16} className="landing-side-nav-arrow"/></Link>
           <Link to="/live-results" onClick={()=>setMobileMenuOpen(false)} className="landing-side-nav-link landing-side-nav-live"><span className="landing-side-nav-icon"><Radio size={19}/></span><span><strong>Live Results</strong><small>Follow reported election figures</small></span><ArrowRight size={16} className="landing-side-nav-arrow"/></Link>
@@ -162,12 +162,12 @@ export default function LiveResults() {
       <section className="border-b border-slate-200 bg-slate-50 py-8">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><p className="text-xs font-black uppercase tracking-widest text-emerald-700">INEC source documents</p><h2 className="mt-1 text-xl font-black">IReV published results</h2><p className="mt-1 text-sm text-slate-600">Public result-sheet documents discovered by VoteWatch. OCR figures are machine-extracted and unverified; they are not official declarations.</p></div>
+            <div><p className="text-xs font-black uppercase tracking-widest text-emerald-700">INEC source documents</p><h2 className="mt-1 text-xl font-black">IReV published results</h2><p className="mt-1 text-sm text-slate-600">Public result-sheet documents discovered by PollEye. OCR figures are machine-extracted and unverified; they are not official declarations.</p></div>
             <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900">Unverified source data</span>
           </div>
           {irevFeedStatus==="loading"&&<p className="mt-4 text-sm text-slate-500">Loading IReV publication feed…</p>}
           {irevFeedStatus==="error"&&<p className="mt-4 text-sm text-slate-500">IReV publication feed is temporarily unavailable.</p>}
-          {irevFeedStatus==="ready"&&irevPublications.length===0&&<p className="mt-4 rounded-xl border bg-white p-4 text-sm text-slate-600">No IReV documents have been discovered by VoteWatch yet.</p>}
+          {irevFeedStatus==="ready"&&irevPublications.length===0&&<p className="mt-4 rounded-xl border bg-white p-4 text-sm text-slate-600">No IReV documents have been discovered by PollEye yet.</p>}
           {irevPublications.length>0&&<div className="mt-4 grid gap-3 md:grid-cols-2">
             {irevPublications.map(item=><article key={item.id} className="rounded-xl border border-slate-200 bg-white p-4">
               <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-bold text-slate-900">{item.polling_unit_name||"Polling-unit result sheet"}</h3><p className="mt-1 font-mono text-xs text-slate-500">{item.polling_unit_code||"Polling-unit code pending extraction"}</p></div><span className={item.needs_human_review?"shrink-0 rounded-full bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-800":"shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-800"}>{item.needs_human_review?"OCR unverified":"Admin-reviewed · unofficial"}</span></div>

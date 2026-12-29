@@ -52,15 +52,15 @@ type OrganizationForm = {
 };
 
 const emptyOrganization: OrganizationForm = {
-  organization_name: "VoteWatch", official_email: "", official_phone: "",
+  organization_name: "PollEye", official_email: "", official_phone: "",
   office_address: "", website: "", logo_data_url: null, notification_emails: "",
-  logo_title: "VoteWatch", logo_subtitle: "Election Monitoring System",
+  logo_title: "PollEye", logo_subtitle: "Election Monitoring System",
   login_heading: "Welcome back.", login_description: "Enter your registered email or phone number to continue to your monitoring dashboard.",
   primary_color: "#25B7A2", background_color: "#FFFFFF", text_color: "#12233D",
   font_family: "Inter", font_size: 16, font_style: "normal",
   background_image_data_url: null, favicon_data_url: null,
   landing_text: defaultLandingText,
-  email_sender_name: "VoteWatch", sms_sender_name: "",
+  email_sender_name: "PollEye", sms_sender_name: "",
 };
 
 const landingTextLabels: Record<string, string> = {
@@ -155,18 +155,18 @@ export default function Settings() {
         if (!response.ok) throw new Error("Unable to load organization settings.");
         const data = await response.json();
         if (!controller.signal.aborted) setOrganization({
-          organization_name: data.organization_name || "VoteWatch",
+          organization_name: data.organization_name || "PollEye",
           official_email: data.official_email || "", official_phone: data.official_phone || "",
           office_address: data.office_address || "", website: data.website || "",
           logo_data_url: data.logo_data_url || null,
-          logo_title: data.logo_title || "VoteWatch", logo_subtitle: data.logo_subtitle || "Election Monitoring System",
+          logo_title: data.logo_title || "PollEye", logo_subtitle: data.logo_subtitle || "Election Monitoring System",
           login_heading: data.login_heading || "Welcome back.", login_description: data.login_description || "Enter your registered email or phone number to continue to your monitoring dashboard.",
           primary_color: data.primary_color || "#25B7A2", background_color: data.background_color || "#FFFFFF", text_color: data.text_color || "#12233D",
           font_family: data.font_family || "Inter", font_size: data.font_size || 16, font_style: data.font_style || "normal",
           background_image_data_url: data.background_image_data_url || null, favicon_data_url: data.favicon_data_url || null,
           landing_text: { ...defaultLandingText, ...(data.landing_text || {}) },
           notification_emails: Array.isArray(data.notification_emails) ? data.notification_emails.join("\n") : "",
-          email_sender_name: data.email_sender_name || "VoteWatch",
+          email_sender_name: data.email_sender_name || "PollEye",
           sms_sender_name: data.sms_sender_name || "",
         });
       } catch (error) {
@@ -461,7 +461,7 @@ export default function Settings() {
             </h1>
 
             <p className="text-sm text-slate-500">
-              Manage your VoteWatch Election Monitoring System account and preferences.
+              Manage your PollEye Election Monitoring System account and preferences.
             </p>
           </div>
         </div>
@@ -551,7 +551,7 @@ export default function Settings() {
 
                   <div>
                     <p className="settings-profile-name text-lg font-semibold">
-                      {user?.full_name || "VoteWatch User"}
+                      {user?.full_name || "PollEye User"}
                     </p>
 
                     <p className="settings-profile-role text-sm capitalize">
@@ -755,7 +755,7 @@ export default function Settings() {
 
                     <p className="mt-1 text-sm text-slate-500">
                       Manage your password and protect your
-                      VoteWatch Election Monitoring System account.
+                      PollEye Election Monitoring System account.
                     </p>
                   </div>
                 </div>
@@ -1015,7 +1015,7 @@ export default function Settings() {
                     <h3 className="font-bold text-slate-900">Identity and branding</h3>
                     <label className="block text-sm font-medium text-slate-700">Organization name<input required minLength={2} maxLength={200} value={organization.organization_name} onChange={(e)=>updateOrganization("organization_name",e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"/></label>
                     <div className="flex flex-wrap items-center gap-4">
-                      <img src={organization.logo_data_url || "/logos/votewatch-primary.svg"} alt="Organization logo preview" className="h-16 w-60 max-w-full rounded-xl border object-contain object-left p-2"/>
+                      <img src={organization.logo_data_url || "/logos/polleye-primary.svg"} alt="Organization logo preview" className="h-16 w-60 max-w-full rounded-xl border object-contain object-left p-2"/>
                       <div><label className="inline-flex cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50">Choose logo<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={(e)=>selectLogo(e.target.files?.[0])}/></label><p className="mt-2 text-xs text-slate-500">PNG, JPEG, WebP, or SVG; maximum 1 MB.</p>{organization.logo_data_url&&<button type="button" onClick={()=>updateOrganization("logo_data_url",null)} className="mt-2 text-xs font-semibold text-red-700">Remove logo</button>}</div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -1039,7 +1039,7 @@ export default function Settings() {
                       <div className="rounded-xl border border-slate-200 p-4"><p className="text-sm font-semibold text-slate-800">Background image</p>{organization.background_image_data_url&&<img src={organization.background_image_data_url} alt="Background preview" className="mt-3 h-28 w-full rounded-lg object-cover"/>}<div className="mt-3 flex flex-wrap gap-3"><label className="cursor-pointer rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-slate-50">Choose image<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={(e)=>selectBrandImage("background_image_data_url",e.target.files?.[0])}/></label>{organization.background_image_data_url&&<button type="button" onClick={()=>updateOrganization("background_image_data_url",null)} className="text-xs font-semibold text-red-700">Remove</button>}</div><p className="mt-2 text-xs text-slate-500">Maximum 2 MB.</p></div>
                       <div className="rounded-xl border border-slate-200 p-4"><p className="text-sm font-semibold text-slate-800">Browser favicon</p>{organization.favicon_data_url?<img src={organization.favicon_data_url} alt="Favicon preview" className="mt-3 h-14 w-14 rounded-lg border object-contain p-1"/>:<div className="mt-3 grid h-14 w-14 place-items-center rounded-lg bg-slate-100 text-xs text-slate-400">Icon</div>}<input type="file" accept=".png,.jpg,.jpeg,.webp,.ico,.svg" className="mt-3 block w-full cursor-pointer rounded-lg border border-slate-300 bg-white text-xs file:mr-3 file:border-0 file:border-r file:border-slate-200 file:bg-slate-50 file:px-3 file:py-2.5 file:font-semibold" onChange={(e)=>selectBrandImage("favicon_data_url",e.currentTarget.files?.[0])}/>{organization.favicon_data_url&&<button type="button" onClick={()=>updateOrganization("favicon_data_url",null)} className="mt-3 text-xs font-semibold text-red-700">Remove favicon</button>}<p className="mt-2 text-xs text-slate-500">Select one PNG, JPG, WebP, ICO, or SVG image; maximum 500 KB.</p></div>
                     </div>
-                    <div className="organization-brand-preview overflow-hidden rounded-2xl border border-slate-200 shadow-sm" style={{backgroundColor:organization.background_color,color:organization.text_color,fontFamily:organization.font_family,fontSize:organization.font_size,fontStyle:organization.font_style,backgroundImage:organization.background_image_data_url?`linear-gradient(rgb(255 255 255 / .78),rgb(255 255 255 / .78)),url(${organization.background_image_data_url})`:undefined,backgroundSize:"cover"}}><div className="organization-brand-preview-header flex items-center gap-3 border-b border-black/10 p-4">{organization.logo_data_url?<><img src={organization.logo_data_url} alt="" className="h-10 w-10 rounded-lg bg-white object-contain p-1"/><div><p className="font-bold">{organization.logo_title}</p><p className="text-xs opacity-70">{organization.logo_subtitle}</p></div></>:<img src="/logos/votewatch-primary.svg" alt="VoteWatch Election Monitoring" className="h-12 w-56 max-w-full object-contain object-left"/>}</div><div className="p-6"><p className="text-2xl font-bold">{organization.login_heading}</p><p className="mt-2 opacity-75">{organization.login_description}</p><button type="button" className="mt-5 rounded-lg px-4 py-2 text-sm font-bold text-white" style={{backgroundColor:organization.primary_color}}>Preview button</button></div></div>
+                    <div className="organization-brand-preview overflow-hidden rounded-2xl border border-slate-200 shadow-sm" style={{backgroundColor:organization.background_color,color:organization.text_color,fontFamily:organization.font_family,fontSize:organization.font_size,fontStyle:organization.font_style,backgroundImage:organization.background_image_data_url?`linear-gradient(rgb(255 255 255 / .78),rgb(255 255 255 / .78)),url(${organization.background_image_data_url})`:undefined,backgroundSize:"cover"}}><div className="organization-brand-preview-header flex items-center gap-3 border-b border-black/10 p-4">{organization.logo_data_url?<><img src={organization.logo_data_url} alt="" className="h-10 w-10 rounded-lg bg-white object-contain p-1"/><div><p className="font-bold">{organization.logo_title}</p><p className="text-xs opacity-70">{organization.logo_subtitle}</p></div></>:<img src="/logos/polleye-primary.svg" alt="PollEye Election Monitoring" className="h-12 w-56 max-w-full object-contain object-left"/>}</div><div className="p-6"><p className="text-2xl font-bold">{organization.login_heading}</p><p className="mt-2 opacity-75">{organization.login_description}</p><button type="button" className="mt-5 rounded-lg px-4 py-2 text-sm font-bold text-white" style={{backgroundColor:organization.primary_color}}>Preview button</button></div></div>
                   </section>
                   <section className="space-y-5 rounded-xl border border-slate-200 p-5">
                     <div><h3 className="font-bold text-slate-900">Landing-page text and colors</h3><p className="mt-1 text-xs leading-5 text-slate-500">Edit each public-page text block and choose its exact text color. Dynamic election figures and polling-unit names remain generated from live data.</p></div>
@@ -1057,7 +1057,7 @@ export default function Settings() {
                   <section className="space-y-4 rounded-xl border border-slate-200 p-5">
                     <h3 className="font-bold text-slate-900">Notifications and sender names</h3>
                     <label className="block text-sm font-medium text-slate-700">Admin notification email addresses<textarea rows={4} value={organization.notification_emails} onChange={(e)=>updateOrganization("notification_emails",e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3" placeholder={"admin@example.com\nresults@example.com"}/><span className="mt-1 block text-xs font-normal text-slate-500">Enter one address per line. Up to 20 addresses.</span></label>
-                    <div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium text-slate-700">Email sender name<input required minLength={2} maxLength={100} value={organization.email_sender_name} onChange={(e)=>updateOrganization("email_sender_name",e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"/></label><label className="text-sm font-medium text-slate-700">SMS sender name<input minLength={3} maxLength={11} value={organization.sms_sender_name} onChange={(e)=>updateOrganization("sms_sender_name",e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="VoteWatch"/><span className="mt-1 block text-xs font-normal text-slate-500">Must also be approved in Termii.</span></label></div>
+                    <div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium text-slate-700">Email sender name<input required minLength={2} maxLength={100} value={organization.email_sender_name} onChange={(e)=>updateOrganization("email_sender_name",e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"/></label><label className="text-sm font-medium text-slate-700">SMS sender name<input minLength={3} maxLength={11} value={organization.sms_sender_name} onChange={(e)=>updateOrganization("sms_sender_name",e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="PollEye"/><span className="mt-1 block text-xs font-normal text-slate-500">Must also be approved in Termii.</span></label></div>
                     <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">Provider credentials remain securely configured in Render environment variables. This page never displays SMTP passwords or the Termii API key.</p>
                   </section>
                   <button type="submit" disabled={organizationSaving} className="flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50">{organizationSaving?<Loader2 size={18} className="animate-spin"/>:<Save size={18}/>} {organizationSaving?"Saving…":"Save organization settings"}</button>

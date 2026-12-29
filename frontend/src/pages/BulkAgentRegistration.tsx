@@ -39,7 +39,7 @@ async function detail(response: Response) {
 function requestMessage(error: unknown) {
   if (error instanceof TypeError) {
     const endpoint = API || window.location.origin;
-    return `Could not reach the VoteWatch API through ${endpoint}. Check that the backend deployment is online.`;
+    return `Could not reach the PollEye API through ${endpoint}. Check that the backend deployment is online.`;
   }
   return error instanceof Error ? error.message : "Request failed.";
 }

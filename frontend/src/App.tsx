@@ -80,7 +80,7 @@ function PublicPageNavigation() {
       </button>
       {open && (
         <nav id="public-page-navigation" aria-label="Public navigation" className="landing-side-nav">
-          <div className="landing-side-nav-heading"><div><p className="landing-side-nav-eyebrow">NAVIGATION</p><p className="landing-side-nav-title">Explore VoteWatch</p></div><button type="button" aria-label="Close navigation" onClick={() => setOpen(false)} className="landing-side-nav-close"><X size={18} /></button></div>
+          <div className="landing-side-nav-heading"><div><p className="landing-side-nav-eyebrow">NAVIGATION</p><p className="landing-side-nav-title">Explore PollEye</p></div><button type="button" aria-label="Close navigation" onClick={() => setOpen(false)} className="landing-side-nav-close"><X size={18} /></button></div>
           <div className="landing-side-nav-links">
             <Link to="/" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><Home size={19} /></span><span><strong>Home</strong><small>Rivers State overview</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
             <Link to="/trending" onClick={() => setOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><Flame size={19} /></span><span><strong>Trending</strong><small>Polling-unit reels and public conversation</small></span><ArrowRight size={16} className="landing-side-nav-arrow" /></Link>
@@ -297,7 +297,7 @@ function LoadingScreen() {
     >
       <div className="flex flex-col items-center text-center">
         <p className="app-loading-name text-sm font-extrabold uppercase tracking-[0.12em] text-slate-900">
-          VoteWatch
+          PollEye
         </p>
         <p className="app-loading-subtitle mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-800">
           Election Monitoring System

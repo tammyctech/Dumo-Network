@@ -16,7 +16,7 @@ jobs:
       - run: pip install -r backend/requirements.txt pip-audit pytest
       - run: cd backend && DATABASE_URL=sqlite:// JWT_SECRET_KEY=test-only COOKIE_SECURE=false python -m unittest discover -s tests -q
       # Pillow has a currently unpatched advisory limited to ImageMath integer
-      # division/modulo with specially crafted mode-I TIFFs. VoteWatch does not
+      # division/modulo with specially crafted mode-I TIFFs. PollEye does not
       # use ImageMath; keep Pillow for image OCR and track this exception until
       # upstream publishes a fix. Do not ignore other Pillow advisories.
       - run: pip-audit -r backend/requirements.txt --ignore-vuln CVE-2026-137940

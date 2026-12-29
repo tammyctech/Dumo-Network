@@ -98,7 +98,7 @@ def _fetch_page(url: str) -> tuple[str, str]:
     current = _safe_url(url)
     if not current:
         raise ValueError("Use an approved public HTTPS INEC IReV URL.")
-    headers = {"User-Agent": "VoteWatch-IReV-Monitor/1.0 (public result link checker)"}
+    headers = {"User-Agent": "PollEye-IReV-Monitor/1.0 (public result link checker)"}
     with httpx.Client(timeout=httpx.Timeout(20, connect=8), follow_redirects=False, headers=headers) as client:
         response = None
         for _ in range(4):
@@ -354,7 +354,7 @@ def _download_and_extract(item: IrevPortalPublication) -> None:
     url = _safe_url(item.document_url, allow_document_storage=True)
     if not url:
         raise ValueError("Document URL is outside approved INEC IReV domains.")
-    headers = {"User-Agent": "VoteWatch-IReV-Monitor/1.0 (public result document reader)"}
+    headers = {"User-Agent": "PollEye-IReV-Monitor/1.0 (public result document reader)"}
     with httpx.Client(timeout=httpx.Timeout(30, connect=8), follow_redirects=False, headers=headers) as client:
         response = client.get(url)
         if response.status_code in {301, 302, 303, 307, 308}:
@@ -478,7 +478,7 @@ def list_sources(db: Session = Depends(get_db), _: User = Depends(require_admin)
 @router.post("/sources", status_code=201)
 def create_source(payload: SourceCreate, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     if payload.state.strip().casefold() != "rivers":
-        raise HTTPException(400, "VoteWatch IReV monitoring is restricted to Rivers State.")
+        raise HTTPException(400, "PollEye IReV monitoring is restricted to Rivers State.")
     try:
         parsed = resolve_irev_link(payload.source_url)
     except ValueError as exc:

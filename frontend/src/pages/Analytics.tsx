@@ -256,7 +256,7 @@ export default function Analytics() {
 
           <div>
             <h2 className="text-xl font-bold">
-              VoteWatch Election Monitoring System Analytics
+              PollEye Election Monitoring System Analytics
             </h2>
 
             <p className="mt-1 text-sm text-slate-600">

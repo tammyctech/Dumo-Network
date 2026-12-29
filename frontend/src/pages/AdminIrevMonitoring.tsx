@@ -110,7 +110,7 @@ export default function AdminIrevMonitoring() {
 
  return <main className="mx-auto max-w-7xl space-y-6">
   <header className="flex flex-wrap items-start justify-between gap-4">
-   <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Administrator · INEC public source</p><h1 className="mt-2 text-3xl font-black text-slate-950">IReV Live Monitor</h1><p className="mt-2 max-w-3xl text-sm text-slate-600">Check the actual election, LGA and polling-unit links you supplied. New PDF links are recorded, matched against VoteWatch polling-unit codes and OCR-processed where accessible.</p></div>
+   <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Administrator · INEC public source</p><h1 className="mt-2 text-3xl font-black text-slate-950">IReV Live Monitor</h1><p className="mt-2 max-w-3xl text-sm text-slate-600">Check the actual election, LGA and polling-unit links you supplied. New PDF links are recorded, matched against PollEye polling-unit codes and OCR-processed where accessible.</p></div>
    <button onClick={()=>void load()} className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-3 font-bold"><RefreshCw size={16}/>Refresh</button>
   </header>
   {error&&<div role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</div>}
@@ -119,7 +119,7 @@ export default function AdminIrevMonitoring() {
   <section className="grid gap-3 sm:grid-cols-3">
    <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">Saved IReV links</p><p className="mt-1 text-3xl font-black">{sources.length}</p></div>
    <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">PDF publications discovered</p><p className="mt-1 text-3xl font-black">{publications.length}</p></div>
-   <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">Exact VoteWatch code matches</p><p className="mt-1 text-3xl font-black">{publications.filter(p=>p.mapping_status==="exact_code_match").length}</p></div>
+   <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">Exact PollEye code matches</p><p className="mt-1 text-3xl font-black">{publications.filter(p=>p.mapping_status==="exact_code_match").length}</p></div>
   </section>
 
   <section className="rounded-2xl border bg-white p-5 shadow-sm">

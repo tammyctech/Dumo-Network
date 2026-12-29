@@ -525,7 +525,7 @@ export default function AgentResults() {
           />
 
           <p className="results-unofficial-notice-text text-sm">
-            Results displayed and submitted through the VoteWatch
+            Results displayed and submitted through the PollEye
             Election Monitoring System are
             unofficial monitoring figures, not officially declared
             election results.
@@ -685,7 +685,7 @@ export default function AgentResults() {
             assignments.length === 0 && (
               <p className="mt-3 text-sm text-amber-700">
                 No polling units are assigned to your account yet.
-                Contact your VoteWatch Election Monitoring System administrator.
+                Contact your PollEye Election Monitoring System administrator.
               </p>
             )}
 

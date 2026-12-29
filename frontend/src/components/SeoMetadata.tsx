@@ -24,16 +24,16 @@ function setJsonLd(pathname: string, page: PageMetadata) {
   const organization = {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
-    name: "VoteWatch",
+    name: "PollEye",
     url: `${SITE_URL}/`,
-    logo: { "@type": "ImageObject", url: `${SITE_URL}/logos/votewatch-icon.svg` },
+    logo: { "@type": "ImageObject", url: `${SITE_URL}/logos/polleye-icon.svg` },
     areaServed: { "@type": "AdministrativeArea", name: "Rivers State, Nigeria" },
   };
   const website = {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     url: `${SITE_URL}/`,
-    name: "VoteWatch Election Monitoring System",
+    name: "PollEye Election Monitoring System",
     publisher: { "@id": `${SITE_URL}/#organization` },
     inLanguage: "en-NG",
   };
@@ -59,8 +59,8 @@ export default function SeoMetadata() {
 
   useEffect(() => {
     const page = pageMetadata(pathname) || {
-      title: "VoteWatch Secure Workspace",
-      description: "Secure election monitoring tools for authorized VoteWatch personnel.",
+      title: "PollEye Secure Workspace",
+      description: "Secure election monitoring tools for authorized PollEye personnel.",
       indexable: false,
       canonicalPath: pathname,
       structuredType: "WebPage" as const,
@@ -70,14 +70,14 @@ export default function SeoMetadata() {
     setMeta('meta[name="description"]', "name", "description", page.description);
     setMeta("meta[name=\"robots\"]", "name", "robots", page.indexable ? "index, follow, max-image-preview:large" : "noindex, nofollow, noarchive");
     setMeta('meta[property="og:type"]', "property", "og:type", "website");
-    setMeta('meta[property="og:site_name"]', "property", "og:site_name", "VoteWatch");
+    setMeta('meta[property="og:site_name"]', "property", "og:site_name", "PollEye");
     setMeta('meta[property="og:title"]', "property", "og:title", page.title);
     setMeta('meta[property="og:description"]', "property", "og:description", page.description);
     setMeta('meta[property="og:url"]', "property", "og:url", canonical);
     setMeta('meta[property="og:image"]', "property", "og:image", SOCIAL_IMAGE);
-    setMeta('meta[property="og:image:alt"]', "property", "og:image:alt", "VoteWatch logo");
-    setMeta('meta[property="og:image:width"]', "property", "og:image:width", "678");
-    setMeta('meta[property="og:image:height"]', "property", "og:image:height", "480");
+    setMeta('meta[property="og:image:alt"]', "property", "og:image:alt", "PollEye election monitoring");
+    setMeta('meta[property="og:image:width"]', "property", "og:image:width", "1200");
+    setMeta('meta[property="og:image:height"]', "property", "og:image:height", "630");
     setMeta('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image");
     setMeta('meta[name="twitter:title"]', "name", "twitter:title", page.title);
     setMeta('meta[name="twitter:description"]', "name", "twitter:description", page.description);

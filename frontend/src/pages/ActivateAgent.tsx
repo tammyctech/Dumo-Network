@@ -1,3 +1,4 @@
+import BrandLogo from "../components/BrandLogo";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, XCircle } from "lucide-react";
@@ -90,7 +91,7 @@ export default function ActivateAgent() {
     <main className="auth-screen min-h-screen bg-canvas px-4 py-12 text-slate-900 sm:px-6">
       <div className="mx-auto w-full max-w-md">
         <header className="mb-8 text-center">
-          <img src="/logos/votewatch-primary.svg" alt="VoteWatch Election Monitoring" className="mx-auto mb-5 h-auto w-64 max-w-full" />
+          <BrandLogo alt="PollEye Election Monitoring" className="mx-auto mb-5 h-auto w-64 max-w-full" />
           <h1 className="text-3xl font-bold tracking-tight">Activate your account</h1>
           <p className="mt-2 text-sm text-slate-600">Secure Polling-Unit Agent Activation</p>
         </header>
