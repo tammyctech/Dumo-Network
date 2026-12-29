@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   AlertCircle,
+  Camera,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   FileImage,
   Send,
+  UploadCloud,
   X,
 } from "lucide-react";
 
@@ -103,6 +105,8 @@ export default function AgentResults() {
   const [currentPartyIndex, setCurrentPartyIndex] = useState(0);
 
   const [resultSheet, setResultSheet] = useState<File | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
   const [resultSheetPreview, setResultSheetPreview] = useState("");
 
   useEffect(() => {
@@ -347,6 +351,11 @@ export default function AgentResults() {
       return;
     }
 
+    if (!resultSheet) {
+      setError("Upload or take a photo of the result sheet before entering the figures.");
+      return;
+    }
+
     if (
       accreditedVoters === "" ||
       validVotes === "" ||
@@ -382,16 +391,14 @@ export default function AgentResults() {
       return;
     }
 
-    if (resultSheet) {
-      if (!["image/jpeg", "image/png"].includes(resultSheet.type)) {
+    if (!["image/jpeg", "image/png"].includes(resultSheet.type)) {
         setError("Result sheet must be a JPEG or PNG image.");
         return;
       }
 
-      if (resultSheet.size > 5 * 1024 * 1024) {
+    if (resultSheet.size > 5 * 1024 * 1024) {
         setError("Result sheet must not exceed 5 MB.");
-        return;
-      }
+      return;
     }
 
     setSubmitting(true);
@@ -740,15 +747,16 @@ export default function AgentResults() {
             <div className="rounded-xl bg-teal-50 p-3 text-teal-700"><FileImage size={25} /></div>
             <div>
               <h2 className="text-lg font-bold text-slate-900">Submit Result Sheet</h2>
-              <p className="mt-1 text-sm text-slate-600">Take a clear photo or choose the result sheet from your device first. You will enter the figures manually below.</p>
+              <p className="mt-1 text-sm text-slate-600">First take a clear photo of the result sheet or choose it from your gallery. Then enter the figures manually below.</p>
             </div>
           </div>
-          <label htmlFor="agent-result-sheet" className="mt-5 flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-teal-300 bg-teal-50/50 px-4 py-6 text-center transition hover:border-teal-500 hover:bg-teal-50">
-            <FileImage size={28} className="mb-2 text-teal-700" />
-            <span className="font-bold text-teal-800">{resultSheet ? "Change result sheet photo" : "Choose result sheet photo"}</span>
-            <span className="mt-1 text-xs text-slate-500">JPEG or PNG · Maximum 5 MB</span>
-            <input id="agent-result-sheet" type="file" accept="image/jpeg,image/png" disabled={imageUploaded || submitting || savedSubmissionId !== null} onChange={(event) => setResultSheet(event.target.files?.[0] || null)} className="sr-only" />
-          </label>
+          <input ref={cameraInputRef} aria-label="Take a result sheet photo" type="file" accept="image/jpeg,image/png" capture="environment" disabled={imageUploaded || submitting || savedSubmissionId !== null} onChange={(event) => { const file = event.target.files?.[0] || null; if (file && file.size > 5 * 1024 * 1024) { setError("Result sheet image must not exceed 5 MB."); event.target.value = ""; return; } setResultSheet(file); setError(""); }} className="sr-only" />
+          <input ref={galleryInputRef} aria-label="Choose result sheet from gallery" type="file" accept="image/jpeg,image/png" disabled={imageUploaded || submitting || savedSubmissionId !== null} onChange={(event) => { const file = event.target.files?.[0] || null; if (file && file.size > 5 * 1024 * 1024) { setError("Result sheet image must not exceed 5 MB."); event.target.value = ""; return; } setResultSheet(file); setError(""); }} className="sr-only" />
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <button type="button" disabled={imageUploaded || submitting || savedSubmissionId !== null} onClick={() => cameraInputRef.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 border-teal-700 bg-white px-4 py-3 font-bold text-teal-800 transition hover:bg-teal-50 disabled:opacity-50"><Camera size={20} /> Take a photo</button>
+            <button type="button" disabled={imageUploaded || submitting || savedSubmissionId !== null} onClick={() => galleryInputRef.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 border-teal-700 bg-white px-4 py-3 font-bold text-teal-800 transition hover:bg-teal-50 disabled:opacity-50"><UploadCloud size={20} /> Choose from gallery</button>
+          </div>
+          {!resultSheet && <p className="mt-3 text-center text-xs text-slate-500">JPEG or PNG · Maximum 5 MB · Required before entering scores</p>}
           {resultSheet && (
             <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
               {resultSheetPreview && <img src={resultSheetPreview} alt="Selected result sheet preview" className="mx-auto max-h-[28rem] w-full object-contain" />}
