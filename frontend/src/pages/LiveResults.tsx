@@ -21,16 +21,6 @@ type MapFeature = { properties: { shapeName: string }; geometry: { type: "Polygo
 type MapData = { features: MapFeature[] };
 type PartyTotal={party:string;votes:number};
 type IrevPublicPublication={id:number;source_label:string;document_url:string;polling_unit_code:string|null;polling_unit_name:string|null;first_seen_at:string;extraction_status:string;party_results:Record<string,number>;accredited_voters:number|null;valid_votes:number|null;rejected_votes:number|null;needs_human_review:boolean;reviewed_by_name:string|null;reviewed_at:string|null;official_declaration:false};
-type PollingUnitReport = {
-  id: number;
-  code: string;
-  name: string;
-  ward: string;
-  valid_votes: number;
-  rejected_votes: number;
-  party_totals: PartyTotal[];
-};
-type PollingUnitPage = { reports: PollingUnitReport[]; next_offset: number | null };
 type GeographyUnit = { id:number; code:string; name:string; result_status:"submitted"|"awaiting"; accredited_voters:number|null; valid_votes:number|null; rejected_votes:number|null; party_totals:PartyTotal[] };
 type GeographyWard = { id:number; name:string; ward_number:number; total_polling_units:number; submitted_polling_units:number; units:GeographyUnit[] };
 type LgaGeography = { lga:string; total_wards:number; total_polling_units:number; submitted_polling_units:number; wards:GeographyWard[] };
@@ -382,72 +372,6 @@ function LgaWardExplorer({ electionId, lga }: { electionId:number; lga:string })
       </div>
     </>}
   </section>;
-}
-
-function PollingUnitReports({ electionId, lga, lastUpdated }: { electionId: number; lga: string; lastUpdated: string | null }) {
-  const [open, setOpen] = useState(false);
-  const [offset, setOffset] = useState(0);
-  const [page, setPage] = useState<PollingUnitPage | null>(null);
-  const [error, setError] = useState(false);
-  const [retry, setRetry] = useState(0);
-
-  useEffect(() => {
-    if (!open) return;
-    const controller = new AbortController();
-    const query = new URLSearchParams({ election_id: String(electionId), lga, offset: String(offset) });
-    fetch(`${API}/api/public/polling-unit-results?${query}`, { cache: "no-store", signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error("Polling-unit results unavailable");
-        return response.json() as Promise<PollingUnitPage>;
-      })
-      .then(data => { if (!controller.signal.aborted) { setPage(data); setError(false); } })
-      .catch(() => { if (!controller.signal.aborted) setError(true); });
-    return () => controller.abort();
-  }, [open, electionId, lga, offset, lastUpdated, retry]);
-
-  function changePage(nextOffset: number) {
-    setPage(null);
-    setError(false);
-    setOffset(nextOffset);
-  }
-
-  return (
-    <details className="rounded-2xl border border-slate-200 bg-white p-4 lg:col-span-2"
-      onToggle={event => setOpen(event.currentTarget.open)}>
-      <summary className="cursor-pointer py-2 font-bold">Polling-unit results for {lga}</summary>
-      {error ? (
-        <p role="alert" className="mt-3 text-sm">
-          Polling-unit results could not be loaded.{" "}
-          <button type="button" className="font-semibold underline" onClick={() => { setError(false); setRetry(value => value + 1); }}>Try again</button>
-        </p>
-      ) : !page ? <p role="status" className="mt-3 text-sm">Loading polling-unit results…</p> : page.reports.length === 0 ? (
-        <p className="mt-3 text-sm">No polling-unit results have been submitted for this LGA.</p>
-      ) : (
-        <>
-          <ul className="mt-3 divide-y divide-slate-400/25">
-            {page.reports.map(report => (
-              <li key={report.id} className="py-3">
-                <details>
-                  <summary className="cursor-pointer font-semibold">{report.name}</summary>
-                  <p className="mt-1 text-sm">{report.code} · {report.ward}</p>
-                  <p className="mt-2 text-sm">{report.valid_votes.toLocaleString("en-NG")} valid votes · {report.rejected_votes.toLocaleString("en-NG")} rejected votes</p>
-                  <ReportedPartyTotals totals={report.party_totals} />
-                </details>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <button type="button" disabled={offset === 0} onClick={() => changePage(Math.max(0, offset - 25))}
-              className="min-h-11 rounded-lg border px-3 text-sm font-semibold disabled:opacity-50">Previous</button>
-            <span className="text-sm">Reports {offset + 1}–{offset + page.reports.length}</span>
-            <button type="button" disabled={page.next_offset === null} onClick={() => {
-              if (page.next_offset !== null) changePage(page.next_offset);
-            }} className="min-h-11 rounded-lg border px-3 text-sm font-semibold disabled:opacity-50">Next</button>
-          </div>
-        </>
-      )}
-    </details>
-  );
 }
 
 function rankPartyTotals(totals: PartyTotal[]) {
