@@ -16,3 +16,8 @@
 :root.dark :is(.vw3d-top small,.vw3d-stats small,.vw3d-board p,.vw3d-empty){color:var(--ui-muted)}
 :root.dark :is(.vw3d-value,.vw3d-column small){color:var(--ui-text)}
 :root.dark .vw3d-chart{background:repeating-linear-gradient(to top,var(--ui-border) 0,var(--ui-border) 1px,transparent 1px,transparent 32px)}
+
+
+/* Dark-mode landing hero: remove ambient light blooms completely. */
+:root.dark .landing-hero-orb,
+:root.dark .vw3d-halo { display: none !important; }
