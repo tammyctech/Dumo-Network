@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUpRight, CheckCircle2, ShieldCheck, UploadCloud } from "lucide-react";
-import ThemeToggle from "../components/ThemeToggle";
-import BrandLogo from "../components/BrandLogo";
+import { CheckCircle2, ShieldCheck, UploadCloud } from "lucide-react";
+import PublicPageHeader from "../components/PublicPageHeader";
 
 const API_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "")
@@ -62,10 +60,7 @@ export default function PublicIncidentReport() {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 pb-12 text-slate-900 sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-4xl">
-        <header className="mb-8 flex items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
-          <Link to="/" aria-label="PollEye home" className="inline-flex items-center"><BrandLogo alt="PollEye Election Monitoring" className="h-9 w-auto max-w-[180px] object-contain object-left"/></Link>
-          <div className="flex items-center gap-3"><Link to="/" className="text-sm font-medium text-slate-600 transition hover:text-slate-950">Back to public site <ArrowUpRight size={15} className="ml-1 inline"/></Link><ThemeToggle/></div>
-        </header>
+        <PublicPageHeader className="mb-8"/>
         <div className="mb-7">
           <p className="text-xs font-black uppercase tracking-[0.2em] text-sky-700">Community incident reporting</p>
           <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Report an election incident</h1>
