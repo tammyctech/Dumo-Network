@@ -717,3 +717,50 @@ export default function LandingPage() {
             <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {displayOverview.updates.slice(0, 9).map((update) => (
                 <article key={update.id} className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.03] transition duration-200 hover:-translate-y-1 hover:border-sky-300 hover:shadow-lg hover:shadow-sky-950/[0.06]">
+                  <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
+                    <span className="rounded-full bg-sky-50 px-2.5 py-1 font-bold text-sky-800">{update.lga}</span>
+                    <time>{formatDate(update.submitted_at)}</time>
+                  </div>
+                  <h3 className="mt-5 text-lg font-bold leading-snug text-slate-900">Result received from {update.polling_unit_name}</h3>
+                  <p className="mt-2 text-sm text-slate-600">{update.ward} ward · {update.polling_unit_code}</p>
+                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                    <span className="text-xs text-slate-500">Reported leader</span>
+                    <span className="flex items-center gap-2 font-bold text-slate-800">
+                      <PartyLogo party={update.leading_party?.party} className="h-7 w-7" />
+                      {update.leading_party?.party || "Pending totals"}
+                    </span>
+                  </div>
+                </article>
+              ))}
+              {!displayOverview.updates.length && (
+                <div className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-12 text-center">
+                  <Radio className="mx-auto text-slate-400" size={25} aria-hidden="true" />
+                  <p className="mt-4 font-semibold text-slate-800">No field reports yet</p>
+                  <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">New polling-unit submissions will appear here when reporting begins.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="border-y border-sky-100 bg-sky-50 py-12">
+          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 px-5 sm:flex-row sm:items-center lg:px-8">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-sky-700">Community reporting</p>
+              <h2 className="mt-2 text-2xl font-black text-slate-950 sm:text-3xl">Witnessed an election incident?</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Send a confidential report to the VoteWatch monitoring team. Reports are not published automatically.</p>
+            </div>
+            <Link to="/report-incident" className="landing-action inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 py-3 font-bold text-white">
+              Report an incident <ArrowRight size={18} />
+            </Link>
+          </div>
+        </section>
+      </main>
+
+      <LandingFooter />
+
+
+
+    </div>
+  );
+}
