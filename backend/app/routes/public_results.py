@@ -297,6 +297,57 @@ def public_election_overview(
 
 
 
+
+@router.get("/lga-geography")
+def public_lga_geography(lga: str = Query(min_length=2, max_length=100), election_id: int | None = None, db: Session = Depends(get_db)):
+    """Return all wards and polling units in an LGA, including units awaiting results."""
+    election = db.get(Election, election_id) if election_id is not None else None
+    if election_id is not None and (election is None or election.state.strip().lower() != "rivers"):
+        raise HTTPException(status_code=404, detail="Election not found.")
+    wards = db.scalars(select(Ward).where(Ward.state.ilike("rivers"), Ward.lga == lga).order_by(Ward.ward_number, Ward.name)).all()
+    units = db.scalars(select(PollingUnit).where(PollingUnit.state.ilike("rivers"), PollingUnit.lga == lga).order_by(PollingUnit.ward, PollingUnit.code)).all()
+    latest_by_unit = {}
+    unit_ids = [unit.id for unit in units]
+    if election is not None and unit_ids:
+        rows = db.execute(select(ResultSubmission, PollingUnit.id).join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id).where(ResultSubmission.election_id == election.id, PollingUnit.id.in_(unit_ids)).order_by(ResultSubmission.submitted_at.desc(), ResultSubmission.id.desc())).all()
+        for submission, unit_id in rows:
+            latest_by_unit.setdefault(unit_id, submission)
+    party_totals = defaultdict(list)
+    submission_ids = [item.id for item in latest_by_unit.values()]
+    if submission_ids:
+        for submission_id, party, votes in db.execute(select(PartyResult.submission_id, PartyResult.party, PartyResult.votes).where(PartyResult.submission_id.in_(submission_ids)).order_by(PartyResult.party)):
+            party_totals[submission_id].append({"party": party, "votes": int(votes or 0)})
+    units_by_ward = defaultdict(list)
+    for unit in units:
+        submission = latest_by_unit.get(unit.id)
+        units_by_ward[unit.ward].append({
+            "id": unit.id, "code": unit.code, "name": unit.name, "registered_voters": None,
+            "result_status": "submitted" if submission else "awaiting",
+            "submitted_at": submission.submitted_at.isoformat() if submission and submission.submitted_at else None,
+            "accredited_voters": submission.accredited_voters if submission else None,
+            "valid_votes": submission.valid_votes if submission else None,
+            "rejected_votes": submission.rejected_votes if submission else None,
+            "party_totals": party_totals.get(submission.id, []) if submission else [],
+        })
+    ward_rows = []
+    for ward in wards:
+        ward_units = units_by_ward.get(ward.name, [])
+        ward_rows.append({
+            "id": ward.id, "name": ward.name, "ward_number": ward.ward_number,
+            "total_polling_units": len(ward_units),
+            "submitted_polling_units": sum(1 for unit in ward_units if unit["result_status"] == "submitted"),
+            "registered_voters": None, "units": ward_units,
+        })
+    return {
+        "state": "Rivers", "lga": lga, "election_id": election.id if election else None,
+        "total_wards": len(wards), "total_polling_units": len(units),
+        "submitted_polling_units": sum(row["submitted_polling_units"] for row in ward_rows),
+        "registered_voters": None,
+        "registered_voters_source_status": "not_available_per_lga_ward_or_polling_unit",
+        "wards": ward_rows,
+    }
+
+
 @router.get("/irev-publications")
 def public_irev_publications(
     limit: int = Query(default=30, ge=1, le=100),
