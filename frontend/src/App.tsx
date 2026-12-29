@@ -23,6 +23,7 @@ const Login = lazy(() => import("./pages/Login"));
 const ActivateAgent = lazy(() => import("./pages/ActivateAgent"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const LiveResults = lazy(() => import("./pages/LiveResults"));
+const LgaResults = lazy(() => import("./pages/LgaResults"));
 // Public Trending feed: keep this import on its own line for TypeScript.
 const Trending = lazy(() => import("./pages/Trending"));
 const PublicResultSubmission = lazy(() => import("./pages/PublicResultSubmission"));
@@ -109,6 +110,7 @@ export default function App() {
             path="/live-results"
             element={<LiveResults />}
           />
+          <Route path="/live-results/lga/:lga" element={<LgaResults />} />
 
           <Route path="/trending" element={<Trending />} />
           <Route path="/submit-result" element={<PublicResultSubmission />} />
