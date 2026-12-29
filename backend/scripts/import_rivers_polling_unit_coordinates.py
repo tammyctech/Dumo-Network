@@ -1,4 +1,4 @@
-"""Import verified Rivers polling-unit coordinates from the pinned INEC CVR extraction.
+"""Import Rivers polling-unit coordinates from the pinned INEC CVR extraction.
 
 Run from backend:
     python scripts/import_rivers_polling_unit_coordinates.py          # dry run
@@ -26,6 +26,9 @@ from app.models import PollingUnit, Ward  # noqa: E402
 
 CSV_PATH = BACKEND_DIR / "data" / "rivers_polling_unit_coordinates.csv"
 SOURCE_DATE = date(2026, 12, 23)
+SOURCE_REGISTER_TOTAL = 6866
+SOURCE_COORDINATE_TOTAL = 6776
+SOURCE_MISSING_COORDINATES = SOURCE_REGISTER_TOTAL - SOURCE_COORDINATE_TOTAL
 SOURCE = (
     "INEC CVR locator GPS coordinates; public community extraction "
     "(kcemenike/find-my-polling-unit, commit 9800e98, 2026-12-23)"
@@ -76,8 +79,8 @@ def main() -> int:
     with CSV_PATH.open("r", encoding="utf-8-sig", newline="") as handle:
         records = list(csv.DictReader(handle))
 
-    if not records:
-        print("ERROR: coordinate CSV is empty.")
+    if len(records) != SOURCE_COORDINATE_TOTAL:
+        print(f"ERROR: expected {SOURCE_COORDINATE_TOTAL:,} source coordinate rows; found {len(records):,}.")
         return 1
 
     errors: list[str] = []
@@ -108,6 +111,8 @@ def main() -> int:
                 or parts[0] != "32"
                 or parts[1] != lga_code
                 or parts[2] != ward_code
+                or len(parts[3]) != 3
+                or not parts[3].isdigit()
             ):
                 errors.append(f"CSV row {row_number}: invalid code structure: {code}")
                 continue
@@ -157,6 +162,8 @@ def main() -> int:
                 "source_date": SOURCE_DATE,
             })
 
+        print(f"Rivers polling units in source register: {SOURCE_REGISTER_TOTAL:,}")
+        print(f"Source units without coordinates: {SOURCE_MISSING_COORDINATES:,}")
         print(f"Coordinate records in source: {len(records):,}")
         print(f"Existing Rivers polling units: {len(units):,}")
         print(f"Records passing exact-code and administrative checks: {len(parameters):,}")
@@ -198,8 +205,9 @@ def main() -> int:
         total = db.scalar(text("""
             SELECT count(*) FROM polling_units WHERE state = 'Rivers'
         """)) or 0
-        print(f"IMPORT COMPLETE: {mapped:,} of {total:,} Rivers units now have coordinates.")
-        print(f"Units without source coordinates or not mapped: {max(total - mapped, 0):,}")
+        print(f"Coordinate records imported/updated: {len(parameters):,}")
+        print(f"Rivers units with coordinates after import: {mapped:,} of {total:,}")
+        print(f"Rivers units still without any coordinates: {max(total - mapped, 0):,}")
         return 0
     except Exception as exc:
         db.rollback()
