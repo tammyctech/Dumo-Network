@@ -51,7 +51,6 @@ export default function LandingLive3D({ parties, totalVotes, reports, coverage }
         </div>
         <p>Unofficial agent-submitted data · Not an INEC declaration</p>
       </div>
-      <div className="vw3d-chip"><span>●</span> Live election intelligence</div>
     </div>
   );
 }
