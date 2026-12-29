@@ -31,7 +31,7 @@ def distance(a,b,c,d):
     return 12742000*asin(sqrt(min(1,max(0,x))))
 @router.post("/search")
 def nearby(location:Location,db:Session=Depends(get_db)):
-    mapped=db.scalar(text("SELECT count(*) FROM polling_unit_coordinates")) or 0
+    mapped=db.scalar(text("""SELECT count(*) FROM polling_unit_coordinates c JOIN polling_units p ON p.id=c.polling_unit_id WHERE p.state='Rivers'""")) or 0
     total=db.scalar(text("SELECT count(*) FROM polling_units WHERE state='Rivers'")) or 0
     rows=db.execute(text("""SELECT p.id,p.code,p.name,p.lga,p.ward,c.latitude,c.longitude,c.source,c.source_date FROM polling_units p JOIN polling_unit_coordinates c ON c.polling_unit_id=p.id WHERE p.state='Rivers'""")).mappings()
     units=[]
