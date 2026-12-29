@@ -111,6 +111,40 @@ function formatDate(value: string | null | undefined): string {
   });
 }
 
+function ElectionCountdown({ election }: { election: Election | null }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  if (!election) return null;
+  const date = new Date(election.election_date);
+  if (!Number.isFinite(date.getTime())) return null;
+  const parts = (value: Date) => new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(value);
+  const dayNumber = (value: Date) => {
+    const p = parts(value);
+    const get = (key: string) => Number(p.find((item) => item.type === key)?.value);
+    return Date.UTC(get("year"), get("month") - 1, get("day"));
+  };
+  const days = Math.round((dayNumber(date) - dayNumber(new Date(now))) / 86400000);
+  const label = days > 0 ? `${days} ${days === 1 ? "day" : "days"} to go` : days === 0 ? "Election Day" : "Election concluded";
+  return (
+    <aside aria-label="Active election countdown" className="mt-8 flex max-w-xl flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-sky-200 bg-white p-4 shadow-sm">
+      <div className="border-r border-slate-200 pr-5">
+        <span className="block text-3xl font-black tabular-nums text-sky-700">{days > 0 ? days : days === 0 ? "Today" : "Ended"}</span>
+        <span className="text-xs font-bold text-slate-600">{label}</span>
+      </div>
+      <div>
+        <p className="text-sm font-bold text-slate-900">{election.name}</p>
+        <p className="text-xs text-slate-600">Election day · {new Intl.DateTimeFormat("en-NG", {timeZone:"Africa/Lagos", day:"numeric", month:"long", year:"numeric"}).format(date)}</p>
+        {days >= 0 && <p className="mt-1 text-xs text-slate-500">Bring your PVC and your phone.</p>}
+      </div>
+    </aside>
+  );
+}
+
 function geometryPoints(feature: GeoFeature): number[][] {
   const coordinates = feature.geometry.coordinates;
   return feature.geometry.type === "Polygon"
@@ -454,7 +488,13 @@ export default function LandingPage() {
       }
     }
     void load();
-    return () => controller.abort();
+    const poll = window.setInterval(() => {
+      if (!controller.signal.aborted) void fetch(`${API_URL}/api/public/election-overview`, { signal: controller.signal })
+        .then((response) => { if (!response.ok) throw new Error("Unavailable"); return response.json() as Promise<PublicOverview>; })
+        .then((data) => { if (!controller.signal.aborted) setOverview(data); })
+        .catch(() => undefined);
+    }, 30000);
+    return () => { controller.abort(); window.clearInterval(poll); };
   }, [refreshKey]);
 
   const displayOverview = overview ?? EMPTY_OVERVIEW;
@@ -598,6 +638,7 @@ export default function LandingPage() {
               </div>
             </div>
 
+            <div className="landing-hero-enter landing-delay-4"><ElectionCountdown election={displayOverview.election} /></div>
             <div className="landing-hero-enter landing-delay-3 min-w-0"><LandingLive3D parties={topParties} totalVotes={totalVotes} reports={displayOverview.submitted_polling_units} coverage={displayOverview.submission_coverage_percent}/></div>
           </div>
           <div className="relative mx-auto mt-12 grid max-w-7xl grid-cols-1 gap-3 px-5 sm:grid-cols-3 lg:px-8">
