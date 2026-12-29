@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Activity,
   ArrowRight,
   BarChart3,
-  Clock3,
   Info,
   LayoutDashboard,
   LogIn,
@@ -460,8 +458,6 @@ export default function LandingPage() {
   }, [refreshKey]);
 
   const displayOverview = overview ?? EMPTY_OVERVIEW;
-  const leadingParty = displayOverview.party_totals[0] || null;
-  const hasUploadedResults = displayOverview.submitted_polling_units > 0;
   const totalVotes =
     displayOverview.party_totals.reduce(
       (sum, party) => sum + party.votes,
