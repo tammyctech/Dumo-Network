@@ -383,7 +383,7 @@ export default function LandingPage() {
   const branding = useBranding();
   const {user}=useAuth();
   const accountPath=user?"/dashboard":"/login";
-  const accountLabel=user?"Go to Dashboard":"Sign in";
+  const accountLabel=user?"Dashboard":"Sign in";
   const lt = (key: string) => branding.landing_text[key];
   const [overview, setOverview] = useState<PublicOverview | null>(null);
   const [geoJson, setGeoJson] = useState<GeoJson | null>(null);
