@@ -19,7 +19,7 @@ async function errorMessage(response:Response) {
     }
     if (typeof body.message === "string") return body.message;
   } catch { /* A proxy may return HTML instead of JSON. */ }
-  if (response.status === 413) return "The photo is too large. Choose an image under 5 MB.";
+  if (response.status === 413) return "The photo is too large for the upload service.";
   if (response.status === 504) return "Scanning timed out. Please retry or enter the figures manually.";
   if (response.status === 502 || response.status === 503) return `Scanning service is temporarily unavailable (HTTP ${response.status}). Retry or enter the figures manually.`;
   if (response.status === 422) return "The scanner could not read this sheet. Enter the figures manually.";
@@ -56,7 +56,7 @@ export default function PublicResultSubmission() {
     if(!["image/jpeg","image/png"].includes(image.type)){setFile(null);setError("Choose a JPEG or PNG image.");return}
     if(image.size>25*1024*1024){setFile(null);setError("The sheet image must be 25 MB or smaller.");return}
     setScanning(true);
-    try{const form=new FormData();form.append("file",image);const response=await fetch(`${API}/api/public-result-reports/ocr`,{method:"POST",body:form});if(!response.ok)throw new Error(await errorMessage(response));const result:Scan=await response.json();setScan(result);setAccredited(result.accredited_voters==null?"":String(result.accredited_voters));setRejected(result.rejected_votes==null?"":String(result.rejected_votes));const votes:Record<string,string>={};for(const party of parties)votes[party.acronym]=result.party_results?.[party.acronym]==null?"":String(result.party_results[party.acronym]);setPartyVotes(votes);const total=Object.values(votes).reduce((sum,value)=>sum+(Number(value)||0),0);setValid(result.valid_votes==null?"":String(result.valid_votes));
+    try{const form=new FormData();form.append("file",image);const response=await fetch(`${API}/api/public-result-reports/ocr`,{method:"POST",body:form});if(!response.ok)throw new Error(await errorMessage(response));const initial:{job_id:string}=await response.json();let result:Scan|null=null;for(let attempt=0;attempt<75;attempt++){await new Promise(resolve=>setTimeout(resolve,2000));const statusResponse=await fetch(`${API}/api/public-result-reports/ocr/${encodeURIComponent(initial.job_id)}`);if(!statusResponse.ok)throw new Error(await errorMessage(statusResponse));const job:{status:string;result?:Scan;message?:string}=await statusResponse.json();if(job.status==="failed")throw new Error(job.message||"Scanning failed.");if(job.status==="complete"&&job.result){result=job.result;break}}if(!result)throw new Error("Scanning is still taking too long. Retry or enter figures manually.");setScan(result);setAccredited(result.accredited_voters==null?"":String(result.accredited_voters));setRejected(result.rejected_votes==null?"":String(result.rejected_votes));const votes:Record<string,string>={};for(const party of parties)votes[party.acronym]=result.party_results?.[party.acronym]==null?"":String(result.party_results[party.acronym]);setPartyVotes(votes);const total=Object.values(votes).reduce((sum,value)=>sum+(Number(value)||0),0);setValid(result.valid_votes==null?"":String(result.valid_votes));
     }catch(caught){setError(caught instanceof Error?caught.message:"The sheet could not be scanned. You can still enter figures manually.");const empty=Object.fromEntries(parties.map(party=>[party.acronym,""]));setPartyVotes(empty);setAccredited("");setValid("");setRejected("")}
     finally{setScanning(false)}
   }
