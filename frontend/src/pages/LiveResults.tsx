@@ -190,9 +190,6 @@ export default function LiveResults() {
             </div>
             <ReportedPartyTotals totals={activeLga?.party_totals ?? []} />
           </aside>
-          {overview.election && activeLga && (
-            <LgaWardExplorer key={String(overview.election.id)+":"+activeLga.lga} electionId={overview.election.id} lga={activeLga.lga} />
-          )}
         </div>
       </section>
 
