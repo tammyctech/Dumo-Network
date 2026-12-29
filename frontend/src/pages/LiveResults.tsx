@@ -284,38 +284,43 @@ function CandidateCarousel({ candidates, totals, totalVotes, lgaResults, label }
 }
 
 function CandidateLgaBreakdown({ party, results }: { party: string; results: LgaResult[] }) {
-  const [isOpen, setIsOpen] = useState(false);
   const reportingAreas = results.filter(row => row.submitted_polling_units > 0);
 
   return (
-    <details className="mt-3 border-t border-slate-200" onToggle={event => setIsOpen(event.currentTarget.open)}>
-      <summary className="cursor-pointer py-3 text-sm font-bold text-sky-700">
-        LGA breakdown <span className="font-normal text-slate-500">({reportingAreas.length} reporting)</span>
-      </summary>
-      {isOpen && (reportingAreas.length === 0 ? (
+    <section className="mt-3 border-t border-slate-200 pt-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h4 className="text-sm font-bold text-slate-800">LGA breakdown</h4>
+        <span className="text-xs text-slate-500">{reportingAreas.length} reporting</span>
+      </div>
+      {reportingAreas.length === 0 ? (
         <p className="pb-2 text-sm text-slate-500">No polling-unit reports are available for an LGA breakdown yet.</p>
       ) : (
-        <ul className="max-h-64 space-y-3 overflow-y-auto pb-2 pr-1">
+        <ul className="space-y-2">
           {reportingAreas.map(row => {
             const votes = row.party_totals.find(result => result.party === party)?.votes;
             const lgaVotes = row.party_totals.reduce((sum, result) => sum + result.votes, 0);
             const share = votes !== undefined && lgaVotes > 0 ? (votes / lgaVotes) * 100 : null;
             return (
-              <li key={row.lga} className="rounded-xl bg-slate-50 p-2.5 text-sm">
-                <p className="font-semibold">{row.lga}</p>
-                <p className="mt-1 text-slate-700">
-                  {votes === undefined ? "No party tally reported" : `${votes.toLocaleString()} votes`}
-                  {share !== null && ` · ${share.toFixed(1)}% of recorded LGA votes`}
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  {row.submitted_polling_units.toLocaleString()} of {row.total_polling_units.toLocaleString()} polling units reporting
-                </p>
+              <li key={row.lga}>
+                <Link to={"/live-results/lga/" + encodeURIComponent(row.lga)} className="block rounded-xl bg-slate-50 p-3 text-sm transition hover:bg-sky-50 hover:ring-1 hover:ring-sky-200">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold text-slate-900">{row.lga}</p>
+                    <span className="text-xs font-bold text-sky-700">Open LGA <span aria-hidden="true">→</span></span>
+                  </div>
+                  <p className="mt-1 text-slate-700">
+                    {votes === undefined ? "No party tally reported" : `${votes.toLocaleString()} votes`}
+                    {share !== null && ` · ${share.toFixed(1)}% of recorded LGA votes`}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {row.submitted_polling_units.toLocaleString()} of {row.total_polling_units.toLocaleString()} polling units reporting
+                  </p>
+                </Link>
               </li>
             );
           })}
         </ul>
-      ))}
-    </details>
+      )}
+    </section>
   );
 }
 
