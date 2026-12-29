@@ -46,15 +46,19 @@ def scan_cells(content, timeout=90):
         raw=[]
         # Approximate party rows on this EC8A layout.
         for idx, party in enumerate(PARTIES):
-            y=.386+idx*.0275
-            fig=crop(page,(.34,y,.49,y+.027))
-            words=crop(page,(.49,y,.72,y+.027))
+            y=.390+idx*.028
+            label=crop(page,(.15,y,.34,y+.028))
+            fig=crop(page,(.34,y,.49,y+.028))
+            words=crop(page,(.45,y,.72,y+.028))
             try:
+                name=read(label)
                 number=read(fig,True)
                 word=read(words)
             except RuntimeError:
                 break
-            raw.append(f"{party}: {number} | {word}")
+            raw.append(f"{party}: {name} | {number} | {word}")
+            if name.upper().strip() != party:
+                continue
             n=int(number) if number.isdigit() and len(number)<=4 else None
             wn=word_number(word)
             if n is not None and n==wn:
