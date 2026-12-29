@@ -117,8 +117,8 @@ export default function LiveResults() {
   const countdown={days:Math.floor(remaining/86400000),hours:Math.floor(remaining/3600000)%24,mins:Math.floor(remaining/60000)%60,secs:Math.floor(remaining/1000)%60};
 
   return <div className="min-h-screen bg-slate-50 text-slate-950">
-    <header className="border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
-      <div className="mx-auto flex min-h-[4.5rem] max-w-[1120px] items-center justify-between gap-3 px-4 pb-5 pt-3 sm:px-6">
+    <header className="border-b border-slate-200/80 bg-white/95 pt-8 backdrop-blur-xl">
+      <div className="mx-auto flex min-h-[4.5rem] max-w-[1120px] items-center justify-between gap-3 px-4 pb-5 sm:px-6">
         <Link to="/" className="inline-flex min-w-0 items-center">
           <BrandLogo alt="PollEye Election Monitoring" className="h-9 w-auto max-w-[180px] object-contain object-left"/>
         </Link>
