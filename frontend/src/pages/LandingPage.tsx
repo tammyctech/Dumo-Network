@@ -702,7 +702,7 @@ export default function LandingPage() {
                     const share=totalVotes>0?(party.votes/totalVotes)*100:0;
                     const name=party.candidate||party.party;
                     return <article key={party.party} className="flex min-w-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                      <span className="text-xs font-black text-slate-400">{String(index+1).padStart(2,"0")}</span>
+                      <span className="text-xs font-black text-slate-400">{index === 0 && party.votes > 0 ? "01 - Leading" : String(index+1).padStart(2,"0")}</span>
                       <div className="mt-4 flex items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-slate-100 text-xs font-black">{name.split(/\s+/).slice(0,2).map(part=>part[0]).join("")}</span><PartyLogo party={party.party} className="h-14 w-14"/></div>
                       <h3 className="mt-4 break-words font-black leading-snug">{name}</h3><p className="mt-1 text-sm font-bold text-sky-700">{party.party}</p>
                       <div className="mt-auto pt-4"><p className="border-t border-slate-100 pt-3 text-xs text-slate-500">Live score: <strong className="text-slate-700">{formatNumber(party.votes)} votes</strong> ({share.toFixed(1)}%)</p><progress aria-label={party.party+" share of recorded votes"} value={share} max={100} className="mt-2 block h-2 w-full" style={{accentColor:partyColor(party.party)}}/></div>
