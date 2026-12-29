@@ -9,8 +9,21 @@ type Report = { id:number; accredited_voters:number; valid_votes:number; rejecte
 type Scan = { accredited_voters:number|null; valid_votes:number|null; rejected_votes:number|null; party_results:Record<string,number>; raw_text:string; needs_review:boolean };
 
 async function errorMessage(response:Response) {
-  try { const body=await response.json(); return typeof body.detail==="string"?body.detail:"Please check the form and try again."; }
-  catch { return "The request could not be completed. Please try again."; }
+  const raw = await response.text();
+  try {
+    const body = JSON.parse(raw) as {detail?: unknown; message?: unknown};
+    if (typeof body.detail === "string") return body.detail;
+    if (Array.isArray(body.detail)) {
+      const messages = body.detail.map(item => typeof item === "object" && item && "msg" in item ? String(item.msg) : "").filter(Boolean);
+      if (messages.length) return messages.join("; ");
+    }
+    if (typeof body.message === "string") return body.message;
+  } catch { /* A proxy may return HTML instead of JSON. */ }
+  if (response.status === 413) return "The photo is too large. Choose an image under 5 MB.";
+  if (response.status === 504) return "Scanning timed out. Please retry or enter the figures manually.";
+  if (response.status === 502 || response.status === 503) return `Scanning service is temporarily unavailable (HTTP ${response.status}). Retry or enter the figures manually.`;
+  if (response.status === 422) return "The scanner could not read this sheet. Enter the figures manually.";
+  return `The request could not be completed (HTTP ${response.status}). Please retry.`;
 }
 
 export default function PublicResultSubmission() {
