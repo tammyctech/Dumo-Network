@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { AlertTriangle, Camera, CheckCircle2, FileImage, LoaderCircle, ShieldCheck, UploadCloud } from "lucide-react";
+import { AlertTriangle, Camera, CheckCircle2, ChevronLeft, ChevronRight, FileImage, LoaderCircle, ShieldCheck, UploadCloud } from "lucide-react";
 import PublicPageHeader from "../components/PublicPageHeader";
 import SubmissionUnitFinder from "../components/SubmissionUnitFinder";
+import { PartyLogo } from "../constants/partyLogos";
 
 const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "") : "";
 type Unit = { id:number; code:string; name:string; lga:string; ward:string };
@@ -29,6 +30,7 @@ export default function PublicResultSubmission() {
   const [electionId,setElectionId]=useState(""),[lga,setLga]=useState(""),[ward,setWard]=useState(""),[unitId,setUnitId]=useState("");
   const [file,setFile]=useState<File|null>(null),[accredited,setAccredited]=useState(""),[valid,setValid]=useState(""),[rejected,setRejected]=useState("");
   const [partyVotes,setPartyVotes]=useState<Record<string,string>>({}),[reports,setReports]=useState<Report[]>([]);
+  const [currentPartyIndex,setCurrentPartyIndex]=useState(0);
   const [loading,setLoading]=useState(true),[sending,setSending]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
   const cameraRef=useRef<HTMLInputElement>(null), galleryRef=useRef<HTMLInputElement>(null);
   const [preview,setPreview]=useState("");
@@ -39,7 +41,7 @@ export default function PublicResultSubmission() {
     setLga(registered.lga);setWard(registered.ward);setUnitId(String(registered.id));setError("");setChoosingUnit(false);
   }
   function changeUnit(){
-    setFile(null);setAccredited("");setValid("");setRejected("");setPartyVotes({});setReports([]);setMessage("");setError("");setLga("");setWard("");setUnitId("");setChoosingUnit(true);
+    setFile(null);setAccredited("");setValid("");setRejected("");setPartyVotes({});setCurrentPartyIndex(0);setReports([]);setMessage("");setError("");setLga("");setWard("");setUnitId("");setChoosingUnit(true);
   }
   useEffect(()=>{if(!file){setPreview("");return}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url)},[file]);
   const lgas=useMemo(()=>[...new Set(units.map(unit=>unit.lga))].sort(),[units]);
@@ -47,6 +49,8 @@ export default function PublicResultSubmission() {
   const filteredUnits=useMemo(()=>units.filter(unit=>unit.lga===lga&&unit.ward===ward),[units,lga,ward]);
   const selectedUnit=units.find(unit=>String(unit.id)===unitId);
   const partySum=parties.reduce((sum,party)=>sum+(Number(partyVotes[party.acronym])||0),0);
+  function updatePartyVotes(index:number,value:string){const party=parties[index];if(!party)return;setPartyVotes(current=>({...current,[party.acronym]:value}));}
+  function showNextParty(){setError("");const party=parties[currentPartyIndex];if(party&&(partyVotes[party.acronym]??"")==="")setPartyVotes(current=>({...current,[party.acronym]:"0"}));setCurrentPartyIndex(index=>Math.min(parties.length-1,index+1));}
 
   useEffect(()=>{void fetch(`${API}/api/public-result-reports/options`).then(async response=>{if(!response.ok)throw new Error(await errorMessage(response));return response.json()}).then(data=>{
     const active=data.elections||[];setElections(active);setElectionId(active.length===1?String(active[0].id):"");setUnits(data.polling_units||[]);setParties(data.parties||[]);
@@ -64,7 +68,7 @@ export default function PublicResultSubmission() {
     if(!["image/jpeg","image/png"].includes(image.type)){setError("Choose a JPEG or PNG image.");return;}
     if(image.size>25*1024*1024){setError("The sheet image must be 25 MB or smaller.");return;}
     setFile(image);setAccredited("");setValid("");setRejected("");
-    setPartyVotes(Object.fromEntries(parties.map(party=>[party.acronym,""])));
+    setPartyVotes(Object.fromEntries(parties.map(party=>[party.acronym,""])));setCurrentPartyIndex(0);
   }
 
   async function submit(event:FormEvent<HTMLFormElement>){
@@ -76,7 +80,7 @@ export default function PublicResultSubmission() {
     if(Object.values(normalized).reduce((sum,votes)=>sum+votes,0)!==Number(valid)){setError("Party vote totals must add up to valid votes.");return}
     if(Number(valid)+Number(rejected)>Number(accredited)){setError("Valid and rejected votes cannot exceed accredited voters.");return}
     setSending(true);
-    try{const body=new FormData();body.append("election_id",electionId);body.append("polling_unit_id",unitId);body.append("accredited_voters",accredited);body.append("valid_votes",valid);body.append("rejected_votes",rejected);body.append("party_results",JSON.stringify(normalized));body.append("file",file);const response=await fetch(`${API}/api/public-result-reports`,{method:"POST",body});if(!response.ok)throw new Error(await errorMessage(response));const result=await response.json();setMessage(result.message);setFile(null);setAccredited("");setValid("");setRejected("");setPartyVotes(Object.fromEntries(parties.map(party=>[party.acronym,"0"])));await loadReports();}
+    try{const body=new FormData();body.append("election_id",electionId);body.append("polling_unit_id",unitId);body.append("accredited_voters",accredited);body.append("valid_votes",valid);body.append("rejected_votes",rejected);body.append("party_results",JSON.stringify(normalized));body.append("file",file);const response=await fetch(`${API}/api/public-result-reports`,{method:"POST",body});if(!response.ok)throw new Error(await errorMessage(response));const result=await response.json();setMessage(result.message);setFile(null);setAccredited("");setValid("");setRejected("");setPartyVotes(Object.fromEntries(parties.map(party=>[party.acronym,"0"])));setCurrentPartyIndex(0);await loadReports();}
     catch(caught){setError(caught instanceof Error?caught.message:"Could not submit this sheet.")}finally{setSending(false)}
   }
 
@@ -104,9 +108,32 @@ export default function PublicResultSubmission() {
       {file&&<div className="space-y-2 rounded-2xl border bg-white p-4 text-sm"><p className="text-xs font-black uppercase tracking-wider text-slate-500">Photo ready to upload</p><p className="flex items-center gap-2"><CheckCircle2 size={19} className="text-emerald-700"/> {file.name}</p><p className="text-slate-600">The original image will be saved with your manually entered figures.</p></div>}
       <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><FileImage size={20} className="shrink-0"/> Your photo is stored as supporting evidence. Enter the figures below by reading the original sheet.</div>
       <p className="flex items-center justify-center gap-2 text-sm text-slate-600"><ShieldCheck size={17}/> Only take a photo when it is safe.</p>
-      <section><h2 className="text-lg font-black">Enter result figures manually</h2><p className="mt-1 text-sm text-slate-600">Read the uploaded result sheet and enter each figure. Enter 0 for parties with no votes.</p><div className="mt-4 grid gap-3 sm:grid-cols-3"><label className="text-sm font-bold">Accredited voters<input required type="number" min="0" step="1" value={accredited} onChange={event=>setAccredited(event.target.value)} className="mt-2 w-full rounded-xl border p-3"/></label><label className="text-sm font-bold">Valid votes<input required type="number" min="0" step="1" value={valid} onChange={event=>setValid(event.target.value)} className="mt-2 w-full rounded-xl border p-3"/></label><label className="text-sm font-bold">Rejected votes<input required type="number" min="0" step="1" value={rejected} onChange={event=>setRejected(event.target.value)} className="mt-2 w-full rounded-xl border p-3"/></label></div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">{parties.map(party=><label key={party.acronym} className="flex items-center justify-between gap-3 rounded-xl border p-3 text-sm"><span><strong>{party.acronym}</strong><span className="ml-2 text-slate-500">{party.name}</span></span><input aria-label={`${party.acronym} votes`} required type="number" min="0" step="1" value={partyVotes[party.acronym]??"0"} onChange={event=>setPartyVotes(current=>({...current,[party.acronym]:event.target.value}))} className="w-28 rounded-lg border p-2 text-right"/></label>)}</div>
-        <p className={`mt-3 text-sm font-bold ${partySum===Number(valid)?"text-emerald-700":"text-amber-700"}`}>Party votes total: {partySum.toLocaleString("en-NG")} · Valid votes: {Number(valid||0).toLocaleString("en-NG")}</p>
+      {/* VOTER FIGURES — match the authenticated dashboard layout */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="mb-5 text-lg font-semibold text-slate-900">Voter Figures</h2>
+        <div className="grid gap-5 md:grid-cols-3">
+          {[{label:"Accredited Voters",value:accredited,setter:setAccredited},{label:"Valid Votes",value:valid,setter:setValid},{label:"Rejected Votes",value:rejected,setter:setRejected}].map(field=><label key={field.label} className="block text-sm font-medium text-slate-700">{field.label}<input type="number" min="0" step="1" required value={field.value} onChange={event=>field.setter(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"/></label>)}
+        </div>
+      </section>
+      {/* PARTY RESULTS — one party at a time, like the dashboard */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mb-5"><h2 className="text-lg font-semibold text-slate-900">Political Party Votes</h2><p className="mt-1 text-sm text-slate-500">Enter votes for one party, then select Next to continue.</p></div>
+        {parties.length===0?<p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Loading the INEC registered-party list…</p>:<div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6">
+          <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-slate-200" aria-hidden="true"><div className="h-full rounded-full bg-slate-700 transition-all" style={{width:`${((currentPartyIndex+1)/parties.length)*100}%`}}/></div>
+          <div className="flex items-center gap-4">
+            <PartyLogo party={parties[currentPartyIndex]?.acronym} name={parties[currentPartyIndex]?.name} className="h-16 w-16 sm:h-20 sm:w-20"/>
+            <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Party {currentPartyIndex+1} of {parties.length}</p><h3 className="mt-2 text-3xl font-black text-slate-950">{parties[currentPartyIndex]?.acronym}</h3><p className="mt-1 text-sm font-medium text-slate-700">{parties[currentPartyIndex]?.name}</p></div>
+          </div>
+          <label className="mt-6 block text-sm font-semibold text-slate-700">Number of votes
+            <input key={currentPartyIndex} autoFocus type="number" min="0" step="1" aria-label={`${parties[currentPartyIndex]?.acronym} votes`} placeholder="Leave empty to record 0" value={partyVotes[parties[currentPartyIndex]?.acronym]??""} onChange={event=>updatePartyVotes(currentPartyIndex,event.target.value)} onKeyDown={event=>{if(event.key==="Enter"){event.preventDefault();showNextParty();}}} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-4 text-xl font-bold outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200"/>
+          </label>
+          <div className="mt-5 flex justify-between gap-3">
+            <button type="button" disabled={currentPartyIndex===0} onClick={()=>setCurrentPartyIndex(index=>Math.max(0,index-1))} className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-3 text-sm font-semibold disabled:opacity-40"><ChevronLeft size={17}/> Back</button>
+            <button type="button" onClick={showNextParty} className="inline-flex items-center gap-2 rounded-xl bg-slate-800 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-900">{currentPartyIndex===parties.length-1?"Finish":"Next"}{currentPartyIndex<parties.length-1&&<ChevronRight size={17}/>}</button>
+          </div>
+        </div>}
+        <p className="mt-3 text-xs text-slate-500">Enter one party at a time. Select Next with an empty field to record zero automatically.</p>
+        <div className="mt-6 rounded-xl bg-slate-50 p-4"><div className="flex justify-between text-sm"><span>Total Party Votes</span><strong>{partySum.toLocaleString("en-NG")}</strong></div><div className="mt-2 flex justify-between text-sm"><span>Valid Votes</span><strong>{Number(valid||0).toLocaleString("en-NG")}</strong></div><p className={`mt-3 text-sm font-bold ${partySum===Number(valid)?"text-emerald-700":"text-amber-700"}`}>Party votes {partySum===Number(valid)?"match":"do not yet match"} valid votes.</p></div>
       </section>
       <button disabled={sending||!elections.length} className="inline-flex w-full min-h-14 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 font-black text-white hover:bg-emerald-800 disabled:opacity-50">{sending?<LoaderCircle size={18} className="animate-spin"/>:<UploadCloud size={18}/>} {sending?"Saving report…":"Save result sheet and figures"}</button>
     </form>}
