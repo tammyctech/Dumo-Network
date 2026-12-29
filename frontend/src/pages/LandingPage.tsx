@@ -669,6 +669,7 @@ export default function LandingPage() {
               {topParties.map((party) => (
                 <div key={party.party} className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm shadow-sm">
                   <PartyLogo party={party.party} className="h-7 w-7" />
+                  <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/10" style={{ backgroundColor: partyColor(party.party) }} />
                   <strong>{party.party}</strong>
                   <span className="text-slate-500">{formatNumber(party.votes)}</span>
                 </div>
