@@ -103,6 +103,18 @@ export default function AgentResults() {
   const [currentPartyIndex, setCurrentPartyIndex] = useState(0);
 
   const [resultSheet, setResultSheet] = useState<File | null>(null);
+  const [resultSheetPreview, setResultSheetPreview] = useState("");
+
+  useEffect(() => {
+    if (!resultSheet) {
+      setResultSheetPreview("");
+      return;
+    }
+    const previewUrl = URL.createObjectURL(resultSheet);
+    setResultSheetPreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [resultSheet]);
+
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -722,6 +734,30 @@ export default function AgentResults() {
           )}
         </section>
 
+        {/* RESULT SHEET FIRST — upload evidence before entering figures */}
+        <section className="rounded-2xl border border-teal-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex items-start gap-3">
+            <div className="rounded-xl bg-teal-50 p-3 text-teal-700"><FileImage size={25} /></div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">Submit Result Sheet</h2>
+              <p className="mt-1 text-sm text-slate-600">Take a clear photo or choose the result sheet from your device first. You will enter the figures manually below.</p>
+            </div>
+          </div>
+          <label htmlFor="agent-result-sheet" className="mt-5 flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-teal-300 bg-teal-50/50 px-4 py-6 text-center transition hover:border-teal-500 hover:bg-teal-50">
+            <FileImage size={28} className="mb-2 text-teal-700" />
+            <span className="font-bold text-teal-800">{resultSheet ? "Change result sheet photo" : "Choose result sheet photo"}</span>
+            <span className="mt-1 text-xs text-slate-500">JPEG or PNG · Maximum 5 MB</span>
+            <input id="agent-result-sheet" type="file" accept="image/jpeg,image/png" disabled={imageUploaded || submitting || savedSubmissionId !== null} onChange={(event) => setResultSheet(event.target.files?.[0] || null)} className="sr-only" />
+          </label>
+          {resultSheet && (
+            <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              {resultSheetPreview && <img src={resultSheetPreview} alt="Selected result sheet preview" className="mx-auto max-h-[28rem] w-full object-contain" />}
+              <p className="border-t border-slate-200 px-3 py-2 text-xs font-medium text-slate-600">{resultSheet.name}</p>
+            </div>
+          )}
+          {imageUploaded && <p className="mt-3 text-sm font-semibold text-emerald-700">Result sheet photograph uploaded successfully.</p>}
+        </section>
+
         {/* VOTER FIGURES */}
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -866,32 +902,6 @@ export default function AgentResults() {
               </strong>
             </div>
           </div>
-        </section>
-
-        {/* RESULT SHEET */}
-
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="mb-4 flex items-center gap-3">
-            <FileImage size={24} className="text-emerald-600" />
-
-            <h2 className="text-lg font-semibold text-slate-900">
-              Result Sheet Photograph
-            </h2>
-          </div>
-
-          <input
-            type="file"
-            accept="image/jpeg,image/png"
-            disabled={imageUploaded || submitting}
-            onChange={(event) =>
-              setResultSheet(event.target.files?.[0] || null)
-            }
-            className="block w-full rounded-xl border border-slate-300 p-3 text-sm"
-          />
-
-          <p className="mt-3 text-xs text-slate-500">
-            JPEG or PNG, maximum 5 MB.
-          </p>
         </section>
 
         {/* SUBMIT */}
