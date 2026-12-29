@@ -14,7 +14,7 @@ const RIVERS_LGAS = ["Abua/Odual", "Ahoada East", "Ahoada West", "Akuku-Toru", "
 
 const PRESIDENTIAL_ELECTION_DAY = new Date("2027-01-16T08:30:00+01:00");
 const GOVERNORSHIP_ELECTION_DAY = new Date("2027-02-06T08:30:00+01:00");
-const RIVERS_REGISTERED_VOTERS = 3_537_190;
+
 
 const RIVERS_MAP_URL = "/data/rivers-lgas.geojson";
 type MapFeature = { properties: { shapeName: string }; geometry: { type: "Polygon" | "MultiPolygon"; coordinates: number[][][] | number[][][][] } };
@@ -142,7 +142,7 @@ export default function LiveResults() {
       </section>
       <section className="border-b border-slate-200 bg-white py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4"><p className="text-sm font-black uppercase tracking-[.18em] text-sky-700">Election desk</p><div className="flex flex-wrap gap-2 text-xs font-bold"><span className="rounded-full bg-slate-100 px-3 py-2">Election day <strong className="ml-1">{electionDay.toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric",timeZone:"Africa/Lagos"})}</strong></span><span className="rounded-full bg-sky-50 px-3 py-2 text-sky-800">Candidate lists <strong className="ml-1">Published</strong></span><span className="rounded-full bg-slate-100 px-3 py-2">Registered voters <strong className="ml-1">{RIVERS_REGISTERED_VOTERS.toLocaleString()}</strong></span></div></div>
+          <div className="flex flex-wrap items-center justify-between gap-4"><p className="text-sm font-black uppercase tracking-[.18em] text-sky-700">Election desk</p><div className="flex flex-wrap gap-2 text-xs font-bold"><span className="rounded-full bg-slate-100 px-3 py-2">Election day <strong className="ml-1">{electionDay.toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric",timeZone:"Africa/Lagos"})}</strong></span><span className="rounded-full bg-sky-50 px-3 py-2 text-sky-800">Candidate lists <strong className="ml-1">Published</strong></span><span className="rounded-full bg-slate-100 px-3 py-2">Registered voters <strong className="ml-1">Awaiting verified dataset</strong></span></div></div>
           {overviewStatus === "error" && (
             <p role="alert" className="mt-4 text-sm text-red-700">
               {overview.election ? "Could not refresh. Showing last loaded results." : "Public results could not be loaded."}
@@ -190,6 +190,17 @@ export default function LiveResults() {
             </div>
             <ReportedPartyTotals totals={activeLga?.party_totals ?? []} />
           </aside>
+        </div>
+      </section>
+
+      <section className="border-b border-slate-200 bg-white py-10">
+        <div className="mx-auto max-w-7xl px-5 lg:px-8">
+          <div className="mb-5"><p className="text-xs font-black uppercase tracking-[.16em] text-sky-700">Rivers State directory</p><h2 className="mt-1 text-2xl font-black">All 23 local government areas</h2><p className="mt-1 text-sm text-slate-500">Open an LGA to browse its wards and polling units.</p></div>
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="grid grid-cols-[1fr_105px] gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-black text-slate-600 sm:grid-cols-[1fr_140px_170px_130px]"><span>LGA</span><span className="text-right sm:text-left">Registered voters</span><span className="hidden sm:block">Polling units</span><span className="hidden sm:block">Results submitted</span></div>
+            {visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <Link key={state} to={"/live-results/lga/"+encodeURIComponent(state)} className="grid grid-cols-[1fr_105px] items-center gap-2 border-b border-slate-100 px-4 py-4 last:border-0 hover:bg-sky-50 sm:grid-cols-[1fr_140px_170px_130px]"><strong className="text-sm underline decoration-slate-300 underline-offset-2">{state}</strong><span className="text-right text-sm text-slate-500 sm:text-left">—</span><span className="hidden text-sm tabular-nums sm:block">{(row?.total_polling_units??0).toLocaleString("en-NG")}</span><span className="hidden text-sm tabular-nums text-emerald-800 sm:block">{(row?.submitted_polling_units??0).toLocaleString("en-NG")}</span></Link>})}
+            <p className="px-4 py-3 text-xs text-slate-500">Registered-voter figures are not populated until a source-verified polling-unit register is loaded. A dash means unavailable, not zero.</p>
+          </div>
         </div>
       </section>
 
