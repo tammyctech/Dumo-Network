@@ -3,7 +3,7 @@ import ThemeToggle from "../components/ThemeToggle";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowUpRight, CalendarDays, Share2 } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Share2, ShieldCheck, MapPin, Radio } from "lucide-react";
 import LandingFooter from "../components/LandingFooter";
 import { PartyLogo } from "../constants/partyLogos";
 import { partyColor } from "../constants/partyColors";
