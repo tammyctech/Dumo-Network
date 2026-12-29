@@ -31,6 +31,10 @@ type PollingUnitReport = {
   party_totals: PartyTotal[];
 };
 type PollingUnitPage = { reports: PollingUnitReport[]; next_offset: number | null };
+type GeographyUnit = { id:number; code:string; name:string; result_status:"submitted"|"awaiting"; accredited_voters:number|null; valid_votes:number|null; rejected_votes:number|null; party_totals:PartyTotal[] };
+type GeographyWard = { id:number; name:string; ward_number:number; total_polling_units:number; submitted_polling_units:number; units:GeographyUnit[] };
+type LgaGeography = { lga:string; total_wards:number; total_polling_units:number; submitted_polling_units:number; wards:GeographyWard[] };
+
 type LgaResult={lga:string;total_wards:number;total_polling_units:number;submitted_polling_units:number;coverage_percent:number|null;leader:PartyTotal|null;leader_percentage:number;party_totals:PartyTotal[]};
 type Overview={election:{id:number;name:string;election_date:string}|null;total_polling_units:number;submitted_polling_units:number;submission_coverage_percent:number|null;party_totals:PartyTotal[];lga_results:LgaResult[];last_updated:string|null};
 const API=import.meta.env.DEV?(import.meta.env.VITE_API_URL||"http://127.0.0.1:8000").replace(/\/$/,""):"";
@@ -196,8 +200,7 @@ export default function LiveResults() {
             <ReportedPartyTotals totals={activeLga?.party_totals ?? []} />
           </aside>
           {overview.election && activeLga && (
-            <PollingUnitReports key={`${overview.election.id}:${activeLga.lga}`}
-              electionId={overview.election.id} lga={activeLga.lga} lastUpdated={overview.last_updated} />
+            <LgaWardExplorer key={String(overview.election.id)+":"+activeLga.lga} electionId={overview.election.id} lga={activeLga.lga} />
           )}
         </div>
       </section>
@@ -329,6 +332,57 @@ function DeskMetric({label,value,note,icon}:{label:string;value:string;note:stri
   return <div className="bg-white p-5"><span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.08em] text-slate-500">{icon}{label}</span><strong className="mt-3 block text-xl">{value}</strong><small className="mt-1 block text-slate-500">{note}</small></div>;
 }
 
+
+
+function LgaWardExplorer({ electionId, lga }: { electionId:number; lga:string }) {
+  const [data,setData]=useState<LgaGeography|null>(null);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState(false);
+  const [expandedWard,setExpandedWard]=useState<number|null>(null);
+  useEffect(()=>{
+    const controller=new AbortController();
+    setLoading(true);
+    const query=new URLSearchParams({lga,election_id:String(electionId)});
+    fetch(API+"/api/public/lga-geography?"+query.toString(),{cache:"no-store",signal:controller.signal})
+      .then(response=>{if(!response.ok)throw new Error("Ward details unavailable");return response.json() as Promise<LgaGeography>;})
+      .then(result=>{if(!controller.signal.aborted){setData(result);setError(false);setLoading(false);}})
+      .catch(()=>{if(!controller.signal.aborted){setError(true);setLoading(false);}});
+    return ()=>controller.abort();
+  },[electionId,lga]);
+  return <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-lg sm:p-7 lg:col-span-2">
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div><p className="text-xs font-black uppercase tracking-widest text-sky-700">Ward and polling-unit explorer</p><h3 className="mt-2 text-2xl font-black">{lga} wards</h3><p className="mt-1 text-sm text-slate-500">All registered polling units, including units awaiting results.</p></div>
+      {data&&<div className="flex gap-2 text-xs font-bold"><span className="rounded-full bg-emerald-50 px-3 py-2 text-emerald-800">{data.submitted_polling_units} submitted</span><span className="rounded-full bg-slate-100 px-3 py-2 text-slate-700">{data.total_polling_units-data.submitted_polling_units} awaiting</span></div>}
+    </div>
+    {loading?<p className="mt-5 text-sm text-slate-500">Loading ward and polling-unit register…</p>:error?<p role="alert" className="mt-5 text-sm text-red-700">Ward details could not be loaded. Refresh the page to try again.</p>:data&&<>
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Stat value={String(data.total_wards)} label="Wards"/>
+        <Stat value={data.total_polling_units.toLocaleString("en-NG")} label="Polling units"/>
+        <Stat value={data.submitted_polling_units.toLocaleString("en-NG")} label="Results submitted"/>
+        <Stat value="Pending source data" label="Registered voters by LGA"/>
+      </div>
+      <div className="mt-5 space-y-3">
+        {data.wards.map(ward=>{
+          const open=expandedWard===ward.id;
+          return <article key={ward.id} className="overflow-hidden rounded-2xl border border-slate-200">
+            <button type="button" aria-expanded={open} onClick={()=>setExpandedWard(open?null:ward.id)} className="flex min-h-16 w-full flex-wrap items-center justify-between gap-3 p-4 text-left hover:bg-slate-50">
+              <span><strong className="block">{"Ward "+String(ward.ward_number).padStart(2,"0")+" · "+ward.name}</strong><small className="mt-1 block text-slate-500">{ward.total_polling_units} polling units</small></span>
+              <span className="flex items-center gap-3 text-sm"><strong className="text-emerald-700">{ward.submitted_polling_units} submitted</strong><span className="text-slate-400">{open?"−":"+"}</span></span>
+            </button>
+            {open&&<div className="border-t border-slate-200 bg-slate-50 p-3">
+              {ward.units.length===0?<p className="p-3 text-sm text-slate-500">No polling units are registered under this ward yet.</p>:<div className="space-y-2">
+                {ward.units.map(unit=><div key={unit.id} className="rounded-xl border border-slate-200 bg-white p-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><strong className="block text-sm">{unit.name}</strong><span className="font-mono text-xs text-slate-500">{unit.code}</span></div><span className={unit.result_status==="submitted"?"rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800":"rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600"}>{unit.result_status==="submitted"?"Result submitted":"Awaiting result"}</span></div>
+                  {unit.result_status==="submitted"?<><div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3"><span>Accredited: <strong>{unit.accredited_voters?.toLocaleString("en-NG")??"—"}</strong></span><span>Valid: <strong>{unit.valid_votes?.toLocaleString("en-NG")??"—"}</strong></span><span>Rejected: <strong>{unit.rejected_votes?.toLocaleString("en-NG")??"—"}</strong></span></div><ReportedPartyTotals totals={unit.party_totals}/></>:<p className="mt-2 text-xs text-slate-500">No result has been uploaded for this polling unit.</p>}
+                </div>)}
+              </div>}
+            </div>}
+          </article>;
+        })}
+      </div>
+    </>}
+  </section>;
+}
 
 function PollingUnitReports({ electionId, lga, lastUpdated }: { electionId: number; lga: string; lastUpdated: string | null }) {
   const [open, setOpen] = useState(false);
