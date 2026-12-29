@@ -519,12 +519,6 @@ export default function LandingPage() {
               Live Results
             </Link>
             <Link to="/submit-result" className="rounded-xl bg-emerald-700 px-3.5 py-2 text-sm font-bold text-[#12233D] shadow-sm transition hover:bg-emerald-800">Submit result sheet</Link>
-            <a
-              href="#updates"
-              className="relative py-2 text-sm font-semibold text-slate-600 transition hover:text-sky-700"
-            >
-              <span>{lt("nav_updates").text}</span>
-            </a>
             <a href="#report-incident" className="landing-report-link rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 transition">Report incident</a>
             <Link
               to={accountPath}
@@ -571,9 +565,6 @@ export default function LandingPage() {
                 <span><strong>Report Incident</strong><small>Share an election incident</small></span>
                 <ArrowRight size={16} className="landing-side-nav-arrow" />
               </Link>
-              <a href="#updates" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link landing-side-nav-simple">
-                <span><strong>{lt("nav_updates").text}</strong></span><ArrowRight size={16} />
-              </a>
             </div>
             <Link to={accountPath} onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-account">
               {user?<LayoutDashboard size={18} aria-hidden="true"/>:<LogIn size={18} aria-hidden="true"/>}
