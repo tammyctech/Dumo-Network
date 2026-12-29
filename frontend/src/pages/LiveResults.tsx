@@ -1,7 +1,7 @@
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../constants/electionCandidates";
 import ThemeToggle from "../components/ThemeToggle";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowUpRight, CalendarDays, Share2, ShieldCheck, MapPin, Radio } from "lucide-react";
 import LandingFooter from "../components/LandingFooter";
@@ -40,7 +40,7 @@ function initials(name: string) {
 
 export default function LiveResults() {
   const { isAuthenticated, isLoading } = useAuth();
-  const navigate = useNavigate();
+  const openLga = (name: string) => { window.location.assign("/live-results/lga/" + encodeURIComponent(name)); };
   const [race,setRace]=useState<"governorship"|"presidential">("governorship");
   const [overviewStatus, setOverviewStatus] = useState<"loading" | "ready" | "error">("loading");
   const [selectedState] = useState("Port Harcourt");
@@ -170,9 +170,9 @@ export default function LiveResults() {
           <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-950/5 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.16em] text-sky-700">Rivers State map</p><h2 className="mt-2 text-2xl font-black">Select an LGA</h2></div><span className="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800">23 LGAs</span></div>
             <div className="mt-5 rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-1 sm:p-2">
-              {mapData?<NigeriaMap data={mapData} resultsByLga={lgaByName} selectedState={selectedState} onSelect={state=>navigate("/live-results/lga/"+encodeURIComponent(state))}/>:<div className="mb-7 flex h-[300px] items-center justify-center rounded-xl border border-dashed border-sky-200 bg-white px-6 text-center text-sm font-semibold text-slate-500 sm:h-[390px]">{mapError||"Loading Rivers State map…"}</div>}
+              {mapData?<NigeriaMap data={mapData} resultsByLga={lgaByName} selectedState={selectedState} onSelect={openLga}/>:<div className="mb-7 flex h-[300px] items-center justify-center rounded-xl border border-dashed border-sky-200 bg-white px-6 text-center text-sm font-semibold text-slate-500 sm:h-[390px]">{mapError||"Loading Rivers State map…"}</div>}
               <p className="mb-4 text-sm text-slate-600">Colors show the leading party from submitted results. Gray means no party has recorded votes yet.</p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">{visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <button key={state} onClick={()=>navigate("/live-results/lga/"+encodeURIComponent(state))} className={`min-h-14 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selectedState===state?"border-sky-700 bg-sky-700 text-white shadow-lg shadow-sky-900/15":"border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-sky-300 hover:text-sky-800"}`}>{state}<small className="mt-1 block font-medium opacity-70">{row?.total_wards??0} wards · {row?.total_polling_units??0} units</small></button>})}</div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">{visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <a key={state} href={"/live-results/lga/"+encodeURIComponent(state)} className={`block min-h-14 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selectedState===state?"border-sky-700 bg-sky-700 text-white shadow-lg shadow-sky-900/15":"border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-sky-300 hover:text-sky-800"}`}>{state}<small className="mt-1 block font-medium opacity-70">{row?.total_wards??0} wards · {row?.total_polling_units??0} units</small></a>})}</div>
             </div>
           </div>
           <aside className="rounded-3xl border border-slate-200 bg-[#12233D] p-6 text-white shadow-xl shadow-slate-950/10 sm:p-8">
@@ -198,7 +198,7 @@ export default function LiveResults() {
           <div className="mb-5"><p className="text-xs font-black uppercase tracking-[.16em] text-sky-700">Rivers State directory</p><h2 className="mt-1 text-2xl font-black">All 23 local government areas</h2><p className="mt-1 text-sm text-slate-500">Open an LGA to browse its wards and polling units.</p></div>
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <div className="grid grid-cols-[1fr_105px] gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-black text-slate-600 sm:grid-cols-[1fr_140px_170px_130px]"><span>LGA</span><span className="text-right sm:text-left">Registered voters</span><span className="hidden sm:block">Polling units</span><span className="hidden sm:block">Results submitted</span></div>
-            {visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <Link key={state} to={"/live-results/lga/"+encodeURIComponent(state)} className="grid grid-cols-[1fr_105px] items-center gap-2 border-b border-slate-100 px-4 py-4 last:border-0 hover:bg-sky-50 sm:grid-cols-[1fr_140px_170px_130px]"><strong className="text-sm underline decoration-slate-300 underline-offset-2">{state}</strong><span className="text-right text-sm text-slate-500 sm:text-left">—</span><span className="hidden text-sm tabular-nums sm:block">{(row?.total_polling_units??0).toLocaleString("en-NG")}</span><span className="hidden text-sm tabular-nums text-emerald-800 sm:block">{(row?.submitted_polling_units??0).toLocaleString("en-NG")}</span></Link>})}
+            {visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <a key={state} href={"/live-results/lga/"+encodeURIComponent(state)} className="grid grid-cols-[1fr_105px] items-center gap-2 border-b border-slate-100 px-4 py-4 last:border-0 hover:bg-sky-50 sm:grid-cols-[1fr_140px_170px_130px]"><strong className="text-sm underline decoration-slate-300 underline-offset-2">{state}</strong><span className="text-right text-sm text-slate-500 sm:text-left">—</span><span className="hidden text-sm tabular-nums sm:block">{(row?.total_polling_units??0).toLocaleString("en-NG")}</span><span className="hidden text-sm tabular-nums text-emerald-800 sm:block">{(row?.submitted_polling_units??0).toLocaleString("en-NG")}</span></a>})}
             <p className="px-4 py-3 text-xs text-slate-500">Registered-voter figures are not populated until a source-verified polling-unit register is loaded. A dash means unavailable, not zero.</p>
           </div>
         </div>
