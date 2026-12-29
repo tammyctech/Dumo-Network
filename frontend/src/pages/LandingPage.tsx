@@ -1,3 +1,4 @@
+import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../constants/electionCandidates";
 import ThemeToggle from "../components/ThemeToggle";
 import BrandLogo from "../components/BrandLogo";
 import { useEffect, useMemo, useState } from "react";
@@ -500,6 +501,8 @@ export default function LandingPage() {
 
   const displayOverview = overview ?? EMPTY_OVERVIEW;
   const topParties = [...displayOverview.party_totals].sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party)).slice(0, 5);
+  const candidateRoster = displayOverview.election && /president|governor/i.test(displayOverview.election.name) && new Date(displayOverview.election.election_date).getUTCFullYear() === 2027 ? (/governor/i.test(displayOverview.election.name) ? GOVERNORSHIP_candidates : PRESIDENTIAL_candidates) : [];
+  const leadingCandidates = topParties.map(party => ({...party, candidate: candidateRoster.find(([,code])=>code===party.party)?.[0]}));
   const totalVotes =
     displayOverview.party_totals.reduce(
       (sum, party) => sum + party.votes,
@@ -663,25 +666,25 @@ export default function LandingPage() {
             <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
               <div className="lg:sticky lg:top-28 lg:self-start">
                 <p className="landing-brand-blue-text flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em]"><BarChart3 size={15} /> {lt("totals_eyebrow").text}</p>
-                <h2 className="mt-4 text-4xl font-black leading-[1.08] tracking-[-0.045em] sm:text-5xl" style={{color:lt("totals_heading").color}}>{lt("totals_heading").text}</h2>
+                <h2 className="mt-4 text-4xl font-black leading-[1.08] tracking-[-0.045em] sm:text-5xl" style={{color:lt("totals_heading").color}}>Who is Leading</h2>
                 <p className="mt-5 max-w-md text-sm leading-7" style={{color:lt("totals_description").color}}>
-                  {lt("totals_description").text}
+                  See the leading candidates and their parties from reported polling-unit results across Rivers State.
                 </p>
                 <div className="mt-6 flex items-start gap-3 rounded-xl border border-sky-100 bg-sky-50/70 p-4 text-sm leading-6 text-sky-950">
                   <Info size={17} className="mt-0.5 shrink-0 text-sky-700" aria-hidden="true" />
-                  <p>Bars compare each party's reported votes with the current highest total. They are not a projection or declaration.</p>
+                  <p>Rankings reflect unofficial agent-submitted votes, not a projection or declaration.</p>
                 </div>
               </div>
               <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 sm:p-8">
                 <div className="mb-7 flex items-center justify-between border-b border-slate-200 pb-4">
                   <div>
-                    <p className="text-sm font-bold text-slate-900">Party totals</p>
+                    <p className="text-sm font-bold text-slate-900">Leading candidates</p>
                     <p className="mt-1 text-xs text-slate-500">{displayOverview.party_totals.length} reported parties</p>
                   </div>
                   <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-800">Unofficial</span>
                 </div>
                 <div className="space-y-6">
-                {topParties.map((party, index) => {
+                {leadingCandidates.map((party, index) => {
                   const maximum = Math.max(1, topParties[0]?.votes || 0);
                   const share = totalVotes > 0 ? (party.votes / totalVotes) * 100 : 0;
                   return (
@@ -690,7 +693,7 @@ export default function LandingPage() {
                         <div className="flex min-w-0 items-center gap-3">
                           <span className="w-5 text-[10px] font-black text-slate-400">{String(index + 1).padStart(2, "0")}</span>
                           <PartyLogo party={party.party} className="h-9 w-9" />
-                          <span className="font-black text-slate-900">{party.party}</span>
+                          <div><span className="block font-black text-slate-900">{party.candidate || party.party}</span>{party.candidate && <span className="text-xs font-semibold text-slate-500">{party.party}</span>}</div>
                         </div>
                         <div className="shrink-0 text-right">
                           <span className="font-black tabular-nums text-slate-950">{formatNumber(party.votes)}</span>
@@ -713,8 +716,8 @@ export default function LandingPage() {
                 {!displayOverview.party_totals.length && (
                   <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
                     <BarChart3 className="mx-auto text-slate-400" size={24} aria-hidden="true" />
-                    <p className="mt-3 font-semibold text-slate-700">No totals to display yet</p>
-                    <p className="mt-1 text-sm text-slate-500">Party totals will appear after the first result submission.</p>
+                    <p className="mt-3 font-semibold text-slate-700">No candidate leads yet</p>
+                    <p className="mt-1 text-sm text-slate-500">Leading candidates will appear after the first result submission.</p>
                   </div>
                 )}
                 </div>
