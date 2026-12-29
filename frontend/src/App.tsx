@@ -21,7 +21,7 @@ import SeoMetadata from "./components/SeoMetadata";
 // Shared application layout
 const AppLayout = lazy(() => import("./layouts/AppLayout"));
 
-// Public pages
+// Public pages (lazy-loaded to keep the initial bundle small)
 const Login = lazy(() => import("./pages/Login"));
 const ActivateAgent = lazy(() => import("./pages/ActivateAgent"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
