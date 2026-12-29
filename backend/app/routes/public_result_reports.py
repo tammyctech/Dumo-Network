@@ -1,9 +1,5 @@
 import json
-import asyncio
-import time
-import subprocess
 import logging
-import shutil
 from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
@@ -17,7 +13,8 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Election, PollingUnit, PublicResultReport
 from ..political_parties import REGISTERED_PARTY_ACRONYMS, REGISTERED_POLITICAL_PARTIES
-from .irev_comparisons import _extract_irev_figures, _read_image
+from .irev_comparisons import _read_image
+from .ec8a_vision import configured, scan_ec8a, VisionUnavailable
 
 router = APIRouter(prefix="/api/public-result-reports", tags=["Public Result Sheet Reports"])
 UPLOAD_DIR = Path("uploads/public_result_sheets").resolve()
@@ -58,37 +55,7 @@ def public_options(db: Session = Depends(get_db)):
 
 
 def _scan_public_sheet(content: bytes, extension: str) -> dict:
-    import pytesseract
-
-    clean = _clean_image(content, extension)
-    with Image.open(BytesIO(clean)) as source:
-        image = ImageOps.grayscale(source)
-        image.thumbnail((2400, 3200), Image.Resampling.LANCZOS)
-        if image.width < 1800 and image.height < 2400:
-            scale = min(1800 / image.width, 2400 / image.height)
-            image = image.resize((int(image.width * scale), int(image.height * scale)), Image.Resampling.LANCZOS)
-        text = pytesseract.image_to_string(image, config="--oem 1 --psm 6", timeout=90)
-    parsed = _extract_irev_figures(text)
-    # Cell readings are used only when several printed labels match their rows.
-    # Keep the whole-page totals; never invent zero for unreadable party cells.
-    try:
-        from .ec8a_cells import scan_cells
-        cells = scan_cells(content, timeout=35)
-        if len(cells["party_results"]) >= 3:
-            parsed["party_results"] = cells["party_results"]
-            parsed["raw_text"] += "\\nCell readings:\\n" + cells["raw_text"]
-    except RuntimeError:
-        logger.warning("EC8A cell OCR exceeded its budget; using whole-page OCR")
-    except Exception:
-        logger.exception("EC8A cell OCR unavailable; using whole-page OCR")
-    return {
-        "accredited_voters": parsed["accredited_voters"],
-        "valid_votes": parsed.get("valid_votes"),
-        "rejected_votes": parsed.get("rejected_votes"),
-        "party_results": parsed["party_results"],
-        "raw_text": parsed["raw_text"],
-        "needs_review": True,
-    }
+    return scan_ec8a(content)
 
 
 # Process-local jobs: deployments/restarts may discard pending scans.
@@ -98,15 +65,15 @@ def _run_scan_job(job_id: str, content: bytes, extension: str):
     try:
         result = _scan_public_sheet(content, extension)
         _scan_jobs[job_id] = {"status": "complete", "result": result}
-    except Exception:
-        logger.exception("Background public sheet OCR failed")
-        _scan_jobs[job_id] = {"status": "failed", "message": "Scanning failed. You can retry or enter figures manually."}
+    except Exception as exc:
+        logger.warning("Public sheet AI scan failed: %s", exc)
+        _scan_jobs[job_id] = {"status": "failed", "message": str(exc) if isinstance(exc, (VisionUnavailable, ValueError)) else "AI scanning failed. You can enter figures manually."}
 
 @router.post("/ocr", status_code=202)
 async def scan_result_sheet(background: BackgroundTasks, file: UploadFile = File(...)):
     try:
-        if not shutil.which("tesseract"):
-            raise HTTPException(503, "OCR engine is unavailable on the server.")
+        if not configured():
+            raise HTTPException(503, "AI scanner is not configured. You can enter figures manually.")
         content, extension = _read_image(file, max_size=25 * 1024 * 1024)
         if len(_scan_jobs) >= 100:
             finished = next((key for key, value in _scan_jobs.items() if value["status"] != "pending"), None)
