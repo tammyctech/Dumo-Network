@@ -55,9 +55,7 @@ export const defaultBranding: Branding = {
 
 function normalizeLegacyBranding(value: Partial<Branding>): Partial<Branding> {
   const legacyNames = ["Dumo Youth Network", "Dumo Network", "VoteChecker"];
-  if (!legacyNames.includes(value.organization_name || "") && !legacyNames.includes(value.logo_title || "")) {
-    return value;
-  }
+  const isLegacyBrand = legacyNames.includes(value.organization_name || "") || legacyNames.includes(value.logo_title || "");
 
   const legacyColors: Record<string, string> = {
     "#0f172a": "#12233D",
@@ -72,7 +70,19 @@ function normalizeLegacyBranding(value: Partial<Branding>): Partial<Branding> {
   const heroKeys = Object.keys(legacyHero);
   const previousHero: Record<string, string> = { hero_line_1: "Watch Your Vote", hero_line_2: "Count Live", hero_line_3: "" };
   const previousPhrase: Record<string, string> = { hero_line_1: "Watch your vote", hero_line_2: "count live from", hero_line_3: "the polls." };
-  const useNewHero = [legacyHero, previousHero, previousPhrase].some((preset) => heroKeys.every((key) => !value.landing_text?.[key] || value.landing_text[key].text === preset[key]));
+  const normalizeHeroPhrase = (parts: string[]) => parts.join("").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const currentHeroPhrase = normalizeHeroPhrase(heroKeys.map((key) => value.landing_text?.[key]?.text || ""));
+  const useNewHero = [legacyHero, previousHero, previousPhrase].some((preset) =>
+    currentHeroPhrase === normalizeHeroPhrase(heroKeys.map((key) => preset[key]))
+  );
+  if (!isLegacyBrand) {
+    return {
+      ...value,
+      landing_text: useNewHero
+        ? { ...value.landing_text, hero_line_1: defaultLandingText.hero_line_1, hero_line_2: defaultLandingText.hero_line_2, hero_line_3: defaultLandingText.hero_line_3 }
+        : value.landing_text,
+    };
+  }
   const landingText = Object.fromEntries(
     Object.entries(value.landing_text || {}).map(([key, item]) => [
       key,
