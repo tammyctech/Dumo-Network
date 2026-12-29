@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import {
   ArrowRight,
   BarChart3,
+  UploadCloud,
   Info,
   Map as MapIcon,
   MapPin,
@@ -511,6 +512,7 @@ export default function LandingPage() {
               <span className="relative flex h-2.5 w-2.5" aria-hidden="true"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25B7A2] opacity-75"/><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#25B7A2]"/></span>
               Live Results
             </Link>
+            <Link to="/submit-result" className="inline-flex items-center gap-1 rounded-xl bg-sky-700 px-3.5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-sky-800"><UploadCloud size={16}/> Submit Result</Link>
             <Link to="/find-polling-unit" className="inline-flex items-center gap-1 text-sm font-bold text-emerald-800"><MapPin size={17}/> Find My Polling Unit</Link>
             <a href="#report-incident" className="landing-report-link rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 transition">Report incident</a>
           </nav>
@@ -539,6 +541,11 @@ export default function LandingPage() {
               <Link to="/live-results" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link landing-side-nav-live">
                 <span className="landing-side-nav-icon"><Radio size={19} /></span>
                 <span><strong>Live Results</strong><small>Follow reported election figures</small></span>
+                <ArrowRight size={16} className="landing-side-nav-arrow" />
+              </Link>
+              <Link to="/submit-result" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link">
+                <span className="landing-side-nav-icon"><UploadCloud size={19} /></span>
+                <span><strong>Submit Result</strong><small>Upload a polling-unit result</small></span>
                 <ArrowRight size={16} className="landing-side-nav-arrow" />
               </Link>
               <Link to="/find-polling-unit" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><MapPin size={19}/></span><span><strong>Find My Polling Unit</strong><small>Locate nearby voting centres</small></span><ArrowRight size={16}/></Link>
@@ -575,13 +582,17 @@ export default function LandingPage() {
               </div>
               <div className="landing-hero-enter landing-delay-3 mt-8 flex flex-wrap gap-3">
                 <Link
-                  to="/live-results"
+                  to="/submit-result"
                   className="landing-hero-cta landing-hero-cta-primary group inline-flex min-h-12 items-center gap-2 rounded-lg bg-sky-700 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-sky-800"
                 >
-                  <span aria-hidden="true" className="relative inline-flex h-2.5 w-2.5 shrink-0">
-                    <span className="absolute inset-0 rounded-full bg-[#25B7A2] motion-safe:animate-ping" />
-                    <span className="relative h-full w-full rounded-full bg-[#25B7A2] ring-1 ring-[#12233D]/25" />
-                  </span>
+                  <UploadCloud size={18} />
+                  <span>Submit Result</span>
+                </Link>
+                <Link
+                  to="/live-results"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-sky-700 bg-white px-5 py-3 text-sm font-bold text-sky-800 transition hover:bg-sky-50"
+                >
+                  <Radio size={18} />
                   <span>See Live Results</span>
                 </Link>
                 <Link to="/find-polling-unit" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-emerald-700 bg-white px-5 py-3 text-sm font-bold text-emerald-800"><MapPin size={18}/>Find My Polling Unit</Link>
