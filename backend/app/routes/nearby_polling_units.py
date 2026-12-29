@@ -31,7 +31,7 @@ class Location(BaseModel):
     latitude:float=Field(ge=4,le=6)
     longitude:float=Field(ge=6,le=8)
     accuracy:float=Field(ge=0,le=100000)
-    radius_km:float=Field(default=5,ge=0.1,le=25)
+    radius_km:float=Field(default=0.5,ge=0.1,le=0.5)
 
 class Coordinate(BaseModel):
     code:str=Field(min_length=1,max_length=50)
