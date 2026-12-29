@@ -24,7 +24,7 @@ DEFAULT_LANDING_TEXT = {
     "nav_methodology": {"text": "Methodology", "color": "#64748B"},
     "nav_login": {"text": "Monitor login", "color": "#FFFFFF"},
     "hero_line_1": {"text": "Eyes On", "color": "#12233D"},
-    "hero_line_2": {"text": "Every Polling Unit.", "color": "#25B7A2"},
+    "hero_line_2": {"text": "Every Polling Unit", "color": "#25B7A2"},
     "hero_line_3": {"text": "", "color": "#25B7A2"},
     "hero_description": {"text": "Follow unofficial reports submitted by assigned monitors across all 23 local government areas.", "color": "#64748B"},
     "hero_results_button": {"text": "Explore the results", "color": "#FFFFFF"},
