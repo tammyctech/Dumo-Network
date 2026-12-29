@@ -115,8 +115,8 @@ export default function Trending() {
   return <main className="min-h-screen bg-slate-50 pb-16 text-slate-900">
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-        <div className="flex items-center gap-3"><Link to="/" className="rounded-full p-2 hover:bg-slate-100" aria-label="Back home"><ArrowLeft size={20}/></Link><div><p className="text-xs font-bold uppercase tracking-[.2em] text-teal-700">PollEye</p><h1 className="text-xl font-black">Trending</h1></div></div>
-        <button onClick={() => { setUploadOpen(true); }} className="flex items-center gap-2 shrink-0 rounded-full bg-teal-600 px-4 py-2.5 text-sm font-bold text-white"><Plus size={18}/> <span>Upload</span></button>
+        <Link to="/" aria-label="PollEye home" className="inline-flex min-w-0 items-center"><BrandLogo alt="PollEye Election Monitoring" className="h-10 w-44 max-w-[42vw] object-contain object-left"/></Link>
+        <div className="flex items-center gap-2 sm:gap-4"><Link to="/" className="hidden text-sm font-medium text-slate-600 transition hover:text-slate-950 sm:inline-flex">Back to public site <ArrowUpRight size={15} className="ml-1 inline"/></Link><ThemeToggle/><button onClick={() => { setUploadOpen(true); }} className="flex items-center gap-2 shrink-0 rounded-full bg-teal-600 px-4 py-2.5 text-sm font-bold text-white"><Plus size={18}/> <span>Upload</span></button></div>
       </div>
     </header>
     <div className="mx-auto max-w-6xl px-4 py-6">
