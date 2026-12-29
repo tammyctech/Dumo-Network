@@ -131,6 +131,13 @@ const navigation = [
     available: true,
   },
   {
+    name: "Polling-Unit Coordinates",
+    path: "/admin/polling-unit-coordinates",
+    section: "Administration",
+    icon: MapPin,
+    available: true,
+  },
+  {
     name: "User Management",
     path: "/admin/users",
     section: "Administration",
