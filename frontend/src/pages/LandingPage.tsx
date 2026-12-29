@@ -1,7 +1,7 @@
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../constants/electionCandidates";
 import ThemeToggle from "../components/ThemeToggle";
 import BrandLogo from "../components/BrandLogo";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -503,6 +503,15 @@ export default function LandingPage() {
   const topParties = [...displayOverview.party_totals].sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party)).slice(0, 5);
   const candidateRoster = displayOverview.election && /president|governor/i.test(displayOverview.election.name) && new Date(displayOverview.election.election_date).getUTCFullYear() === 2027 ? (/governor/i.test(displayOverview.election.name) ? GOVERNORSHIP_candidates : PRESIDENTIAL_candidates) : [];
   const leadingCandidates = topParties.map(party => ({...party, candidate: candidateRoster.find(([,code])=>code===party.party)?.[0]}));
+  const leaderTrack = useRef<HTMLDivElement>(null);
+  function moveLeaders(direction:number) {
+    const track=leaderTrack.current;
+    if(!track?.firstElementChild)return;
+    const gap=parseFloat(getComputedStyle(track).columnGap)||0;
+    const step=track.firstElementChild.getBoundingClientRect().width+gap;
+    const count=Math.max(1,Math.floor((track.clientWidth+gap)/step+0.01));
+    track.scrollBy({left:direction*step*count,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  }
   const totalVotes =
     displayOverview.party_totals.reduce(
       (sum, party) => sum + party.votes,
@@ -683,43 +692,23 @@ export default function LandingPage() {
                   </div>
                   <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-800">Unofficial</span>
                 </div>
-                <div className="space-y-6">
-                {leadingCandidates.map((party, index) => {
-                  const maximum = Math.max(1, topParties[0]?.votes || 0);
-                  const share = totalVotes > 0 ? (party.votes / totalVotes) * 100 : 0;
-                  return (
-                    <div key={party.party}>
-                      <div className="mb-2 flex items-end justify-between gap-4">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span className="w-5 text-[10px] font-black text-slate-400">{String(index + 1).padStart(2, "0")}</span>
-                          <PartyLogo party={party.party} className="h-9 w-9" />
-                          <div><span className="block font-black text-slate-900">{party.candidate || party.party}</span>{party.candidate && <span className="text-xs font-semibold text-slate-500">{party.party}</span>}</div>
-                        </div>
-                        <div className="shrink-0 text-right">
-                          <span className="font-black tabular-nums text-slate-950">{formatNumber(party.votes)}</span>
-                          <span className="ml-2 text-xs font-semibold tabular-nums text-slate-500">{share.toFixed(1)}%</span>
-                        </div>
-                      </div>
-                      <div
-                        className="ml-8 h-2.5 overflow-hidden rounded-full bg-slate-200/80"
-                        role="progressbar"
-                        aria-label={`${party.party} reported votes compared with the current highest total`}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={Math.round((party.votes / maximum) * 100)}
-                      >
-                        <div className="landing-result-bar h-full rounded-full transition-[width] duration-700" style={{ width: `${(party.votes / maximum) * 100}%`, backgroundColor: partyColor(party.party) }} />
-                      </div>
-                    </div>
-                  );
-                })}
-                {!displayOverview.party_totals.length && (
-                  <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                    <BarChart3 className="mx-auto text-slate-400" size={24} aria-hidden="true" />
-                    <p className="mt-3 font-semibold text-slate-700">No candidate leads yet</p>
-                    <p className="mt-1 text-sm text-slate-500">Leading candidates will appear after the first result submission.</p>
-                  </div>
-                )}
+
+                <div className="mb-3 flex justify-end gap-2">
+                  <button type="button" onClick={()=>moveLeaders(-1)} aria-label="Previous leading candidates" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Previous</button>
+                  <button type="button" onClick={()=>moveLeaders(1)} aria-label="Next leading candidates" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Next</button>
+                </div>
+                <div ref={leaderTrack} role="region" aria-label="Leading statewide candidates" tabIndex={0} className="grid snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-3 overflow-x-auto pb-3 sm:auto-cols-[calc((100%-0.75rem)/2)]">
+                  {leadingCandidates.map((party,index)=>{
+                    const share=totalVotes>0?(party.votes/totalVotes)*100:0;
+                    const name=party.candidate||party.party;
+                    return <article key={party.party} className="flex min-w-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                      <span className="text-xs font-black text-slate-400">{String(index+1).padStart(2,"0")}</span>
+                      <div className="mt-4 flex items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-slate-100 text-xs font-black">{name.split(/\s+/).slice(0,2).map(part=>part[0]).join("")}</span><PartyLogo party={party.party} className="h-14 w-14"/></div>
+                      <h3 className="mt-4 break-words font-black leading-snug">{name}</h3><p className="mt-1 text-sm font-bold text-sky-700">{party.party}</p>
+                      <div className="mt-auto pt-4"><p className="border-t border-slate-100 pt-3 text-xs text-slate-500">Live score: <strong className="text-slate-700">{formatNumber(party.votes)} votes</strong> ({share.toFixed(1)}%)</p><progress aria-label={party.party+" share of recorded votes"} value={share} max={100} className="mt-2 block h-2 w-full" style={{accentColor:partyColor(party.party)}}/></div>
+                    </article>;
+                  })}
+                  {!leadingCandidates.length&&<div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center"><p className="font-semibold">No candidate leads yet</p><p className="mt-1 text-sm text-slate-500">Leading candidates will appear after the first result submission.</p></div>}
                 </div>
               </div>
             </div>
