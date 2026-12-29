@@ -2436,3 +2436,11 @@ html.dark { background: #10131c; }
 :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-sky-700, .bg-brand-600, .bg-brand-700, .landing-hero-cta-primary, .nav-sign-in):not(.landing-hero-cta-secondary):is(:hover, :active, :focus-visible),
 :root.dark :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-sky-700, .bg-brand-600, .bg-brand-700, .landing-hero-cta-primary, .nav-sign-in):not(.landing-hero-cta-secondary):is(:hover, :active, :focus-visible) { color: #fff !important; }
 :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-sky-700, .bg-brand-600, .bg-brand-700, .landing-hero-cta-primary, .nav-sign-in):not(.landing-hero-cta-secondary) :is(span, strong) { color: inherit; }
+
+
+/* White foreground for solid teal action controls across all themes and states. */
+:where(:root) :is(button, a, input[type="submit"], input[type="button"]):is(.bg-teal-500,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-sky-600,.bg-sky-700,.bg-brand-600,.bg-brand-700,.landing-hero-cta-primary,.nav-sign-in):not(.landing-hero-cta-secondary),
+:root :is(button, a, input[type="submit"], input[type="button"]):is(.bg-teal-500,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-sky-600,.bg-sky-700,.bg-brand-600,.bg-brand-700,.landing-hero-cta-primary,.nav-sign-in):not(.landing-hero-cta-secondary):is(:hover,:focus,:active,:disabled),
+:root :is(button, a):is(.bg-teal-500,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-sky-600,.bg-sky-700,.bg-brand-600,.bg-brand-700,.landing-hero-cta-primary,.nav-sign-in):not(.landing-hero-cta-secondary) :is(span,strong,svg) {
+  color: #ffffff !important;
+}
