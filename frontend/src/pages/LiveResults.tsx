@@ -10,7 +10,7 @@ import { partyColor } from "../constants/partyColors";
 import BrandLogo from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 
-const riversLgaSlug = (name: string) => name.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const riversLgaSlug = (name: string) => name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const RIVERS_LGAS = ["Abua/Odual", "Ahoada East", "Ahoada West", "Akuku-Toru", "Andoni", "Asari-Toru", "Bonny", "Degema", "Eleme", "Emohua", "Etche", "Gokana", "Ikwerre", "Khana", "Obio/Akpor", "Ogba/Egbema/Ndoni", "Ogu/Bolo", "Okrika", "Omuma", "Opobo/Nkoro", "Oyigbo", "Port Harcourt", "Tai"];
 
@@ -200,7 +200,7 @@ export default function LiveResults() {
           <div className="mb-5"><p className="text-xs font-black uppercase tracking-[.16em] text-sky-700">Rivers State directory</p><h2 className="mt-1 text-2xl font-black">All 23 local government areas</h2><p className="mt-1 text-sm text-slate-500">Open an LGA to browse its wards and polling units.</p></div>
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <div className="grid grid-cols-[1fr_105px] gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-black text-slate-600 sm:grid-cols-[1fr_140px_170px_130px]"><span>LGA</span><span className="text-right sm:text-left">Registered voters</span><span className="hidden sm:block">Polling units</span><span className="hidden sm:block">Results submitted</span></div>
-            {visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <a key={state} href={"/live-results/lga/"+encodeURIComponent(state)} className="grid grid-cols-[1fr_105px] items-center gap-2 border-b border-slate-100 px-4 py-4 last:border-0 hover:bg-sky-50 sm:grid-cols-[1fr_140px_170px_130px]"><strong className="text-sm underline decoration-slate-300 underline-offset-2">{state}</strong><span className="text-right text-sm text-slate-500 sm:text-left">—</span><span className="hidden text-sm tabular-nums sm:block">{(row?.total_polling_units??0).toLocaleString("en-NG")}</span><span className="hidden text-sm tabular-nums text-emerald-800 sm:block">{(row?.submitted_polling_units??0).toLocaleString("en-NG")}</span></a>})}
+            {visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <a key={state} href={"/live-results/lga/"+riversLgaSlug(state)} className="grid grid-cols-[1fr_105px] items-center gap-2 border-b border-slate-100 px-4 py-4 last:border-0 hover:bg-sky-50 sm:grid-cols-[1fr_140px_170px_130px]"><strong className="text-sm underline decoration-slate-300 underline-offset-2">{state}</strong><span className="text-right text-sm text-slate-500 sm:text-left">—</span><span className="hidden text-sm tabular-nums sm:block">{(row?.total_polling_units??0).toLocaleString("en-NG")}</span><span className="hidden text-sm tabular-nums text-emerald-800 sm:block">{(row?.submitted_polling_units??0).toLocaleString("en-NG")}</span></a>})}
             <p className="px-4 py-3 text-xs text-slate-500">Registered-voter figures are not populated until a source-verified polling-unit register is loaded. A dash means unavailable, not zero.</p>
           </div>
         </div>
