@@ -19,7 +19,7 @@ const GOVERNORSHIP_ELECTION_DAY = new Date("2027-02-06T08:30:00+01:00");
 
 
 const RIVERS_MAP_URL = "/data/rivers-lgas.geojson";
-import {formatVoters,lgaVoters} from "../constants/registeredVoters";
+import {formatVoters,lgaVoters,statewideVoters,VOTER_SOURCE_NOTE} from "../constants/registeredVoters";
 type MapFeature = { properties: { shapeName: string }; geometry: { type: "Polygon" | "MultiPolygon"; coordinates: number[][][] | number[][][][] } };
 type MapData = { features: MapFeature[] };
 type PartyTotal={party:string;votes:number};
@@ -99,7 +99,7 @@ export default function LiveResults() {
     <main>
       <section className="border-b border-slate-200 bg-white py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4"><p className="text-sm font-black uppercase tracking-[.18em] text-sky-700">Election desk</p><div className="flex flex-wrap gap-2 text-xs font-bold"><span className="rounded-full bg-slate-100 px-3 py-2">Election day <strong className="ml-1">{electionDay.toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric",timeZone:"Africa/Lagos"})}</strong></span><span className="rounded-full bg-sky-50 px-3 py-2 text-sky-800">Candidate lists <strong className="ml-1">Published</strong></span><span className="rounded-full bg-slate-100 px-3 py-2">Registered voters <strong className="ml-1">Awaiting verified dataset</strong></span></div></div>
+          <div className="flex flex-wrap items-center justify-between gap-4"><p className="text-sm font-black uppercase tracking-[.18em] text-sky-700">Election desk</p><div className="flex flex-wrap gap-2 text-xs font-bold"><span className="rounded-full bg-slate-100 px-3 py-2">Election day <strong className="ml-1">{electionDay.toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric",timeZone:"Africa/Lagos"})}</strong></span><span className="rounded-full bg-sky-50 px-3 py-2 text-sky-800">Candidate lists <strong className="ml-1">Published</strong></span><span title={VOTER_SOURCE_NOTE} className="rounded-full bg-slate-100 px-3 py-2">Registered voters <strong className="ml-1">{formatVoters(statewideVoters())}</strong> · unverified</span></div></div>
           {overviewStatus === "error" && (
             <p role="alert" className="mt-4 text-sm text-red-700">
               {overview.election ? "Could not refresh. Showing last loaded results." : "Public results could not be loaded."}

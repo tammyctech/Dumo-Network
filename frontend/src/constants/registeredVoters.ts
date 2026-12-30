@@ -837,6 +837,7 @@ const UNIT_VOTERS: Record<string, Record<string, number[]>> = {
 
 export const unitVoters = (lga: string, ward = "", code = "") =>
   UNIT_VOTERS[key(lga)]?.[key(ward)]?.[Number(code.split(/\D+/).filter(Boolean).pop()) - 1];
+export const statewideVoters = () => Object.values(LGA_VOTERS).reduce((sum, value) => sum + value, 0);
 export const lgaVoters = (lga: string) => LGA_VOTERS[key(lga)];
 export const wardVoters = (lga: string, ward = "") => WARD_VOTERS[key(lga)]?.[key(ward)];
 export const formatVoters = (value?: number) => value?.toLocaleString("en-NG") ?? "—";
