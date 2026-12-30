@@ -1,5 +1,6 @@
 import { ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
+import BrandLogo from "./BrandLogo";
 
 const mapSource = "https://github.com/wmgeolab/geoBoundaries";
 
@@ -10,7 +11,7 @@ export default function LandingFooter() {
         <div className="landing-footer-grid">
           <div className="landing-footer-brand">
             <div className="flex items-center gap-3">
-              <img src="/logos/polleye-dark.svg" alt="PollEye Election Monitoring" className="h-14 w-60 max-w-full object-contain object-left" />
+              <BrandLogo alt="PollEye Election Monitoring" className="h-14 w-60 max-w-full object-contain object-left" />
             </div>
             <p className="mt-4">Rivers State’s election monitoring platform for real-time reporting, coverage tracking and unofficial results from all 23 LGAs.</p>
           </div>

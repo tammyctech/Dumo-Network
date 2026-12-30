@@ -5,7 +5,7 @@ const API_URL = import.meta.env.DEV
   : "";
 
 export const DEFAULT_LOGO_URL = "/logos/polleye-primary.svg";
-export const DEFAULT_ICON_URL = "/logos/polleye-icon.svg";
+export const DEFAULT_ICON_URL = "/logos/polleye-favicon.svg";
 
 export type Branding = {
   organization_name: string;

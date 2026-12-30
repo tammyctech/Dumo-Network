@@ -4,7 +4,7 @@ import {
   Route,
   Routes,
 } from "react-router-dom";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 // Authentication
 import { AuthProvider } from "./context/AuthContext";
@@ -67,7 +67,17 @@ const AdminCoordinateImport = lazy(() => import("./pages/AdminCoordinateImport")
 const BulkImport = lazy(() => import("./pages/BulkImport"));
 
 
+// The loading screen stays at least this long when the site is first opened.
+const SPLASH_MS = 2000;
+
 export default function App() {
+  const [splash, setSplash] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSplash(false), SPLASH_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     let frame: number | undefined;
 
@@ -90,6 +100,7 @@ export default function App() {
 
   return (
     <>
+      {splash && <LoadingScreen />}
       <BrowserRouter>
         <ScrollToTop />
         <SeoMetadata />

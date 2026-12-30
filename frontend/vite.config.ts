@@ -77,6 +77,7 @@ export default defineConfig({
       // Include the PollEye logo assets in the offline cache.
       includeAssets: [
         "logos/polleye-icon.svg",
+        "logos/polleye-favicon.svg",
         "logos/polleye-icon.png",
         "logos/polleye-primary.svg",
         "logos/polleye-dark.svg",
