@@ -13,6 +13,7 @@ from app.models import (
     ResultFlag,
     Incident,
 )
+from app.scope import user_lgas
 from app.security import get_current_user
 
 
@@ -49,14 +50,18 @@ def dashboard_statistics(
     current_user: User = Depends(require_active_user),
 ):
 
+    # Administrators see the whole state; everyone else only their own LGA.
+    lgas = user_lgas(db, current_user)
+    in_scope = [PollingUnit.state == "Rivers"]
+    if lgas is not None:
+        in_scope.append(PollingUnit.lga.in_(lgas))
+
     # --------------------------------------
-    # RIVERS STATE POLLING UNITS
+    # POLLING UNITS IN SCOPE
     # --------------------------------------
 
     total_polling_units = db.scalar(
-        select(func.count(PollingUnit.id)).where(
-            PollingUnit.state == "Rivers"
-        )
+        select(func.count(PollingUnit.id)).where(*in_scope)
     ) or 0
 
     assigned_polling_units = db.scalar(
@@ -64,7 +69,7 @@ def dashboard_statistics(
         .join(PollingUnit, PollingUnit.id == AgentAssignment.polling_unit_id)
         .join(User, User.id == AgentAssignment.agent_id)
         .where(
-            PollingUnit.state == "Rivers",
+            *in_scope,
             User.role == "agent",
         )
     ) or 0
@@ -77,7 +82,7 @@ def dashboard_statistics(
 
     lga_unit_rows = db.execute(
         select(PollingUnit.lga, func.count(PollingUnit.id))
-        .where(PollingUnit.state == "Rivers")
+        .where(*in_scope)
         .group_by(PollingUnit.lga)
         .order_by(PollingUnit.lga)
     ).all()
@@ -89,7 +94,7 @@ def dashboard_statistics(
         .select_from(AgentAssignment)
         .join(PollingUnit, PollingUnit.id == AgentAssignment.polling_unit_id)
         .join(User, User.id == AgentAssignment.agent_id)
-        .where(PollingUnit.state == "Rivers", User.role == "agent")
+        .where(*in_scope, User.role == "agent")
         .group_by(PollingUnit.lga)
     ).all()
     assigned_by_lga = dict(lga_assignment_rows)
@@ -139,6 +144,7 @@ def dashboard_statistics(
         return {
             "state": "Rivers",
             "data_type": "unofficial_agent_submitted",
+            "scope_lgas": lgas,
             "election": None,
             "total_polling_units": total_polling_units,
             "assigned_polling_units": assigned_polling_units,
@@ -178,7 +184,7 @@ def dashboard_statistics(
         )
         .where(
             ResultSubmission.election_id == election.id,
-            PollingUnit.state == "Rivers",
+            *in_scope,
         )
     ) or 0
 
@@ -203,7 +209,7 @@ def dashboard_statistics(
             & (ResultSubmission.election_id == election.id),
         )
         .where(
-            PollingUnit.state == "Rivers",
+            *in_scope,
             User.role == "agent",
             ResultSubmission.id.is_(None),
         )
@@ -240,7 +246,7 @@ def dashboard_statistics(
         )
         .where(
             ResultSubmission.election_id == election.id,
-            PollingUnit.state == "Rivers",
+            *in_scope,
         )
     ).one()
 
@@ -264,7 +270,11 @@ def dashboard_statistics(
                 ResultSubmission.verification_status,
                 func.count(ResultSubmission.id),
             )
-            .where(ResultSubmission.election_id == election.id)
+            .join(
+                PollingUnit,
+                PollingUnit.id == ResultSubmission.polling_unit_id,
+            )
+            .where(ResultSubmission.election_id == election.id, *in_scope)
             .group_by(ResultSubmission.verification_status)
         ).all()
         verification_summary = {
@@ -279,20 +289,28 @@ def dashboard_statistics(
                 ResultSubmission,
                 ResultSubmission.id == ResultFlag.submission_id,
             )
+            .join(
+                PollingUnit,
+                PollingUnit.id == ResultSubmission.polling_unit_id,
+            )
             .where(
                 ResultSubmission.election_id == election.id,
                 ResultFlag.resolved_at.is_(None),
+                *in_scope,
             )
         ) or 0
 
     open_incidents = None
     if "incidents" in table_names:
-        open_incidents = db.scalar(
-            select(func.count(Incident.id)).where(
-                Incident.election_id == election.id,
-                Incident.status.in_(("open", "investigating")),
-            )
-        ) or 0
+        incident_query = select(func.count(Incident.id)).where(
+            Incident.election_id == election.id,
+            Incident.status.in_(("open", "investigating")),
+        )
+        if lgas is not None:
+            incident_query = incident_query.join(
+                PollingUnit, PollingUnit.id == Incident.polling_unit_id
+            ).where(*in_scope)
+        open_incidents = db.scalar(incident_query) or 0
 
     # --------------------------------------
     # PARTY VOTE TOTALS
@@ -313,7 +331,7 @@ def dashboard_statistics(
         )
         .where(
             ResultSubmission.election_id == election.id,
-            PollingUnit.state == "Rivers",
+            *in_scope,
         )
         .group_by(PartyResult.party)
         .order_by(func.sum(PartyResult.votes).desc())
@@ -336,7 +354,7 @@ def dashboard_statistics(
             PollingUnit.lga,
             func.count(PollingUnit.id).label("total_units"),
         )
-        .where(PollingUnit.state == "Rivers")
+        .where(*in_scope)
         .group_by(PollingUnit.lga)
         .order_by(PollingUnit.lga)
     ).all()
@@ -356,7 +374,7 @@ def dashboard_statistics(
         )
         .where(
             ResultSubmission.election_id == election.id,
-            PollingUnit.state == "Rivers",
+            *in_scope,
         )
         .group_by(PollingUnit.lga)
     ).all()
@@ -401,7 +419,7 @@ def dashboard_statistics(
         )
         .where(
             ResultSubmission.election_id == election.id,
-            PollingUnit.state == "Rivers",
+            *in_scope,
         )
         .order_by(
             ResultSubmission.submitted_at.desc(),
@@ -430,6 +448,7 @@ def dashboard_statistics(
     return {
         "state": "Rivers",
         "data_type": "unofficial_agent_submitted",
+        "scope_lgas": lgas,
         "election": {
             "id": election.id,
             "name": election.name,

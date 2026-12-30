@@ -739,7 +739,7 @@ const workflowUnavailableMessage = statistics?.election
 
             <span className="text-[11px] font-bold uppercase tracking-[0.16em]">
 
-              Rivers State Monitoring
+              {user?.role === "admin" ? "Rivers State Monitoring" : "Your LGA Monitoring"}
 
             </span>
 
@@ -1330,7 +1330,7 @@ const workflowUnavailableMessage = statistics?.election
 
               )}
 
-              description="Rivers State polling units in the database."
+              description={user?.role === "admin" ? "Rivers State polling units in the database." : "Polling units in your LGA."}
 
               icon={MapPin}
 
@@ -1510,7 +1510,7 @@ const workflowUnavailableMessage = statistics?.election
 
             <p className="mt-2 text-sm text-slate-500">
 
-              Percentage of Rivers State polling units with
+              Percentage of {user?.role === "admin" ? "Rivers State" : "your LGA's"} polling units with
 
               agent-submitted results.
 

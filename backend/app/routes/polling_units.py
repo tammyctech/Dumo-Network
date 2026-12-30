@@ -13,6 +13,7 @@ from ..schemas import (
     PollingUnitUpdate,
 )
 
+from ..scope import user_lgas
 from ..security import get_current_user, require_role
 
 
@@ -171,11 +172,12 @@ def get_polling_units(
     current_user: User = Depends(get_current_user),
 ):
 
-    units = db.scalars(
-        select(PollingUnit).order_by(PollingUnit.id)
-    ).all()
+    query = select(PollingUnit).order_by(PollingUnit.id)
+    lgas = user_lgas(db, current_user)
+    if lgas is not None:
+        query = query.where(PollingUnit.lga.in_(lgas))
 
-    return units
+    return db.scalars(query).all()
 
 
 # ============================================================
@@ -188,9 +190,12 @@ def polling_units_summary(
     current_user: User = Depends(get_current_user),
 ):
 
+    lgas = user_lgas(db, current_user)
+    in_scope = [] if lgas is None else [PollingUnit.lga.in_(lgas)]
+
     # Total polling units
     total_polling_units = db.scalar(
-        select(func.count(PollingUnit.id))
+        select(func.count(PollingUnit.id)).where(*in_scope)
     ) or 0
 
     # Number of LGAs containing polling units
@@ -199,7 +204,7 @@ def polling_units_summary(
             func.count(
                 func.distinct(PollingUnit.lga)
             )
-        )
+        ).where(*in_scope)
     ) or 0
 
     # Count unique LGA + ward combinations
@@ -208,6 +213,7 @@ def polling_units_summary(
             PollingUnit.lga,
             PollingUnit.ward,
         )
+        .where(*in_scope)
         .distinct()
         .subquery()
     )
@@ -220,6 +226,7 @@ def polling_units_summary(
         "total_polling_units": total_polling_units,
         "total_lgas": total_lgas,
         "total_wards": total_wards,
+        "scope_lgas": lgas,
     }
 
 
@@ -240,6 +247,10 @@ def polling_units_directory(
 ):
 
     query = select(PollingUnit)
+
+    lgas = user_lgas(db, current_user)
+    if lgas is not None:
+        query = query.where(PollingUnit.lga.in_(lgas))
 
     # Filter by LGA
     if lga:
@@ -321,6 +332,10 @@ def get_polling_unit_wards(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+
+    lgas = user_lgas(db, current_user)
+    if lgas is not None and lga.strip() not in lgas:
+        return {"lga": lga, "wards": []}
 
     registered_wards = db.scalars(
         select(Ward.name)

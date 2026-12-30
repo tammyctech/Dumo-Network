@@ -342,7 +342,7 @@ export default function Analytics() {
           </h2>
 
           <p className="mt-1 text-sm text-slate-500">
-            Rivers State polling-unit distribution across LGAs.
+            {user?.role === "admin" ? "Rivers State polling-unit distribution across LGAs." : "Polling units in your LGA only."}
           </p>
         </div>
 

@@ -17,6 +17,7 @@ type PollingUnit = {
 };
 
 type Summary = {
+  scope_lgas?: string[] | null;
   total_polling_units: number;
   total_lgas: number;
   total_wards: number;
@@ -204,7 +205,7 @@ export default function PollingUnits() {
 
         if (!controller.signal.aborted) {
           setSummary(summaryData);
-          setLgas(lgaData.lgas);
+          setLgas(summaryData.scope_lgas ?? lgaData.lgas);
         }
       } catch (err) {
         if (!controller.signal.aborted) {
@@ -549,7 +550,7 @@ export default function PollingUnits() {
           </h1>
 
           <p className="mt-2 text-slate-600">
-            Manage polling units across Rivers State.
+            {user?.role === "admin" ? "Manage polling units across Rivers State." : "Polling units in your LGA."}
             Search, filter, register and update polling-unit records.
           </p>
 
