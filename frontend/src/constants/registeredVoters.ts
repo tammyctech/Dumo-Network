@@ -24,6 +24,22 @@ const WARD_VOTERS: Record<string, Record<string, number>> = {
   },
 };
 
+// Polling units in order of unit number (001 first). Unit 068 was cut off in the
+// source list and is the ward total less the other 97 units.
+const UNIT_VOTERS: Record<string, Record<string, number[]>> = {
+  obioakpor: { worji: [
+    6766, 3920, 2896, 1818, 2716, 2199, 2199, 2276, 1849, 1730, 2675, 2289, 1496, 1314,
+    884, 1358, 761, 1440, 2865, 1418, 1820, 1650, 231, 574, 462, 270, 96, 349,
+    447, 155, 124, 341, 178, 105, 143, 204, 240, 114, 52, 81, 268, 178,
+    149, 105, 59, 51, 203, 140, 81, 86, 252, 52, 34, 51, 86, 95,
+    139, 72, 128, 109, 45, 316, 93, 38, 36, 47, 54, 16, 107, 82,
+    40, 191, 189, 77, 119, 49, 181, 33, 87, 74, 96, 112, 232, 45,
+    54, 121, 64, 120, 115, 69, 117, 258, 53, 120, 87, 140, 198, 284,
+  ] },
+};
+
+export const unitVoters = (lga: string, ward = "", code = "") =>
+  UNIT_VOTERS[key(lga)]?.[key(ward)]?.[Number(code.split(/\D+/).filter(Boolean).pop()) - 1];
 export const lgaVoters = (lga: string) => LGA_VOTERS[key(lga)];
 export const wardVoters = (lga: string, ward = "") => WARD_VOTERS[key(lga)]?.[key(ward)];
 export const formatVoters = (value?: number) => value?.toLocaleString("en-NG") ?? "—";
