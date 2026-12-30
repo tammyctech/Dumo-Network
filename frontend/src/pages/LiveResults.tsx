@@ -72,7 +72,7 @@ export default function LiveResults() {
   }, []);
   useEffect(() => { const timer=window.setInterval(()=>setNow(new Date()),1000); return ()=>window.clearInterval(timer); }, []);
   const visibleStates = useMemo(
-    () => RIVERS_LGAS,
+    () => [...RIVERS_LGAS].sort((a,b)=>(lgaVoters(b)??-1)-(lgaVoters(a)??-1)||a.localeCompare(b)),
     [],
   );
   const lgaByName=useMemo(()=>new Map(overview.lga_results.map(row=>[normalize(row.lga),row])),[overview.lga_results]);
