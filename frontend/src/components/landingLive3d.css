@@ -57,6 +57,7 @@
   to { transform: translate3d(3rem, -2rem, 0) scale(1.16); opacity: .21; }
 }
 :root.dark .landing-hero .landing-hero-orb {
+  display: block !important;
   opacity: .15;
 }
 :root.dark .landing-hero .landing-hero-orb-one {
