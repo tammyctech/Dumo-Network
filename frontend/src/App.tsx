@@ -40,7 +40,7 @@ const PollingUnits = lazy(() => import("./pages/PollingUnits"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const AgentResults = lazy(() => import("./pages/AgentResults"));
 const AdminResultCentre = lazy(() => import("./pages/AdminResultCentre"));
-const ResultDetails = lazy(() => import("./pages/ResultDetails"));
+
 const Settings = lazy(() => import("./pages/Settings"));
 const Incidents = lazy(() => import("./pages/Incidents"));
 
