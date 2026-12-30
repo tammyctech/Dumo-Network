@@ -84,15 +84,15 @@ function RegisteredVoterPanel({token,admin}:{token:string;admin:boolean}) {
     {label:location.ward||"Select ward",value:location.ward?wardVoters(location.lga,location.ward):undefined},
     {label:location.unit||"Select unit",value:location.code?unitVoters(location.lga,location.ward,location.code):undefined}
   ]:[];
-  return <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+  return <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
     <h2 className="text-lg font-semibold text-slate-900">{admin?"Registered Voters by Location":"My Registered Voters"}</h2>
     <p className="mt-1 text-sm text-slate-500">{admin?"Select an LGA, ward and polling unit.":"Totals for your assigned LGA, ward and polling unit only."}</p>
-    {admin&&<div className="mt-4 grid gap-3 sm:grid-cols-3">
-      <select aria-label="LGA" className="rounded-lg border p-2" value={lga} onChange={e=>{setLga(e.target.value);setWardId("");setUnitId("");}}><option value="">Select LGA</option>{VOTER_LGAS.map(x=><option key={x}>{x}</option>)}</select>
+    {admin&&<div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
+      <select aria-label="LGA" className="block w-full min-w-0 max-w-full rounded-lg border p-2 text-sm" value={lga} onChange={e=>{setLga(e.target.value);setWardId("");setUnitId("");}}><option value="">Select LGA</option>{VOTER_LGAS.map(x=><option key={x}>{x}</option>)}</select>
       <select aria-label="Ward" className="rounded-lg border p-2" value={wardId} onChange={e=>{setWardId(e.target.value);setUnitId("");}}><option value="">Select ward</option>{wards.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</select>
       <select aria-label="Polling unit" className="rounded-lg border p-2" value={unitId} onChange={e=>setUnitId(e.target.value)}><option value="">Select polling unit</option>{selectedWard?.units.map(u=><option key={u.id} value={u.id}>{u.code} · {u.name}</option>)}</select>
     </div>}
-    {busy?<p className="mt-4 text-sm">Loading assigned location…</p>:message?<p className="mt-4 text-sm text-slate-500">{message}</p>:cards.length>0?<div className="mt-4 grid gap-3 sm:grid-cols-3">{cards.map((c,i)=><div key={i} className="rounded-xl bg-slate-50 p-4"><p className="text-xs text-slate-500">{["LGA","Ward","Polling unit"][i]} · {c.label}</p><p className="mt-2 text-2xl font-bold">{formatVoters(c.value)}</p><p className="text-xs text-slate-500">Registered voters</p></div>)}</div>:null}
+    {busy?<p className="mt-4 text-sm">Loading assigned location…</p>:message?<p className="mt-4 text-sm text-slate-500">{message}</p>:cards.length>0?<div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">{cards.map((c,i)=><div key={i} className="min-w-0 rounded-xl bg-slate-50 p-4"><p className="break-words text-xs text-slate-500">{["LGA","Ward","Polling unit"][i]} · {c.label}</p><p className="mt-2 text-2xl font-bold">{formatVoters(c.value)}</p><p className="text-xs text-slate-500">Registered voters</p></div>)}</div>:null}
   </section>;
 }
 
