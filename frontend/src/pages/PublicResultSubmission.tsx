@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AlertTriangle, Camera, CheckCircle2, ChevronLeft, ChevronRight, FileImage, LoaderCircle, ShieldCheck, UploadCloud } from "lucide-react";
+import { preparePhoto } from "../utils/photo";
 import PublicPageHeader from "../components/PublicPageHeader";
 import SubmissionUnitFinder from "../components/SubmissionUnitFinder";
 import { PartyLogo } from "../constants/partyLogos";
@@ -23,25 +24,6 @@ async function errorMessage(response:Response) {
   } catch { /* A proxy may return HTML instead of JSON. */ }
   if (response.status === 413) return "The photo is too large for the upload service.";
   return `The request could not be completed (HTTP ${response.status}). Please retry.`;
-}
-
-// Phone photos can be many megabytes and fail on mobile data or on the server.
-// 2400px on the long side keeps the handwriting on a result sheet readable.
-async function shrinkPhoto(image:File):Promise<File> {
-  try {
-    const bitmap = await createImageBitmap(image,{imageOrientation:"from-image"});
-    const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
-    if (scale === 1 && image.size <= 1.5*1024*1024) { bitmap.close(); return image; }
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width*scale); canvas.height = Math.round(bitmap.height*scale);
-    const context = canvas.getContext("2d");
-    if (!context) { bitmap.close(); return image; }
-    context.fillStyle = "#fff"; context.fillRect(0,0,canvas.width,canvas.height);
-    context.drawImage(bitmap,0,0,canvas.width,canvas.height); bitmap.close();
-    const blob = await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",0.85));
-    if (!blob || blob.size >= image.size) return image;
-    return new File([blob], image.name.replace(/\.[^.]+$/,"")+".jpg", {type:"image/jpeg"});
-  } catch { return image; }
 }
 
 export default function PublicResultSubmission() {
@@ -89,9 +71,9 @@ export default function PublicResultSubmission() {
     if(!["image/jpeg","image/png"].includes(image.type)){setError("Choose a JPEG or PNG image.");return;}
     if(image.size>50*1024*1024){setError("The sheet image must be 50 MB or smaller.");return;}
     let photo:File;
-    try{photo=new File([await image.arrayBuffer()],image.name,{type:image.type});}
+    try{photo=await preparePhoto(image);}
     catch{setError("Your phone would not let the app read this photo. Take a new photo or choose another.");return;}
-    setFile(await shrinkPhoto(photo));setAccredited("");setValid("");setRejected("");
+    setFile(photo);setAccredited("");setValid("");setRejected("");
     setPartyVotes(Object.fromEntries(parties.map(party=>[party.acronym,""])));setCurrentPartyIndex(0);
   }
 

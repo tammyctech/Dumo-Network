@@ -14,6 +14,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import ViewportPortal from "../components/ViewportPortal";
 import { PartyLogo } from "../constants/partyLogos";
+import { preparePhoto } from "../utils/photo";
 
 const API_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "")
@@ -299,6 +300,23 @@ export default function AgentResults() {
         : result
     ));
     setCurrentPartyIndex((index) => Math.min(partyResults.length - 1, index + 1));
+  }
+
+  async function chooseResultSheet(file: File | null) {
+    if (!file) return;
+    setError("");
+    let photo: File;
+    try {
+      photo = await preparePhoto(file);
+    } catch {
+      setError("Your phone would not let the app read this photo. Take a new photo or choose another.");
+      return;
+    }
+    if (photo.size > 5 * 1024 * 1024) {
+      setError("Result sheet image must not exceed 5 MB.");
+      return;
+    }
+    setResultSheet(photo);
   }
 
   // ==========================================
@@ -754,11 +772,11 @@ export default function AgentResults() {
               <p className="mt-1 text-sm text-slate-600">Upload a clear photo of the result sheet. AI-assisted checks will review it for originality and flag possible anomalies for further verification.</p>
             </div>
           </div>
-          <input ref={cameraInputRef} aria-label="Take a result sheet photo" type="file" accept="image/jpeg,image/png" capture="environment" disabled={imageUploaded || submitting || savedSubmissionId !== null} onChange={(event) => { const file = event.target.files?.[0] || null; if (file && file.size > 5 * 1024 * 1024) { setError("Result sheet image must not exceed 5 MB."); event.target.value = ""; return; } setResultSheet(file); setError(""); }} className="sr-only" />
-          <input ref={galleryInputRef} aria-label="Choose result sheet from gallery" type="file" accept="image/jpeg,image/png" disabled={imageUploaded || submitting || savedSubmissionId !== null} onChange={(event) => { const file = event.target.files?.[0] || null; if (file && file.size > 5 * 1024 * 1024) { setError("Result sheet image must not exceed 5 MB."); event.target.value = ""; return; } setResultSheet(file); setError(""); }} className="sr-only" />
+          <input ref={cameraInputRef} aria-label="Take a result sheet photo" type="file" accept="image/jpeg,image/png" capture="environment" disabled={imageUploaded || submitting} onChange={(event) => { void chooseResultSheet(event.target.files?.[0] || null); event.target.value = ""; }} className="sr-only" />
+          <input ref={galleryInputRef} aria-label="Choose result sheet from gallery" type="file" accept="image/jpeg,image/png" disabled={imageUploaded || submitting} onChange={(event) => { void chooseResultSheet(event.target.files?.[0] || null); event.target.value = ""; }} className="sr-only" />
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <button type="button" disabled={imageUploaded || submitting || savedSubmissionId !== null} onClick={() => cameraInputRef.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 border-teal-700 bg-white px-4 py-3 font-bold text-teal-800 transition hover:bg-teal-50 disabled:opacity-50"><Camera size={20} /> Take a photo</button>
-            <button type="button" disabled={imageUploaded || submitting || savedSubmissionId !== null} onClick={() => galleryInputRef.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 border-teal-700 bg-white px-4 py-3 font-bold text-teal-800 transition hover:bg-teal-50 disabled:opacity-50"><UploadCloud size={20} /> Choose from gallery</button>
+            <button type="button" disabled={imageUploaded || submitting} onClick={() => cameraInputRef.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 border-teal-700 bg-white px-4 py-3 font-bold text-teal-800 transition hover:bg-teal-50 disabled:opacity-50"><Camera size={20} /> Take a photo</button>
+            <button type="button" disabled={imageUploaded || submitting} onClick={() => galleryInputRef.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 border-teal-700 bg-white px-4 py-3 font-bold text-teal-800 transition hover:bg-teal-50 disabled:opacity-50"><UploadCloud size={20} /> Choose from gallery</button>
           </div>
           {!resultSheet && <p className="mt-3 text-center text-xs text-slate-500">JPEG or PNG · Maximum 5 MB · Required before entering scores</p>}
           {resultSheet && (
