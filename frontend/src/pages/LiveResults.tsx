@@ -42,7 +42,6 @@ export default function LiveResults() {
   const openLga = (name: string) => { window.location.assign("/live-results/lga/" + riversLgaSlug(name)); };
   const [race,setRace]=useState<"governorship"|"presidential">("governorship");
   const [overviewStatus, setOverviewStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [selectedState] = useState("Port Harcourt");
   const [overview,setOverview]=useState<Overview>({election:null,total_polling_units:0,submitted_polling_units:0,submission_coverage_percent:0,party_totals:[],lga_results:[],last_updated:null});
   const [mapData, setMapData] = useState<MapData | null>(null);
   const [mapError, setMapError] = useState("");
@@ -128,9 +127,9 @@ export default function LiveResults() {
           <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-950/5 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.16em] text-sky-700">Rivers State map</p><h2 className="mt-2 text-2xl font-black">Select an LGA</h2></div><span className="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800">23 LGAs</span></div>
             <div className="mt-5 rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-1 sm:p-2">
-              {mapData?<NigeriaMap data={mapData} resultsByLga={lgaByName} selectedState={selectedState} onSelect={openLga}/>:<div className="mb-7 flex h-[300px] items-center justify-center rounded-xl border border-dashed border-sky-200 bg-white px-6 text-center text-sm font-semibold text-slate-500 sm:h-[390px]">{mapError||"Loading Rivers State map…"}</div>}
+              {mapData?<NigeriaMap data={mapData} resultsByLga={lgaByName} onSelect={openLga}/>:<div className="mb-7 flex h-[300px] items-center justify-center rounded-xl border border-dashed border-sky-200 bg-white px-6 text-center text-sm font-semibold text-slate-500 sm:h-[390px]">{mapError||"Loading Rivers State map…"}</div>}
               <p className="mb-4 text-sm text-slate-600">Colors show the leading party from submitted results. Gray means no party has recorded votes yet.</p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">{visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <a key={state} href={"/live-results/lga/"+riversLgaSlug(state)} className={`block min-h-14 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selectedState===state?"border-sky-700 bg-sky-700 text-white shadow-lg shadow-sky-900/15":"border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-sky-300 hover:text-sky-800"}`}>{state}<small className="mt-1 block font-medium opacity-70">{row?.total_wards??0} wards · {row?.total_polling_units??0} units</small><small className="block font-medium opacity-70">{formatVoters(lgaVoters(state))} voters</small></a>})}</div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">{visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <a key={state} href={"/live-results/lga/"+riversLgaSlug(state)} className={`block min-h-14 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${false?"border-sky-700 bg-sky-700 text-white shadow-lg shadow-sky-900/15":"border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-sky-300 hover:text-sky-800"}`}>{state}<small className="mt-1 block font-medium opacity-70">{row?.total_wards??0} wards · {row?.total_polling_units??0} units</small><small className="block font-medium opacity-70">{formatVoters(lgaVoters(state))} voters</small></a>})}</div>
             </div>
           </div>
 
@@ -296,7 +295,7 @@ function PartyVoteChart({ totals }: { totals: PartyTotal[] }) {
   );
 }
 
-function NigeriaMap({data,resultsByLga,selectedState,onSelect}:{data:MapData;resultsByLga:Map<string,LgaResult>;selectedState:string;onSelect:(state:string)=>void}) {
+function NigeriaMap({data,resultsByLga,onSelect}:{data:MapData;resultsByLga:Map<string,LgaResult>;onSelect:(state:string)=>void}) {
   const riversFeatures=useMemo(()=>{const wanted=new Set(RIVERS_LGAS.map(normalize));return data.features.filter(feature=>wanted.has(normalize(feature.properties.shapeName)));},[data]);
   const projection = useMemo(() => {
     const points = riversFeatures.flatMap(feature =>
@@ -365,7 +364,6 @@ function NigeriaMap({data,resultsByLga,selectedState,onSelect}:{data:MapData;res
         const key = normalize(mapName);
         const result = resultsByLga.get(key);
         const name = RIVERS_LGAS.find(lga => normalize(lga) === key) ?? mapName;
-        const active = normalize(selectedState) === key;
         const leader = result?.leader && result.leader.votes > 0 ? result.leader : null;
         const label = `${name}: ${result?.submitted_polling_units ?? 0} polling units reporting${leader ? `, ${leader.party} leads` : ""}`;
         return (
@@ -376,10 +374,10 @@ function NigeriaMap({data,resultsByLga,selectedState,onSelect}:{data:MapData;res
                 onSelect(name);
               }
             }}
-            role="button" aria-pressed={active} aria-label={label}
+            role="button" aria-label={label}
             fill={leader ? partyColor(leader.party) : "var(--map-idle, #d5dde7)"}
-            stroke={active ? "var(--map-active, #0c4a6e)" : "var(--map-border, #75859a)"}
-            strokeWidth={active ? 3 : 1.75} className="cursor-pointer">
+            stroke="var(--map-border, #75859a)"
+            strokeWidth={1.75} className="cursor-pointer">
             <title>{label}</title>
           </path>
         );
