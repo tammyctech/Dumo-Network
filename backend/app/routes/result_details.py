@@ -187,6 +187,7 @@ def get_result_submission(
         .join(
             User,
             User.id == ResultSubmission.agent_id,
+            isouter=True,
         )
         .where(
             ResultSubmission.id == submission_id,
@@ -249,8 +250,8 @@ def get_result_submission(
             },
 
             "agent": {
-                "id": agent.id,
-                "full_name": agent.full_name,
+                "id": agent.id if agent else None,
+                "full_name": agent.full_name if agent else "Public submission",
             },
 
             "accredited_voters": submission.accredited_voters,
