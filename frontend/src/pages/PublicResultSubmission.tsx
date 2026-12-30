@@ -131,7 +131,7 @@ export default function PublicResultSubmission() {
           {[{label:"Accredited Voters",value:accredited,setter:setAccredited},{label:"Valid Votes",value:valid,setter:setValid},{label:"Rejected Votes",value:rejected,setter:setRejected}].map(field=><label key={field.label} className="block text-sm font-medium text-slate-700">{field.label}<input type="number" min="0" step="1" required value={field.value} onChange={event=>field.setter(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"/></label>)}
         </div>
       </section>
-      <div className="mt-5 flex items-center justify-between gap-3"><button type="button" onClick={()=>setSubmissionStep(2)} className="rounded-xl border px-5 py-3 font-bold">Back to result sheet</button><button type="button" onClick={goToPartyStep} className="rounded-xl bg-emerald-700 px-6 py-3 font-black text-white">Next: Party results <ChevronRight className="ml-1 inline" size={18}/></button></div>}
+      <div className="mt-5 flex items-center justify-between gap-3"><button type="button" onClick={()=>setSubmissionStep(2)} className="rounded-xl border px-5 py-3 font-bold">Back to result sheet</button><button type="button" onClick={goToPartyStep} className="rounded-xl bg-emerald-700 px-6 py-3 font-black text-white">Next: Party results <ChevronRight className="ml-1 inline" size={18}/></button></div></>}
       </>}
       {submissionStep===4&&<>      {/* PARTY RESULTS — one party at a time, like the dashboard */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
