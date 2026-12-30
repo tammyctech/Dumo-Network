@@ -1751,9 +1751,8 @@ header h3 {
 }
 
 
-/* Keep the landing page usable on phones when the browser requests Desktop site.
-   max-device-width targets the physical device, not the desktop-mode layout viewport. */
-@media (max-device-width: 767px) and (pointer: coarse) {
+/* Apply the compact layout only when the actual layout viewport is narrow. */
+@media (max-width: 767px) {
   .landing-hero > div.relative.mx-auto.grid {
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 2rem !important;
