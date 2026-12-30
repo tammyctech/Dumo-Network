@@ -36,6 +36,64 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 import { partyLogoUrls } from "../constants/partyLogos";
+import {formatVoters,lgaVoters,wardVoters,unitVoters} from "../constants/registeredVoters";
+
+const VOTER_LGAS = ["Abua/Odual","Ahoada East","Ahoada West","Akuku-Toru","Andoni","Asari-Toru","Bonny","Degema","Eleme","Emohua","Etche","Gokana","Ikwerre","Khana","Obio/Akpor","Ogba/Egbema/Ndoni","Ogu/Bolo","Okrika","Omuma","Opobo/Nkoro","Oyigbo","Port Harcourt","Tai"];
+type VoterAssignment = {polling_unit:{id:number;code:string;name:string;lga:string;ward:string}};
+type VoterWard = {id:number;name:string;units:{id:number;code:string;name:string}[]};
+function RegisteredVoterPanel({token,admin}:{token:string;admin:boolean}) {
+  const [assigned,setAssigned]=useState<VoterAssignment["polling_unit"]|null>(null);
+  const [lga,setLga]=useState("");
+  const [wardId,setWardId]=useState("");
+  const [unitId,setUnitId]=useState("");
+  const [wards,setWards]=useState<VoterWard[]>([]);
+  const [busy,setBusy]=useState(true);
+  const [message,setMessage]=useState("");
+  useEffect(()=>{
+    if(admin){setBusy(false);return;}
+    const controller=new AbortController();
+    const headers=token!=="cookie-session"?{Authorization:`Bearer ${token}`}:{};
+    fetch(API_URL+"/api/agent/assignments",{headers,signal:controller.signal}).then(async r=>{
+      if(!r.ok)throw new Error("Assignment unavailable");
+      const data=await r.json();
+      const units=(data.assignments||[]).map((a:VoterAssignment)=>a.polling_unit);
+      const unique=[...new Map<number,VoterAssignment["polling_unit"]>(units.map((u:VoterAssignment)=>[u.id,u])).values()];
+      if(unique.length===1)setAssigned(unique[0]);
+      else setMessage(unique.length?"Multiple assignments found. Ask an administrator to confirm your assigned unit.":"No polling unit is assigned to your account.");
+    }).catch(()=>{if(!controller.signal.aborted)setMessage("Your assigned location could not be loaded.");}).finally(()=>{if(!controller.signal.aborted)setBusy(false);});
+    return()=>controller.abort();
+  },[token,admin]);
+  useEffect(()=>{
+    if(!admin||!lga){setWards([]);return;}
+    const controller=new AbortController();
+    fetch(API_URL+"/api/public/election-overview",{signal:controller.signal}).then(async r=>{if(!r.ok)throw new Error();return r.json();}).then(async o=>{
+      if(!o.election?.id)throw new Error();
+      const q=new URLSearchParams({lga,election_id:String(o.election.id)});
+      const r=await fetch(API_URL+"/api/public/lga-geography?"+q,{signal:controller.signal});
+      if(!r.ok)throw new Error();return r.json();
+    }).then(d=>setWards(d.wards||[])).catch(()=>{if(!controller.signal.aborted)setWards([]);});
+    return()=>controller.abort();
+  },[admin,lga]);
+  const selectedWard=wards.find(w=>String(w.id)===wardId);
+  const selectedUnit=selectedWard?.units.find(u=>String(u.id)===unitId);
+  const location=admin?{lga,ward:selectedWard?.name||"",code:selectedUnit?.code||"",unit:selectedUnit?.name||""}:assigned?{lga:assigned.lga,ward:assigned.ward,code:assigned.code,unit:assigned.name}:null;
+  const cards=location?[
+    {label:location.lga||"Select LGA",value:location.lga?lgaVoters(location.lga):undefined},
+    {label:location.ward||"Select ward",value:location.ward?wardVoters(location.lga,location.ward):undefined},
+    {label:location.unit||"Select unit",value:location.code?unitVoters(location.lga,location.ward,location.code):undefined}
+  ]:[];
+  return <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+    <h2 className="text-lg font-semibold text-slate-900">{admin?"Registered Voters by Location":"My Registered Voters"}</h2>
+    <p className="mt-1 text-sm text-slate-500">{admin?"Select an LGA, ward and polling unit.":"Totals for your assigned LGA, ward and polling unit only."}</p>
+    {admin&&<div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <select aria-label="LGA" className="rounded-lg border p-2" value={lga} onChange={e=>{setLga(e.target.value);setWardId("");setUnitId("");}}><option value="">Select LGA</option>{VOTER_LGAS.map(x=><option key={x}>{x}</option>)}</select>
+      <select aria-label="Ward" className="rounded-lg border p-2" value={wardId} onChange={e=>{setWardId(e.target.value);setUnitId("");}}><option value="">Select ward</option>{wards.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</select>
+      <select aria-label="Polling unit" className="rounded-lg border p-2" value={unitId} onChange={e=>setUnitId(e.target.value)}><option value="">Select polling unit</option>{selectedWard?.units.map(u=><option key={u.id} value={u.id}>{u.code} · {u.name}</option>)}</select>
+    </div>}
+    {busy?<p className="mt-4 text-sm">Loading assigned location…</p>:message?<p className="mt-4 text-sm text-slate-500">{message}</p>:cards.length>0?<div className="mt-4 grid gap-3 sm:grid-cols-3">{cards.map((c,i)=><div key={i} className="rounded-xl bg-slate-50 p-4"><p className="text-xs text-slate-500">{["LGA","Ward","Polling unit"][i]} · {c.label}</p><p className="mt-2 text-2xl font-bold">{formatVoters(c.value)}</p><p className="text-xs text-slate-500">Registered voters</p></div>)}</div>:null}
+  </section>;
+}
+
 
 function PartyAxisTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload?: { value?: string } }) {
   const party = String(payload?.value || "");
@@ -962,6 +1020,8 @@ const workflowUnavailableMessage = statistics?.election
             </div>
 
           )}
+
+          {token && <RegisteredVoterPanel token={token} admin={user?.role === "admin"} />}
 
           {/* AGENT COVERAGE — ADMIN ONLY */}
 
