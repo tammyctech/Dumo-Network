@@ -770,7 +770,7 @@ export default function AgentResults() {
           {imageUploaded && <p className="mt-3 text-sm font-semibold text-emerald-700">Result sheet photograph uploaded successfully.</p>}
         </section>
 
-<div className="mt-5 flex justify-between gap-3"><button type="button" onClick={()=>setSubmissionStep(1)} className="rounded-xl border px-5 py-3 font-semibold">Back</button><button type="button" disabled={!resultSheet} onClick={()=>setSubmissionStep(3)} className="rounded-xl bg-teal-700 px-6 py-3 font-bold text-white disabled:opacity-40">Next: Enter figures <ChevronRight className="ml-1 inline" size={18}/></button></div></>}
+<div className="mt-5 flex justify-between gap-3"><button type="button" onClick={()=>setSubmissionStep(1)} className="rounded-xl border px-5 py-3 font-semibold">Back</button><button type="button" disabled={!resultSheet} onClick={()=>setSubmissionStep(3)} className="rounded-xl bg-teal-700 px-6 py-3 font-bold text-white disabled:opacity-40">Next: Enter voter figures <ChevronRight className="ml-1 inline" size={18}/></button></div></>}
 
         {submissionStep===3&&<>        {/* VOTER FIGURES */}
 
@@ -807,7 +807,6 @@ export default function AgentResults() {
                   type="number"
                   min="0"
                   step="1"
-                  required
                   disabled={savedSubmissionId !== null}
                   value={field.value}
                   onChange={(event) =>
@@ -820,6 +819,10 @@ export default function AgentResults() {
           </div>
         </section>
 
+        <div className="mt-5 flex justify-between gap-3"><button type="button" onClick={()=>setSubmissionStep(2)} className="rounded-xl border px-5 py-3 font-semibold">Back to result sheet</button><button type="button" disabled={[accreditedVoters,validVotes,rejectedVotes].some(v=>v==="" || !Number.isInteger(Number(v)) || Number(v)<0) || Number(validVotes)+Number(rejectedVotes)>Number(accreditedVoters)} onClick={()=>{setError("");setSubmissionStep(4);}} className="rounded-xl bg-teal-700 px-6 py-3 font-bold text-white disabled:opacity-40">Next: Enter party votes <ChevronRight className="ml-1 inline" size={18}/></button></div>
+</>}
+
+{submissionStep===4&&<>
         {/* PARTY RESULTS */}
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -918,7 +921,7 @@ export default function AgentResults() {
           </div>
         </section>
 
-        <div className="flex justify-start"><button type="button" onClick={()=>setSubmissionStep(2)} className="rounded-xl border px-5 py-3 font-semibold">Back to result sheet</button></div>
+        <div className="flex justify-start"><button type="button" onClick={()=>setSubmissionStep(3)} className="rounded-xl border px-5 py-3 font-semibold">Back to voter figures</button></div>
 
         {/* SUBMIT */}
 
