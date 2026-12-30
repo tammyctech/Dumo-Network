@@ -502,11 +502,23 @@ export default function LandingPage() {
 
   const displayOverview = overview ?? EMPTY_OVERVIEW;
   const topParties = [...displayOverview.party_totals].sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party)).slice(0, 5);
-  const candidateRoster = displayOverview.election && /president|governor/i.test(displayOverview.election.name) && new Date(displayOverview.election.election_date).getUTCFullYear() === 2027 ? (/governor/i.test(displayOverview.election.name) ? GOVERNORSHIP_candidates : PRESIDENTIAL_candidates) : [];
-  const leadingCandidates = topParties.map(party => ({...party, candidate: candidateRoster.find(([,code])=>code===party.party)?.[0]}));
+  const electionName = displayOverview.election?.name ?? "";
+  const electionYear = displayOverview.election ? new Date(displayOverview.election.election_date).getUTCFullYear() : 2027;
+  // Before an election is selected, show the presidential list, which is the next race.
+  const race = electionYear !== 2027 ? null : /governor/i.test(electionName) ? "Governorship" : !electionName || /president/i.test(electionName) ? "Presidential" : null;
+  const candidateRoster: readonly (readonly [string, string])[] = race === "Governorship" ? GOVERNORSHIP_candidates : race === "Presidential" ? PRESIDENTIAL_candidates : [];
+  const votesByParty = new Map(displayOverview.party_totals.map(item => [item.party, item.votes]));
+  const byVotes = (a: PartyTotal, b: PartyTotal) => b.votes - a.votes || a.party.localeCompare(b.party);
+  const fallbackRoster = candidateRoster.length ? candidateRoster : PRESIDENTIAL_candidates;
+  const allParties = [...new Set([...fallbackRoster.map(([, code]) => code), ...votesByParty.keys()])]
+    .map(party => ({ party, votes: votesByParty.get(party) ?? 0 }))
+    .sort(byVotes);
+  const candidates = [...new Set([...candidateRoster.map(([, code]) => code), ...votesByParty.keys()])]
+    .map(party => ({ party, votes: votesByParty.get(party) ?? 0, candidate: candidateRoster.find(([, code]) => code === party)?.[0] }))
+    .sort(byVotes);
   const leaderTrack = useRef<HTMLDivElement>(null);
-  function moveLeaders(direction:number) {
-    const track=leaderTrack.current;
+  const partyTrack = useRef<HTMLDivElement>(null);
+  function slide(track: HTMLDivElement | null, direction: number) {
     if(!track?.firstElementChild)return;
     const gap=parseFloat(getComputedStyle(track).columnGap)||0;
     const step=track.firstElementChild.getBoundingClientRect().width+gap;
@@ -665,15 +677,24 @@ export default function LandingPage() {
               />
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-3">
-              {topParties.map((party) => (
-                <div key={party.party} className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm shadow-sm">
-                  <PartyLogo party={party.party} className="h-7 w-7" />
-                  <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/10" style={{ backgroundColor: partyColor(party.party) }} />
-                  <strong>{party.party}</strong>
-                  <span className="text-slate-500">{formatNumber(party.votes)}</span>
+            <div className="mt-8">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <p className="text-sm font-bold text-slate-900">All parties ({allParties.length})</p>
+                <div className="flex gap-2">
+                  <button type="button" onClick={()=>slide(partyTrack.current,-1)} aria-label="Previous parties" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Previous</button>
+                  <button type="button" onClick={()=>slide(partyTrack.current,1)} aria-label="Next parties" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Next</button>
                 </div>
-              ))}
+              </div>
+              <div ref={partyTrack} role="region" aria-label="All parties and reported votes" tabIndex={0} className="grid snap-x snap-mandatory auto-cols-[11rem] grid-flow-col gap-3 overflow-x-auto pb-3">
+                {allParties.map((party) => (
+                  <div key={party.party} className="flex min-w-0 snap-start items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm shadow-sm">
+                    <PartyLogo party={party.party} className="h-7 w-7" />
+                    <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/10" style={{ backgroundColor: partyColor(party.party) }} />
+                    <strong>{party.party}</strong>
+                    <span className="ml-auto text-slate-500">{formatNumber(party.votes)}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -685,25 +706,25 @@ export default function LandingPage() {
                 <p className="landing-brand-blue-text flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em]"><BarChart3 size={15} /> {lt("totals_eyebrow").text}</p>
                 <h2 className="mt-4 text-4xl font-black leading-[1.08] tracking-[-0.045em] sm:text-5xl" style={{color:lt("totals_heading").color}}>Who is Leading</h2>
                 <p className="mt-5 max-w-md text-sm leading-7" style={{color:lt("totals_description").color}}>
-                  See the leading candidates and their parties from reported polling-unit results across Rivers State.
+                  See every candidate and party, ranked by reported polling-unit results across Rivers State.
                 </p>
 
               </div>
               <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 sm:p-8">
                 <div className="mb-7 flex items-center justify-between border-b border-slate-200 pb-4">
                   <div>
-                    <p className="text-sm font-bold text-slate-900">Leading candidates</p>
-                    <p className="mt-1 text-xs text-slate-500">{displayOverview.party_totals.length} reported parties</p>
+                    <p className="text-sm font-bold text-slate-900">{race ? race + " candidates" : "Candidates"}</p>
+                    <p className="mt-1 text-xs text-slate-500">{candidates.length} candidates · {displayOverview.party_totals.length} reported parties</p>
                   </div>
                   <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-800">Unofficial</span>
                 </div>
 
                 <div className="mb-3 flex justify-end gap-2">
-                  <button type="button" onClick={()=>moveLeaders(-1)} aria-label="Previous leading candidates" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Previous</button>
-                  <button type="button" onClick={()=>moveLeaders(1)} aria-label="Next leading candidates" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Next</button>
+                  <button type="button" onClick={()=>slide(leaderTrack.current,-1)} aria-label="Previous candidates" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Previous</button>
+                  <button type="button" onClick={()=>slide(leaderTrack.current,1)} aria-label="Next candidates" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Next</button>
                 </div>
-                <div ref={leaderTrack} role="region" aria-label="Leading statewide candidates" tabIndex={0} className="grid snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-3 overflow-x-auto pb-3 sm:auto-cols-[calc((100%-0.75rem)/2)]">
-                  {leadingCandidates.map((party,index)=>{
+                <div ref={leaderTrack} role="region" aria-label="All statewide candidates" tabIndex={0} className="grid snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-3 overflow-x-auto pb-3 sm:auto-cols-[calc((100%-0.75rem)/2)]">
+                  {candidates.map((party,index)=>{
                     const share=totalVotes>0?(party.votes/totalVotes)*100:0;
                     const name=party.candidate||party.party;
                     return <article key={party.party} className="flex min-w-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -713,7 +734,7 @@ export default function LandingPage() {
                       <div className="mt-auto pt-4"><p className="border-t border-slate-100 pt-3 text-xs text-slate-500">Live score: <strong className="text-slate-700">{formatNumber(party.votes)} votes</strong> ({share.toFixed(1)}%)</p><progress aria-label={party.party+" share of recorded votes"} value={share} max={100} className="mt-2 block h-2 w-full" style={{accentColor:partyColor(party.party)}}/></div>
                     </article>;
                   })}
-                  {!leadingCandidates.length&&<div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center"><p className="font-semibold">No candidate leads yet</p><p className="mt-1 text-sm text-slate-500">Leading candidates will appear after the first result submission.</p></div>}
+                  {!candidates.length&&<div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center"><p className="font-semibold">No candidate leads yet</p><p className="mt-1 text-sm text-slate-500">Leading candidates will appear after the first result submission.</p></div>}
                 </div>
               </div>
             </div>

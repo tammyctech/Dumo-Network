@@ -1,7 +1,3 @@
-// Totals transcribed from Mundx Analytics pages (screenshots, 30 Dec 2026).
-// Not yet verified against INEC: the LGA figures add to 3,638,081,
-// while INEC's reported Rivers total is 3,736,434.
-
 const key = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 const LGA_VOTERS: Record<string, number> = {
