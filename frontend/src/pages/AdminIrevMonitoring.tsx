@@ -6,6 +6,7 @@ const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0
 type Source = {id:number;label:string;source_url:string;state:string;enabled:boolean;access_confirmed:boolean;check_interval_seconds:number;last_checked_at:string|null;last_status:string;last_error:string|null};
 type Publication = {id:number;document_url:string;link_label:string|null;polling_unit_code:string|null;polling_unit_name:string|null;first_seen_at:string;extraction_status:string;mapping_status:string;votewatch_polling_unit_id:number|null;extraction_data:{party_results?:Record<string,number>;needs_human_review?:boolean;polling_unit_codes?:string[];polling_unit_code?:string;accredited_voters?:number|null;valid_votes?:number|null;rejected_votes?:number|null;reviewed_data?:{polling_unit_code?:string;party_results?:Record<string,number>;accredited_voters?:number;valid_votes?:number;rejected_votes?:number}}|null};
 type CheckResult = {page_url:string;page_title:string|null;links_seen:number;pdf_links:number;new_publications:number;note:string};
+type TestResult = {url:string;status:number|null;content_type:string;preview:string;error:string|null;recognised:boolean;units:number;with_sheet:number;samples:{code:string;name:string;sheet_url:string|null}[]};
 const starterLinks=[
  "https://www.inecelectionresults.ng/elections/types/5f129a04df41d910dcdc1d51?type=gov",
  "https://www.inecelectionresults.ng/elections/6407de35ce35006e92182776/context/ward/lga/5f0f39a84d89fc3a883de36f",
@@ -22,6 +23,7 @@ export default function AdminIrevMonitoring() {
  const [error,setError]=useState(""),[notice,setNotice]=useState("");
  const [lastCheck,setLastCheck]=useState<CheckResult|null>(null),[termsConfirmed,setTermsConfirmed]=useState(false);
  const [reviewing,setReviewing]=useState<number|null>(null);
+ const [test,setTest]=useState<TestResult|null>(null),[testing,setTesting]=useState(false);
  const [reviewCode,setReviewCode]=useState("");
  const [reviewParties,setReviewParties]=useState("{}");
  const [reviewAccredited,setReviewAccredited]=useState("");
@@ -67,6 +69,13 @@ export default function AdminIrevMonitoring() {
    await load();
   }catch(e){setError(e instanceof Error?e.message:"IReV check failed.");}
   finally{setChecking(null);}
+ }
+
+ async function runTest(){
+  setTesting(true);setError("");setTest(null);
+  try{setTest(await request("/test-2023",{method:"POST"}));}
+  catch(e){setError(e instanceof Error?e.message:"The 2023 test could not run.");}
+  finally{setTesting(false);}
  }
 
  async function configure(source:Source,enabled:boolean){
@@ -115,6 +124,17 @@ export default function AdminIrevMonitoring() {
   </header>
   {error&&<div role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</div>}
   {notice&&<div role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</div>}
+
+  <section className="rounded-2xl border bg-white p-5 shadow-sm">
+   <h2 className="text-xl font-black">Test IReV with 2023 results</h2>
+   <p className="mt-1 text-sm text-slate-600">Asks IReV once for one Rivers ward from the 2023 governorship election. Nothing is saved.</p>
+   <button type="button" disabled={testing} onClick={()=>void runTest()} className="mt-3 rounded-xl bg-slate-900 px-4 py-3 font-bold text-white">{testing?"Testing…":"Test IReV (2023)"}</button>
+   {test&&<div className="mt-4 space-y-3 text-sm">
+    <p className="font-bold">{test.recognised?"It works: "+test.units+" polling unit(s), "+test.with_sheet+" with a result sheet.":test.error||"IReV answered "+test.status+", but not with polling unit data."}</p>
+    {test.samples.length>0&&<ul className="space-y-1">{test.samples.map((s,i)=><li key={i}>{s.code} {s.name} · {s.sheet_url?<a href={s.sheet_url} target="_blank" rel="noreferrer" className="text-emerald-700 underline">Open sheet</a>:"no sheet"}</li>)}</ul>}
+    <label className="block text-xs font-semibold">IReV's answer (status {test.status??"none"}). Copy this if you need help with it.<textarea readOnly value={test.preview} rows={8} className="mt-1 w-full rounded-lg border bg-white p-2 font-mono text-xs"/></label>
+   </div>}
+  </section>
 
   <section className="grid gap-3 sm:grid-cols-3">
    <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">Saved IReV links</p><p className="mt-1 text-3xl font-black">{sources.length}</p></div>

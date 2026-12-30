@@ -20,6 +20,7 @@ from ..models import AuditLog, IrevPortalPublication, IrevPortalSource, PollingU
 from ..political_parties import REGISTERED_POLITICAL_PARTIES
 from ..security import require_admin
 from ..services.irev_links import HOSTS, resolve_irev_link
+from ..services.irev_live_test import SAMPLE_WARD, run_test
 
 router = APIRouter(prefix="/api/admin/irev-monitoring", tags=["INEC IReV Live Monitoring"])
 logger = logging.getLogger(__name__)
@@ -467,6 +468,14 @@ def _check(db, source):
             "links_seen": len(parser.links), "pdf_links": len(documents),
             "new_publications": new_count, "publications": documents,
             "note": "Discovered PDF references exposed in public HTML anchors and embedded page data. Results loaded only after browser execution may still require an authorised browser adapter."}
+
+
+@router.post("/test-2023")
+def test_2023_connection(ward_id: str = SAMPLE_WARD, _: User = Depends(require_admin)):
+    try:
+        return run_test(ward_id.strip())
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
 
 
 @router.get("/sources")
