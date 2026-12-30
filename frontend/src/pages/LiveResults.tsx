@@ -23,7 +23,6 @@ import {formatVoters,lgaVoters,VOTER_SOURCE_NOTE} from "../constants/registeredV
 type MapFeature = { properties: { shapeName: string }; geometry: { type: "Polygon" | "MultiPolygon"; coordinates: number[][][] | number[][][][] } };
 type MapData = { features: MapFeature[] };
 type PartyTotal={party:string;votes:number};
-type IrevPublicPublication={id:number;source_label:string;document_url:string;polling_unit_code:string|null;polling_unit_name:string|null;first_seen_at:string;extraction_status:string;party_results:Record<string,number>;accredited_voters:number|null;valid_votes:number|null;rejected_votes:number|null;needs_human_review:boolean;reviewed_by_name:string|null;reviewed_at:string|null;official_declaration:false};
 
 type LgaResult={lga:string;total_wards:number;total_polling_units:number;submitted_polling_units:number;coverage_percent:number|null;leader:PartyTotal|null;leader_percentage:number;party_totals:PartyTotal[]};
 type Overview={election:{id:number;name:string;election_date:string}|null;total_polling_units:number;submitted_polling_units:number;submission_coverage_percent:number|null;party_totals:PartyTotal[];lga_results:LgaResult[];last_updated:string|null};
@@ -48,8 +47,6 @@ export default function LiveResults() {
   const [mapData, setMapData] = useState<MapData | null>(null);
   const [mapError, setMapError] = useState("");
   const [now, setNow] = useState(()=>new Date());
-  const [irevPublications,setIrevPublications]=useState<IrevPublicPublication[]>([]);
-  const [irevFeedStatus,setIrevFeedStatus]=useState<"loading"|"ready"|"error">("loading");
   useEffect(() => { const controller = new AbortController(); void fetch(RIVERS_MAP_URL, {signal:controller.signal}).then(response => response.ok ? response.json() : Promise.reject(new Error("Map boundaries could not be loaded."))).then(setMapData).catch(error=>{if(!controller.signal.aborted)setMapError(error instanceof Error?error.message:"Map boundaries could not be loaded.");}); return ()=>controller.abort(); }, []);
   useEffect(() => {
     const controller = new AbortController();
@@ -71,25 +68,6 @@ export default function LiveResults() {
     }
     void load();
     const timer = window.setInterval(load, 60000);
-    return () => { controller.abort(); window.clearInterval(timer); };
-  }, []);
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadIrevFeed() {
-      try {
-        const response = await fetch(`${API}/api/public/irev-publications?limit=20`, { cache: "no-store", signal: controller.signal });
-        if (!response.ok) throw new Error("IReV publication feed unavailable.");
-        const data = await response.json();
-        if (!controller.signal.aborted) {
-          setIrevPublications(data.publications || []);
-          setIrevFeedStatus("ready");
-        }
-      } catch {
-        if (!controller.signal.aborted) setIrevFeedStatus("error");
-      }
-    }
-    void loadIrevFeed();
-    const timer = window.setInterval(loadIrevFeed, 60000);
     return () => { controller.abort(); window.clearInterval(timer); };
   }, []);
   useEffect(() => { const timer=window.setInterval(()=>setNow(new Date()),1000); return ()=>window.clearInterval(timer); }, []);
@@ -120,25 +98,6 @@ export default function LiveResults() {
     </header>
 
     <main>
-      <section className="border-b border-slate-200 bg-slate-50 py-8">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><p className="text-xs font-black uppercase tracking-widest text-emerald-700">INEC source documents</p><h2 className="mt-1 text-xl font-black">IReV published results</h2><p className="mt-1 text-sm text-slate-600">Public result-sheet documents discovered by PollEye. OCR figures are machine-extracted and unverified; they are not official declarations.</p></div>
-            <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900">Unverified source data</span>
-          </div>
-          {irevFeedStatus==="loading"&&<p className="mt-4 text-sm text-slate-500">Loading IReV publication feed…</p>}
-          {irevFeedStatus==="error"&&<p className="mt-4 text-sm text-slate-500">IReV publication feed is temporarily unavailable.</p>}
-          {irevFeedStatus==="ready"&&irevPublications.length===0&&<p className="mt-4 rounded-xl border bg-white p-4 text-sm text-slate-600">No IReV documents have been discovered by PollEye yet.</p>}
-          {irevPublications.length>0&&<div className="mt-4 grid gap-3 md:grid-cols-2">
-            {irevPublications.map(item=><article key={item.id} className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-bold text-slate-900">{item.polling_unit_name||"Polling-unit result sheet"}</h3><p className="mt-1 font-mono text-xs text-slate-500">{item.polling_unit_code||"Polling-unit code pending extraction"}</p></div><span className={item.needs_human_review?"shrink-0 rounded-full bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-800":"shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-800"}>{item.needs_human_review?"OCR unverified":"Admin-reviewed · unofficial"}</span></div>
-              {Object.keys(item.party_results||{}).length>0&&<div className="mt-3 flex flex-wrap gap-3 text-sm">{Object.entries(item.party_results).map(([party,votes])=><span key={party}><strong>{party}</strong> {votes.toLocaleString()}</span>)}</div>}
-              <p className="mt-2 text-xs text-slate-500">Detected {new Date(item.first_seen_at).toLocaleString("en-NG")} · {item.extraction_status.replaceAll("_"," ")}</p>
-              <a href={item.document_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-bold text-emerald-700 underline">View original IReV document</a>
-            </article>)}
-          </div>}
-        </div>
-      </section>
       <section className="border-b border-slate-200 bg-white py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4"><p className="text-sm font-black uppercase tracking-[.18em] text-sky-700">Election desk</p><div className="flex flex-wrap gap-2 text-xs font-bold"><span className="rounded-full bg-slate-100 px-3 py-2">Election day <strong className="ml-1">{electionDay.toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric",timeZone:"Africa/Lagos"})}</strong></span><span className="rounded-full bg-sky-50 px-3 py-2 text-sky-800">Candidate lists <strong className="ml-1">Published</strong></span><span className="rounded-full bg-slate-100 px-3 py-2">Registered voters <strong className="ml-1">Awaiting verified dataset</strong></span></div></div>
