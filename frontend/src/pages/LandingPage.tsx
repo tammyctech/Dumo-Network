@@ -12,8 +12,6 @@ import {
   Map as MapIcon,
   MapPin,
   Menu,
-  Maximize,
-  Minimize,
   Radio,
   RefreshCw,
   ShieldCheck,
@@ -397,23 +395,6 @@ export default function LandingPage() {
   const [mapError, setMapError] = useState("");
   const [error, setError] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [fullscreenSupported, setFullscreenSupported] = useState(false);
-  const [fullscreen, setFullscreen] = useState(false);
-  useEffect(() => {
-    setFullscreenSupported(Boolean(document.fullscreenEnabled));
-    const sync = () => setFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", sync);
-    return () => document.removeEventListener("fullscreenchange", sync);
-  }, []);
-  const toggleFullscreen = async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
-    } catch {
-      // The viewport layout still works when fullscreen is denied.
-    }
-  };
-  useEffect(() => {
     const sectionId = window.location.hash.slice(1);
     if (!sectionId) return;
     const frame = window.requestAnimationFrame(() => {
@@ -563,11 +544,6 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2 md:ml-3">
-          {fullscreenSupported && (
-            <button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-sky-700">
-              {fullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
-            </button>
-          )}
           <ThemeToggle />
           <button
             type="button"
