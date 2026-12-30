@@ -5,7 +5,7 @@ import BrandLogo from "../components/BrandLogo";
 import ThemeToggle from "../components/ThemeToggle";
 import LandingFooter from "../components/LandingFooter";
 import ResultCard from "../components/ResultCard";
-import {formatVoters,unitVoters} from "../constants/registeredVoters";
+import {unitVoters} from "../constants/registeredVoters";
 const riversLgaSlug = (name: string) => name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const RIVERS_LGAS = ["Abua/Odual", "Ahoada East", "Ahoada West", "Akuku-Toru", "Andoni", "Asari-Toru", "Bonny", "Degema", "Eleme", "Emohua", "Etche", "Gokana", "Ikwerre", "Khana", "Obio/Akpor", "Ogba/Egbema/Ndoni", "Ogu/Bolo", "Okrika", "Omuma", "Opobo/Nkoro", "Oyigbo", "Port Harcourt", "Tai"];
 const lgaNameFromSlug = (slug: string) => RIVERS_LGAS.find(name => riversLgaSlug(name) === slug) || slug;
@@ -29,6 +29,5 @@ function PollingUnitResultsElection({electionId}:{electionId?:number}){
  {unit.result_status==="submitted"&&<section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-center gap-2 font-bold"><FileImage size={18}/> Original result-sheet evidence</div>{publicReports.length>0?<div className="mt-4 grid gap-3 sm:grid-cols-2">{publicReports.map(report=><a key={report.id} href={API+report.source_url} target="_blank" rel="noreferrer" className="rounded-xl border border-slate-200 p-3 hover:border-emerald-400"><strong className="block text-sm">Submitted result sheet</strong><span className="mt-1 block text-xs text-slate-500">{new Date(report.submitted_at).toLocaleString("en-NG")} · {report.verification_status.replaceAll("_"," ")}</span><span className="mt-3 inline-flex text-xs font-bold text-emerald-800 underline">Open original sheet</span></a>)}</div>:<p className="mt-2 text-sm leading-6 text-slate-600">No public result-sheet image has been submitted for this polling unit yet. Agent-uploaded evidence is not exposed through this public endpoint.</p>}</section>}</>}
  {settled&&!error&&!unit&&<p className="rounded-xl bg-amber-50 p-5 text-sm text-amber-800">This polling unit could not be found in the current ward register.</p>}</main><LandingFooter/></div>;
 }
-function Metric({label,value}:{label:string;value:string}){return <div className="rounded-xl bg-slate-50 p-4"><span className="block text-xs text-slate-500">{label}</span><strong className="mt-1 block text-lg">{value}</strong></div>}
 
 export default function PollingUnitResults(){const [ids,setIds]=useState<number[]>([]);useEffect(()=>{const c=new AbortController();fetch(API+"/api/public/election-overview",{signal:c.signal}).then(r=>r.json()).then(d=>{if(!c.signal.aborted)setIds((d.available_elections||[]).filter((e:{name:string})=>/presidential|governorship/i.test(e.name)).map((e:{id:number})=>e.id));}).catch(()=>{});return()=>c.abort()},[]);return <>{ids.length?ids.map(id=><PollingUnitResultsElection key={id} electionId={id}/>):<PollingUnitResultsElection/>}</>}
