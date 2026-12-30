@@ -12,6 +12,8 @@ import {
   Map as MapIcon,
   MapPin,
   Menu,
+  Maximize,
+  Minimize,
   Radio,
   RefreshCw,
   ShieldCheck,
@@ -395,6 +397,22 @@ export default function LandingPage() {
   const [mapError, setMapError] = useState("");
   const [error, setError] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [fullscreenSupported, setFullscreenSupported] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  useEffect(() => {
+    setFullscreenSupported(Boolean(document.fullscreenEnabled));
+    const sync = () => setFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      // The viewport layout still works when fullscreen is denied.
+    }
+  };
   useEffect(() => {
     const sectionId = window.location.hash.slice(1);
     if (!sectionId) return;
@@ -527,9 +545,9 @@ export default function LandingPage() {
     );
 
   return (
-    <div className="landing-page flex min-h-screen flex-col bg-slate-100 text-slate-950">
+    <div className="landing-page flex min-h-screen min-h-[100dvh] w-full flex-col bg-slate-100 text-slate-950">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 text-slate-950 shadow-sm backdrop-blur-xl">
-        <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-5 lg:px-8">
+        <div className="mx-auto flex h-[4.5rem] w-full items-center justify-between px-3 sm:px-5 lg:px-8">
           <Link to="/" className="flex items-center gap-3 text-slate-950">
             <BrandLogo alt="PollEye Election Monitoring" className="h-12 w-56 max-w-[55vw] object-contain object-left" />
           </Link>
@@ -545,6 +563,11 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2 md:ml-3">
+          {fullscreenSupported && (
+            <button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-sky-700">
+              {fullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+            </button>
+          )}
           <ThemeToggle />
           <button
             type="button"
@@ -594,7 +617,7 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        <section className="landing-hero relative isolate overflow-hidden border-b border-slate-200 bg-slate-50 pb-12 pt-12 text-slate-950 sm:pb-20 sm:pt-20">
+        <section className="landing-hero relative isolate flex min-h-[calc(100vh-4.5rem)] min-h-[calc(100dvh-4.5rem)] flex-col justify-center overflow-hidden border-b border-slate-200 bg-slate-50 pb-12 pt-12 text-slate-950 sm:pb-20 sm:pt-20">
           <div aria-hidden="true" className="landing-hero-orb landing-hero-orb-one" />
           <div aria-hidden="true" className="landing-hero-orb landing-hero-orb-two" />
           <div className="relative mx-auto grid w-full max-w-screen-2xl gap-8 px-5 md:grid-cols-2 md:items-center md:gap-6 lg:gap-12 lg:px-8 xl:gap-16">
