@@ -1811,3 +1811,48 @@ header h3 {
     height: 2.75rem !important;
   }
 }
+
+/* Make both ambient hero glows visible above the hero background. */
+.landing-hero .landing-hero-orb {
+  display: block !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  border-radius: 50%;
+  width: clamp(20rem, 42vw, 38rem) !important;
+  height: clamp(20rem, 42vw, 38rem) !important;
+  filter: blur(88px) !important;
+  opacity: .22 !important;
+}
+.landing-hero .landing-hero-orb-one {
+  top: -12rem !important;
+  right: -10rem !important;
+  bottom: auto !important;
+  left: auto !important;
+  background: radial-gradient(circle, rgba(56,189,248,.82) 0%, rgba(14,165,233,.34) 40%, transparent 74%) !important;
+  animation: hero-glow-drift-one 19s ease-in-out infinite alternate;
+}
+.landing-hero .landing-hero-orb-two {
+  top: auto !important;
+  right: auto !important;
+  bottom: -16rem !important;
+  left: -10rem !important;
+  background: radial-gradient(circle, rgba(20,184,166,.78) 0%, rgba(13,148,136,.32) 42%, transparent 76%) !important;
+  animation: hero-glow-drift-two 23s ease-in-out infinite alternate;
+}
+.landing-hero > .relative.mx-auto.grid {
+  position: relative;
+  z-index: 1;
+}
+@keyframes hero-glow-drift-one {
+  from { transform: translate3d(0,0,0) scale(.92); opacity: .15; }
+  to { transform: translate3d(-2rem,2rem,0) scale(1.12); opacity: .27; }
+}
+@keyframes hero-glow-drift-two {
+  from { transform: translate3d(0,0,0) scale(1); opacity: .14; }
+  to { transform: translate3d(2rem,-2rem,0) scale(1.16); opacity: .25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-hero .landing-hero-orb-one,
+  .landing-hero .landing-hero-orb-two { animation: none !important; }
+}
