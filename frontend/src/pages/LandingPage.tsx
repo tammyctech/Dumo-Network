@@ -687,10 +687,7 @@ export default function LandingPage() {
                 <p className="mt-5 max-w-md text-sm leading-7" style={{color:lt("totals_description").color}}>
                   See the leading candidates and their parties from reported polling-unit results across Rivers State.
                 </p>
-                <div className="mt-6 flex items-start gap-3 rounded-xl border border-sky-100 bg-sky-50/70 p-4 text-sm leading-6 text-sky-950">
-                  <Info size={17} className="mt-0.5 shrink-0 text-sky-700" aria-hidden="true" />
-                  <p>Rankings reflect unofficial agent-submitted votes, not a projection or declaration.</p>
-                </div>
+
               </div>
               <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 sm:p-8">
                 <div className="mb-7 flex items-center justify-between border-b border-slate-200 pb-4">
