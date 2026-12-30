@@ -3,6 +3,7 @@ import {useAuth} from "../context/AuthContext";
 import {lgaVoters,wardVoters,unitVoters} from "../constants/registeredVoters";
 import {Link,useParams,useLocation} from "react-router-dom";
 import ResultCard from "../components/ResultCard";
+import MyAreaResults from "../components/MyAreaResults";
 const API=import.meta.env.DEV?(import.meta.env.VITE_API_URL||"http://127.0.0.1:8000").replace(/\/$/,""):"";
 const slug=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 type Party={party:string;votes:number};
@@ -20,7 +21,13 @@ function Places({title,hint,rows}:{title:string;hint:string;rows:Row[]}){
   {parties.length>0&&<span className="mt-2 flex flex-wrap gap-2">{parties.map(p=><span key={p.party} className="rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-xs">{p.party} <strong className="tabular-nums">{fmt(p.votes)}</strong></span>)}</span>}
  </Link></li>})}</ul></section>;
 }
-export default function AdminResultCentre(){
+// Administrators browse every location; everyone else sees their own area only.
+export default function ResultsPage(){
+ const {user}=useAuth();
+ if(user?.role==="admin")return <AdminResultCentre/>;
+ return <main className="space-y-6"><h1 className="text-3xl font-black">Results</h1><p className="text-sm text-slate-500">Unofficial agent-submitted data</p><MyAreaResults/></main>;
+}
+function AdminResultCentre(){
  const {token}=useAuth();const location=useLocation();const isAdmin=location.pathname.startsWith("/admin/");const [records,setRecords]=useState<{id:number;submitted_at:string}[]>([]);const [detail,setDetail]=useState<{party_results:Party[];evidence:{id:number;image_url:string}[]}|null>(null);const [sheet,setSheet]=useState("");const [recordError,setRecordError]=useState("");const {lgaSlug,wardId,unitId}=useParams();const [geos,setGeos]=useState<Geo[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [election,setElection]=useState("");
  useEffect(()=>{const c=new AbortController();setLoading(true);setError("");(async()=>{try{const r=await fetch(API+"/api/public/election-overview",{cache:"no-store",signal:c.signal});if(!r.ok)throw Error("Election overview unavailable");const o=await r.json();if(!o.election?.id)throw Error("No active election");setElection(o.election.name);const names=lgaSlug?o.lga_results.filter((x:{lga:string})=>slug(x.lga)===lgaSlug):o.lga_results;const results=await Promise.all(names.map(async(x:{lga:string})=>{const r=await fetch(API+"/api/public/lga-geography?"+new URLSearchParams({lga:x.lga,election_id:String(o.election.id)}),{signal:c.signal});if(!r.ok)throw Error("Geography unavailable: "+x.lga);const d=await r.json();return {...d,wards:(d.wards||[]).map((w:Ward)=>({...w,units:(w.units||[]).map(u=>({...u,party_totals:u.party_totals||[]}))}))};}));if(!c.signal.aborted)setGeos(results);}catch(e){if(!c.signal.aborted)setError(e instanceof Error?e.message:"Results unavailable")}finally{if(!c.signal.aborted)setLoading(false)}})();return()=>c.abort()},[lgaSlug]);
  useEffect(()=>{if(!unitId||!token)return;const c=new AbortController();setRecords([]);setDetail(null);setSheet("");setRecordError("");fetch(API+"/api/result-details?"+new URLSearchParams({polling_unit_id:unitId}),{headers:{Authorization:"Bearer "+token},signal:c.signal}).then(r=>{if(!r.ok)throw Error("Submission records unavailable");return r.json()}).then(d=>setRecords(d.submissions||[])).catch(e=>{if(!c.signal.aborted)setRecordError(e.message)});return()=>c.abort()},[unitId,token]);

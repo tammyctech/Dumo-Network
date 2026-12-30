@@ -38,6 +38,7 @@ import { useAuth } from "../context/AuthContext";
 import { partyLogoUrls } from "../constants/partyLogos";
 import {formatVoters,lgaVoters,wardVoters,unitVoters} from "../constants/registeredVoters";
 import AnomalyPanel from "../components/AnomalyPanel";
+import MyAreaResults from "../components/MyAreaResults";
 
 const VOTER_LGAS = ["Abua/Odual","Ahoada East","Ahoada West","Akuku-Toru","Andoni","Asari-Toru","Bonny","Degema","Eleme","Emohua","Etche","Gokana","Ikwerre","Khana","Obio/Akpor","Ogba/Egbema/Ndoni","Ogu/Bolo","Okrika","Omuma","Opobo/Nkoro","Oyigbo","Port Harcourt","Tai"];
 type VoterAssignment = {polling_unit:{id:number;code:string;name:string;lga:string;ward:string}};
@@ -1026,6 +1027,8 @@ const workflowUnavailableMessage = statistics?.election
 
           {user?.role === "admin" && <AnomalyPanel />}
 
+          {user && user.role !== "admin" && <MyAreaResults />}
+
           {/* AGENT COVERAGE — ADMIN ONLY */}
 
           {user?.role === "admin" && (
@@ -1568,6 +1571,7 @@ const workflowUnavailableMessage = statistics?.election
 
           {/* LGA AGENT COVERAGE */}
 
+          {user?.role === "admin" && (
           <section className="dashboard-lga-coverage rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -1649,6 +1653,7 @@ const workflowUnavailableMessage = statistics?.election
               </>
             )}
           </section>
+          )}
 
           {/* PARTY RESULTS */}
 
@@ -1750,6 +1755,7 @@ const workflowUnavailableMessage = statistics?.election
 
           {/* LGA MONITORING */}
 
+          {user?.role === "admin" && (
           <section className="lga-progress-section overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
 
             <div className="border-b border-slate-200 p-6">
@@ -1909,6 +1915,7 @@ const workflowUnavailableMessage = statistics?.election
             )}
 
           </section>
+          )}
 
         </>
 
