@@ -22,7 +22,7 @@ function Places({title,hint,rows}:{title:string;hint:string;rows:Row[]}){
  </Link></li>})}</ul></section>;
 }
 // Administrators browse every location; everyone else sees their own area only.
-export default function ResultsPage(){
+function ResultsPage(){
  const {user}=useAuth();
  if(user?.role==="admin")return <AdminResultCentre/>;
  return <main className="space-y-6"><h1 className="text-3xl font-black">Results</h1><p className="text-sm text-slate-500">Unofficial agent-submitted data</p><MyAreaResults/></main>;
@@ -55,4 +55,5 @@ function AdminResultCentreElection({electionId}:{electionId:number}){
  </>}</main>;
 }
 
-export default function AdminResultCentre(){const [ids,setIds]=useState<number[]>([]);useEffect(()=>{const c=new AbortController();fetch(API+"/api/public/election-overview",{signal:c.signal}).then(r=>r.json()).then(d=>{if(!c.signal.aborted)setIds((d.available_elections||[]).filter((e:{name:string})=>/presidential|governorship/i.test(e.name)).map((e:{id:number})=>e.id));}).catch(()=>{});return()=>c.abort()},[]);return <>{ids.map(id=><AdminResultCentreElection key={id} electionId={id}/>)}</>}
+export default function AdminResultCentre(){const {token}=useAuth();if(!token)return <ResultsPage/>;return <ElectionResultsList/>;}
+function ElectionResultsList(){const [ids,setIds]=useState<number[]>([]);useEffect(()=>{const c=new AbortController();fetch(API+"/api/public/election-overview",{signal:c.signal}).then(r=>r.json()).then(d=>{if(!c.signal.aborted)setIds((d.available_elections||[]).filter((e:{name:string})=>/presidential|governorship/i.test(e.name)).map((e:{id:number})=>e.id));}).catch(()=>{});return()=>c.abort()},[]);return <>{ids.map(id=><AdminResultCentreElection key={id} electionId={id}/>)}</>}
