@@ -1,5 +1,8 @@
+import ResultCard from "./ResultCard";
+
 type Vote = { party: string; votes: number };
-export type CollationUnit = { result_status: "submitted" | "awaiting"; party_totals: Vote[] };
+export type Election = { name: string; election_date: string };
+export type CollationUnit = { result_status: "submitted" | "awaiting"; party_totals: Vote[]; code: string; accredited_voters: number | null; rejected_votes: number | null; registered?: number };
 export type CollationRow = { id: number; label: string; href: string; units: CollationUnit[] };
 
 const format = (value: number) => value.toLocaleString("en-NG");
@@ -17,35 +20,45 @@ export function collate(units: CollationUnit[]) {
   return { parties, total, reported };
 }
 
-export default function ResultCollation({ title, rowHeading, rows, top }: { title: string; rowHeading: string; rows: CollationRow[]; top: number }) {
+// Registered and accredited figures cover reported units only, so the percentage is a fair one.
+// A figure missing from any of those units makes the total unknown.
+function sumReported(units: CollationUnit[], pick: (unit: CollationUnit) => number | null | undefined) {
+  let sum = 0;
+  for (const unit of units) {
+    if (unit.result_status !== "submitted") continue;
+    const value = pick(unit);
+    if (value === null || value === undefined) return undefined;
+    sum += value;
+  }
+  return sum;
+}
+
+export default function ResultCollation({ title, election, rowHeading, rows, top }: { title: string; election?: Election; rowHeading: string; rows: CollationRow[]; top: number }) {
   const units = rows.flatMap(row => row.units);
   const all = collate(units);
   const leaders = [...all.parties].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, top);
 
   return (
-    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-      <h2 className="text-2xl font-black">{title}</h2>
-      <p className="mt-1 text-sm text-slate-500">
-        Unofficial · {format(all.reported)} of {format(units.length)} polling units reported
-      </p>
-
+    <section className="mt-8 space-y-4">
       {!all.reported ? (
-        <p className="mt-4 rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-500">
-          No results have been submitted yet. Totals appear here as polling units report.
-        </p>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <h2 className="text-2xl font-black">{title}</h2>
+          <p className="mt-2 text-sm text-slate-500">No results have been submitted yet. Totals appear here as polling units report. 0 of {format(units.length)} units reported.</p>
+        </div>
       ) : (
         <>
-          <ol className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-            {leaders.map(([party, votes], index) => (
-              <li key={party} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <span className="text-xs font-bold text-slate-500">{index + 1}. {party}</span>
-                <strong className="block text-2xl font-black tabular-nums">{format(votes)}</strong>
-                <span className="text-xs text-slate-500">{all.total ? ((votes / all.total) * 100).toFixed(1) : "0.0"}% of party votes</span>
-              </li>
-            ))}
-          </ol>
+          <ResultCard
+            title={title}
+            date={election?.election_date}
+            note={`${format(all.reported)} of ${format(units.length)} polling units reported`}
+            parties={[...all.parties].map(([party, votes]) => ({ party, votes }))}
+            registered={sumReported(units, unit => unit.registered)}
+            accredited={sumReported(units, unit => unit.accredited_voters)}
+            rejected={sumReported(units, unit => unit.rejected_votes)}
+          />
 
-          <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200" role="region" aria-label={title} tabIndex={0}>
+          <h3 className="pt-2 text-lg font-black">Top {leaders.length} parties by {rowHeading.toLowerCase()}</h3>
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" role="region" aria-label={title} tabIndex={0}>
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-slate-50 text-xs text-slate-600">
@@ -78,7 +91,6 @@ export default function ResultCollation({ title, rowHeading, rows, top }: { titl
           </div>
         </>
       )}
-      <p role="note" className="mt-4 text-sm font-bold text-sky-700 dark:text-sky-400">PollEye does not declare election winners; only INEC does.</p>
     </section>
   );
 }
