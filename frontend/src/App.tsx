@@ -39,6 +39,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const PollingUnits = lazy(() => import("./pages/PollingUnits"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const AgentResults = lazy(() => import("./pages/AgentResults"));
+const AdminResultCentre = lazy(() => import("./pages/AdminResultCentre"));
 const ResultDetails = lazy(() => import("./pages/ResultDetails"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Incidents = lazy(() => import("./pages/Incidents"));
@@ -186,7 +187,10 @@ export default function App() {
 
               <Route element={<AdminRoute />}>
 
-                <Route path="/admin/result-submissions" element={<ResultDetails />} />
+                <Route path="/admin/result-submissions" element={<AdminResultCentre />} />
+                <Route path="/admin/result-submissions/lga/:lgaSlug" element={<AdminResultCentre />} />
+                <Route path="/admin/result-submissions/lga/:lgaSlug/ward/:wardId" element={<AdminResultCentre />} />
+                <Route path="/admin/result-submissions/lga/:lgaSlug/ward/:wardId/unit/:unitId" element={<AdminResultCentre />} />
                 {/* Election Administration */}
                 <Route
                   path="/admin/elections"
