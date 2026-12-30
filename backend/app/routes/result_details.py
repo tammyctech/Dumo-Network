@@ -60,6 +60,9 @@ def require_active_user(
 def list_result_submissions(
     election_id: int | None = None,
     lga: str | None = None,
+    ward: str | None = None,
+    polling_unit_id: int | None = None,
+    page: int = 1,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_active_user),
 ):
@@ -82,6 +85,7 @@ def list_result_submissions(
         .join(
             User,
             User.id == ResultSubmission.agent_id,
+            isouter=True,
         )
         .where(
             Election.state == "Rivers",
@@ -104,11 +108,16 @@ def list_result_submissions(
             PollingUnit.lga == lga
         )
 
+    if ward:
+        query = query.where(PollingUnit.ward == ward)
+    if polling_unit_id is not None:
+        query = query.where(PollingUnit.id == polling_unit_id)
+    page = max(1, page)
     rows = db.execute(
         query.order_by(
             ResultSubmission.submitted_at.desc(),
             ResultSubmission.id.desc(),
-        ).limit(200)
+        ).limit(200).offset((page - 1) * 200)
     ).all()
 
     submissions = []
@@ -129,8 +138,8 @@ def list_result_submissions(
                     "ward": unit.ward,
                 },
                 "agent": {
-                    "id": agent.id,
-                    "full_name": agent.full_name,
+                    "id": agent.id if agent else None,
+                    "full_name": agent.full_name if agent else "Public submission",
                 },
                 "submitted_at": submission.submitted_at,
                 "version": submission.version,
@@ -143,6 +152,8 @@ def list_result_submissions(
         "state": "Rivers",
         "data_type": "unofficial_agent_submitted",
         "limit": 200,
+        "page": page,
+        "has_more": len(submissions) == 200,
         "submissions": submissions,
     }
 
