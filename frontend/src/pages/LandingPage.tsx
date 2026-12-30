@@ -710,7 +710,7 @@ export default function LandingPage() {
                 </p>
 
               </div>
-              <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 sm:p-8">
+              <div className="min-w-0 rounded-3xl border border-slate-200 bg-slate-50/70 p-5 sm:p-8">
                 <div className="mb-7 flex items-center justify-between border-b border-slate-200 pb-4">
                   <div>
                     <p className="text-sm font-bold text-slate-900">{race ? race + " candidates" : "Candidates"}</p>
