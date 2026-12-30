@@ -517,7 +517,6 @@ export default function LandingPage() {
     .map(party => ({ party, votes: votesByParty.get(party) ?? 0, candidate: candidateRoster.find(([, code]) => code === party)?.[0] }))
     .sort(byVotes);
   const leaderTrack = useRef<HTMLDivElement>(null);
-  const partyTrack = useRef<HTMLDivElement>(null);
   function slide(track: HTMLDivElement | null, direction: number) {
     if(!track?.firstElementChild)return;
     const gap=parseFloat(getComputedStyle(track).columnGap)||0;
@@ -677,24 +676,17 @@ export default function LandingPage() {
               />
             </div>
 
-            <div className="mt-8">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="text-sm font-bold text-slate-900">All parties ({allParties.length})</p>
-                <div className="flex gap-2">
-                  <button type="button" onClick={()=>slide(partyTrack.current,-1)} aria-label="Previous parties" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Previous</button>
-                  <button type="button" onClick={()=>slide(partyTrack.current,1)} aria-label="Next parties" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Next</button>
-                </div>
-              </div>
-              <div ref={partyTrack} role="region" aria-label="All parties and reported votes" tabIndex={0} className="grid snap-x snap-mandatory auto-cols-[11rem] grid-flow-col gap-3 overflow-x-auto pb-3">
-                {allParties.map((party) => (
-                  <div key={party.party} className="flex min-w-0 snap-start items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm shadow-sm">
-                    <PartyLogo party={party.party} className="h-7 w-7" />
-                    <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/10" style={{ backgroundColor: partyColor(party.party) }} />
+            <div role="region" aria-label="All parties and reported votes" tabIndex={0} className="mt-8 grid snap-x snap-mandatory auto-cols-[calc((100%-1.5rem)/4)] grid-flow-col gap-2 overflow-x-auto pb-3 sm:auto-cols-[calc((100%-2.5rem)/6)] lg:auto-cols-[calc((100%-3.5rem)/8)]">
+              {allParties.map((party) => (
+                <div key={party.party} className="flex min-w-0 snap-start flex-col items-center gap-1 rounded-2xl border border-slate-200 bg-white px-1 py-3 text-sm shadow-sm">
+                  <PartyLogo party={party.party} className="h-9 w-9" />
+                  <span className="flex items-center gap-1">
+                    <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full ring-1 ring-black/10" style={{ backgroundColor: partyColor(party.party) }} />
                     <strong>{party.party}</strong>
-                    <span className="ml-auto text-slate-500">{formatNumber(party.votes)}</span>
-                  </div>
-                ))}
-              </div>
+                  </span>
+                  <span className="max-w-full truncate text-xs text-slate-500">{formatNumber(party.votes)}</span>
+                </div>
+              ))}
             </div>
           </div>
         </section>
