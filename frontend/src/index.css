@@ -1749,3 +1749,65 @@ header h3 {
 @layer base {
   :root.dark *, :root.dark ::before, :root.dark ::after { border-color: var(--ui-border); }
 }
+
+
+/* Keep the landing page usable on phones when the browser requests Desktop site.
+   max-device-width targets the physical device, not the desktop-mode layout viewport. */
+@media (max-device-width: 767px) and (pointer: coarse) {
+  .landing-hero > div.relative.mx-auto.grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 2rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+  .landing-hero {
+    min-height: auto !important;
+    justify-content: flex-start !important;
+    padding-top: 3rem !important;
+    padding-bottom: 3rem !important;
+  }
+  .landing-hero > div.relative.mx-auto.grid > div:first-child {
+    min-width: 0;
+    width: 100%;
+  }
+  .landing-hero h1 {
+    font-size: clamp(2.5rem, 9vw, 3.5rem) !important;
+    line-height: 1.04 !important;
+  }
+  .landing-hero > div.relative.mx-auto.grid > div:last-child {
+    width: 100%;
+    min-width: 0;
+  }
+  .landing-hero .vw3d-scene {
+    min-height: 280px;
+    padding: 8px 0 30px;
+  }
+  .landing-hero .vw3d-board {
+    width: 100%;
+    max-width: none;
+  }
+  .landing-hero-orb {
+    z-index: 0 !important;
+    width: 23rem !important;
+    height: 23rem !important;
+    filter: blur(72px) !important;
+    opacity: .16 !important;
+  }
+  .landing-hero > div.relative.mx-auto.grid {
+    position: relative;
+    z-index: 1;
+  }
+  header nav.hidden.md\\:flex {
+    display: none !important;
+  }
+  header button.md\\:hidden {
+    display: flex !important;
+  }
+  header > div:first-child {
+    height: 4rem !important;
+  }
+  header > div:first-child > a img {
+    width: min(11rem, 42vw) !important;
+    height: 2.75rem !important;
+  }
+}
