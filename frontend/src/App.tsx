@@ -185,11 +185,11 @@ export default function App() {
                   ADMINISTRATOR-ONLY ROUTES
               ======================================== */}
 
+              <Route path="/results/lga/:lgaSlug" element={<AdminResultCentre />} />
+              <Route path="/results/lga/:lgaSlug/ward/:wardId" element={<AdminResultCentre />} />
+              <Route path="/results/lga/:lgaSlug/ward/:wardId/unit/:unitId" element={<AdminResultCentre />} />
               <Route element={<AdminRoute />}>
 
-                <Route path="/results/lga/:lgaSlug" element={<AdminResultCentre />} />
-                <Route path="/results/lga/:lgaSlug/ward/:wardId" element={<AdminResultCentre />} />
-                <Route path="/results/lga/:lgaSlug/ward/:wardId/unit/:unitId" element={<AdminResultCentre />} />
                 <Route path="/admin/result-submissions" element={<AdminResultCentre />} />
                 <Route path="/admin/result-submissions/lga/:lgaSlug" element={<AdminResultCentre />} />
                 <Route path="/admin/result-submissions/lga/:lgaSlug/ward/:wardId" element={<AdminResultCentre />} />
