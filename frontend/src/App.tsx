@@ -14,6 +14,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import SiteVisitTracker from "./components/SiteVisitTracker";
 import SeoMetadata from "./components/SeoMetadata";
+import ScrollToTop from "./components/ScrollToTop";
 
 // Shared application layout
 const AppLayout = lazy(() => import("./layouts/AppLayout"));
@@ -89,6 +90,7 @@ export default function App() {
   return (
     <>
       <BrowserRouter>
+        <ScrollToTop />
         <SeoMetadata />
         <SiteVisitTracker />
         <AuthProvider>
