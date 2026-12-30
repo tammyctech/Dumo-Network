@@ -15,6 +15,7 @@ import AdminRoute from "./components/AdminRoute";
 import SiteVisitTracker from "./components/SiteVisitTracker";
 import SeoMetadata from "./components/SeoMetadata";
 import ScrollToTop from "./components/ScrollToTop";
+import BrandLogo from "./components/BrandLogo";
 
 // Shared application layout
 const AppLayout = lazy(() => import("./layouts/AppLayout"));
@@ -275,9 +276,7 @@ function LoadingScreen() {
       className="app-loading-screen fixed inset-0 z-[200] flex min-h-screen items-center justify-center px-5"
     >
       <div className="flex flex-col items-center text-center">
-        <p className="app-loading-name text-sm font-extrabold uppercase tracking-[0.12em] text-slate-900">
-          PollEye
-        </p>
+        <BrandLogo alt="PollEye" className="h-16 w-64 max-w-[75vw] object-contain" />
         <p className="app-loading-subtitle mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-800">
           Election Monitoring System
         </p>
