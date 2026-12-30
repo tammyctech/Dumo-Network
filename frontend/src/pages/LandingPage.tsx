@@ -395,6 +395,7 @@ export default function LandingPage() {
   const [mapError, setMapError] = useState("");
   const [error, setError] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Restore the requested landing section after the initial render.
   useEffect(() => {
     const sectionId = window.location.hash.slice(1);
     if (!sectionId) return;
