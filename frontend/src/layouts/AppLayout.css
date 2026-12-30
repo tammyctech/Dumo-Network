@@ -93,7 +93,6 @@
     border-radius: 9999px;
     background: #087f78;
     color: var(--ui-on-dark);
-    box-shadow: 0 7px 16px rgb(8 127 120 / .3);
     transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
   }
 
@@ -105,7 +104,6 @@
 
   .app-mobile-nav-fab[aria-current="page"] .app-mobile-nav-icon {
     background: #066b65;
-    box-shadow: 0 8px 20px rgb(8 127 120 / .38);
   }
 
   .app-mobile-nav .app-mobile-nav-item:active .app-mobile-nav-icon {
