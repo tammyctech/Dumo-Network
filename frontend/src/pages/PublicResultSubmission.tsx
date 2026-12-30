@@ -68,7 +68,7 @@ export default function PublicResultSubmission() {
     setFile(null);setError("");setMessage("");
     if(!image)return;
     if(!["image/jpeg","image/png"].includes(image.type)){setError("Choose a JPEG or PNG image.");return;}
-    if(image.size>25*1024*1024){setError("The sheet image must be 25 MB or smaller.");return;}
+    if(image.size>50*1024*1024){setError("The sheet image must be 50 MB or smaller.");return;}
     setFile(image);setAccredited("");setValid("");setRejected("");
     setPartyVotes(Object.fromEntries(parties.map(party=>[party.acronym,""])));setCurrentPartyIndex(0);
   }
