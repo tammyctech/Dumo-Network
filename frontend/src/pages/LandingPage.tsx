@@ -595,7 +595,7 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        <section className="landing-hero relative isolate flex min-h-[calc(100vh-4.5rem)] min-h-[calc(100dvh-4.5rem)] flex-col justify-center overflow-hidden border-b border-slate-200 bg-slate-50 pb-12 pt-12 text-slate-950 sm:pb-20 sm:pt-20">
+        <section className="landing-hero relative isolate overflow-hidden border-b border-slate-200 bg-slate-50 pb-12 pt-12 text-slate-950 sm:pb-20 sm:pt-20">
           <div aria-hidden="true" className="landing-hero-orb landing-hero-orb-one" />
           <div aria-hidden="true" className="landing-hero-orb landing-hero-orb-two" />
           <div className="relative mx-auto grid w-full max-w-screen-2xl gap-8 px-5 md:grid-cols-2 md:items-center md:gap-6 lg:gap-12 lg:px-8 xl:gap-16">
