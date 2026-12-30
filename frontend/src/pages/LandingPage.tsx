@@ -1,7 +1,7 @@
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../constants/electionCandidates";
 import ThemeToggle from "../components/ThemeToggle";
 import BrandLogo from "../components/BrandLogo";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -513,17 +513,13 @@ export default function LandingPage() {
   const allParties = [...new Set([...fallbackRoster.map(([, code]) => code), ...votesByParty.keys()])]
     .map(party => ({ party, votes: votesByParty.get(party) ?? 0 }))
     .sort(byVotes);
-  const candidates = [...new Set([...candidateRoster.map(([, code]) => code), ...votesByParty.keys()])]
-    .map(party => ({ party, votes: votesByParty.get(party) ?? 0, candidate: candidateRoster.find(([, code]) => code === party)?.[0] }))
+  // Who is Leading lists the governorship race. Presidential votes are never counted against these names.
+  const countsForGovernor = electionYear === 2027 && !/president/i.test(electionName);
+  const governorVotes = countsForGovernor ? votesByParty : new Map<string, number>();
+  const candidates = [...new Set([...GOVERNORSHIP_candidates.map(([, code]) => code as string), ...governorVotes.keys()])]
+    .map(party => ({ party, votes: governorVotes.get(party) ?? 0, candidate: GOVERNORSHIP_candidates.find(([, code]) => code === party)?.[0] as string | undefined }))
     .sort(byVotes);
-  const leaderTrack = useRef<HTMLDivElement>(null);
-  function slide(track: HTMLDivElement | null, direction: number) {
-    if(!track?.firstElementChild)return;
-    const gap=parseFloat(getComputedStyle(track).columnGap)||0;
-    const step=track.firstElementChild.getBoundingClientRect().width+gap;
-    const count=Math.max(1,Math.floor((track.clientWidth+gap)/step+0.01));
-    track.scrollBy({left:direction*step*count,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
-  }
+  const governorTotal = candidates.reduce((sum, item) => sum + item.votes, 0);
   const totalVotes =
     displayOverview.party_totals.reduce(
       (sum, party) => sum + party.votes,
@@ -705,24 +701,20 @@ export default function LandingPage() {
               <div className="min-w-0 rounded-3xl border border-slate-200 bg-slate-50/70 p-5 sm:p-8">
                 <div className="mb-7 flex items-center justify-between border-b border-slate-200 pb-4">
                   <div>
-                    <p className="text-sm font-bold text-slate-900">{race ? race + " candidates" : "Candidates"}</p>
-                    <p className="mt-1 text-xs text-slate-500">{candidates.length} candidates · {displayOverview.party_totals.length} reported parties</p>
+                    <p className="text-sm font-bold text-slate-900">Governorship candidates</p>
+                    <p className="mt-1 text-xs text-slate-500">{candidates.length} candidates · {candidates.filter(item => item.votes > 0).length} with reported votes</p>
                   </div>
                   <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-800">Unofficial</span>
                 </div>
 
-                <div className="mb-3 flex justify-end gap-2">
-                  <button type="button" onClick={()=>slide(leaderTrack.current,-1)} aria-label="Previous candidates" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Previous</button>
-                  <button type="button" onClick={()=>slide(leaderTrack.current,1)} aria-label="Next candidates" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Next</button>
-                </div>
-                <div ref={leaderTrack} role="region" aria-label="All statewide candidates" tabIndex={0} className="grid snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-3 overflow-x-auto pb-3 sm:auto-cols-[calc((100%-0.75rem)/2)]">
+                <div role="region" aria-label="All statewide candidates" tabIndex={0} className="grid snap-x snap-mandatory auto-cols-[calc((100%-0.75rem)/2)] grid-flow-col grid-rows-2 gap-3 overflow-x-auto pb-3">
                   {candidates.map((party,index)=>{
-                    const share=totalVotes>0?(party.votes/totalVotes)*100:0;
+                    const share=governorTotal>0?(party.votes/governorTotal)*100:0;
                     const name=party.candidate||party.party;
-                    return <article key={party.party} className="flex min-w-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    return <article key={party.party} className="flex min-w-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
                       <span className="text-xs font-black text-slate-400">{index === 0 && party.votes > 0 ? "01 - Leading" : String(index+1).padStart(2,"0")}</span>
-                      <div className="mt-4 flex items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-slate-100 text-xs font-black">{name.split(/\s+/).slice(0,2).map(part=>part[0]).join("")}</span><PartyLogo party={party.party} className="h-14 w-14"/></div>
-                      <h3 className="mt-4 break-words font-black leading-snug">{name}</h3><p className="mt-1 text-sm font-bold text-sky-700">{party.party}</p>
+                      <div className="mt-3 flex items-center gap-2"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-xs font-black">{name.split(/\s+/).slice(0,2).map(part=>part[0]).join("")}</span><PartyLogo party={party.party} className="h-10 w-10"/></div>
+                      <h3 className="mt-3 break-words text-sm font-black leading-snug sm:text-base">{name}</h3><p className="mt-1 text-sm font-bold text-sky-700">{party.party}</p>
                       <div className="mt-auto pt-4"><p className="border-t border-slate-100 pt-3 text-xs text-slate-500">Live score: <strong className="text-slate-700">{formatNumber(party.votes)} votes</strong> ({share.toFixed(1)}%)</p><progress aria-label={party.party+" share of recorded votes"} value={share} max={100} className="mt-2 block h-2 w-full" style={{accentColor:partyColor(party.party)}}/></div>
                     </article>;
                   })}
