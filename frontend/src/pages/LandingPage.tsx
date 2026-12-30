@@ -605,7 +605,7 @@ export default function LandingPage() {
               </h1>
               <div className="landing-hero-enter landing-delay-2 mt-6 flex max-w-xl items-start gap-3 border-l-2 border-sky-700 pl-4 text-sm font-bold leading-6 text-sky-700 dark:border-sky-400 dark:text-sky-400 sm:text-base">
                 <ShieldCheck size={18} className="mt-0.5 shrink-0 text-sky-700 dark:text-sky-400" aria-hidden="true" />
-                <p>{lt("hero_disclaimer").text}</p>
+                <p className="text-[11px] font-semibold leading-5 text-yellow-700 dark:text-yellow-400">PollEye does not declare election winners; Only Inec declare winners.</p>
               </div>
               <div className="landing-hero-enter landing-delay-3 mt-8 flex flex-wrap gap-3">
                 <Link
