@@ -186,6 +186,7 @@ export default function App() {
 
               <Route element={<AdminRoute />}>
 
+                <Route path="/admin/result-submissions" element={<ResultDetails />} />
                 {/* Election Administration */}
                 <Route
                   path="/admin/elections"
