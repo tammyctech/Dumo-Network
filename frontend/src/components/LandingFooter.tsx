@@ -39,7 +39,7 @@ export default function LandingFooter() {
           </nav>
           <div className="landing-footer-notice">
             <h2 className="flex items-center gap-2"><ShieldCheck size={17} aria-hidden="true" /> About the results</h2>
-            <p role="note" className="mt-4 rounded-lg border border-yellow-400/40 bg-yellow-50 px-3 py-2 text-[11px] font-medium leading-relaxed text-yellow-800 dark:bg-yellow-950/30 dark:text-yellow-300">PollEye does not declare election winners; Only Inec declare winners.</p>
+            <p role="note" className="mt-4 text-sm font-black uppercase tracking-[.18em] text-sky-700 dark:text-sky-400">PollEye does not declare election winners; Only Inec declare winners.</p>
           </div>
         </div>
         <div className="landing-footer-bottom">© {new Date().getFullYear()}. All Rights Reserved.</div>
