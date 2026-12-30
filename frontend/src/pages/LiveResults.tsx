@@ -152,7 +152,7 @@ export default function LiveResults() {
         </div>
       </section>
 
-    <p role="note" className="mt-4 text-sm font-black uppercase tracking-[.18em] text-sky-700 dark:text-sky-400 mx-auto mb-6 max-w-6xl">PollEye does not declare election winners; Only Inec declare winners.</p></main>
+    <p role="note" className="mt-4 text-sm font-bold text-sky-700 dark:text-sky-400 mx-auto mb-6 max-w-6xl">PollEye does not declare election winners; only INEC does.</p></main>
     <LandingFooter />
   </div>;
 }
