@@ -88,16 +88,26 @@ export default function PublicResultSubmission() {
     if(!image)return;
     if(!["image/jpeg","image/png"].includes(image.type)){setError("Choose a JPEG or PNG image.");return;}
     if(image.size>50*1024*1024){setError("The sheet image must be 50 MB or smaller.");return;}
-    setFile(await shrinkPhoto(image));setAccredited("");setValid("");setRejected("");
+    let photo:File;
+    try{photo=new File([await image.arrayBuffer()],image.name,{type:image.type});}
+    catch{setError("Your phone would not let the app read this photo. Take a new photo or choose another.");return;}
+    setFile(await shrinkPhoto(photo));setAccredited("");setValid("");setRejected("");
     setPartyVotes(Object.fromEntries(parties.map(party=>[party.acronym,""])));setCurrentPartyIndex(0);
+  }
+
+  // Names exactly which voter-figure box is empty or wrong.
+  function figureError():string{
+    const boxes:[string,string][]=[["Accredited Voters",accredited],["Valid Votes",valid],["Rejected Votes",rejected]];
+    const empty=boxes.filter(([,value])=>value.trim()==="").map(([label])=>label);
+    if(empty.length)return `Enter a value for ${empty.join(" and ")}.`;
+    const wrong=boxes.find(([,value])=>!/^\d+$/.test(value));
+    return wrong?`${wrong[0]} must be a whole number, 0 or more.`:"";
   }
 
   function goToPartyStep(){
     setError("");
-    if(!/^\d+$/.test(accredited)||!/^\d+$/.test(valid)||!/^\d+$/.test(rejected)){
-      setError("Enter nonnegative whole numbers for accredited voters, valid votes, and rejected votes.");
-      return;
-    }
+    const problem=figureError();
+    if(problem){setError(problem);return;}
     if(Number(valid)+Number(rejected)>Number(accredited)){
       setError("Valid and rejected votes cannot exceed accredited voters.");
       return;
@@ -108,14 +118,14 @@ export default function PublicResultSubmission() {
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setError("");setMessage("");
     if(!file||!electionId||!unitId){setError("Choose an election, polling unit, and result-sheet image.");return}
-    if(!/^\d+$/.test(accredited)||!/^\d+$/.test(valid)||!/^\d+$/.test(rejected)){setError("Enter nonnegative whole numbers for the voter totals.");return}
+    const problem=figureError();if(problem){setError(problem);return}
     if(parties.some(party=>{const value=(partyVotes[party.acronym]??"").trim();return value!==""&&!/^\d+$/.test(value)})){setError("Enter a nonnegative whole number for each party total, or leave it empty to record zero.");return}
     const normalized=Object.fromEntries(parties.map(party=>[party.acronym,Number((partyVotes[party.acronym]??"").trim()||0)]));
     if(Object.values(normalized).reduce((sum,votes)=>sum+votes,0)!==Number(valid)){setError("Party vote totals must add up to valid votes.");return}
     if(Number(valid)+Number(rejected)>Number(accredited)){setError("Valid and rejected votes cannot exceed accredited voters.");return}
     setSending(true);
     try{const body=new FormData();body.append("election_id",electionId);body.append("polling_unit_id",unitId);body.append("accredited_voters",accredited);body.append("valid_votes",valid);body.append("rejected_votes",rejected);body.append("party_results",JSON.stringify(normalized));body.append("file",file);const response=await fetch(`${API}/api/public-result-reports`,{method:"POST",body});if(!response.ok)throw new Error(await errorMessage(response));const result=await response.json();setMessage(result.message);setFile(null);setAccredited("");setValid("");setRejected("");setPartyVotes(Object.fromEntries(parties.map(party=>[party.acronym,"0"])));setCurrentPartyIndex(0);await loadReports();}
-    catch(caught){setError(caught instanceof TypeError?"Could not reach the server. Check your internet connection and try again.":caught instanceof Error?caught.message:"Could not submit this sheet.")}finally{setSending(false)}
+    catch(caught){setError(caught instanceof TypeError?`Could not reach the server. Check your internet connection and try again. (${caught.message})`:caught instanceof Error?caught.message:"Could not submit this sheet.")}finally{setSending(false)}
   }
 
   return <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-950 sm:px-6"><div className="mx-auto max-w-5xl space-y-7">
