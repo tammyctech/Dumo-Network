@@ -52,12 +52,12 @@ function RegisteredVoterPanel({token,admin}:{token:string;admin:boolean}) {
   useEffect(()=>{
     if(admin){setBusy(false);return;}
     const controller=new AbortController();
-    const headers=token!=="cookie-session"?{Authorization:`Bearer ${token}`}:{};
+    const headers: Record<string,string>=token!=="cookie-session"?{Authorization:`Bearer ${token}`}:{};
     fetch(API_URL+"/api/agent/assignments",{headers,signal:controller.signal}).then(async r=>{
       if(!r.ok)throw new Error("Assignment unavailable");
       const data=await r.json();
       const units=(data.assignments||[]).map((a:VoterAssignment)=>a.polling_unit);
-      const unique=[...new Map<number,VoterAssignment["polling_unit"]>(units.map((u:VoterAssignment)=>[u.id,u])).values()];
+      const unique=[...new Map<number,VoterAssignment["polling_unit"]>(units.map((u:VoterAssignment["polling_unit"]): [number,VoterAssignment["polling_unit"]]=>[u.id,u])).values()];
       if(unique.length===1)setAssigned(unique[0]);
       else setMessage(unique.length?"Multiple assignments found. Ask an administrator to confirm your assigned unit.":"No polling unit is assigned to your account.");
     }).catch(()=>{if(!controller.signal.aborted)setMessage("Your assigned location could not be loaded.");}).finally(()=>{if(!controller.signal.aborted)setBusy(false);});
