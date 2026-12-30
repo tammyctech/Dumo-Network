@@ -19,7 +19,7 @@ const GOVERNORSHIP_ELECTION_DAY = new Date("2027-02-06T08:30:00+01:00");
 
 
 const RIVERS_MAP_URL = "/data/rivers-lgas.geojson";
-import {formatVoters,lgaVoters,VOTER_SOURCE_NOTE} from "../constants/registeredVoters";
+import {formatVoters,lgaVoters} from "../constants/registeredVoters";
 type MapFeature = { properties: { shapeName: string }; geometry: { type: "Polygon" | "MultiPolygon"; coordinates: number[][][] | number[][][][] } };
 type MapData = { features: MapFeature[] };
 type PartyTotal={party:string;votes:number};
@@ -131,7 +131,6 @@ export default function LiveResults() {
               {mapData?<NigeriaMap data={mapData} resultsByLga={lgaByName} selectedState={selectedState} onSelect={openLga}/>:<div className="mb-7 flex h-[300px] items-center justify-center rounded-xl border border-dashed border-sky-200 bg-white px-6 text-center text-sm font-semibold text-slate-500 sm:h-[390px]">{mapError||"Loading Rivers State map…"}</div>}
               <p className="mb-4 text-sm text-slate-600">Colors show the leading party from submitted results. Gray means no party has recorded votes yet.</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">{visibleStates.map(state=>{const row=lgaByName.get(normalize(state));return <a key={state} href={"/live-results/lga/"+riversLgaSlug(state)} className={`block min-h-14 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selectedState===state?"border-sky-700 bg-sky-700 text-white shadow-lg shadow-sky-900/15":"border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-sky-300 hover:text-sky-800"}`}>{state}<small className="mt-1 block font-medium opacity-70">{row?.total_wards??0} wards · {row?.total_polling_units??0} units</small><small className="block font-medium opacity-70">{formatVoters(lgaVoters(state))} voters</small></a>})}</div>
-              <p className="mt-3 text-xs text-slate-500">{VOTER_SOURCE_NOTE}</p>
             </div>
           </div>
 
