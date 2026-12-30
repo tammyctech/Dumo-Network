@@ -1,3 +1,4 @@
+import HeroParticles from "../components/HeroParticles";
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../constants/electionCandidates";
 import ThemeToggle from "../components/ThemeToggle";
 import BrandLogo from "../components/BrandLogo";
@@ -598,6 +599,7 @@ export default function LandingPage() {
         <section className="landing-hero relative isolate flex min-h-[calc(100vh-4.5rem)] min-h-[calc(100dvh-4.5rem)] flex-col justify-center overflow-hidden border-b border-slate-200 bg-slate-50 pb-12 pt-12 text-slate-950 sm:pb-20 sm:pt-20">
           <div aria-hidden="true" className="landing-hero-orb landing-hero-orb-one" />
           <div aria-hidden="true" className="landing-hero-orb landing-hero-orb-two" />
+          <HeroParticles />
           <div className="relative mx-auto grid w-full max-w-screen-2xl gap-8 px-5 md:grid-cols-2 md:items-center md:gap-6 lg:gap-12 lg:px-8 xl:gap-16">
             <div>
               <div className="landing-hero-enter inline-flex items-center gap-2.5 rounded-lg border border-sky-200 bg-white px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-sky-800 shadow-sm">
