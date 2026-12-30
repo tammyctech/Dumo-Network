@@ -37,6 +37,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { partyLogoUrls } from "../constants/partyLogos";
 import {formatVoters,lgaVoters,wardVoters,unitVoters} from "../constants/registeredVoters";
+import AnomalyPanel from "../components/AnomalyPanel";
 
 const VOTER_LGAS = ["Abua/Odual","Ahoada East","Ahoada West","Akuku-Toru","Andoni","Asari-Toru","Bonny","Degema","Eleme","Emohua","Etche","Gokana","Ikwerre","Khana","Obio/Akpor","Ogba/Egbema/Ndoni","Ogu/Bolo","Okrika","Omuma","Opobo/Nkoro","Oyigbo","Port Harcourt","Tai"];
 type VoterAssignment = {polling_unit:{id:number;code:string;name:string;lga:string;ward:string}};
@@ -1022,6 +1023,8 @@ const workflowUnavailableMessage = statistics?.election
           )}
 
           {token && <RegisteredVoterPanel token={token} admin={user?.role === "admin"} />}
+
+          {user?.role === "admin" && <AnomalyPanel />}
 
           {/* AGENT COVERAGE — ADMIN ONLY */}
 
