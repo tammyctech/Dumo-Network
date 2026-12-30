@@ -341,6 +341,18 @@ const WARD_VOTERS: Record<string, Record<string, number>> = {
     igboii: 8938,
     igboi: 25545,
   },
+  omuma: {
+    obibiajulokecommunity: 2715,
+    ohimoghocommunity: 2850,
+    umuogbaicommunity: 3657,
+    eberidikeomuuocommunity: 4288,
+    ariraniiriowuahiacommunity: 4805,
+    oyoro: 5833,
+    ofehcommunity: 6126,
+    obiohiacommunity: 8646,
+    umuogbaiicommunity: 25407,
+    umuajulokecommunity: 3509,
+  },
 };
 
 // Polling units in order of unit number (001 first). Unit 068 was cut off in the
@@ -778,6 +790,18 @@ const UNIT_VOTERS: Record<string, Record<string, number[]>> = {
     okehi: [665, 869, 831, 876, 729, 754, 1025, 783, 737, 187, 214, 226, 157, 357, 172],
     igboii: [814, 678, 775, 919, 1182, 852, 679, 783, 642, 234, 738, 50, 117, 45, 430],
     igboi: [1283, 1033, 965, 1582, 1054, 2721, 1876, 6556, 673, 911, 760, 729, 99, 120, 66, 148, 286, 187, 148, 787, 143, 75, 168, 99, 331, 132, 16, 13, 171, 118, 28, 45, 398, 250, 23, 38, 30, 363, 49, 215, 614, 153, 47, 42],
+  },
+  omuma: {
+    obibiajulokecommunity: [449, 188, 359, 233, 158, 286, 169, 292, 377, 204],
+    ohimoghocommunity: [278, 301, 76, 203, 257, 281, 248, 149, 312, 107, 347, 137, 154],
+    umuogbaicommunity: [267, 165, 310, 180, 586, 166, 268, 222, 399, 111, 206, 336, 212, 229],
+    eberidikeomuuocommunity: [621, 207, 462, 420, 309, 618, 523, 225, 203, 456, 244],
+    ariraniiriowuahiacommunity: [322, 242, 124, 348, 496, 309, 597, 518, 472, 244, 296, 348, 226, 263],
+    oyoro: [626, 614, 626, 521, 726, 588, 315, 491, 510, 503, 313],
+    ofehcommunity: [514, 190, 216, 502, 328, 265, 217, 908, 421, 210, 348, 473, 680, 195, 659],
+    obiohiacommunity: [399, 412, 393, 571, 421, 330, 269, 427, 337, 405, 535, 528, 576, 655, 233, 411, 312, 522, 513, 397],
+    umuogbaiicommunity: [245, 179, 7404, 7319, 502, 205, 574, 509, 3067, 1790, 197, 271, 123, 118, 83, 58, 162, 57, 429, 554, 60, 34, 37, 62, 69, 54, 153, 44, 12, 125, 221, 8, 25, 92, 64, 8, 156, 99, 5, 68, 76, 4, 59, 20, 2, 4],
+    umuajulokecommunity: [297, 166, 222, 351, 181, 417, 213, 438, 399, 285, 148, 190, 202],
   },
 };
 
