@@ -672,7 +672,7 @@ export default function LandingPage() {
               />
             </div>
 
-            <div role="region" aria-label="All parties and reported votes" tabIndex={0} className="mt-8 grid snap-x snap-mandatory auto-cols-[calc((100%-1.5rem)/4)] grid-flow-col gap-2 overflow-x-auto pb-3 sm:auto-cols-[calc((100%-2.5rem)/6)] lg:auto-cols-[calc((100%-3.5rem)/8)]">
+            <div key={allParties.map(item => item.party).join()} role="region" aria-label="All parties and reported votes" tabIndex={0} className="mt-8 grid snap-x snap-mandatory auto-cols-[calc((100%-1.5rem)/4)] grid-flow-col gap-2 overflow-x-auto pb-3 sm:auto-cols-[calc((100%-2.5rem)/6)] lg:auto-cols-[calc((100%-3.5rem)/8)]">
               {allParties.map((party) => (
                 <div key={party.party} className="flex min-w-0 snap-start flex-col items-center gap-1 rounded-2xl border border-slate-200 bg-white px-1 py-3 text-sm shadow-sm">
                   <PartyLogo party={party.party} className="h-9 w-9" />
@@ -707,14 +707,14 @@ export default function LandingPage() {
                   <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-800">Unofficial</span>
                 </div>
 
-                <div role="region" aria-label="All statewide candidates" tabIndex={0} className="grid snap-x snap-mandatory auto-cols-[calc((100%-0.75rem)/2)] grid-flow-col grid-rows-2 gap-3 overflow-x-auto pb-3">
+                <div key={candidates.map(item => item.party).join()} role="region" aria-label="All statewide candidates" tabIndex={0} className="grid snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-3 overflow-x-auto pb-3 sm:auto-cols-[calc((100%-0.75rem)/2)]">
                   {candidates.map((party,index)=>{
                     const share=governorTotal>0?(party.votes/governorTotal)*100:0;
                     const name=party.candidate||party.party;
-                    return <article key={party.party} className="flex min-w-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                    return <article key={party.party} className="flex min-w-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                       <span className="text-xs font-black text-slate-400">{index === 0 && party.votes > 0 ? "01 - Leading" : String(index+1).padStart(2,"0")}</span>
-                      <div className="mt-3 flex items-center gap-2"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-xs font-black">{name.split(/\s+/).slice(0,2).map(part=>part[0]).join("")}</span><PartyLogo party={party.party} className="h-10 w-10"/></div>
-                      <h3 className="mt-3 break-words text-sm font-black leading-snug sm:text-base">{name}</h3><p className="mt-1 text-sm font-bold text-sky-700">{party.party}</p>
+                      <div className="mt-4 flex items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-slate-100 text-xs font-black">{name.split(/\s+/).slice(0,2).map(part=>part[0]).join("")}</span><PartyLogo party={party.party} className="h-14 w-14"/></div>
+                      <h3 className="mt-4 break-words font-black leading-snug">{name}</h3><p className="mt-1 text-sm font-bold text-sky-700">{party.party}</p>
                       <div className="mt-auto pt-4"><p className="border-t border-slate-100 pt-3 text-xs text-slate-500">Live score: <strong className="text-slate-700">{formatNumber(party.votes)} votes</strong> ({share.toFixed(1)}%)</p><progress aria-label={party.party+" share of recorded votes"} value={share} max={100} className="mt-2 block h-2 w-full" style={{accentColor:partyColor(party.party)}}/></div>
                     </article>;
                   })}
