@@ -395,6 +395,7 @@ export default function LandingPage() {
   const [mapError, setMapError] = useState("");
   const [error, setError] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  useEffect(() => {
     const sectionId = window.location.hash.slice(1);
     if (!sectionId) return;
     const frame = window.requestAnimationFrame(() => {
