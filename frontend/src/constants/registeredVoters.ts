@@ -1,7 +1,6 @@
 // Totals transcribed from Mundx Analytics pages (screenshots, 30 Dec 2026).
 // Not yet verified against INEC: the LGA figures add to 3,638,081,
 // while INEC's reported Rivers total is 3,736,434.
-export const VOTER_SOURCE_NOTE = "Registered voters: Mundx Analytics, not yet verified against INEC. A dash means unavailable, not zero.";
 
 const key = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
