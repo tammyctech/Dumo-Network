@@ -158,7 +158,7 @@ export default function App() {
               {/* Polling-unit results */}
               <Route
                 path="/results"
-                element={<ResultDetails />}
+                element={<AdminResultCentre />}
               />
 
               <Route
@@ -187,6 +187,9 @@ export default function App() {
 
               <Route element={<AdminRoute />}>
 
+                <Route path="/results/lga/:lgaSlug" element={<AdminResultCentre />} />
+                <Route path="/results/lga/:lgaSlug/ward/:wardId" element={<AdminResultCentre />} />
+                <Route path="/results/lga/:lgaSlug/ward/:wardId/unit/:unitId" element={<AdminResultCentre />} />
                 <Route path="/admin/result-submissions" element={<AdminResultCentre />} />
                 <Route path="/admin/result-submissions/lga/:lgaSlug" element={<AdminResultCentre />} />
                 <Route path="/admin/result-submissions/lga/:lgaSlug/ward/:wardId" element={<AdminResultCentre />} />
