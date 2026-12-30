@@ -74,7 +74,7 @@ export default function PublicResultSubmission() {
 
   function goToPartyStep(){
     setError("");
-    if(!/^\\d+$/.test(accredited)||!/^\\d+$/.test(valid)||!/^\\d+$/.test(rejected)){
+    if(!/^\d+$/.test(accredited)||!/^\d+$/.test(valid)||!/^\d+$/.test(rejected)){
       setError("Enter nonnegative whole numbers for accredited voters, valid votes, and rejected votes.");
       return;
     }
