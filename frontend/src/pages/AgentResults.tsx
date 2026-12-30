@@ -751,7 +751,7 @@ export default function AgentResults() {
             <div className="rounded-xl bg-teal-50 p-3 text-teal-700"><FileImage size={25} /></div>
             <div>
               <h2 className="text-lg font-bold text-slate-900">Submit Result Sheet</h2>
-              <p className="mt-1 text-sm text-slate-600">First take a clear photo of the result sheet or choose it from your gallery. Then enter the figures manually below.</p>
+              <p className="mt-1 text-sm text-slate-600">Upload a clear photo of the result sheet. AI-assisted checks will review it for originality and flag possible anomalies for further verification.</p>
             </div>
           </div>
           <input ref={cameraInputRef} aria-label="Take a result sheet photo" type="file" accept="image/jpeg,image/png" capture="environment" disabled={imageUploaded || submitting || savedSubmissionId !== null} onChange={(event) => { const file = event.target.files?.[0] || null; if (file && file.size > 5 * 1024 * 1024) { setError("Result sheet image must not exceed 5 MB."); event.target.value = ""; return; } setResultSheet(file); setError(""); }} className="sr-only" />
