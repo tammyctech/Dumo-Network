@@ -63,7 +63,7 @@ const navigation = [
   },
   {
     name: "Polling-Unit Results",
-    path: "/results",
+    path: "/admin/result-submissions",
     section: "Monitoring",
     icon: FileText,
     available: true,
