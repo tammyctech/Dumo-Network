@@ -86,7 +86,7 @@ async def submit_public_report(
     except (TypeError, ValueError, json.JSONDecodeError):
         raise HTTPException(400, "Check the party figures. Their total must equal valid votes, and votes cannot exceed accredited voters.")
 
-    content, extension = _read_image(file, max_size=25 * 1024 * 1024)
+    content, extension = _read_image(file, max_size=50 * 1024 * 1024)
     clean = _clean_image(content, extension)
     filename = f"{uuid4().hex}{extension}"
     try:
