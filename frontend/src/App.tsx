@@ -3,6 +3,7 @@ import {
   Navigate,
   Route,
   Routes,
+  useLocation,
 } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 
@@ -25,9 +26,9 @@ const Login = lazy(() => import("./pages/Login"));
 const ActivateAgent = lazy(() => import("./pages/ActivateAgent"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const LiveResults = lazy(() => import("./pages/LiveResults"));
-const LgaResults = lazy(() => import("./pages/LgaResults"));
-const WardResults = lazy(() => import("./pages/WardResults"));
-const PollingUnitResults = lazy(() => import("./pages/PollingUnitResults"));
+import LgaResults from "./pages/LgaResults";
+import WardResults from "./pages/WardResults";
+import PollingUnitResults from "./pages/PollingUnitResults";
 // Public Trending feed: keep this import on its own line for TypeScript.
 const Trending = lazy(() => import("./pages/Trending"));
 const PublicResultSubmission = lazy(() => import("./pages/PublicResultSubmission"));
@@ -67,6 +68,15 @@ const AdminCoordinateImport = lazy(() => import("./pages/AdminCoordinateImport")
 const BulkImport = lazy(() => import("./pages/BulkImport"));
 
 
+function RouteLoadingBoundary({ splash, children }: { splash: boolean; children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  const isGeography = /^\/live-results\/lga\//.test(pathname);
+  return <>
+    {splash && !isGeography && <LoadingScreen />}
+    <Suspense fallback={isGeography ? null : <LoadingScreen />}>{children}</Suspense>
+  </>;
+}
+
 // The loading screen stays at least this long when the site is first opened.
 const SPLASH_MS = 2000;
 
@@ -100,13 +110,12 @@ export default function App() {
 
   return (
     <>
-      {splash && <LoadingScreen />}
       <BrowserRouter>
         <ScrollToTop />
         <SeoMetadata />
         <SiteVisitTracker />
         <AuthProvider>
-          <Suspense fallback={<LoadingScreen />}>
+          <RouteLoadingBoundary splash={splash}>
             <Routes>
 
           {/* ============================================
@@ -272,7 +281,7 @@ export default function App() {
           />
 
             </Routes>
-          </Suspense>
+          </RouteLoadingBoundary>
         </AuthProvider>
       </BrowserRouter>
     </>
