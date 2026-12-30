@@ -25,6 +25,25 @@ async function errorMessage(response:Response) {
   return `The request could not be completed (HTTP ${response.status}). Please retry.`;
 }
 
+// Phone photos can be many megabytes and fail on mobile data or on the server.
+// 2400px on the long side keeps the handwriting on a result sheet readable.
+async function shrinkPhoto(image:File):Promise<File> {
+  try {
+    const bitmap = await createImageBitmap(image,{imageOrientation:"from-image"});
+    const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && image.size <= 1.5*1024*1024) { bitmap.close(); return image; }
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width*scale); canvas.height = Math.round(bitmap.height*scale);
+    const context = canvas.getContext("2d");
+    if (!context) { bitmap.close(); return image; }
+    context.fillStyle = "#fff"; context.fillRect(0,0,canvas.width,canvas.height);
+    context.drawImage(bitmap,0,0,canvas.width,canvas.height); bitmap.close();
+    const blob = await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",0.85));
+    if (!blob || blob.size >= image.size) return image;
+    return new File([blob], image.name.replace(/\.[^.]+$/,"")+".jpg", {type:"image/jpeg"});
+  } catch { return image; }
+}
+
 export default function PublicResultSubmission() {
   const [elections,setElections]=useState<Election[]>([]),[units,setUnits]=useState<Unit[]>([]),[parties,setParties]=useState<Party[]>([]);
   const [electionId,setElectionId]=useState(""),[lga,setLga]=useState(""),[ward,setWard]=useState(""),[unitId,setUnitId]=useState("");
@@ -64,12 +83,12 @@ export default function PublicResultSubmission() {
   }
   useEffect(()=>{void loadReports()},[electionId,unitId]);
 
-  function chooseImage(image:File|null){
+  async function chooseImage(image:File|null){
     setFile(null);setError("");setMessage("");
     if(!image)return;
     if(!["image/jpeg","image/png"].includes(image.type)){setError("Choose a JPEG or PNG image.");return;}
     if(image.size>50*1024*1024){setError("The sheet image must be 50 MB or smaller.");return;}
-    setFile(image);setAccredited("");setValid("");setRejected("");
+    setFile(await shrinkPhoto(image));setAccredited("");setValid("");setRejected("");
     setPartyVotes(Object.fromEntries(parties.map(party=>[party.acronym,""])));setCurrentPartyIndex(0);
   }
 
@@ -96,7 +115,7 @@ export default function PublicResultSubmission() {
     if(Number(valid)+Number(rejected)>Number(accredited)){setError("Valid and rejected votes cannot exceed accredited voters.");return}
     setSending(true);
     try{const body=new FormData();body.append("election_id",electionId);body.append("polling_unit_id",unitId);body.append("accredited_voters",accredited);body.append("valid_votes",valid);body.append("rejected_votes",rejected);body.append("party_results",JSON.stringify(normalized));body.append("file",file);const response=await fetch(`${API}/api/public-result-reports`,{method:"POST",body});if(!response.ok)throw new Error(await errorMessage(response));const result=await response.json();setMessage(result.message);setFile(null);setAccredited("");setValid("");setRejected("");setPartyVotes(Object.fromEntries(parties.map(party=>[party.acronym,"0"])));setCurrentPartyIndex(0);await loadReports();}
-    catch(caught){setError(caught instanceof Error?caught.message:"Could not submit this sheet.")}finally{setSending(false)}
+    catch(caught){setError(caught instanceof TypeError?"Could not reach the server. Check your internet connection and try again.":caught instanceof Error?caught.message:"Could not submit this sheet.")}finally{setSending(false)}
   }
 
   return <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-950 sm:px-6"><div className="mx-auto max-w-5xl space-y-7">
@@ -114,14 +133,14 @@ export default function PublicResultSubmission() {
       {submissionStep===2&&<>      <div className="rounded-2xl border bg-white p-4 shadow-sm">
         <div className="flex items-center gap-3"><FileImage size={34} className="shrink-0 text-emerald-700"/><div><p className="text-xs font-black uppercase tracking-wider text-slate-500">Polling unit sheet · EC8A</p><p className="font-bold">{selectedUnit?.name||"Select your polling unit"}</p><p className="text-sm text-slate-600">Fit the whole sheet in the photo. Hold steady, in good light.</p></div></div>
       </div>
-      <input ref={cameraRef} aria-label="Take a result sheet photo" type="file" accept="image/jpeg,image/png" capture="environment" onChange={event=>chooseImage(event.target.files?.[0]||null)} className="sr-only"/>
-      <input ref={galleryRef} aria-label="Choose result sheet from gallery" type="file" accept="image/jpeg,image/png" onChange={event=>chooseImage(event.target.files?.[0]||null)} className="sr-only"/>
+      <input ref={cameraRef} aria-label="Take a result sheet photo" type="file" accept="image/jpeg,image/png" capture="environment" onChange={event=>void chooseImage(event.target.files?.[0]||null)} className="sr-only"/>
+      <input ref={galleryRef} aria-label="Choose result sheet from gallery" type="file" accept="image/jpeg,image/png" onChange={event=>void chooseImage(event.target.files?.[0]||null)} className="sr-only"/>
       <div className="grid gap-3 sm:grid-cols-2">
         <button type="button" onClick={()=>cameraRef.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-emerald-700 bg-white px-4 py-3 font-black text-emerald-700"><Camera size={20}/>{file?"Take it again":"Take a photo"}</button>
         <button type="button" onClick={()=>galleryRef.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-emerald-700 bg-white px-4 py-3 font-black text-emerald-700"><UploadCloud size={20}/>{file?"Choose another photo":"Choose from gallery"}</button>
       </div>
       {preview&&<div className="overflow-hidden rounded-2xl bg-slate-950"><img src={preview} alt="Selected polling-unit result sheet preview" className="mx-auto max-h-[65vh] w-full object-contain"/></div>}
-      {file&&<div className="space-y-2 rounded-2xl border bg-white p-4 text-sm"><p className="text-xs font-black uppercase tracking-wider text-slate-500">Photo ready to upload</p><p className="flex items-center gap-2"><CheckCircle2 size={19} className="text-emerald-700"/> {file.name}</p><p className="text-slate-600">The original image will be saved with your manually entered figures.</p></div>}
+      {file&&<div className="space-y-2 rounded-2xl border bg-white p-4 text-sm"><p className="text-xs font-black uppercase tracking-wider text-slate-500">Photo ready to upload</p><p className="flex items-center gap-2"><CheckCircle2 size={19} className="text-emerald-700"/> {file.name}</p><p className="text-slate-600">This photo will be saved with your manually entered figures.</p></div>}
       <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><FileImage size={20} className="shrink-0"/> Your photo is stored as supporting evidence. Enter the figures below by reading the original sheet.</div>
       <p className="flex items-center justify-center gap-2 text-sm text-slate-600"><ShieldCheck size={17}/> Only take a photo when it is safe.</p>
 <div className="mt-5 flex justify-between gap-3"><button type="button" onClick={()=>setSubmissionStep(1)} className="rounded-xl border px-5 py-3 font-bold">Back</button><button type="button" disabled={!file} onClick={()=>setSubmissionStep(3)} className="rounded-xl bg-emerald-700 px-6 py-3 font-black text-white disabled:opacity-40">Next: Voter figures <ChevronRight className="ml-1 inline" size={18}/></button></div></>}
