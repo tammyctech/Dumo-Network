@@ -1753,7 +1753,7 @@ header h3 {
 
 /* Keep the landing page usable on phones when the browser requests Desktop site.
    max-device-width targets the physical device, not the desktop-mode layout viewport. */
-@media (max-device-width: 767px) and (pointer: coarse) and (max-width: 767px) {
+@media (max-device-width: 767px) and (pointer: coarse) {
   .landing-hero > div.relative.mx-auto.grid {
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 2rem !important;
