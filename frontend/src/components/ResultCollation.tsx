@@ -36,7 +36,7 @@ function sumReported(units: CollationUnit[], pick: (unit: CollationUnit) => numb
 export default function ResultCollation({ title, election, rowHeading, rows, top }: { title: string; election?: Election; rowHeading: string; rows: CollationRow[]; top: number }) {
   const units = rows.flatMap(row => row.units);
   const all = collate(units);
-  const leaders = [...all.parties].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, top);
+  const leaders = [...all.parties].filter(([, votes]) => votes > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, top);
 
   return (
     <section className="mt-8 space-y-4">
