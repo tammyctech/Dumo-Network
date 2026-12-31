@@ -43,7 +43,7 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Link or initialize Expo project
-        run: npx --yes eas-cli@latest project:init --account tammygeorge --non-interactive
+        run: npx --yes eas-cli@latest project:init --account adokiyes-team --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
