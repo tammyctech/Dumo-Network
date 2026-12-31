@@ -31,8 +31,8 @@ export function T({ t, children, size = 14, bold, muted, color, style }: { t: Th
   return <Text style={[{ fontSize: size, lineHeight: Math.round(size * 1.4), fontWeight: bold ? "800" : "400", color: color ?? (muted ? t.muted : t.text) }, style]}>{children}</Text>;
 }
 export function Button({ t, title, onPress, outline, disabled, busy }: { t: Theme; title: string; onPress: () => void; outline?: boolean; disabled?: boolean; busy?: boolean }) {
-  return <Pressable accessibilityRole="button" disabled={disabled || busy} onPress={onPress} style={[s.button, outline ? { borderWidth: 2, borderColor: t.green } : { backgroundColor: t.green }, (disabled || busy) && { opacity: 0.45 }]}>
-    {busy ? <ActivityIndicator color={outline ? t.green : "#fff"} /> : <Text style={{ fontWeight: "800", color: outline ? t.green : "#fff", textAlign: "center" }}>{title}</Text>}
+  return <Pressable accessibilityRole="button" disabled={disabled || busy} onPress={onPress} style={[s.button, { backgroundColor: "#147d72" }, (disabled || busy) && { opacity: 0.45 }]}>
+    {busy ? <ActivityIndicator color="#ffffff" /> : <Text style={{ fontWeight: "800", color: "#ffffff", textAlign: "center" }}>{title}</Text>}
   </Pressable>;
 }
 export function Input({ t, label, ...props }: { t: Theme; label?: string } & React.ComponentProps<typeof TextInput>) {
