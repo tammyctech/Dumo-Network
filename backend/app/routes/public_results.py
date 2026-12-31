@@ -188,7 +188,7 @@ def public_election_overview(
             ResultSubmission.id == PartyResult.submission_id,
         )
         .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
-        .where(*submission_filter)
+        .where(*submission_filter, ResultSubmission.verification_status == "verified")
         .group_by(PartyResult.party)
         .order_by(func.sum(PartyResult.votes).desc())
     ).all()
@@ -225,7 +225,7 @@ def public_election_overview(
         )
         .join(ResultSubmission, ResultSubmission.polling_unit_id == PollingUnit.id)
         .join(PartyResult, PartyResult.submission_id == ResultSubmission.id)
-        .where(*submission_filter)
+        .where(*submission_filter, ResultSubmission.verification_status == "verified")
         .group_by(PollingUnit.lga, PartyResult.party)
         .order_by(PollingUnit.lga, func.sum(PartyResult.votes).desc())
     ).all()
