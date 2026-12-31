@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, BackHandler, Platform, Image, Modal, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, AppState, BackHandler, Platform, Image, Modal, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { Feather } from "@expo/vector-icons";
 import { WebView } from "react-native-webview";
@@ -63,13 +63,17 @@ export default function App() {
   useEffect(()=>{void load();const timer=setInterval(()=>void load(),60000);return()=>clearInterval(timer);},[load]);
   useEffect(()=>{
     let active=true;
+    let checking=false;
     const check=async()=>{
-      if(!Updates.isEnabled)return;
+      if(!active||checking||!Updates.isEnabled)return;
+      checking=true;
       try{const result=await Updates.checkForUpdateAsync();if(active&&result.isAvailable)setUpdateAvailable(true);}catch{}
+      finally{checking=false;}
     };
     void check();
+    const subscription=AppState.addEventListener("change",state=>{if(state==="active")void check();});
     const timer=setInterval(()=>void check(),6*60*60*1000);
-    return()=>{active=false;clearInterval(timer);};
+    return()=>{active=false;subscription.remove();clearInterval(timer);};
   },[]);
   const installUpdate=async()=>{
     setUpdateBusy(true);
