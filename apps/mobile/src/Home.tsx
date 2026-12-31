@@ -24,7 +24,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
   const light = !dark;
-  const colors = light ? { header: "#30343b", headerText: "#ffffff", headerMuted: "#d4d8de", card: "#ffffff", cardBorder: "#dce9e5", text: "#263b38", muted: "#71827e", track: "#e3ece9" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
+  const colors = light ? { header: "#f8f7f2", headerText: "#30343b", headerMuted: "#73766f", card: "#ffffff", cardBorder: "#dce9e5", text: "#263b38", muted: "#71827e", track: "#e3ece9" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
   const lgas = [...(data?.lga_results ?? [])].sort((a, b) => b.submitted_polling_units - a.submitted_polling_units).slice(0, 3);
   const date = data?.election?.election_date ? new Date(data.election.election_date) : null;
   const days = date ? Math.max(0, Math.ceil((date.getTime() - Date.now()) / 86400000)) : null;
@@ -42,7 +42,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
       <View style={s.between}>
         <Image source={require("../../../frontend/public/logos/polleye-dark.png")} style={{ width: 150, height: 50 }} resizeMode="contain" />
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <Pressable accessibilityLabel={dark ? "Switch to light mode" : "Switch to dark mode"} onPress={onTheme} style={s.round}><Feather name={dark ? "sun" : "moon"} size={20} color="#fff" /></Pressable>
+          <Pressable accessibilityLabel={dark ? "Switch to light mode" : "Switch to dark mode"} onPress={onTheme} style={s.round}><Feather name={dark ? "sun" : "moon"} size={20} color={light ? "#30343b" : "#fff"} /></Pressable>
           <Pressable accessibilityLabel="Notifications" onPress={onBell} style={s.round}><Feather name="bell" size={20} color="#fff" />{hasNotice && <View style={s.dot} />}</Pressable>
         </View>
       </View>
