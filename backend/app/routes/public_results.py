@@ -118,8 +118,31 @@ def public_election_overview(
             "updates": [],
         }
 
+    # Count only the newest verified submission for each polling unit.
+    # Pending, disputed, and correction-requested uploads remain outside public totals.
+    verified_ranked = (
+        select(
+            ResultSubmission.id.label("submission_id"),
+            func.row_number().over(
+                partition_by=(
+                    ResultSubmission.election_id,
+                    ResultSubmission.polling_unit_id,
+                ),
+                order_by=(
+                    ResultSubmission.submitted_at.desc(),
+                    ResultSubmission.id.desc(),
+                ),
+            ).label("submission_rank"),
+        )
+        .where(ResultSubmission.verification_status == "verified")
+        .subquery()
+    )
+    latest_verified_ids = select(verified_ranked.c.submission_id).where(
+        verified_ranked.c.submission_rank == 1
+    )
     submission_filter = (
         ResultSubmission.election_id == election.id,
+        ResultSubmission.id.in_(latest_verified_ids),
         PollingUnit.state == "Rivers",
     )
 
