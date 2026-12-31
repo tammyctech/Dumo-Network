@@ -169,9 +169,9 @@ def public_election_overview(
         PollingUnit.state == "Rivers",
     )
 
-    # Vote totals use the latest verified report for each unit. A newer
-    # unverified correction remains visible in the report feed but must not
-    # erase the last verified figures from public aggregates.
+    # Public live totals include each unit's latest non-rejected submission,
+    # whether verified or still awaiting admin review. Rejected reports are
+    # excluded. These aggregates are provisional until reviewed.
     ranked_verified_submissions = (
         select(
             ResultSubmission.id.label("submission_id"),
@@ -213,6 +213,10 @@ def public_election_overview(
         .where(*submission_filter)
     )
 
+    public_party_filter = (
+        *submission_filter,
+        ResultSubmission.verification_status != "rejected",
+    )
     party_rows = db.execute(
         select(
             PartyResult.party,
@@ -223,7 +227,7 @@ def public_election_overview(
             ResultSubmission.id == PartyResult.submission_id,
         )
         .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
-        .where(*verified_submission_filter)
+        .where(*public_party_filter)
         .group_by(PartyResult.party)
         .order_by(func.sum(PartyResult.votes).desc())
     ).all()
@@ -260,7 +264,7 @@ def public_election_overview(
         )
         .join(ResultSubmission, ResultSubmission.polling_unit_id == PollingUnit.id)
         .join(PartyResult, PartyResult.submission_id == ResultSubmission.id)
-        .where(*verified_submission_filter)
+        .where(*public_party_filter)
         .group_by(PollingUnit.lga, PartyResult.party)
         .order_by(PollingUnit.lga, func.sum(PartyResult.votes).desc())
     ).all()
