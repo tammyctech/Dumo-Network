@@ -72,10 +72,18 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           : !parties.length ? <Text style={[s.muted, { marginVertical: 20 }]}>No party has reported votes yet.</Text>
           : <View style={{ flexDirection: "row", alignItems: "center", gap: 20, marginTop: 20 }}>
               <View style={{ width: 128, height: 128 }} pointerEvents="none"><WebView originWhitelist={["*"]} source={{ html: donut }} scrollEnabled={false} style={{ backgroundColor: colors.card }} /></View>
-              <View style={{ flex: 1, gap: 11 }}>{parties.slice(0, 6).map((p, i) => <View key={p.party} style={{ gap: 5 }}>
-                <View style={s.between}><View style={{ flexDirection: "row", alignItems: "center", gap: 7, flex: 1 }}><Text style={[s.rank, { color: colors.muted }]}>{i + 1}</Text><View style={[s.partyDot, { backgroundColor: partyColor(p.party) }]} /><Text numberOfLines={1} style={{ fontFamily: "RobotoBold", fontWeight: "normal", color: colors.text, flex: 1 }}>{p.party}</Text></View><Text style={[s.value, { color: colors.text }]}>{num(p.votes)} · {total ? (p.votes / total * 100).toFixed(1) : "0.0"}%</Text></View>
-                <View style={[s.partyTrack, { backgroundColor: colors.track }]}><View style={{ height: 5, width: `${total ? p.votes / total * 100 : 0}%`, backgroundColor: partyColor(p.party), borderRadius: 4 }} /></View>
-              </View>)}</View>
+              <View style={{ flex: 1, height: 210, maxHeight: 210, position: "relative" }}>
+                <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 11, paddingVertical: 10 }}>
+                  {parties.map((p, i) => <View key={p.party} style={{ gap: 5 }}>
+                    <View style={s.between}><View style={{ flexDirection: "row", alignItems: "center", gap: 7, flex: 1 }}><Text style={[s.rank, { color: colors.muted }]}>{i + 1}</Text><View style={[s.partyDot, { backgroundColor: partyColor(p.party) }]} /><Text numberOfLines={1} style={{ fontFamily: "RobotoBold", fontWeight: "normal", color: colors.text, flex: 1 }}>{p.party}</Text></View><Text style={[s.value, { color: colors.text }]}>{num(p.votes)} · {total ? (p.votes / total * 100).toFixed(1) : "0.0"}%</Text></View>
+                    <View style={[s.partyTrack, { backgroundColor: colors.track }]}><View style={{ height: 5, width: `${total ? p.votes / total * 100 : 0}%`, backgroundColor: partyColor(p.party), borderRadius: 4 }} /></View>
+                  </View>)}
+                </ScrollView>
+                <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: 9, backgroundColor: colors.card, opacity: 0.72 }} />
+                <View pointerEvents="none" style={{ position: "absolute", top: 9, left: 0, right: 0, height: 5, backgroundColor: colors.card, opacity: 0.38 }} />
+                <View pointerEvents="none" style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 9, backgroundColor: colors.card, opacity: 0.72 }} />
+                <View pointerEvents="none" style={{ position: "absolute", bottom: 9, left: 0, right: 0, height: 5, backgroundColor: colors.card, opacity: 0.38 }} />
+              </View>
             </View>}
         <View style={[s.between, { marginTop: 22 }]}>
           <Text style={s.muted}>{num(data?.submitted_polling_units ?? 0)} of {num(data?.total_polling_units ?? 0)} units reported</Text>
