@@ -21,6 +21,7 @@ export default function LocationFinder({api,dark}:{api:string;dark:boolean}) {
   const [error,setError]=useState("");
   const [selected,setSelected]=useState<Unit|null>(null);
   const [saved,setSaved]=useState<Unit|null>(null);
+  const [changing,setChanging]=useState(false);
 
   useEffect(()=>{let active=true;fetch(api+"/api/public-result-reports/options",{headers:{Accept:"application/json"}})
     .then(async r=>{if(!r.ok)throw new Error("Polling-unit list is temporarily unavailable.");return r.json();})
@@ -57,6 +58,7 @@ export default function LocationFinder({api,dark}:{api:string;dark:boolean}) {
       const stored=await AsyncStorage.getItem(POLLING_UNIT_KEY);
       if(stored!==value)throw new Error("The device did not confirm the saved polling unit. Please try again.");
       setSaved(u);
+      setChanging(false);
     }catch(e){setError(e instanceof Error?e.message:"Could not save your polling unit on this device. Please try again.");}
     finally{setSaving(false);}
   };
@@ -65,27 +67,42 @@ export default function LocationFinder({api,dark}:{api:string;dark:boolean}) {
   </Pressable>;
 
   return <Screen t={t}>
-    <T t={t} size={11} bold color={t.green}>POLLING UNIT LOCATOR</T>
+    <T t={t} size={11} bold color="#147d72">POLLING UNIT LOCATOR</T>
     <T t={t} size={28} bold>Find My Polling Unit</T>
-    <T t={t} muted>Choose a polling unit to save it for use throughout PollEye. You can use GPS or search by unit, ward or LGA.</T>
-    {!!error&&<Notice t={t} tone="error">{error}</Notice>}
-    <Card t={t}>
-      <View style={{flexDirection:"row",alignItems:"center",gap:10}}><AppIcon name="navigation" size={22} color={t.green}/><View style={{flex:1}}><T t={t} bold>Find units near me</T><T t={t} size={12} muted>Location is used to calculate nearby units.</T></View></View>
-      <Button t={t} title="Use my current location" busy={busy} onPress={()=>void locate()}/>
-      {!locationAvailable()&&<Notice t={t} tone="warn">Native GPS requires the next APK rebuild. Manual search remains available in this version.</Notice>}
-      {nearby&&<View style={{marginTop:12}}>
-        <T t={t} bold>Nearby polling units ({nearby.count})</T>
-        <T t={t} size={12} muted>GPS accuracy ±{Math.round(nearby.accuracy_m)} m · {nearby.mapped_count.toLocaleString()} of {nearby.total_count.toLocaleString()} units have mapped coordinates.</T>
-        {nearby.units.length?nearby.units.map(u=>row(u,u.distance_m)):<Notice t={t} tone="warn">No mapped units were found within 500 metres. Try manual search.</Notice>}
-        {nearby.limited&&<T t={t} size={12} muted>Showing the nearest 100 units.</T>}
-      </View>}
-    </Card>
-    <Card t={t}>
-      <T t={t} bold>Search manually</T>
-      <Input t={t} value={query} onChangeText={setQuery} placeholder="Polling unit, code, ward or LGA"/>
-      {loading?<ActivityIndicator color={t.green} style={{marginTop:12}}/>:query.trim()?matches.length?matches.map(u=>row(u)):<T t={t} muted>No matching polling unit found.</T>:<T t={t} size={12} muted>{units.length.toLocaleString()} polling units available to search.</T>}
-      {saving&&<T t={t} size={12} muted>Saving selected polling unit…</T>}
-      {saved&&<Notice t={t} tone="ok">Polling unit saved on this device: {saved.name} · {saved.code} · {saved.ward} · {saved.lga}</Notice>}
-    </Card>
+    {saved&&!changing ? <Card t={t}>
+      <T t={t} size={12} bold color="#147d72">YOUR SAVED POLLING UNIT</T>
+      <T t={t} size={19} bold>{saved.name}</T>
+      <T t={t} muted>{saved.code}</T>
+      <View style={{height:1,backgroundColor:t.border,marginVertical:12}}/>
+      <T t={t} size={12} muted>WARD</T>
+      <T t={t} bold>{saved.ward}</T>
+      <T t={t} size={12} muted style={{marginTop:8}}>LOCAL GOVERNMENT AREA</T>
+      <T t={t} bold>{saved.lga}</T>
+      <Pressable accessibilityRole="button" onPress={()=>{setChanging(true);setError("");}} style={{alignSelf:"flex-start",flexDirection:"row",alignItems:"center",gap:6,marginTop:18,paddingVertical:6}}>
+        <T t={t} bold color="#147d72">Change unit</T>
+        <AppIcon name="arrow-right" size={15} color="#147d72"/>
+      </Pressable>
+    </Card> : <>
+      <T t={t} muted>Choose a polling unit to save it for use throughout PollEye. You can use GPS or search by unit, ward or LGA.</T>
+      {!!error&&<Notice t={t} tone="error">{error}</Notice>}
+      <Card t={t}>
+        <View style={{flexDirection:"row",alignItems:"center",gap:10}}><AppIcon name="navigation" size={22} color="#147d72"/><View style={{flex:1}}><T t={t} bold>Find units near me</T><T t={t} size={12} muted>Location is used to calculate nearby units.</T></View></View>
+        <Button t={t} title="Use my current location" busy={busy} onPress={()=>void locate()}/>
+        {!locationAvailable()&&<Notice t={t} tone="warn">Native GPS requires the next APK rebuild. Manual search remains available in this version.</Notice>}
+        {nearby&&<View style={{marginTop:12}}>
+          <T t={t} bold>Nearby polling units ({nearby.count})</T>
+          <T t={t} size={12} muted>GPS accuracy ±{Math.round(nearby.accuracy_m)} m · {nearby.mapped_count.toLocaleString()} of {nearby.total_count.toLocaleString()} units have mapped coordinates.</T>
+          {nearby.units.length?nearby.units.map(u=>row(u,u.distance_m)):<Notice t={t} tone="warn">No mapped units were found within 500 metres. Try manual search.</Notice>}
+          {nearby.limited&&<T t={t} size={12} muted>Showing the nearest 100 units.</T>}
+        </View>}
+      </Card>
+      <Card t={t}>
+        <T t={t} bold>Search manually</T>
+        <Input t={t} value={query} onChangeText={setQuery} placeholder="Polling unit, code, ward or LGA"/>
+        {loading?<ActivityIndicator color="#147d72" style={{marginTop:12}}/>:query.trim()?matches.length?matches.map(u=>row(u)):<T t={t} muted>No matching polling unit found.</T>:<T t={t} size={12} muted>{units.length.toLocaleString()} polling units available to search.</T>}
+        {saving&&<T t={t} size={12} muted>Saving selected polling unit…</T>}
+        {saved&&changing&&<Pressable onPress={()=>setChanging(false)} style={{alignSelf:"flex-start",marginTop:12}}><T t={t} bold color="#147d72">Cancel change</T></Pressable>}
+      </Card>
+    </>}
   </Screen>;
 }
