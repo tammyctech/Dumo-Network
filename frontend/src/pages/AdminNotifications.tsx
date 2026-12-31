@@ -154,6 +154,7 @@ export default function AdminNotifications() {
   }
 
   const filteredAgents = agents.filter(agent => `${agent.full_name} ${agent.email}`.toLowerCase().includes(agentSearch.toLowerCase()));
+  const inAppTargetUnits = pollingUnits.filter((unit, index, all) => inAppForm.scope === "lga" ? all.findIndex(item => item.lga === unit.lga) === index : inAppForm.scope === "ward" ? all.findIndex(item => item.lga === unit.lga && item.ward === unit.ward) === index : true);
   const welcomeAgents=agents.filter(agent=>`${agent.full_name} ${agent.email}`.toLowerCase().includes(welcomeSearch.toLowerCase()));
 
   function setAudience(audience_type: AudienceType) {
@@ -233,7 +234,7 @@ export default function AdminNotifications() {
           {inAppForm.scope !== "everyone" && <Field label={inAppForm.scope === "lga" ? "Choose an LGA" : inAppForm.scope === "ward" ? "Choose a ward (select its polling unit)" : "Choose a polling unit"}>
             <select required className="input" value={inAppForm.polling_unit_id} onChange={event=>setInAppForm(current=>({...current,polling_unit_id:event.target.value}))}>
               <option value="">Select {inAppForm.scope === "lga" ? "an LGA" : inAppForm.scope === "ward" ? "a ward" : "a polling unit"}</option>
-              {pollingUnits.map(unit=><option key={unit.id} value={unit.id}>{inAppForm.scope === "lga" ? unit.lga : inAppForm.scope === "ward" ? `${unit.lga} — ${unit.ward}` : `${unit.lga} — ${unit.ward} — ${unit.name} (${unit.code})`}</option>)}
+              {inAppTargetUnits.map(unit=><option key={unit.id} value={unit.id}>{inAppForm.scope === "lga" ? unit.lga : inAppForm.scope === "ward" ? `${unit.lga} — ${unit.ward}` : `${unit.lga} — ${unit.ward} — ${unit.name} (${unit.code})`}</option>)}
             </select>
             {inAppForm.scope !== "unit" && <span className="mt-1 block text-xs text-slate-500">Repeated LGA/ward entries are grouped by the backend scope, so selecting any polling unit within the desired area targets that whole area.</span>}
           </Field>}
