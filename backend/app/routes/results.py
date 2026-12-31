@@ -178,8 +178,8 @@ def submit_election_result(
                 detail="You are not assigned to this polling unit.",
             )
 
-    # 7. Keep subsequent uploads as separate reviewable versions.
-    # The public tally uses only the newest verified version per polling unit.
+    # 7. Keep subsequent uploads as separate versions for transparency.
+    # The newest submission is immediately visible as a provisional public report.
     existing_submission = db.scalar(
         select(ResultSubmission)
         .where(
@@ -190,8 +190,9 @@ def submit_election_result(
         .limit(1)
     )
 
-    # 8. Save first submissions for review; any later upload is held under review
-    # so a correction or conflicting upload cannot silently change public totals.
+    # 8. Every accepted upload is immediately visible as a provisional report.
+    # A later upload supersedes the previous version in public views; its status
+    # remains visible so readers can distinguish reviewed from unreviewed reports.
     submission = ResultSubmission(
         election_id=payload.election_id,
         polling_unit_id=payload.polling_unit_id,
@@ -200,7 +201,7 @@ def submit_election_result(
         valid_votes=payload.valid_votes,
         rejected_votes=payload.rejected_votes,
         version=(existing_submission.version + 1) if existing_submission else 1,
-        verification_status="under_review" if existing_submission else "submitted",
+        verification_status="submitted",
         is_flagged=False,
     )
 
@@ -260,7 +261,7 @@ def submit_election_result(
     )
 
     return ResultSubmissionResponse(
-        message=("A later upload has been held for review before it can replace public figures." if existing_submission else "Unofficial result submitted successfully and is awaiting verification."),
+        message=("Result correction submitted and is now visible as an unverified provisional report." if existing_submission else "Unofficial result submitted successfully and is now visible as an unverified provisional report."),
         submission_id=submission.id,
         election_id=submission.election_id,
         polling_unit_id=submission.polling_unit_id,
