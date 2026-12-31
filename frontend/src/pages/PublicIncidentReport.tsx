@@ -38,7 +38,7 @@ export default function PublicIncidentReport() {
     setBusy(true); setError(""); setMessage("");
     const data = new FormData(form);
     data.set("category", category);
-    const files = data.getAll("files") as File[];
+    const files = (data.getAll("files") as File[]).filter(file => file.size > 0);
     if (!category) { setError("Choose an incident category."); setBusy(false); return; }
     if (files.length > 3 || files.some(file => file.size > 100 * 1024 * 1024)) {
       setError("Attach no more than 3 videos, no more than 100 MB each.");
