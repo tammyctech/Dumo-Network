@@ -51,6 +51,52 @@ def create_post(payload:NewPost,db:Session=Depends(get_db)):
     return {"id":post_id,"status":"published"}
 
 
+@router.get("/members")
+def list_community_members(
+    scope: str = Query("everyone", pattern="^(everyone|lga|ward|unit)$"),
+    polling_unit_id: int | None = None,
+    db: Session = Depends(get_db),
+):
+    """List active registered polling-unit agents in a Community room."""
+    key = scope_key(db, scope, polling_unit_id)
+    conditions = ["u.role = 'agent'", "u.is_active = true", "pu.state = 'Rivers'"]
+    params: dict[str, object] = {}
+    if scope == "unit":
+        conditions.append("pu.id = :unit_id")
+        params["unit_id"] = int(key)
+    elif scope == "ward":
+        lga, ward = key.split("::", 1)
+        conditions.extend(["pu.lga = :lga", "pu.ward = :ward"])
+        params.update({"lga": lga, "ward": ward})
+    elif scope == "lga":
+        conditions.append("pu.lga = :lga")
+        params["lga"] = key
+    rows = db.execute(text(f"""
+        SELECT DISTINCT u.id, u.full_name, pu.name AS polling_unit_name,
+               pu.code AS polling_unit_code, pu.lga, pu.ward
+        FROM users u
+        JOIN agent_assignments aa ON aa.agent_id = u.id
+        JOIN polling_units pu ON pu.id = aa.polling_unit_id
+        WHERE {" AND ".join(conditions)}
+        ORDER BY u.full_name
+        LIMIT 100
+    """), params).mappings().all()
+    return {
+        "members": [
+            {
+                "id": int(row["id"]),
+                "name": str(row["full_name"] or "Registered agent").strip().split()[0],
+                "polling_unit": row["polling_unit_name"],
+                "code": row["polling_unit_code"],
+                "lga": row["lga"],
+                "ward": row["ward"],
+            }
+            for row in rows
+        ],
+        "total": len(rows),
+    }
+
+
 @router.post("/presence")
 def update_presence(device_id:str=Query(...,min_length=8,max_length=80),polling_unit_id:int|None=None,db:Session=Depends(get_db)):
     # Presence is anonymous: only a random installation ID and room scope are stored.
