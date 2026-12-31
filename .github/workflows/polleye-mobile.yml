@@ -49,3 +49,8 @@ jobs:
         run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Publish compatible in-app update
+        run: npx --yes eas-cli@latest update --channel preview --message "PollEye app update" --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
