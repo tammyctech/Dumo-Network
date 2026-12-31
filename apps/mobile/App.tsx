@@ -55,7 +55,32 @@ export default function App() {
   const [agentToken,setAgentToken] = useState<string|null>(null);
   const [chatOpen,setChatOpen] = useState(false);
   const [place,setPlace] = useState<Place|null>(null);
-  const openWorkspace = (session?: { access_token?: string }) => { setAgentToken(session?.access_token || null); setSigningIn(false); setWorkspace(true); };
+  const openWorkspace = async (session?: { access_token?: string }) => {
+    setSigningIn(false);
+    setWorkspace(false);
+    setAgentToken(session?.access_token || null);
+    if (session?.access_token) {
+      try {
+        const response = await fetch(API + "/api/agent/assignments", { headers: { Authorization: "Bearer " + session.access_token, Accept: "application/json" } });
+        if (!response.ok) throw new Error("Could not load your assigned polling units.");
+        const payload = await response.json();
+        const units = [...new Map((payload.assignments || []).map((item: any) => [item.polling_unit?.id, item.polling_unit]).filter((entry: any) => entry[0] && entry[1])).values()];
+        if (units.length) {
+          await AsyncStorage.setItem("polleye.agent.assigned-units.v1", JSON.stringify(units));
+          await AsyncStorage.setItem("polleye.community.polling-unit.v1", JSON.stringify(units[0]));
+        } else {
+          await AsyncStorage.removeItem("polleye.agent.assigned-units.v1");
+        }
+      } catch (error) {
+        Alert.alert("Assignments unavailable", error instanceof Error ? error.message : "Please try again.");
+        setSigningIn(true);
+        return;
+      }
+    }
+    setFirstRun(false);
+    setTab("Home");
+    setWorkspace(false);
+  };
   const closeAccount = () => { setSigningIn(false); setWorkspace(false); setAgentToken(null); };
   // Already signed in goes straight to the dashboard; otherwise show the app's sign-in screen.
   const openAccount = async () => {
