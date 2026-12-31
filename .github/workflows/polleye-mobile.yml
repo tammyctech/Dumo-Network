@@ -1,4 +1,4 @@
-name: PollEye Android APK
+name: PollEye Mobile Updates
 
 on:
   push:
@@ -6,12 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       build_apk:
-        description: "Build a new APK (leave off for an in-app update only)"
+        description: "Build a new Android APK (leave off for an in-app update only)"
         type: boolean
         default: false
 
 jobs:
-  build-apk:
+  publish-update:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -48,7 +48,7 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Build installable Android APK
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_apk) || github.event_name == 'push' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_apk }}
         run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
