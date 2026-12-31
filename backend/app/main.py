@@ -325,6 +325,8 @@ def health(db: Session = Depends(get_db)):
                 "result_flags",
                 "incidents",
                 "notification_campaigns",
+                "notification_events",
+                "notification_reads",
                 "agent_imports",
                 "agent_import_rows",
                 "agent_application_links",
