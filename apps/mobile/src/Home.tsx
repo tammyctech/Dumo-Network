@@ -15,7 +15,7 @@ type Overview = {
   last_updated: string | null;
 };
 type Props = {
-  api: string; dark: boolean; data: Overview | null; loading: boolean; error: string; hasNotice: boolean;
+  api: string; dark: boolean; data: Overview | null; loading: boolean; error: string;
   onRetry: () => void; refreshing: boolean; onRefresh: () => void; onSubmit: () => void; onReport: () => void; onResults: () => void; onOpenLga: (lga: string) => void; onLocate: () => void;
 };
 const num = (value: number) => value.toLocaleString("en-NG");
@@ -31,7 +31,7 @@ const submittedAgo = (value: string) => {
 };
 
 // The same home screen as the website's /public-app page.
-export default function Home({ api, dark, data, loading, error, hasNotice, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate }: Props) {
+export default function Home({ api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate }: Props) {
   const parties = useMemo(() => [...(data?.party_totals ?? [])].sort((a, b) => b.votes - a.votes), [data]);
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
