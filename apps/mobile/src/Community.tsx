@@ -30,12 +30,14 @@ export default function Community({api,dark,onRoom}:{api:string;dark:boolean;onR
  const [draft,setDraft]=useState("");
  const [alias,setAlias]=useState("");
  const [device,setDevice]=useState("");
+ const [roomStats,setRoomStats]=useState<Record<string,{members:number;online:number}>>({});
  const [loading,setLoading]=useState(true);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  const [showPicker,setShowPicker]=useState(false);
  const matches=useMemo(()=>search.trim()?units.filter(u=>[u.name,u.code,u.lga,u.ward].join(" ").toLowerCase().includes(search.toLowerCase())).slice(0,30):[],[units,search]);
  useEffect(()=>{let alive=true;(async()=>{try{const [saved,id]=await Promise.all([AsyncStorage.getItem(KEY),AsyncStorage.getItem(DEVICE_KEY)]);const guest=id||makeId();if(!id)await AsyncStorage.setItem(DEVICE_KEY,guest);if(alive)setDevice(guest);if(saved&&alive)setSelected(JSON.parse(saved) as Unit);const r=await fetch(api+"/api/public-result-reports/options");if(!r.ok)throw new Error("Polling-unit list unavailable.");const d=await r.json();if(alive)setUnits(d.polling_units||[]);}catch(e){if(alive)setError(e instanceof Error?e.message:"Could not load Community.");}finally{if(alive)setLoading(false);}})();return()=>{alive=false}},[api]);
+ useEffect(()=>{if(!device)return;let alive=true;const refresh=async()=>{try{const params=new URLSearchParams({device_id:device,...(selected?{polling_unit_id:String(selected.id)}:{})});const r=await fetch(api+"/api/community/presence?"+params.toString(),{method:"POST"});if(!r.ok)throw new Error("Presence unavailable");const data=await r.json();if(alive)setRoomStats(data.rooms||{});}catch{ /* Keep the last successful counts visible during brief network interruptions. */ }};void refresh();const timer=setInterval(()=>void refresh(),30000);return()=>{alive=false;clearInterval(timer);};},[api,device,selected?.id]);
  const [mine,setMine]=useState<number[]>([]);
  const [editName,setEditName]=useState(false);
  const current=useRef("");
@@ -105,7 +107,7 @@ export default function Community({api,dark,onRoom}:{api:string;dark:boolean;onR
    <View style={{marginTop:18,marginBottom:5}}><T t={t} size={16} bold>Community spaces</T><T t={t} size={12} muted>Tap a group to open its chat.</T></View>
    {rooms.map((room,index)=><Pressable key={room.key} onPress={()=>enter(room.key)} style={{backgroundColor:t.card,borderColor:t.border,borderWidth:1,borderRadius:17,padding:14,marginBottom:10,flexDirection:"row",alignItems:"center",gap:13}}>
     <View style={{width:47,height:47,borderRadius:15,backgroundColor:dark?"#20352D":"#EAF4EE",alignItems:"center",justifyContent:"center"}}><Feather name={room.icon as any} size={21} color={room.color}/></View>
-    <View style={{flex:1,gap:4}}><T t={t} bold size={14}>{room.title}</T><T t={t} muted size={11}>{room.subtitle}</T></View>
+    <View style={{flex:1,gap:4}}><T t={t} bold size={14}>{room.title}</T><T t={t} muted size={11}>{room.subtitle}</T><View style={{flexDirection:"row",alignItems:"center",gap:14,marginTop:3}}><View style={{flexDirection:"row",alignItems:"center",gap:4}}><Feather name="users" size={12} color={t.muted}/><T t={t} size={11} muted>{roomStats[room.key]?.members??0} members</T></View><View style={{flexDirection:"row",alignItems:"center",gap:4}}><View style={{width:7,height:7,borderRadius:4,backgroundColor:"#16A34A"}}/><T t={t} size={11} color="#16A34A">{roomStats[room.key]?.online??0} online</T></View></View></View>
     <View style={{width:31,height:31,borderRadius:11,backgroundColor:dark?"#24372F":"#F1F6F2",alignItems:"center",justifyContent:"center"}}><Feather name="chevron-right" size={18} color={t.green}/></View>
    </Pressable>)}
    <Notice t={t} tone="warn">Community spaces are based on the polling unit selected on this device. Selection is not identity verification. Keep discussions respectful and do not share private personal information.</Notice>
