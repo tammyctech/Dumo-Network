@@ -10,6 +10,7 @@ type Overview = {
   total_polling_units: number; submitted_polling_units: number; submission_coverage_percent: number | null;
   party_totals: { party: string; votes: number }[];
   lga_results: (MapLga & { coverage_percent: number | null })[];
+  updates: { id: number; submitted_at: string; lga: string; ward: string; polling_unit_name: string; polling_unit_code: string; leading_party: { party: string; votes: number } | null; is_flagged: boolean }[];
   last_updated: string | null;
 };
 type Props = {
@@ -17,6 +18,16 @@ type Props = {
   onRetry: () => void; onBell: () => void; onTheme: () => void; onSubmit: () => void; onReport: () => void; onResults: () => void; onOpenLga: (lga: string) => void; onLocate: () => void;
 };
 const num = (value: number) => value.toLocaleString("en-NG");
+const submittedAgo = (value: string) => {
+  const timestamp = new Date(value).getTime();
+  if (!Number.isFinite(timestamp)) return "Submission time unavailable";
+  const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hr ago`;
+  return new Date(timestamp).toLocaleString("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+};
 
 // The same home screen as the website's /public-app page.
 export default function Home({ api, dark, data, loading, error, hasNotice, onRetry, onBell, onTheme, onSubmit, onReport, onResults, onOpenLga, onLocate }: Props) {
@@ -25,7 +36,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
   const coverage = data?.submission_coverage_percent ?? 0;
   const light = !dark;
   const colors = light ? { header: "#12233d", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#ffffff", cardBorder: "#e5e5e5", text: "#000000", muted: "#555555", track: "#eeeeee" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
-  const lgas = [...(data?.lga_results ?? [])].sort((a, b) => b.submitted_polling_units - a.submitted_polling_units).slice(0, 3);
+  const recentUpdates = (data?.updates ?? []).filter(item => { const time = new Date(item.submitted_at).getTime(); return Number.isFinite(time) && time <= Date.now() && time >= Date.now() - 24 * 60 * 60 * 1000; }).slice(0, 6);
   const date = data?.election?.election_date ? new Date(data.election.election_date) : null;
   const days = date ? Math.max(0, Math.ceil((date.getTime() - Date.now()) / 86400000)) : null;
 
@@ -110,13 +121,20 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
 
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1 }]}>
         <View style={s.between}>
-          <View><Text style={[s.heading, { color: colors.text }]}>Recent Submitted Results</Text><Text style={[s.muted, { color: colors.muted }]}>Latest submitted reports by LGA</Text></View>
+          <View><Text style={[s.heading, { color: colors.text }]}>Recent Submitted Results</Text><Text style={[s.muted, { color: colors.muted }]}>Submissions received in the last 24 hours</Text></View>
           <Pressable onPress={onResults} style={{ minHeight: 44, justifyContent: "center" }}><Text style={s.value}>All results →</Text></Pressable>
         </View>
-        {lgas.length ? lgas.map(l => <Pressable key={l.lga} onPress={() => onOpenLga(l.lga)} style={s.row}>
-          <View style={{ flex: 1 }}><Text style={s.value}>{l.lga}</Text><Text style={s.muted}>{num(l.submitted_polling_units)} of {num(l.total_polling_units)} units reported</Text></View>
-          <Text style={{ fontWeight: "800", color: "#25b7a2" }}>{Math.round(l.coverage_percent ?? 0)}%</Text>
-        </Pressable>) : <Text style={[s.muted, { marginTop: 12 }]}>No reports yet.</Text>}
+        {recentUpdates.length ? recentUpdates.map(item => <Pressable key={item.id} onPress={() => onOpenLga(item.lga)} style={[s.recentRow, { borderBottomColor: colors.cardBorder }]}>
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={[s.value, { color: colors.text }]}>{item.polling_unit_name || item.polling_unit_code || "Polling unit"}</Text>
+            <Text style={[s.muted, { color: colors.muted }]}>{item.lga} · {item.ward}</Text>
+            <Text style={[s.recentTime, { color: colors.muted }]}>{submittedAgo(item.submitted_at)}</Text>
+          </View>
+          <View style={{ alignItems: "flex-end", gap: 4 }}>
+            {item.leading_party ? <><Text style={[s.recentParty, { color: colors.text }]}>{item.leading_party.party}</Text><Text style={[s.muted, { color: colors.muted }]}>{num(item.leading_party.votes)} votes</Text></> : <Text style={[s.muted, { color: colors.muted }]}>Votes pending</Text>}
+            {item.is_flagged ? <Text style={s.flagged}>Flagged for review</Text> : null}
+          </View>
+        </Pressable>) : <Text style={[s.muted, { marginTop: 12 }]}>No results have been submitted in the last 24 hours.</Text>}
       </View>
 
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1 }]}>
@@ -162,4 +180,8 @@ const s = StyleSheet.create({
   tileText: { color: "#fff", fontSize: 16, fontWeight: "900" },
   disclaimer: { color: "#555555", fontSize: 12, lineHeight: 19, textAlign: "center", paddingHorizontal: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "rgba(255,255,255,.05)" },
+  recentRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth },
+  recentTime: { fontSize: 10, marginTop: 2 },
+  recentParty: { fontSize: 12, fontWeight: "900" },
+  flagged: { fontSize: 9, fontWeight: "800", color: "#c47a23" },
 });
