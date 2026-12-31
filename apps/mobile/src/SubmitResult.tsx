@@ -21,7 +21,7 @@ async function problem(response: Response) {
 }
 const unitLine = (u: Unit) => `${u.code} · ${u.ward} · ${u.lga}`;
 
-export default function SubmitResult({ api, dark }: { api: string; dark: boolean }) {
+export default function SubmitResult({ api, dark, onLocate }: { api: string; dark: boolean; onLocate: () => void }) {
   const t = theme(dark);
   const [elections, setElections] = useState<Election[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
@@ -48,6 +48,21 @@ export default function SubmitResult({ api, dark }: { api: string; dark: boolean
   const [index, setIndex] = useState(0);
   const [done, setDone] = useState<Done | null>(null);
   const [viewing, setViewing] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw => {
+      if (!active) return;
+      if (!raw) { onLocate(); return; }
+      try {
+        const saved = JSON.parse(raw) as Unit;
+        if (saved && Number.isFinite(Number(saved.id)) && saved.code && saved.name && saved.lga && saved.ward) {
+          setUnit(saved); setUnitSaved(true);
+        } else { onLocate(); }
+      } catch { onLocate(); }
+    }).catch(() => onLocate());
+    return () => { active = false; };
+  }, [onLocate]);
 
   useEffect(() => {
     let active = true;
@@ -151,32 +166,22 @@ export default function SubmitResult({ api, dark }: { api: string; dark: boolean
   if (loading) return <Screen t={t}><ActivityIndicator color={t.green} /></Screen>;
 
   if (step === 0) {
-    const matches = query.trim() ? units.filter(u => `${u.name} ${u.code} ${u.lga} ${u.ward}`.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 30) : [];
-    const pick = (u: Unit) => <UnitRow key={u.id} t={t} unit={u} selected={unit?.id === u.id} distance={(u as Nearby).distance_m} onPress={() => { const next = units.find(x => x.id === u.id) ?? u; setUnit(next); setUnitSaved(false); }} />;
-    const lgas = [...new Set(units.map(u => u.lga))].sort();
-    const wards = [...new Set(units.filter(u => u.lga === lga).map(u => u.ward))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    if (!unit) return <Screen t={t}><ActivityIndicator color={t.green} /></Screen>;
     return <Screen t={t}>
       <T t={t} size={11} bold color={t.green}>COMMUNITY RESULT REPORTING</T>
-      <T t={t} size={28} bold>Find your polling unit</T>
-      <T t={t} muted>Find the polling unit whose result you want to report. No account is needed.</T>
+      <T t={t} size={28} bold>Submit result</T>
+      <T t={t} muted>Your saved polling unit details are shown below. Confirm they are correct before continuing.</T>
       {alert}
-      {!units.length && <Button t={t} title="Try again" onPress={() => setAttempt(n => n + 1)} />}
       <Card t={t}>
-        <T t={t} size={20} bold>Find my polling unit</T>
-        {locationAvailable()
-          ? <><T t={t} muted>Use your phone’s location to find polling units within 500 m.</T><Button t={t} title="Use my current location" busy={busy} onPress={() => void locate()} /></>
-          : <T t={t} muted>Finding units by location needs the newest PollEye app. Search below for now.</T>}
-        {nearby && <View style={{ marginTop: 12, gap: 8 }}><T t={t} bold>Nearby polling units ({nearby.length})</T>{nearby.length ? nearby.slice(0, 30).map(pick) : <T t={t} muted>No mapped polling units within 500 m. Search manually.</T>}</View>}
-        <Input t={t} label="Or find your unit manually" value={query} onChangeText={setQuery} placeholder="Unit name, code, ward or LGA" />
-        {!!query.trim() && <View style={{ marginTop: 8, gap: 8 }}>{matches.length ? matches.map(pick) : <T t={t} muted>No matching polling unit found.</T>}</View>}
-        <Button t={t} title={manual ? "Hide LGA and ward lists" : "Choose by LGA and ward instead"} onPress={() => setManual(v => !v)} />
-        {manual && <>
-          <Select t={t} label="Local government" value={lga} options={lgas.map(x => ({ id: x, label: x }))} onChange={v => { setLga(v); setWard(""); setUnit(null); setUnitSaved(false); }} />
-          <Select t={t} label="Ward" disabled={!lga} value={ward} options={wards.map(x => ({ id: x, label: x }))} onChange={v => { setWard(v); setUnit(null); setUnitSaved(false); }} />
-          <Select t={t} label="Polling unit" disabled={!ward} value={unit ? String(unit.id) : ""} options={units.filter(u => u.lga === lga && u.ward === ward).map(u => ({ id: String(u.id), label: `${u.code} · ${u.name}` }))} onChange={v => { setUnit(units.find(u => String(u.id) === v) ?? null); setUnitSaved(false); }} />
-        </>}
+        <T t={t} size={11} bold color={t.green}>YOUR SAVED POLLING UNIT</T>
+        <T t={t} size={19} bold>{unit.name}</T>
+        <View style={{ gap: 10, marginTop: 12 }}>
+          <View><T t={t} size={11} muted>PU CODE</T><T t={t} bold>{unit.code}</T></View>
+          <View><T t={t} size={11} muted>WARD</T><T t={t} bold>{unit.ward}</T></View>
+          <View><T t={t} size={11} muted>LOCAL GOVERNMENT AREA</T><T t={t} bold>{unit.lga}</T></View>
+        </View>
+        <Button t={t} title="Continue" onPress={() => go(1)} />
       </Card>
-      {unit && <Card t={t}><T t={t} size={11} bold color={t.green}>SELECTED POLLING UNIT</T><T t={t} bold>{unit.name}</T><T t={t} muted>{unitLine(unit)}</T><Button t={t} title={unitSaved ? "Polling unit saved" : "Save polling unit"} busy={savingUnit} disabled={unitSaved} onPress={() => void savePollingUnit()} /><Button t={t} title="Continue" onPress={() => go(1)} /></Card>}
     </Screen>;
   }
 
