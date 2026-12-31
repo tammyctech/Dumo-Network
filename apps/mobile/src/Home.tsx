@@ -198,20 +198,30 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       {header}
       <View style={s.hero}>
         <Text style={s.heroEyebrow}>RIVERS STATE</Text>
-        <Text style={s.heroTitle}>{beforeElection ? <><Text style={s.heroDays}>{daysUntil + (daysUntil === 1 ? " Day" : " Days")}</Text>{"\nUntil Rivers Decide"}</> : num(data?.submitted_polling_units ?? 0) + " of 6,866 units reported"}</Text>
-        <Text style={s.heroUnit}>{selectedUnit ? <>You are covering <Text style={s.heroUnitBold}>{selectedUnit.name}, {selectedUnit.ward}</Text></> : "You are covering a polling unit not selected"}</Text>
+        {beforeElection ? <View>
+          <View style={s.countRow}>
+            <Text style={s.heroDays}>{daysUntil}</Text>
+            <Text style={s.heroDaysLabel}>{daysUntil === 1 ? "Day" : "Days"}</Text>
+          </View>
+          <Text style={s.heroTitle}>Until Rivers Decide</Text>
+        </View> : <Text style={s.heroTitle}>{num(data?.submitted_polling_units ?? 0) + " of 6,866 units reported"}</Text>}
+        <Pressable accessibilityRole="button" onPress={onLocate} style={s.unitChip}>
+          <Feather name="map-pin" size={16} color="#25B7A2" />
+          <Text style={s.heroUnit}>{selectedUnit ? <>You are covering <Text style={s.heroUnitBold}>{selectedUnit.name}, {selectedUnit.ward}</Text></> : "You are covering a polling unit not selected"}</Text>
+          <Feather name="chevron-right" size={16} color="#8FA3BA" />
+        </Pressable>
         {demoData && <View style={s.demoPill}><Text style={s.demoText}>DEMO DATA</Text></View>}
       </View>
 
       <View style={[s.mapPanel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <View style={[s.sectionHead, s.mapHead]}>
+        <View style={s.mapHead}>
           <Text style={[s.sectionTitle, { color: colors.text }]}>Rivers State Map</Text>
-          <Text style={[s.sectionMeta, { color: colors.muted }]}>Tap an LGA</Text>
+          <Text style={[s.sectionMeta, { color: colors.muted }]}>Leading party by local government</Text>
         </View>
         <RiversMap api={api} results={data?.lga_results ?? []} dark={dark} onOpen={onOpenLga} />
-        <View style={s.legend}>
-          {(data?.party_totals ?? []).filter(row => row.votes > 0).map(row => <View key={row.party} style={s.legendItem}><View style={[s.legendDot, { backgroundColor: partyColor(row.party) }]} /><Text style={[s.legendText, { color: colors.muted }]}>{partyLabel(row.party)}</Text></View>)}
-          <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: "#64748b" }]} /><Text style={[s.legendText, { color: colors.muted }]}>Tied</Text></View><View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: "#AEB7C2" }]} /><Text style={[s.legendText, { color: colors.muted }]}>No reports</Text></View>
+        <View style={[s.legend, { borderTopColor: colors.border }]}>
+          {(data?.party_totals ?? []).filter(row => row.votes > 0).slice(0, 4).map(row => <View key={row.party} style={s.legendItem}><View style={[s.legendDot, { backgroundColor: partyColor(row.party) }]} /><Text style={[s.legendText, { color: colors.muted }]}>{partyLabel(row.party)}</Text></View>)}
+          <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: "#64748b" }]} /><Text style={[s.legendText, { color: colors.muted }]}>Tied</Text></View><View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: dark ? "#33445C" : "#D5DCE4" }]} /><Text style={[s.legendText, { color: colors.muted }]}>No reports</Text></View>
         </View>
       </View>
 
@@ -284,21 +294,24 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
 }
 
 const s = StyleSheet.create({
-  hero: { backgroundColor: "#132440", paddingHorizontal: 20, paddingTop: 8, paddingBottom: 38, gap: 8 },
-  heroEyebrow: { color: "#B8C9D9", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: 1.1 },
-  heroTitle: { color: "#FFFFFF", fontSize: 28, lineHeight: 34, fontFamily: "RobotoBold", fontWeight: "700", maxWidth: 330 },
-  heroDays: { color: "#25B7A2", fontFamily: "RobotoBold" },
+  hero: { backgroundColor: "#132440", paddingHorizontal: 18, paddingTop: 2, paddingBottom: 40, gap: 14 },
+  heroEyebrow: { color: "#8FA3BA", fontSize: 11, fontFamily: "RobotoBold", letterSpacing: 2, marginBottom: -8 },
+  heroTitle: { color: "#FFFFFF", fontSize: 20, lineHeight: 26, fontFamily: "RobotoBold" },
+  countRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
+  heroDays: { color: "#25B7A2", fontSize: 52, lineHeight: 60, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
+  heroDaysLabel: { color: "#25B7A2", fontSize: 22, lineHeight: 40, fontFamily: "RobotoBold" },
+  unitChip: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 11, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.06)" },
   heroUnitBold: { color: "#FFFFFF", fontFamily: "RobotoBold" },
-  heroUnit: { color: "#E0E8F0", fontSize: 13, lineHeight: 19, fontFamily: "Roboto", marginTop: 2 },
+  heroUnit: { flex: 1, color: "#C9D5E3", fontSize: 12, lineHeight: 18, fontFamily: "Roboto" },
   demoPill: { alignSelf: "flex-start", backgroundColor: "#F3DDAA", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5, marginTop: 3 },
   demoText: { color: "#614916", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: .6 },
-  mapPanel: { marginTop: -22, marginHorizontal: 22, borderRadius: 18, borderWidth: 1, padding: 12, elevation: 5, shadowColor: "#132440", shadowOpacity: .12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
+  mapPanel: { marginTop: -24, marginHorizontal: 18, borderRadius: 18, borderWidth: 1, padding: 14, elevation: 4, shadowColor: "#132440", shadowOpacity: .1, shadowRadius: 14, shadowOffset: { width: 0, height: 5 } },
   section: { paddingHorizontal: 16, paddingTop: 22, paddingBottom: 5 },
-  mapHead: { paddingLeft: 8 },
+  mapHead: { gap: 1 },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   sectionTitle: { fontSize: 19, lineHeight: 25, fontFamily: "RobotoBold", fontWeight: "700", color: "#132440" },
   sectionMeta: { fontSize: 11, fontFamily: "Roboto" },
-  legend: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingTop: 7 },
+  legend: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 14, rowGap: 4, paddingTop: 10, marginTop: 10, borderTopWidth: 1 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 22 },
   legendDot: { width: 9, height: 9, borderRadius: 5 },
   legendText: { fontSize: 10, fontFamily: "RobotoBold" },

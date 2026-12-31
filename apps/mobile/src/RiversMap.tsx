@@ -43,7 +43,7 @@ function buildPage(features: Feature[], rows: Map<string, MapLga>, dark: boolean
       const [x, y] = project(point);
       return `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
     }).join("") + "Z").join("");
-    paths.push(`<path d="${d}" data-name="${escape(shape.name)}" fill="${top ? partyColor(top.party) : hasTie(row) ? "#64748b" : "#AEB7C2"}"/>`);
+    paths.push(`<path d="${d}" data-name="${escape(shape.name)}" fill="${top ? partyColor(top.party) : hasTie(row) ? "#64748b" : dark ? "#33445c" : "#d5dce4"}"/>`);
     const main = shape.rings.reduce((a, b) => (b.length > a.length ? b : a)).map(project);
     const cx = (Math.min(...main.map(p => p[0])) + Math.max(...main.map(p => p[0]))) / 2;
     const cy = (Math.min(...main.map(p => p[1])) + Math.max(...main.map(p => p[1]))) / 2;
@@ -51,8 +51,8 @@ function buildPage(features: Feature[], rows: Map<string, MapLga>, dark: boolean
   }
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=4"><style>
 html,body{margin:0;height:100%;background:${dark ? "#172235" : "#ffffff"}}svg{width:100%;height:100%}
-path{stroke:${dark ? "#0b1220" : "#5b6b82"};stroke-width:2}path.on{stroke:#f59e0b;stroke-width:8}
-text{font:700 19px Roboto,sans-serif;text-anchor:middle;pointer-events:none;fill:#0b1b33;paint-order:stroke;stroke:#fff;stroke-width:5px}
+path{stroke:${dark ? "#172235" : "#ffffff"};stroke-width:3.5;stroke-linejoin:round}path.on{stroke:#f59e0b;stroke-width:8}
+text{font:700 22px Roboto,sans-serif;text-anchor:middle;dominant-baseline:middle;pointer-events:none;fill:#132440;paint-order:stroke;stroke:rgba(255,255,255,.92);stroke-width:4px;stroke-linejoin:round}
 </style></head><body><svg viewBox="-12 -12 1024 ${height + 24}">${paths.join("")}${labels.join("")}</svg><script>
 document.querySelectorAll("path").forEach(function(p){p.addEventListener("click",function(){
 document.querySelectorAll("path.on").forEach(function(o){o.classList.remove("on")});p.classList.add("on");p.parentNode.insertBefore(p,p.parentNode.querySelector("text"));
@@ -85,18 +85,17 @@ export default function RiversMap({ api, results, dark, onOpen }: { api: string;
         : !features ? <View style={s.center}><ActivityIndicator color="#147d72" /></View>
         : <WebView originWhitelist={["*"]} source={{ html }} scrollEnabled={false} onMessage={event => setSelected(event.nativeEvent.data)} style={{ flex: 1, backgroundColor: "transparent" }} />}
     </View>
-    <Text style={s.muted}>Colours show the leading party from reported results. Grey means no reports.</Text>
     {selected ? <View style={[s.panel, dark && { backgroundColor: "#0b1220" }]}>
       <Text style={[s.name, dark && { color: "#edf3fa" }]}>{selected}</Text>
       <Text style={s.muted}>{(row?.submitted_polling_units ?? 0).toLocaleString("en-NG")} of {(row?.total_polling_units ?? 0).toLocaleString("en-NG")} units reported</Text>
       <Text style={s.muted}>{top ? `${top.party.trim().toUpperCase() === "A" ? "Accord" : top.party} leads with ${top.votes.toLocaleString("en-NG")} votes (unofficial)` : hasTie(row) ? "Tied standings — no leader shown" : "No votes reported yet"}</Text>
       <Pressable onPress={() => onOpen(selected)} style={s.button}><Text style={s.buttonText}>Open wards and polling units</Text></Pressable>
-    </View> : <Text style={[s.muted, { marginTop: 4 }]}>Tap a local government to see its figures.</Text>}
+    </View> : <Text style={[s.muted, { textAlign: "center" }]}>Tap a local government for details</Text>}
   </View>;
 }
 
 const s = StyleSheet.create({
-  frame: { height: 250, marginTop: 10, marginBottom: 8, borderRadius: 14, overflow: "hidden" },
+  frame: { height: 260, marginTop: 8, marginBottom: 4, borderRadius: 14, overflow: "hidden" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   muted: { fontSize: 12, color: "#728096", lineHeight: 18 },
   panel: { marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "#f2f6f8" },
