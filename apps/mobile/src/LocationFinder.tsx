@@ -11,7 +11,7 @@ type SearchResult = { units:Nearby[]; count:number; limited:boolean; accuracy_m:
 export default function LocationFinder({api,dark}:{api:string;dark:boolean}) {
   const t=theme(dark);
   const [units,setUnits]=useState<Unit[]>([]);
-  const [nearby,setNearby]=useState<Nearby[]|null>(null);
+  const [nearby,setNearby]=useState<SearchResult|null>(null);
   const [query,setQuery]=useState("");
   const [busy,setBusy]=useState(false);
   const [loading,setLoading]=useState(true);
