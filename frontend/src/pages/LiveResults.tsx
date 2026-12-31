@@ -88,16 +88,20 @@ export default function LiveResults() {
   const countdown={days:Math.floor(remaining/86400000),hours:Math.floor(remaining/3600000)%24,mins:Math.floor(remaining/60000)%60,secs:Math.floor(remaining/1000)%60};
 
   return <div className="min-h-screen bg-slate-50 pb-24 text-slate-950 md:pb-0">
-    <header className="border-b border-white/10 bg-[#0d1d36] pt-8 text-white shadow-sm">
+    <header className="border-b border-slate-200/80 bg-white/95 pt-8 backdrop-blur-xl">
       <div className="mx-auto flex min-h-[4.5rem] max-w-[1120px] items-center justify-between gap-3 px-4 pb-5 sm:px-6">
         <Link to="/" className="inline-flex min-w-0 items-center">
-          <img src="/logos/polleye-dark.svg" alt="PollEye Election Monitoring" className="h-9 w-auto max-w-[180px] object-contain object-left"/>
+          <BrandLogo alt="PollEye Election Monitoring" className="h-9 w-auto max-w-[180px] object-contain object-left"/>
         </Link>
-        <div className="flex items-center gap-2 sm:gap-3"><Link to="/" className="inline-flex whitespace-nowrap text-xs font-medium text-slate-200 transition hover:text-white sm:text-sm">Back to public site <ArrowUpRight size={15} className="ml-1 inline"/></Link><ThemeToggle /><span className="hidden items-center gap-2 live-results-badge rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white md:inline-flex"><span aria-hidden="true" className="relative inline-flex h-2 w-2 shrink-0"><span className="absolute inset-0 rounded-full bg-emerald-500 motion-safe:animate-ping" /><span className="relative h-full w-full rounded-full bg-emerald-500" /></span>Live</span><time className="hidden text-xs font-bold tabular-nums text-slate-300 lg:block">{now.toLocaleTimeString("en-NG",{timeZone:"Africa/Lagos",hour:"2-digit",minute:"2-digit",second:"2-digit"})} WAT</time><button onClick={()=>void navigator.share?.({title:"2027 Presidential Election",url:window.location.href})} className="hidden rounded-xl border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 sm:block" aria-label="Share election page"><Share2 size={17}/></button>{!isLoading && <Link to={isAuthenticated ? "/dashboard" : "/login"} className="hidden rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-800 sm:inline-flex">{isAuthenticated ? "Go to Dashboard" : "Sign in"}</Link>}</div>
+        <div className="flex items-center gap-2 sm:gap-3"><Link to="/" className="inline-flex whitespace-nowrap text-xs font-medium text-slate-600 transition hover:text-slate-950 sm:text-sm">Back to public site <ArrowUpRight size={15} className="ml-1 inline"/></Link><ThemeToggle /><span className="hidden items-center gap-2 live-results-badge rounded-full border border-emerald-500 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 md:inline-flex"><span aria-hidden="true" className="relative inline-flex h-2 w-2 shrink-0"><span className="absolute inset-0 rounded-full bg-emerald-500 motion-safe:animate-ping" /><span className="relative h-full w-full rounded-full bg-emerald-500" /></span>Live</span><time className="hidden text-xs font-bold tabular-nums text-slate-500 lg:block">{now.toLocaleTimeString("en-NG",{timeZone:"Africa/Lagos",hour:"2-digit",minute:"2-digit",second:"2-digit"})} WAT</time><button onClick={()=>void navigator.share?.({title:"2027 Presidential Election",url:window.location.href})} className="hidden rounded-xl border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 sm:block" aria-label="Share election page"><Share2 size={17}/></button>{!isLoading && <Link to={isAuthenticated ? "/dashboard" : "/login"} className="hidden rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-800 sm:inline-flex">{isAuthenticated ? "Go to Dashboard" : "Sign in"}</Link>}</div>
       </div>
     </header>
 
     <main>
+      <section className="live-results-countdown border-b border-slate-200 bg-sky-50 py-12">
+        <div className="mx-auto grid max-w-7xl gap-6 px-5 lg:grid-cols-[.8fr_1.2fr] lg:px-8"><div><p className="live-results-countdown-label text-xs font-black uppercase tracking-[.18em]">Until election day</p><h2 className="live-results-countdown-heading mt-2 text-3xl font-black">Time remaining before polling opens</h2><span className="live-results-countdown-badge mt-4 inline-flex rounded-full border px-3 py-1.5 text-xs font-bold">Pre-election</span></div><div className="grid grid-cols-4 gap-2 sm:gap-3">{Object.entries(countdown).map(([label,value])=><div key={label} className="live-results-countdown-card rounded-2xl border p-3 text-center shadow-sm sm:p-5"><strong className="live-results-countdown-value block text-2xl font-black tabular-nums sm:text-4xl">{String(value).padStart(2,"0")}</strong><span className="live-results-countdown-unit mt-1 block text-xs capitalize">{label}</span></div>)}</div></div>
+      </section>
+
       <section id="rivers-state-map" className="scroll-mt-4 py-12 sm:py-16">
         <div className="mx-auto max-w-[96rem] px-3 sm:px-5 lg:px-8">
           <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-950/5 sm:p-5">
@@ -143,9 +147,7 @@ export default function LiveResults() {
         </div>
       </section>
 
-      <section className="live-results-countdown border-b border-slate-200 bg-sky-50 py-12">
-        <div className="mx-auto grid max-w-7xl gap-6 px-5 lg:grid-cols-[.8fr_1.2fr] lg:px-8"><div><p className="live-results-countdown-label text-xs font-black uppercase tracking-[.18em]">Until election day</p><h2 className="live-results-countdown-heading mt-2 text-3xl font-black">Time remaining before polling opens</h2><span className="live-results-countdown-badge mt-4 inline-flex rounded-full border px-3 py-1.5 text-xs font-bold">Pre-election</span></div><div className="grid grid-cols-4 gap-2 sm:gap-3">{Object.entries(countdown).map(([label,value])=><div key={label} className="live-results-countdown-card rounded-2xl border p-3 text-center shadow-sm sm:p-5"><strong className="live-results-countdown-value block text-2xl font-black tabular-nums sm:text-4xl">{String(value).padStart(2,"0")}</strong><span className="live-results-countdown-unit mt-1 block text-xs capitalize">{label}</span></div>)}</div></div>
-      </section>
+
 
       <section className="border-b border-slate-200 bg-white py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
