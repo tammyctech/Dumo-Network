@@ -2,7 +2,7 @@
 export const GOVERNORSHIP_candidates = [
   ["Chibuzor Israel Rain", "A", "Davies Joy Jebba Ikubogh"],
   ["West Ivy", "AAC", "Eletuo Ezekiel Ijendu"],
-  ["Pidomson Gabriel Baritulem", "ADC", "Ok um gba David Amapakaye"],
+  ["Pidomson Gabriel Baritulem", "ADC", "Okumgba David Amapakaye"],
   ["Lawson Anyanate Angel", "ADP", "Orlu Ibrahim Nyekachi"],
   ["Chinda Kingsley Ogundu", "APC", "Jack Major Miakiapu ye"],
   ["Idoniboye-Obu Omangima", "APGA", "John-Woke Geraldine"],
