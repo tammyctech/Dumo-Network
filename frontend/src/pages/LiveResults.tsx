@@ -161,7 +161,7 @@ export default function LiveResults() {
   </div>;
 }
 function CandidateCarousel({ candidates, totals, totalVotes, lgaResults, label }: {
-  candidates: readonly (readonly [string, string])[];
+  candidates: readonly (readonly [string, string, string])[];
   totals: PartyTotal[];
   totalVotes?: number;
   lgaResults?: LgaResult[];
@@ -190,7 +190,7 @@ function CandidateCarousel({ candidates, totals, totalVotes, lgaResults, label }
         <button type="button" onClick={() => move(1)} aria-label={`Next ${label.toLowerCase()}`} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold hover:border-sky-500">Next</button>
       </div>
       <div ref={track} role="region" aria-label={label} tabIndex={0} className="grid snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-3 overflow-x-auto pb-3 sm:auto-cols-[calc((100%-0.75rem)/2)] lg:auto-cols-[calc((100%-2.25rem)/4)] xl:auto-cols-[calc((100%-3rem)/5)]">
-        {candidates.map(([name, party], index) => {
+        {candidates.map(([name, party, deputy], index) => {
           const votes = totals.find(row => row.party === party)?.votes ?? 0;
           const share = totalVotes ? (votes / totalVotes) * 100 : 0;
           return (
@@ -201,7 +201,7 @@ function CandidateCarousel({ candidates, totals, totalVotes, lgaResults, label }
                 <PartyLogo party={party} className="h-14 w-14" />
               </div>
               <h3 className="mt-4 break-words font-black leading-snug">{name}</h3>
-              <p className="mt-1 text-sm font-bold text-sky-700">{party}</p>
+              <p className="mt-1 text-sm font-bold text-sky-700">{party}</p>\n              {deputy && <p className="mt-2 text-xs leading-5 text-slate-600">Deputy candidate: <strong className="font-bold text-slate-800">{deputy}</strong></p>}
               <div className="mt-auto pt-4">
                 <p className="border-t border-slate-100 pt-3 text-xs leading-5 text-slate-500">
                   Live score: <strong className="text-slate-700">{votes.toLocaleString()} votes</strong>
