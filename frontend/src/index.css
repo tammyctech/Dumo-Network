@@ -1755,3 +1755,9 @@ header h3 {
 html, body, #root { font-family: "Roboto", Arial, ui-sans-serif, system-ui, sans-serif; }
 body { background-color: #F2F7F4; }
 button, input, select, textarea { font-family: inherit; }
+
+
+/* Enforce the PollEye Roboto typeface across every website screen and control. */
+:where(html, body, #root, #root *) {
+  font-family: "Roboto", Arial, ui-sans-serif, system-ui, sans-serif !important;
+}
