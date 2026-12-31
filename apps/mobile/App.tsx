@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFonts, Roboto_400Regular, Roboto_700Bold } from "@expo-google-fonts/roboto";
-import { ActivityIndicator, Alert, Animated, AppState, BackHandler, LayoutAnimation, Platform, Image, Modal, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Animated, AppState, BackHandler, LayoutAnimation, Platform, Image, Modal, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, UIManager, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { Feather } from "@expo/vector-icons";
 import { AppIcon } from "./src/ui";
@@ -34,6 +34,7 @@ const colorFor = (name:string) => palette[[...name].reduce((a,c)=>a+c.charCodeAt
 
 export default function App() {
   const [fontsLoaded] = useFonts({ Roboto: Roboto_400Regular, RobotoBold: Roboto_700Bold });
+  useEffect(()=>{if(Platform.OS==="android")UIManager.setLayoutAnimationEnabledExperimental?.(true);},[]);
   const [tab,setTab] = useState<Tab>("Home");
   const [previousTab,setPreviousTab] = useState<Tab>("Home");
   const navigateTab = (next:Tab) => { if(next!==tab)setPreviousTab(tab); setTab(next); };
