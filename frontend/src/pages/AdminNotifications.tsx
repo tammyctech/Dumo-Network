@@ -29,6 +29,8 @@ type Campaign = {
   expired_removed: number; created_at: string; created_by: string;
 };
 type Readiness = { ready: boolean; detail?: string };
+type PollingUnitOption = { id: number; name: string; code: string; lga: string; ward: string };
+type InAppItem = { id: number; title: string; body: string; scope: string; scope_key: string; created_at: string; read_count: number };
 type WelcomeStatus = { sent:number; queued:number; failed:number };
 type EmailTemplate = {key:string;name:string;subject:string;body:string};
 type EmailCampaign = {id:number;template_key:string;subject:string;body:string;audience:string;frequency:string;status:string;next_send_at:string;last_sent_at:string|null;total_sent:number;total_failed:number;total_skipped:number};
@@ -59,6 +61,10 @@ export default function AdminNotifications() {
   const [elections, setElections] = useState<Election[]>([]);
   const [lgas, setLgas] = useState<string[]>([]);
   const [campaigns] = useState<Campaign[]>([]);
+  const [pollingUnits, setPollingUnits] = useState<PollingUnitOption[]>([]);
+  const [inAppHistory, setInAppHistory] = useState<InAppItem[]>([]);
+  const [inAppSending, setInAppSending] = useState(false);
+  const [inAppForm, setInAppForm] = useState({ title: "", body: "", kind: "announcement", url: "/dashboard", scope: "everyone", polling_unit_id: "" });
   const [readiness] = useState<Readiness | null>(null);
   const [agentSearch, setAgentSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -100,6 +106,52 @@ export default function AdminNotifications() {
   }, [headers, token]);
 
   useEffect(() => { void load(); }, [load]);
+
+  const loadInApp = useCallback(async () => {
+    if (!token) return;
+    try {
+      const [unitsResponse, historyResponse] = await Promise.all([
+        fetch(`${API_URL}/api/polling-units/`, { headers: headers() }),
+        fetch(`${API_URL}/api/notifications/admin/history`, { headers: headers() }),
+      ]);
+      if (!unitsResponse.ok) throw new Error(await apiError(unitsResponse));
+      if (!historyResponse.ok) throw new Error(await apiError(historyResponse));
+      const units = await unitsResponse.json();
+      const history = await historyResponse.json();
+      setPollingUnits((Array.isArray(units) ? units : []).filter((unit: PollingUnitOption) => unit.id && unit.lga && unit.ward));
+      setInAppHistory(history.notifications || []);
+    } catch (caught) {
+      setError(caught instanceof Error ? `In-app notification data: ${caught.message}` : "Unable to load in-app notification data.");
+    }
+  }, [headers, token]);
+
+  useEffect(() => { void loadInApp(); }, [loadInApp]);
+
+  async function sendInApp(event: FormEvent) {
+    event.preventDefault();
+    setInAppSending(true); setError(""); setSuccess("");
+    try {
+      const response = await fetch(`${API_URL}/api/notifications/admin`, {
+        method: "POST",
+        headers: { ...headers(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: inAppForm.title.trim(),
+          body: inAppForm.body.trim(),
+          kind: inAppForm.kind,
+          url: inAppForm.url,
+          scope: inAppForm.scope,
+          polling_unit_id: inAppForm.scope === "everyone" ? null : Number(inAppForm.polling_unit_id),
+        }),
+      });
+      if (!response.ok) throw new Error(await apiError(response));
+      const result = await response.json();
+      setSuccess(`In-app notification created successfully (reference #${result.id}). It will appear for matching users when their app refreshes notifications.`);
+      setInAppForm(current => ({ ...current, title: "", body: "" }));
+      await loadInApp();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to create in-app notification.");
+    } finally { setInAppSending(false); }
+  }
 
   const filteredAgents = agents.filter(agent => `${agent.full_name} ${agent.email}`.toLowerCase().includes(agentSearch.toLowerCase()));
   const welcomeAgents=agents.filter(agent=>`${agent.full_name} ${agent.email}`.toLowerCase().includes(welcomeSearch.toLowerCase()));
@@ -168,6 +220,36 @@ export default function AdminNotifications() {
       {success && (
         <Notice kind="success" title="Campaign delivered" message={success}/>
       )}
+
+      <section className="rounded-3xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-7">
+        <SectionHeading step="In-app" title="Send an in-app notification" description="Create an announcement stored by PollEye and shown in the mobile notification centre to matching users." icon={BellRing}/>
+        <form onSubmit={sendInApp} className="mt-6 grid gap-5">
+          <Field label="Notification title" hint={`${inAppForm.title.length}/120`}><input required minLength={2} maxLength={120} className="input" value={inAppForm.title} onChange={event=>setInAppForm(current=>({...current,title:event.target.value}))} placeholder="Enter a clear title"/></Field>
+          <Field label="Message" hint={`${inAppForm.body.length}/500`}><textarea required minLength={2} maxLength={500} rows={4} className="input resize-y" value={inAppForm.body} onChange={event=>setInAppForm(current=>({...current,body:event.target.value}))} placeholder="Write the notification message"/></Field>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Audience"><select className="input" value={inAppForm.scope} onChange={event=>setInAppForm(current=>({...current,scope:event.target.value,polling_unit_id:""}))}><option value="everyone">Everyone</option><option value="lga">One LGA</option><option value="ward">One ward</option><option value="unit">One polling unit</option></select></Field>
+            <Field label="Open page when tapped"><select className="input" value={inAppForm.url} onChange={event=>setInAppForm(current=>({...current,url:event.target.value}))}><option value="/dashboard">Home dashboard</option><option value="/agent-results">Submit results</option><option value="/community">Community</option><option value="/settings">Settings</option></select></Field>
+          </div>
+          {inAppForm.scope !== "everyone" && <Field label={inAppForm.scope === "lga" ? "Choose an LGA" : inAppForm.scope === "ward" ? "Choose a ward (select its polling unit)" : "Choose a polling unit"}>
+            <select required className="input" value={inAppForm.polling_unit_id} onChange={event=>setInAppForm(current=>({...current,polling_unit_id:event.target.value}))}>
+              <option value="">Select {inAppForm.scope === "lga" ? "an LGA" : inAppForm.scope === "ward" ? "a ward" : "a polling unit"}</option>
+              {pollingUnits.map(unit=><option key={unit.id} value={unit.id}>{inAppForm.scope === "lga" ? unit.lga : inAppForm.scope === "ward" ? `${unit.lga} — ${unit.ward}` : `${unit.lga} — ${unit.ward} — ${unit.name} (${unit.code})`}</option>)}
+            </select>
+            {inAppForm.scope !== "unit" && <span className="mt-1 block text-xs text-slate-500">Repeated LGA/ward entries are grouped by the backend scope, so selecting any polling unit within the desired area targets that whole area.</span>}
+          </Field>}
+          <div className="rounded-2xl bg-slate-50 p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Preview</p>
+            <p className="mt-2 font-black text-slate-900">{inAppForm.title || "Notification title"}</p>
+            <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{inAppForm.body || "Your message will appear here."}</p>
+          </div>
+          <button disabled={inAppSending || loading || (inAppForm.scope !== "everyone" && !inAppForm.polling_unit_id)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 font-black text-white disabled:opacity-50">{inAppSending?<Loader2 size={18} className="animate-spin"/>:<Send size={18}/>} {inAppSending?"Creating notification…":"Send in-app notification"}</button>
+        </form>
+      </section>
+
+      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between gap-3 border-b p-5"><div><h2 className="font-black text-slate-950">In-app notification history</h2><p className="mt-1 text-xs text-slate-500">Recently created notifications and device read counts.</p></div><button type="button" onClick={()=>void loadInApp()} className="rounded-lg border px-3 py-2 text-xs font-bold">Refresh</button></div>
+        <div className="divide-y">{inAppHistory.map(item=><article key={item.id} className="p-4"><div className="flex flex-wrap items-center justify-between gap-2"><strong>{item.title}</strong><span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold uppercase text-emerald-800">{item.scope}</span></div><p className="mt-1 text-sm text-slate-600">{item.body}</p><p className="mt-2 text-xs text-slate-500">{new Date(item.created_at).toLocaleString("en-NG")} · {item.read_count} device reads</p></article>)}{!inAppHistory.length&&<p className="p-8 text-center text-sm text-slate-500">No in-app notifications have been created yet.</p>}</div>
+      </section>
 
       <form onSubmit={sendEmail} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <SectionHeading step="Email" title="Email all users" description="Send an individual email to every active user with a real email address. Placeholder addresses are skipped." icon={Mail}/>
