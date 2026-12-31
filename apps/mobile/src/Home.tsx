@@ -5,6 +5,7 @@ import { Text } from "./text";
 import { Feather } from "@expo/vector-icons";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../../../frontend/src/constants/electionCandidates";
+import HomeTools from "./HomeTools";
 import RiversMap, { type MapLga } from "./RiversMap";
 import { partyLogoUrls } from "./partyLogoUrls";
 
@@ -270,7 +271,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         </View>
         {tallyLoading && !latestReports.length ? <View style={s.stateRow}><ActivityIndicator color="#127267" /><Text style={[s.stateText, { color: colors.muted }]}>Loading latest reports…</Text></View>
           : tallyError && !latestReports.length ? <Text style={[s.emptyText, { color: colors.muted }]}>Reports are unavailable while offline.</Text>
-          : latestReports.length ? latestReports.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => onOpenLga(item.lga)} style={[s.reportRow, { borderBottomColor: colors.border }]}>
+          : latestReports.length ? latestReports.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => onOpenLga(item.lga)} style={[s.reportRow, { borderColor: colors.border }]}>
             <View style={{ flex: 1, gap: 4 }}>
               <Text numberOfLines={1} style={[s.reportUnit, { color: colors.text }]}>{item.polling_unit_name || item.polling_unit_code || "Polling unit"}</Text>
               <Text numberOfLines={1} style={[s.reportLga, { color: colors.muted }]}>{item.lga} · {item.ward}</Text>
@@ -285,20 +286,11 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           : <Text style={[s.emptyText, { color: colors.muted }]}>No reports have been submitted for this area yet.</Text>}
         </View>
       </View>
+      <HomeTools api={api} dark={dark} colors={colors} electionId={data?.election?.id} unit={selectedUnit} candidates={candidateRoster} onLocate={onLocate}
+        shareText={["PollEye (unofficial) - " + scopeTitle, ...positiveParties.slice(0, 5).map(row => partyLabel(row.party) + ": " + num(row.votes)), positiveParties.length ? "Only INEC declares official results." : "No results reported yet. Only INEC declares official results."].join("\n")} />
       <View style={{ height: 12 }} />
     </ScrollView>
 
-    <View style={[s.actionDock, { backgroundColor: colors.surface, borderTopColor: colors.border }]}>
-      <Pressable accessibilityRole="button" accessibilityState={{ disabled: beforeElection }} disabled={beforeElection} onPress={onSubmit} style={[s.submitButton, beforeElection && s.submitDisabled]}>
-        <Feather name="plus" size={18} color="#FFFFFF" />
-        <Text style={s.submitText}>Submit result</Text>
-        {beforeElection && <Text style={s.opensText}>Opens 6 February</Text>}
-      </Pressable>
-      <Pressable accessibilityRole="button" onPress={onReport} style={s.reportButton}>
-        <Feather name="flag" size={17} color="#FFFFFF" />
-        <Text style={s.submitText}>Report</Text>
-      </Pressable>
-    </View>
   </View>;
 }
 
@@ -325,7 +317,7 @@ const s = StyleSheet.create({
   segment: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 3, borderRadius: 9 },
   segmentActive: { backgroundColor: "#127267" },
   segmentText: { fontSize: 10, fontFamily: "RobotoBold", textAlign: "center" },
-  reportsCard: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 6 },
+  reportsCard: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 14 },
   tallyCard: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingBottom: 14, marginTop: 14 },
   tallyHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 14 },
   tallyTitle: { fontSize: 18, fontFamily: "RobotoBold", flex: 1 },
@@ -362,7 +354,7 @@ const s = StyleSheet.create({
   offlineNote: { fontSize: 11, marginTop: 5 },
   rule: { height: 1, marginHorizontal: 16, marginTop: 8 },
   allResults: { minHeight: 44, justifyContent: "center" },
-  reportRow: { minHeight: 82, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth },
+  reportRow: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 10 },
   reportUnit: { fontSize: 12, fontFamily: "RobotoBold" },
   reportLga: { fontSize: 10, fontFamily: "Roboto" },
   reportTime: { fontSize: 10, fontFamily: "Roboto" },
