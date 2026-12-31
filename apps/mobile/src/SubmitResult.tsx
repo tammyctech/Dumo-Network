@@ -208,7 +208,7 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
       {step === 2 && <>
         <T t={t} muted>Fit the whole sheet in the photo. Hold steady, in good light. Only take a photo when it is safe.</T>
         <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
-          <Pressable accessibilityRole="button" onPress={() => void choosePhoto(true)} style={{ flex: 1, minHeight: 54, borderWidth: 1, borderColor: t.border, borderRadius: 12, backgroundColor: "transparent", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, paddingHorizontal: 8 }}>
+          <Pressable accessibilityRole="button" onPress={() => void choosePhoto(true)} style={{ flex: 1, minHeight: 54, borderWidth: 1, borderColor: t.green, borderRadius: 12, backgroundColor: t.green, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, paddingHorizontal: 8 }}>
             <Feather name="camera" size={19} color={t.green} />
             <T t={t} bold color={t.text}>{photo ? "Take it again" : "Take a photo"}</T>
           </Pressable>
