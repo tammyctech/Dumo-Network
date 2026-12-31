@@ -187,12 +187,13 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   const renderPartyRow = (row: Party) => {
     const share = totalVotes ? row.votes / totalVotes * 100 : 0;
     const color = partyColor(row.party);
+    const barWidth = (Math.max(0, Math.min(100, share)) + "%") as `${number}%`;
     return <View key={row.party} style={[s.partyRow, { borderBottomColor: colors.border }]}>
       <PartyEmblem party={row.party} dark={dark} size={34} />
       <View style={s.partyInfo}>
         <Text style={[s.partyName, { color: colors.text }]}>{partyLabel(row.party)}</Text>
         <Text numberOfLines={1} style={[s.candidateName, { color: colors.muted }]}>{candidateFor(row.party)}</Text>
-        <View style={[s.barTrack, { backgroundColor: colors.track }]}><View style={[s.barFill, { width: Math.max(0, Math.min(100, share)) + "%", backgroundColor: color }]} /></View>
+        <View style={[s.barTrack, { backgroundColor: colors.track }]}><View style={[s.barFill, { width: barWidth, backgroundColor: color }]} /></View>
       </View>
       <View style={s.partyNumbers}>
         <Text style={[s.partyVotes, { color: colors.text }]}>{num(row.votes)}</Text>
