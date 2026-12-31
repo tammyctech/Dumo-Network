@@ -36,7 +36,7 @@ function sumReported(units: CollationUnit[], pick: (unit: CollationUnit) => numb
 export default function ResultCollation({ title, election, rowHeading, rows, top }: { title: string; election?: Election; rowHeading: string; rows: CollationRow[]; top: number }) {
   const units = rows.flatMap(row => row.units);
   const all = collate(units);
-  const leaders = [...all.parties].filter(([, votes]) => votes > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, top);
+  const leaders = [...all.parties].filter(([, votes]) => votes > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6);
 
   return (
     <section className="mt-8 space-y-4">
@@ -57,7 +57,7 @@ export default function ResultCollation({ title, election, rowHeading, rows, top
             rejected={sumReported(units, unit => unit.rejected_votes)}
           />
 
-          <h3 className="pt-2 text-lg font-black">Top {leaders.length} parties by {rowHeading.toLowerCase()}</h3>
+          <h3 className="pt-2 text-lg font-black">Top six parties by {rowHeading.toLowerCase()}</h3>
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" role="region" aria-label={title} tabIndex={0}>
             <table className="w-full border-collapse text-sm">
               <thead>
