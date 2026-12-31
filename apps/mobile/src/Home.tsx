@@ -43,7 +43,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   const candidateRoster = data?.election?.name.toLowerCase().includes("president") ? PRESIDENTIAL_candidates : GOVERNORSHIP_candidates;
   const candidateStandings = candidateRoster.map(([name, party]) => ({ name, party, votes: data?.party_totals?.find(p => p.party.toUpperCase() === party)?.votes ?? 0 })).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
   const light = !dark;
-  const colors = light ? { header: "#12233d", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#ffffff", cardBorder: "#e5e5e5", text: "#000000", muted: "#555555", track: "#eeeeee" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
+  const colors = light ? { header: "#12233d", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#ffffff", cardBorder: "#DCE8DF", text: "#000000", muted: "#555555", track: "#E6EEE8" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
   const recentUpdates = [...(data?.updates ?? [])].sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()).slice(0, 3);
   const date = data?.election?.election_date ? new Date(data.election.election_date) : null;
   const days = date ? Math.max(0, Math.ceil((date.getTime() - Date.now()) / 86400000)) : null;
@@ -60,7 +60,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
     return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:${pageBackground};font-family:sans-serif"><div style="width:128px;height:128px;border-radius:64px;background:conic-gradient(${slices});position:relative"><div style="position:absolute;inset:28px;border-radius:50%;background:${centreBackground};display:flex;flex-direction:column;align-items:center;justify-content:center;color:${centreText}"><b style="font-size:18px">${centre}</b><span style="font-size:11px;color:${centreMuted}">votes</span></div></div></body>`;
   }, [parties, total, light]);
 
-  return <ScrollView style={{ backgroundColor: dark ? "#0b1220" : "#ffffff" }} contentContainerStyle={{ paddingBottom: 8 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#147d72" colors={["#147d72"]} />} >
+  return <ScrollView style={{ backgroundColor: dark ? "#0b1220" : "#F2F7F4" }} contentContainerStyle={{ paddingBottom: 8 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#008751" colors={["#008751"]} />} >
     <View style={{ padding: 16, paddingBottom: 10, gap: 14 }}>
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: light ? 1 : 0 }]}>
         <View style={s.between}>
