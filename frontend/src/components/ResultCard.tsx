@@ -54,11 +54,11 @@ export default function ResultCard({ title, date, note, parties, registered, acc
       <ul className="mt-5 space-y-4">
         {ranked.filter(item => item.votes > 0).slice(0, 6).map(item => (
           <li key={item.party} className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3 text-sm">
-            <span className="font-semibold">{item.party}</span>
+            <strong className="font-black">{item.party}</strong>
             <span className="h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
               <span className="block h-full rounded-full" style={{ width: `${top ? (item.votes / top) * 100 : 0}%`, backgroundColor: partyColor(item.party) }} />
             </span>
-            <strong className="min-w-[3rem] text-right tabular-nums">{format(item.votes)}</strong>
+            <strong className="min-w-[3rem] text-right font-black tabular-nums">{format(item.votes)}</strong>
           </li>
         ))}
       </ul>
