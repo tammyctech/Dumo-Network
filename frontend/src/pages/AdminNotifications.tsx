@@ -125,12 +125,13 @@ export default function AdminNotifications() {
     if (!token) return;
     try {
       const [unitsResponse, historyResponse] = await Promise.all([
-        fetch(`${API_URL}/api/polling-units/`, { headers: headers() }),
+        fetch(`${API_URL}/api/admin/polling-units`, { headers: headers() }),
         fetch(`${API_URL}/api/notifications/admin/history`, { headers: headers() }),
       ]);
-      const units = await readApiJson(unitsResponse, "/api/polling-units/");
+      const units = await readApiJson(unitsResponse, "/api/admin/polling-units");
       const history = await readApiJson(historyResponse, "/api/notifications/admin/history");
-      setPollingUnits((Array.isArray(units) ? units : []).filter((unit: PollingUnitOption) => unit.id && unit.lga && unit.ward));
+      const unitRows = Array.isArray(units) ? units : Array.isArray(units?.polling_units) ? units.polling_units : [];
+      setPollingUnits(unitRows.filter((unit: PollingUnitOption) => unit.id && unit.lga && unit.ward));
       setInAppHistory(history.notifications || []);
     } catch (caught) {
       setError(caught instanceof Error ? `In-app notification data: ${caught.message}` : "Unable to load in-app notification data.");
