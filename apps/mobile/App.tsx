@@ -34,7 +34,7 @@ export default function App() {
   const [portalUrl,setPortalUrl] = useState(API+"/login");
   const [signingIn,setSigningIn] = useState(false);
   const [workspace,setWorkspace] = useState(false);
-  const portalRef = useRef<WebView>(null);
+  const portalRef = useRef<WebView<{}>>(null);
   const canGoBack = useRef(false);
   const openPage = (path:string) => { setSigningIn(false); setWorkspace(false); setPortalUrl(API+path); setPortalOpen(true); };
   const openWorkspace = () => { setSigningIn(false); setWorkspace(true); setPortalUrl(API+"/dashboard"); setPortalOpen(true); };
