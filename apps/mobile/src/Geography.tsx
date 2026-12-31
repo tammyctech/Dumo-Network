@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ActivityIndicator, BackHandler, Image, Modal, Pressable, Share, View } from "react-native";
 import { formatVoters, lgaVoters, unitVoters, wardVoters } from "../../../frontend/src/constants/registeredVoters";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
-import { Button, Card, Hero, Input, Notice, Screen, Select, T, num, theme, type Theme } from "./ui";
+import { Button, Card, Hero, Input, Notice, Screen, T, num, theme, type Theme } from "./ui";
 
 export type Place = { lga: string; wardId?: number; unitId?: number };
 type Party = { party: string; votes: number };
@@ -22,14 +22,13 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState("");
-  const [sort, setSort] = useState("voters");
   const up = () => onChange(place.unitId ? { lga: place.lga, wardId: place.wardId } : place.wardId ? { lga: place.lga } : null);
 
   useEffect(() => {
     const back = BackHandler.addEventListener("hardwareBackPress", () => { up(); return true; });
     return () => back.remove();
   }, [place]);
-  useEffect(() => { setSearch(""); setSort("voters"); }, [place.lga, place.wardId]);
+  useEffect(() => { setSearch(""); }, [place.lga, place.wardId]);
   useEffect(() => {
     let active = true;
     const load = async () => {
@@ -73,20 +72,18 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
       <Hero eyebrow={`${place.lga} · Rivers State`} title={ward.name} sub="Polling-unit register and live reporting status" stats={[["Registered voters", formatVoters(wardVoters(place.lga, ward.name))], ["Polling units", num(ward.total_polling_units)], ["Results submitted", num(ward.submitted_polling_units)], ["Awaiting", num(ward.total_polling_units - ward.submitted_polling_units)]]} />
       <ResultCard t={t} title={`${ward.name} · Collated ward results`} note={`combined from ${ward.submitted_polling_units} submitted polling units`} parties={aggregate(ward.units)} registered={wardVoters(place.lga, ward.name)} />
       <Input t={t} value={search} onChangeText={setSearch} placeholder="Find a polling unit" />
-      <Select t={t} label="Sort by" value={sort} onChange={setSort} options={[{ id: "voters", label: "Most registered voters" }, { id: "unit", label: "Polling unit A–Z" }, { id: "status", label: "Submission status" }]} />
       {units.map(u => <Row key={u.id} t={t} title={u.name} sub={`${u.code} · ${formatVoters(unitVoters(place.lga, ward.name, u.code))} registered`} badge={u.result_status === "submitted" ? "Submitted" : "Awaiting"} good={u.result_status === "submitted"} onPress={() => onChange({ ...place, unitId: u.id })} />)}
       {!units.length && <T t={t} muted>No polling units match this search.</T>}
     </Screen>;
   }
 
-  const registered = (w: Ward) => wardVoters(place.lga, w.name) ?? -1;
+  const latestWardSubmission = (w: Ward) => Math.max(0, ...w.units.map(u => u.submitted_at ? new Date(u.submitted_at).getTime() : 0));
   const wards = current.wards.filter(w => `${w.name} ${w.ward_number}`.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => sort === "voters" ? registered(b) - registered(a) || a.ward_number - b.ward_number : sort === "units" ? b.total_polling_units - a.total_polling_units : sort === "submitted" ? b.submitted_polling_units - a.submitted_polling_units : a.ward_number - b.ward_number);
+    .sort((a, b) => latestWardSubmission(b) - latestWardSubmission(a) || a.ward_number - b.ward_number);
   return <Screen t={t}>{back}
     <Hero eyebrow="Rivers State · Local government area" title={place.lga} sub="Wards and polling units" stats={[["Registered voters", formatVoters(lgaVoters(place.lga))], ["Wards", num(current.total_wards)], ["Polling units", num(current.total_polling_units)], ["Submitted", num(current.submitted_polling_units)], ["Awaiting", num(current.total_polling_units - current.submitted_polling_units)]]} />
     <ResultCard t={t} title={`${place.lga} · Collated LGA results`} note={`combined from ${current.submitted_polling_units} submitted polling units`} parties={aggregate(current.wards.flatMap(w => w.units))} registered={lgaVoters(place.lga)} />
     <Input t={t} value={search} onChangeText={setSearch} placeholder="Find a ward" />
-    <Select t={t} label="Sort by" value={sort} onChange={setSort} options={[{ id: "voters", label: "Most registered voters" }, { id: "ward", label: "Ward number" }, { id: "units", label: "Most polling units" }, { id: "submitted", label: "Most submitted results" }]} />
     {wards.map(w => <Row key={w.id} t={t} title={w.name} sub={`Ward ${String(w.ward_number).padStart(2, "0")} · ${formatVoters(wardVoters(place.lga, w.name))} registered`} badge={`${w.submitted_polling_units}/${w.total_polling_units}`} good={w.submitted_polling_units > 0} onPress={() => onChange({ lga: place.lga, wardId: w.id })} />)}
     {!wards.length && <T t={t} muted>No wards match this search.</T>}
   </Screen>;
