@@ -1,40 +1,70 @@
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
+import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../../../frontend/src/constants/electionCandidates";
 import RiversMap, { type MapLga } from "./RiversMap";
+import { partyLogoUrls } from "./partyLogoUrls";
 
 type Party = { party: string; votes: number };
+type Unit = {
+  id: number; code: string; name: string; ward: string;
+  result_status: "submitted" | "awaiting"; verification_status?: string | null;
+  submitted_at: string | null; party_totals: Party[];
+};
 type Overview = {
   election: { id: number; name: string; election_date: string } | null;
   total_polling_units: number; submitted_polling_units: number; submission_coverage_percent: number | null;
   party_totals: Party[];
   lga_results: (MapLga & { coverage_percent: number | null })[];
-  updates: { id: number; submitted_at: string; lga: string; ward: string; polling_unit_name: string; polling_unit_code: string; leading_party: Party | null; is_flagged: boolean }[];
+  updates: { id: number; submitted_at: string; lga: string; ward: string; polling_unit_name: string; polling_unit_code: string; leading_party: Party | null; party_totals?: Party[]; is_flagged: boolean }[];
   last_updated: string | null;
   demo?: boolean; is_demo?: boolean; data_mode?: string;
 };
+type Scope = "unit" | "ward" | "lga" | "state";
 type Props = {
-  onScope: (scope: "unit" | "ward" | "lga" | "state") => void;
+  onScope: (scope: Scope) => void;
   api: string; dark: boolean; data: Overview | null; loading: boolean; error: string;
-  onRetry: () => void; refreshing: boolean; onRefresh: () => void; onSubmit: () => void; onReport: () => void; onResults: () => void; onOpenLga: (lga: string) => void; onLocate: () => void;
+  onRetry: () => void; refreshing: boolean; onRefresh: () => void;
+  onSubmit: () => void; onReport: () => void; onResults: () => void;
+  onOpenLga: (lga: string) => void; onLocate: () => void;
 };
+type SavedUnit = { id: number; code: string; name: string; lga: string; ward: string };
+type ReportRow = { id: number; submitted_at: string; lga: string; ward: string; polling_unit_name: string; polling_unit_code: string; leading_party: Party | null; is_flagged: boolean };
+
 const num = (value: number) => value.toLocaleString("en-NG");
 const partyLabel = (party: string) => party.trim().toUpperCase() === "A" ? "Accord" : party;
+const normalize = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
 const submittedAgo = (value: string) => {
   const timestamp = new Date(value).getTime();
   if (!Number.isFinite(timestamp)) return "Time unavailable";
   const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
   if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 60) return minutes + " min ago";
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hr ago`;
+  if (hours < 24) return hours + " hr ago";
   return new Date(timestamp).toLocaleString("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 };
 
+function PartyEmblem({ party, dark, size = 34 }: { party: string; dark: boolean; size?: number }) {
+  const [failed, setFailed] = useState(false);
+  const code = party.trim().toUpperCase();
+  const uri = partyLogoUrls[code];
+  if (uri && !failed) {
+    return <Image source={{ uri }} onError={() => setFailed(true)} resizeMode="contain" style={{ width: size, height: size, borderRadius: 9, borderWidth: 1, borderColor: dark ? "#40516a" : "#E3E8ED", backgroundColor: "#FFFFFF" }} />;
+  }
+  return <View style={{ width: size, height: size, borderRadius: 9, borderWidth: 1, borderColor: dark ? "#40516a" : "#E3E8ED", backgroundColor: dark ? "#26364D" : "#F2F5F7", alignItems: "center", justifyContent: "center" }}><Text style={{ color: dark ? "#EDF3FA" : "#132440", fontSize: 10, fontFamily: "RobotoBold" }}>{code}</Text></View>;
+}
+
 export default function Home({ api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate }: Props) {
-  const [selectedUnit, setSelectedUnit] = useState<{id:number;code:string;name:string;lga:string;ward:string}|null>(null);
+  const [selectedUnit, setSelectedUnit] = useState<SavedUnit | null>(null);
+  const [selectedScope, setSelectedScope] = useState<Scope>("unit");
+  const [scopeUnits, setScopeUnits] = useState<Unit[] | null>(null);
+  const [scopeLoading, setScopeLoading] = useState(false);
+  const [scopeError, setScopeError] = useState("");
+  const [showZeroVoteParties, setShowZeroVoteParties] = useState(false);
+
   useEffect(() => {
     let active = true;
     AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw => {
@@ -43,13 +73,100 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    if (selectedScope === "state") {
+      setScopeUnits(null);
+      setScopeLoading(false);
+      setScopeError("");
+      return () => { active = false; };
+    }
+    if (!selectedUnit?.id || !selectedUnit.lga) {
+      setScopeUnits([]);
+      setScopeLoading(false);
+      setScopeError("");
+      return () => { active = false; };
+    }
+    const loadScope = async () => {
+      setScopeLoading(true);
+      setScopeError("");
+      try {
+        const query = "lga=" + encodeURIComponent(selectedUnit.lga) + (data?.election?.id ? "&election_id=" + data.election.id : "");
+        const response = await fetch(api + "/api/public/lga-geography?" + query, { headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error("Area results could not be loaded.");
+        const payload = await response.json();
+        const units: Unit[] = (Array.isArray(payload.wards) ? payload.wards : []).flatMap((ward: any) =>
+          (Array.isArray(ward.units) ? ward.units : []).map((unit: any) => ({
+            ...unit,
+            ward: ward.name,
+            party_totals: Array.isArray(unit.party_totals) ? unit.party_totals : [],
+          }))
+        );
+        if (active) setScopeUnits(units);
+      } catch {
+        if (active) {
+          setScopeUnits([]);
+          setScopeError("Area results are unavailable. Check your connection and try again.");
+        }
+      } finally {
+        if (active) setScopeLoading(false);
+      }
+    };
+    setScopeUnits(null);
+    void loadScope();
+    const timer = setInterval(() => void loadScope(), 60000);
+    return () => { active = false; clearInterval(timer); };
+  }, [api, selectedScope, selectedUnit, data?.election?.id]);
+
   const colors = dark
     ? { bg: "#0B1220", surface: "#172235", border: "#29384D", text: "#EDF3FA", muted: "#AAB8CA", soft: "#26364D", track: "#26384F" }
     : { bg: "#FFFFFF", surface: "#FFFFFF", border: "#E6EBEF", text: "#132440", muted: "#637184", soft: "#F2F5F7", track: "#E8EDF1" };
-  const parties = useMemo(() => [...(data?.party_totals ?? [])].filter(p => p.votes > 0).sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party)), [data]);
-  const totalVotes = parties.reduce((sum, p) => sum + p.votes, 0);
-  const topParties = parties.slice(0, 4);
-  const recentUpdates = [...(data?.updates ?? [])].sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()).slice(0, 2);
+
+  const relevantUnits = useMemo(() => {
+    const units = scopeUnits ?? [];
+    if (selectedScope === "unit") return units.filter(unit => unit.id === selectedUnit?.id || (!!selectedUnit?.code && normalize(unit.code) === normalize(selectedUnit.code)));
+    if (selectedScope === "ward") return units.filter(unit => normalize(unit.ward) === normalize(selectedUnit?.ward ?? ""));
+    return units;
+  }, [scopeUnits, selectedScope, selectedUnit]);
+
+  const scopedParties = useMemo(() => {
+    if (selectedScope === "state") return data?.party_totals ?? [];
+    const totals = new Map<string, number>();
+    relevantUnits.filter(unit => unit.result_status === "submitted" && unit.verification_status !== "rejected").forEach(unit => {
+      unit.party_totals.forEach(row => totals.set(row.party, (totals.get(row.party) ?? 0) + Number(row.votes || 0)));
+    });
+    return [...totals].map(([party, votes]) => ({ party, votes })).sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party));
+  }, [data, relevantUnits, selectedScope]);
+
+  const isPresidential = !!data?.election?.name?.toLowerCase().includes("president");
+  const candidateRoster = isPresidential ? PRESIDENTIAL_candidates : GOVERNORSHIP_candidates;
+  const candidateFor = (party: string) => candidateRoster.find(candidate => candidate[1] === party)?.[0] ?? "Candidate details unavailable";
+  const rosterParties = candidateRoster.map(candidate => candidate[1]);
+  const allParties = useMemo(() => {
+    const totals = new Map(scopedParties.map(row => [row.party.trim().toUpperCase(), row.votes]));
+    const codes = [...new Set([...rosterParties, ...scopedParties.map(row => row.party.trim().toUpperCase())])];
+    return codes.map(party => ({ party, votes: totals.get(party) ?? 0 })).sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party));
+  }, [scopedParties, rosterParties.join("|")]);
+  const positiveParties = allParties.filter(row => row.votes > 0);
+  const zeroParties = allParties.filter(row => row.votes === 0);
+  const totalVotes = positiveParties.reduce((sum, row) => sum + row.votes, 0);
+  const topVotes = positiveParties[0]?.votes ?? 0;
+  const tiedParties = topVotes > 0 ? positiveParties.filter(row => row.votes === topVotes) : [];
+  const isTie = tiedParties.length > 1;
+  const otherParties = positiveParties.filter(row => row.votes < topVotes);
+  const latestReports: ReportRow[] = useMemo(() => {
+    if (selectedScope === "state") return [...(data?.updates ?? [])].sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()).slice(0, 2);
+    return relevantUnits
+      .filter(unit => unit.result_status === "submitted" && unit.verification_status !== "rejected" && !!unit.submitted_at)
+      .map(unit => {
+        const ranked = [...unit.party_totals].sort((a, b) => b.votes - a.votes);
+        const leading = ranked[0] && ranked.filter(row => row.votes === ranked[0].votes).length === 1 ? ranked[0] : null;
+        return { id: unit.id, submitted_at: unit.submitted_at as string, lga: selectedUnit?.lga ?? "", ward: unit.ward, polling_unit_name: unit.name, polling_unit_code: unit.code, leading_party: leading, is_flagged: false };
+      })
+      .sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime())
+      .slice(0, 2);
+  }, [data, relevantUnits, selectedScope, selectedUnit]);
+
   const electionDay = new Date(2027, 1, 6);
   electionDay.setHours(0, 0, 0, 0);
   const today = new Date();
@@ -57,13 +174,34 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   const daysUntil = Math.max(0, Math.ceil((electionDay.getTime() - today.getTime()) / 86400000));
   const beforeElection = today.getTime() < electionDay.getTime();
   const demoData = data?.demo === true || data?.is_demo === true || String(data?.data_mode ?? "").toLowerCase() === "demo";
+  const scopeTitle = selectedScope === "state" ? "Rivers State" : selectedScope === "lga" ? (selectedUnit?.lga ?? "LGA") : selectedScope === "ward" ? (selectedUnit?.ward ?? "Ward") : (selectedUnit?.name ?? "My unit");
+  const tallyLoading = selectedScope === "state" ? loading && !data : scopeLoading || (scopeUnits === null && !!selectedUnit);
+  const tallyError = selectedScope === "state" ? error && !data : !!scopeError;
+  const hasAssignedUnit = !!selectedUnit?.id;
 
-  return <>
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#127267" colors={["#127267"]} />}>
+  const renderPartyRow = (row: Party) => {
+    const share = totalVotes ? row.votes / totalVotes * 100 : 0;
+    const color = partyColor(row.party);
+    return <View key={row.party} style={[s.partyRow, { borderBottomColor: colors.border }]}>
+      <PartyEmblem party={row.party} dark={dark} size={34} />
+      <View style={s.partyInfo}>
+        <Text style={[s.partyName, { color: colors.text }]}>{partyLabel(row.party)}</Text>
+        <Text numberOfLines={1} style={[s.candidateName, { color: colors.muted }]}>{candidateFor(row.party)}</Text>
+        <View style={[s.barTrack, { backgroundColor: colors.track }]}><View style={[s.barFill, { width: Math.max(0, Math.min(100, share)) + "%", backgroundColor: color }]} /></View>
+      </View>
+      <View style={s.partyNumbers}>
+        <Text style={[s.partyVotes, { color: colors.text }]}>{num(row.votes)}</Text>
+        <Text style={[s.partyShare, { color: colors.muted }]}>{share.toFixed(1)}%</Text>
+      </View>
+    </View>;
+  };
+
+  return <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 20 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#127267" colors={["#127267"]} />}>
       <View style={s.hero}>
         <Text style={s.heroEyebrow}>RIVERS STATE · ELECTION MONITORING</Text>
-        <Text style={s.heroTitle}>{beforeElection ? `${daysUntil} days until Rivers Decide` : `${num(data?.submitted_polling_units ?? 0)} of 6,866 units reported`}</Text>
-        <Text style={s.heroUnit}>{selectedUnit ? `You are covering ${selectedUnit.name}, ${selectedUnit.ward}` : "You are covering a polling unit not selected"}</Text>
+        <Text style={s.heroTitle}>{beforeElection ? daysUntil + (daysUntil === 1 ? " day until Rivers votes" : " days until Rivers votes") : num(data?.submitted_polling_units ?? 0) + " of 6,866 units reported"}</Text>
+        <Text style={s.heroUnit}>{selectedUnit ? "You are covering " + selectedUnit.name + ", " + selectedUnit.ward : "You are covering a polling unit not selected"}</Text>
         {demoData && <View style={s.demoPill}><Text style={s.demoText}>DEMO DATA</Text></View>}
       </View>
 
@@ -74,34 +212,42 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         </View>
         <RiversMap api={api} results={data?.lga_results ?? []} dark={dark} onOpen={onOpenLga} />
         <View style={s.legend}>
-          {parties.map(p => <View key={p.party} style={s.legendItem}><View style={[s.legendDot, { backgroundColor: partyColor(p.party) }]} /><Text style={[s.legendText, { color: colors.muted }]}>{partyLabel(p.party)}</Text></View>)}
+          {(data?.party_totals ?? []).filter(row => row.votes > 0).slice(0, 8).map(row => <View key={row.party} style={s.legendItem}><View style={[s.legendDot, { backgroundColor: partyColor(row.party) }]} /><Text style={[s.legendText, { color: colors.muted }]}>{partyLabel(row.party)}</Text></View>)}
           <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: "#AEB7C2" }]} /><Text style={[s.legendText, { color: colors.muted }]}>No reports</Text></View>
         </View>
       </View>
 
       <View style={s.section}>
-        <View style={s.sectionHead}>
-          <Text style={[s.sectionTitle, { color: colors.text }]}>Tally</Text>
+        <Text style={[s.sectionTitle, { color: colors.text }]}>Results overview</Text>
+        <View style={[s.segmentWrap, { backgroundColor: colors.soft, borderColor: colors.border }]}>
+          {([{ key: "unit", label: "My unit" }, { key: "ward", label: "Ward" }, { key: "lga", label: "LGA" }, { key: "state", label: "Statewide" }] as const).map(item => {
+            const active = selectedScope === item.key;
+            return <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => { setSelectedScope(item.key); setShowZeroVoteParties(false); }} style={[s.segment, active && s.segmentActive]}>
+              <Text numberOfLines={1} style={[s.segmentText, { color: active ? "#FFFFFF" : colors.text }]}>{item.label}</Text>
+            </Pressable>;
+          })}
+        </View>
+        <View style={s.tallyHeading}>
+          <Text style={[s.tallyTitle, { color: colors.text }]}>{scopeTitle}</Text>
           <Text style={s.unofficial}>UNOFFICIAL</Text>
         </View>
-        {loading && !data ? <View style={s.stateRow}><ActivityIndicator color="#127267" /><Text style={[s.stateText, { color: colors.muted }]}>Loading reported totals…</Text></View>
-          : error && !data ? <Pressable accessibilityRole="button" onPress={onRetry} style={s.stateRow}><Feather name="wifi-off" size={18} color="#B4303E" /><Text style={[s.stateText, { color: colors.muted }]}>Offline — unable to load tally. Tap to retry.</Text></Pressable>
-          : !topParties.length ? <Text style={[s.emptyText, { color: colors.muted }]}>No party votes have been reported yet.</Text>
+        {demoData && <Text style={s.demoInline}>Demo data</Text>}
+        {tallyLoading ? <View style={s.stateRow}><ActivityIndicator color="#127267" /><Text style={[s.stateText, { color: colors.muted }]}>Loading {scopeTitle.toLowerCase()} results…</Text></View>
+          : tallyError ? <Pressable accessibilityRole="button" onPress={() => { if (selectedScope === "state") onRetry(); else setSelectedScope(selectedScope); }} style={s.stateRow}><Feather name="wifi-off" size={18} color="#B4303E" /><Text style={[s.stateText, { color: colors.muted }]}>Offline — area results unavailable. Pull down to retry.</Text></Pressable>
+          : selectedScope !== "state" && !hasAssignedUnit ? <View style={s.emptyState}><Text style={[s.emptyText, { color: colors.muted }]}>Choose a polling unit to view your unit, ward and LGA tallies.</Text><Pressable onPress={onLocate} style={s.locateButton}><Text style={s.locateButtonText}>Select polling unit</Text></Pressable></View>
+          : !positiveParties.length ? <Text style={[s.emptyText, { color: colors.muted }]}>No party votes have been reported for this area yet.</Text>
           : <>
-            <View style={[s.stackedTrack, { backgroundColor: colors.track }]}>
-              {parties.map(p => <View key={p.party} style={{ width: `${p.votes / totalVotes * 100}%`, height: 12, backgroundColor: partyColor(p.party) }} />)}
-            </View>
-            <View style={s.partyList}>
-              {parties.map(p => <View key={p.party} style={s.partyLine}>
-                <View style={[s.legendDot, { backgroundColor: partyColor(p.party) }]} />
-                <Text numberOfLines={1} style={[s.partyName, { color: colors.text }]}>{partyLabel(p.party)}</Text>
-                <Text style={[s.partyShare, { color: colors.muted }]}>{(p.votes / totalVotes * 100).toFixed(1)}%</Text>
-                <Text style={[s.partyVotes, { color: colors.text }]}>{num(p.votes)}</Text>
-              </View>)}
-            </View>
+            {tiedParties.length > 0 && <View style={[s.leaderBlock, { backgroundColor: isTie ? colors.soft : partyColor(tiedParties[0].party) }]}>
+              <Text style={[s.leaderEyebrow, { color: isTie ? colors.muted : "#FFFFFF" }]}>{isTie ? "TIED STANDINGS" : "LEADING CANDIDATE · UNOFFICIAL"}</Text>
+              {isTie ? <View style={s.tieList}>{tiedParties.map(row => <View key={row.party} style={s.tieItem}><PartyEmblem party={row.party} dark={dark} size={38} /><View style={{ flex: 1 }}><Text style={[s.leaderParty, { color: colors.text }]}>{partyLabel(row.party)}</Text><Text style={[s.leaderCandidate, { color: colors.muted }]}>{candidateFor(row.party)}</Text></View><Text style={[s.leaderVotes, { color: colors.text }]}>{num(row.votes)}</Text></View>)}</View>
+                : <View style={s.leaderContent}><PartyEmblem party={tiedParties[0].party} dark={false} size={48} /><View style={{ flex: 1 }}><Text style={s.leaderParty}>{partyLabel(tiedParties[0].party)}</Text><Text style={s.leaderCandidate}>{candidateFor(tiedParties[0].party)}</Text><Text style={s.leaderShare}>{(tiedParties[0].votes / totalVotes * 100).toFixed(1)}% of reported votes</Text></View><Text style={s.leaderVotes}>{num(tiedParties[0].votes)}</Text></View>}
+            </View>}
+            <View style={s.partyList}>{otherParties.map(renderPartyRow)}</View>
           </>}
-        <Pressable accessibilityRole="button" onPress={onResults} style={s.textLink}><Text style={s.linkText}>See all parties and results <Feather name="arrow-right" size={14} color="#127267" /></Text></Pressable>
-        {!!error && !!data && <Text style={[s.offlineNote, { color: colors.muted }]}>Offline — showing the last available figures.</Text>}
+        {zeroParties.length > 0 && <Pressable accessibilityRole="button" accessibilityState={{ expanded: showZeroVoteParties }} onPress={() => setShowZeroVoteParties(value => !value)} style={s.seeAll}><Text style={s.linkText}>{showZeroVoteParties ? "Hide zero-vote parties" : "See all parties (" + zeroParties.length + ")"}</Text><Feather name={showZeroVoteParties ? "chevron-up" : "chevron-down"} size={16} color="#127267" /></Pressable>}
+        {showZeroVoteParties && <View style={s.partyList}>{zeroParties.map(renderPartyRow)}</View>}
+        <Pressable accessibilityRole="button" onPress={onResults} style={s.textLink}><Text style={s.linkText}>Open full candidate standings <Feather name="arrow-right" size={14} color="#127267" /></Text></Pressable>
+        {!!error && !!data && selectedScope === "state" && <Text style={[s.offlineNote, { color: colors.muted }]}>Offline — showing the last available figures.</Text>}
       </View>
 
       <View style={[s.rule, { backgroundColor: colors.border }]} />
@@ -110,64 +256,105 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           <Text style={[s.sectionTitle, { color: colors.text }]}>Latest reports</Text>
           <Pressable accessibilityRole="button" onPress={onResults} style={s.allResults}><Text style={s.linkText}>All results <Feather name="arrow-right" size={14} color="#127267" /></Text></Pressable>
         </View>
-        {loading && !data ? <View style={s.stateRow}><ActivityIndicator color="#127267" /><Text style={[s.stateText, { color: colors.muted }]}>Loading latest reports…</Text></View>
-          : error && !data ? <Text style={[s.emptyText, { color: colors.muted }]}>Reports are unavailable while offline.</Text>
-          : recentUpdates.length ? recentUpdates.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => onOpenLga(item.lga)} style={[s.reportRow, { borderBottomColor: colors.border }]}>
+        {tallyLoading && !latestReports.length ? <View style={s.stateRow}><ActivityIndicator color="#127267" /><Text style={[s.stateText, { color: colors.muted }]}>Loading latest reports…</Text></View>
+          : tallyError && !latestReports.length ? <Text style={[s.emptyText, { color: colors.muted }]}>Reports are unavailable while offline.</Text>
+          : latestReports.length ? latestReports.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => onOpenLga(item.lga)} style={[s.reportRow, { borderBottomColor: colors.border }]}>
             <View style={{ flex: 1, gap: 4 }}>
               <Text numberOfLines={1} style={[s.reportUnit, { color: colors.text }]}>{item.polling_unit_name || item.polling_unit_code || "Polling unit"}</Text>
-              <Text numberOfLines={1} style={[s.reportLga, { color: colors.muted }]}>{item.lga}</Text>
+              <Text numberOfLines={1} style={[s.reportLga, { color: colors.muted }]}>{item.lga} · {item.ward}</Text>
               <Text style={[s.reportTime, { color: colors.muted }]}>{submittedAgo(item.submitted_at)}</Text>
             </View>
             <View style={{ alignItems: "flex-end", gap: 4, maxWidth: "43%" }}>
-              <Text numberOfLines={1} style={[s.reportParty, { color: colors.text }]}>{item.leading_party ? partyLabel(item.leading_party.party) : "Party pending"}</Text>
-              <Text style={[s.reportVotes, { color: colors.muted }]}>{item.leading_party ? `${num(item.leading_party.votes)} votes` : "Votes pending"}</Text>
+              <Text numberOfLines={1} style={[s.reportParty, { color: colors.text }]}>{item.leading_party ? partyLabel(item.leading_party.party) : "Tied / pending"}</Text>
+              <Text style={[s.reportVotes, { color: colors.muted }]}>{item.leading_party ? num(item.leading_party.votes) + " votes" : "No clear leading party"}</Text>
               {item.is_flagged ? <Text style={s.flagged}>Under review</Text> : null}
             </View>
           </Pressable>)
-          : <Text style={[s.emptyText, { color: colors.muted }]}>No reports have been submitted yet.</Text>}
+          : <Text style={[s.emptyText, { color: colors.muted }]}>No reports have been submitted for this area yet.</Text>}
       </View>
       <View style={{ height: 12 }} />
     </ScrollView>
 
-  </>;
+    <View style={[s.actionDock, { backgroundColor: colors.surface, borderTopColor: colors.border }]}>
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: beforeElection }} disabled={beforeElection} onPress={onSubmit} style={[s.submitButton, beforeElection && s.submitDisabled]}>
+        <Feather name="plus" size={18} color="#FFFFFF" />
+        <Text style={s.submitText}>Submit result</Text>
+        {beforeElection && <Text style={s.opensText}>Opens 6 February</Text>}
+      </Pressable>
+      <Pressable accessibilityRole="button" onPress={onReport} style={s.reportButton}>
+        <Feather name="flag" size={17} color="#FFFFFF" />
+        <Text style={s.submitText}>Report</Text>
+      </Pressable>
+    </View>
+  </View>;
 }
 
 const s = StyleSheet.create({
   hero: { backgroundColor: "#132440", paddingHorizontal: 20, paddingTop: 8, paddingBottom: 38, gap: 8 },
-  heroEyebrow: { color: "#9FB8C9", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: 1.1 },
-  heroTitle: { color: "#FFFFFF", fontSize: 29, lineHeight: 35, fontFamily: "RobotoBold", fontWeight: "700", maxWidth: 330 },
-  heroUnit: { color: "#D8E3EC", fontSize: 13, lineHeight: 19, fontFamily: "Roboto", marginTop: 2 },
-  demoPill: { alignSelf: "flex-start", backgroundColor: "#F3DDAA", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4, marginTop: 3 },
+  heroEyebrow: { color: "#B8C9D9", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: 1.1 },
+  heroTitle: { color: "#FFFFFF", fontSize: 28, lineHeight: 34, fontFamily: "RobotoBold", fontWeight: "700", maxWidth: 330 },
+  heroUnit: { color: "#E0E8F0", fontSize: 13, lineHeight: 19, fontFamily: "Roboto", marginTop: 2 },
+  demoPill: { alignSelf: "flex-start", backgroundColor: "#F3DDAA", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5, marginTop: 3 },
   demoText: { color: "#614916", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: .6 },
-  mapPanel: { marginTop: -22, marginHorizontal: 14, borderRadius: 20, borderWidth: 1, padding: 13, elevation: 5, shadowColor: "#132440", shadowOpacity: .12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
-  section: { paddingHorizontal: 20, paddingTop: 23, paddingBottom: 5 },
+  mapPanel: { marginTop: -22, marginHorizontal: 12, borderRadius: 18, borderWidth: 1, padding: 12, elevation: 5, shadowColor: "#132440", shadowOpacity: .12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
+  section: { paddingHorizontal: 16, paddingTop: 22, paddingBottom: 5 },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
-  sectionTitle: { fontSize: 20, lineHeight: 26, fontFamily: "RobotoBold", fontWeight: "700", color: "#132440" },
+  sectionTitle: { fontSize: 19, lineHeight: 25, fontFamily: "RobotoBold", fontWeight: "700", color: "#132440" },
   sectionMeta: { fontSize: 11, fontFamily: "Roboto" },
-  legend: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingTop: 7 },
-  legendItem: { flexDirection: "row", alignItems: "center", gap: 5 },
+  legend: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingTop: 7 },
+  legendItem: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 22 },
   legendDot: { width: 9, height: 9, borderRadius: 5 },
-  legendText: { fontSize: 10, fontFamily: "Roboto" },
+  legendText: { fontSize: 10, fontFamily: "RobotoBold" },
+  segmentWrap: { flexDirection: "row", padding: 3, borderRadius: 12, borderWidth: 1, marginTop: 12, gap: 2 },
+  segment: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 3, borderRadius: 9 },
+  segmentActive: { backgroundColor: "#127267" },
+  segmentText: { fontSize: 10, fontFamily: "RobotoBold", textAlign: "center" },
+  tallyHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 18 },
+  tallyTitle: { fontSize: 18, fontFamily: "RobotoBold", flex: 1 },
   unofficial: { color: "#B4303E", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: .8 },
-  stackedTrack: { height: 12, flexDirection: "row", overflow: "hidden", borderRadius: 8, marginTop: 17 },
-  partyList: { marginTop: 10, gap: 1 },
-  partyLine: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 8 },
-  partyName: { flex: 1, fontSize: 12, fontFamily: "RobotoBold" },
-  partyShare: { width: 48, textAlign: "right", fontSize: 11, fontFamily: "Roboto" },
-  partyVotes: { width: 70, textAlign: "right", fontSize: 12, fontFamily: "RobotoBold" },
+  demoInline: { color: "#9B6B13", fontSize: 11, fontFamily: "RobotoBold", marginTop: 4 },
+  leaderBlock: { borderRadius: 16, padding: 14, marginTop: 12 },
+  leaderEyebrow: { fontSize: 9, fontFamily: "RobotoBold", letterSpacing: .8 },
+  leaderContent: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 },
+  leaderParty: { color: "#FFFFFF", fontSize: 20, fontFamily: "RobotoBold" },
+  leaderCandidate: { color: "#FFFFFF", fontSize: 12, fontFamily: "RobotoBold", marginTop: 2 },
+  leaderShare: { color: "#F0F5F8", fontSize: 11, fontFamily: "Roboto", marginTop: 4 },
+  leaderVotes: { color: "#FFFFFF", fontSize: 17, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
+  tieList: { marginTop: 7, gap: 10 },
+  tieItem: { flexDirection: "row", alignItems: "center", gap: 9 },
+  partyList: { marginTop: 8 },
+  partyRow: { flexDirection: "row", alignItems: "center", gap: 9, minHeight: 68, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  partyInfo: { flex: 1, minWidth: 0, gap: 2 },
+  partyName: { fontSize: 12, fontFamily: "RobotoBold" },
+  candidateName: { fontSize: 10, fontFamily: "Roboto", lineHeight: 14 },
+  partyNumbers: { width: 62, alignItems: "flex-end", gap: 2 },
+  partyVotes: { fontSize: 12, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
+  partyShare: { fontSize: 10, fontFamily: "RobotoBold" },
+  barTrack: { height: 5, borderRadius: 5, overflow: "hidden", marginTop: 3 },
+  barFill: { height: 5, borderRadius: 5 },
+  seeAll: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" },
   textLink: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   linkText: { color: "#127267", fontSize: 12, fontFamily: "RobotoBold" },
   emptyText: { fontSize: 13, lineHeight: 20, marginTop: 14 },
+  emptyState: { paddingVertical: 8 },
+  locateButton: { minHeight: 44, borderRadius: 10, backgroundColor: "#127267", paddingHorizontal: 14, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", marginTop: 10 },
+  locateButtonText: { color: "#FFFFFF", fontSize: 12, fontFamily: "RobotoBold" },
   stateRow: { minHeight: 66, flexDirection: "row", alignItems: "center", gap: 10 },
   stateText: { flex: 1, fontSize: 12, lineHeight: 18 },
   offlineNote: { fontSize: 11, marginTop: 5 },
-  rule: { height: 1, marginHorizontal: 20, marginTop: 8 },
+  rule: { height: 1, marginHorizontal: 16, marginTop: 8 },
   allResults: { minHeight: 44, justifyContent: "center" },
-  reportRow: { minHeight: 84, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  reportUnit: { fontSize: 13, fontFamily: "RobotoBold" },
-  reportLga: { fontSize: 11 },
-  reportTime: { fontSize: 10 },
-  reportParty: { fontSize: 12, fontFamily: "RobotoBold" },
-  reportVotes: { fontSize: 11 },
+  reportRow: { minHeight: 82, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth },
+  reportUnit: { fontSize: 12, fontFamily: "RobotoBold" },
+  reportLga: { fontSize: 10, fontFamily: "Roboto" },
+  reportTime: { fontSize: 10, fontFamily: "Roboto" },
+  reportParty: { fontSize: 11, fontFamily: "RobotoBold" },
+  reportVotes: { fontSize: 10, fontFamily: "Roboto" },
   flagged: { fontSize: 10, color: "#B4303E", fontFamily: "RobotoBold" },
+  actionDock: { minHeight: 78, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, borderTopWidth: 1, flexDirection: "row", alignItems: "center", gap: 10 },
+  submitButton: { flex: 1, minHeight: 54, borderRadius: 13, backgroundColor: "#127267", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 8 },
+  submitDisabled: { backgroundColor: "#849B9A", flexDirection: "column", gap: 0, paddingVertical: 4 },
+  submitText: { color: "#FFFFFF", fontSize: 13, fontFamily: "RobotoBold" },
+  opensText: { color: "#FFFFFF", fontSize: 9, fontFamily: "RobotoBold", marginTop: 1 },
+  reportButton: { width: 104, minHeight: 54, borderRadius: 13, backgroundColor: "#B4303E", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
 });
