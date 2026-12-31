@@ -57,7 +57,7 @@ def list_community_members(
     polling_unit_id: int | None = None,
     db: Session = Depends(get_db),
 ):
-    """List active registered polling-unit agents in a Community room."""
+    """List active members with polling-unit assignments in a Community room."""
     key = scope_key(db, scope, polling_unit_id)
     conditions = ["u.is_active = true", "pu.state = 'Rivers'"]
     params: dict[str, object] = {}
