@@ -17,7 +17,6 @@ const API = process.env.EXPO_PUBLIC_API_URL || "https://dumo-network.vercel.app"
 type PartyTotal = { party: string; votes: number };
 type LgaResult = { lga: string; total_polling_units: number; submitted_polling_units: number; coverage_percent: number | null; party_totals?: PartyTotal[] };
 type RecentUpdate = { id: number; submitted_at: string; lga: string; ward: string; polling_unit_name: string; polling_unit_code: string; leading_party: PartyTotal | null; is_flagged: boolean };
-type RecentUpdate = { id: number; submitted_at: string; lga: string; ward: string; polling_unit_name: string; polling_unit_code: string; leading_party: PartyTotal | null; is_flagged: boolean };
 type Overview = { election: { id: number; name: string; election_date: string } | null; total_polling_units: number; submitted_polling_units: number; submission_coverage_percent: number | null; party_totals: PartyTotal[]; lga_results: LgaResult[]; updates: RecentUpdate[]; last_updated: string | null };
 type Tab = "Home" | "Community" | "Results" | "Locate" | "Submit" | "Report" | "Account";
 const NAV: {key:Tab;icon:keyof typeof Feather.glyphMap}[] = [{key:"Home",icon:"home"},{key:"Community",icon:"users"},{key:"Results",icon:"bar-chart-2"},{key:"Locate",icon:"map-pin"},{key:"Submit",icon:"plus-circle"},{key:"Report",icon:"flag"},{key:"Account",icon:"user"}];
