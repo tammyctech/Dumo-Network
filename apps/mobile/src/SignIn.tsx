@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
-type Props = { api: string; dark: boolean; onSignedIn: () => void };
+type Session = { access_token: string; refresh_token: string; token_type?: string };
+type Props = { api: string; dark: boolean; onSignedIn: (session: Session) => void };
 
 async function problem(response: Response, fallback: string) {
   try {
@@ -45,18 +46,21 @@ export default function SignIn({ api, dark, onSignedIn }: Props) {
     }
     setBusy(true); setError("");
     try {
+      let session: Session;
       if (challenge) {
         const response = await fetch(api + "/api/auth/mfa/verify", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ challenge_token: challenge, code: code.trim() }) });
         if (!response.ok) throw new Error(await problem(response, "Invalid authenticator or recovery code."));
+        session = await response.json() as Session;
       } else {
         const body = `username=${encodeURIComponent(identifier.trim())}&password=${encodeURIComponent(password)}`;
         const response = await fetch(api + "/api/auth/login", { method: "POST", credentials: "include", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
         if (!response.ok) throw new Error(await problem(response, "Invalid email/phone number or password."));
         const data = await response.json();
         if (data.mfa_required && data.challenge_token) { setChallenge(data.challenge_token); return; }
+        session = data as Session;
       }
       setPassword("");
-      onSignedIn();
+      onSignedIn(session);
     } catch (caught) {
       setError(caught instanceof TypeError ? "Could not reach PollEye. Check your internet connection." : caught instanceof Error ? caught.message : "Unable to sign in.");
     } finally { setBusy(false); }
