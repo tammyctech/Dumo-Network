@@ -14,6 +14,11 @@ import Community from "./src/Community";
 import LocationFinder from "./src/LocationFinder";
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../../frontend/src/constants/electionCandidates";
 
+const NativeText = Text as typeof Text & { defaultProps?: { style?: unknown } };
+NativeText.defaultProps = { ...NativeText.defaultProps, style: [{ fontFamily: "Inter" }, NativeText.defaultProps?.style] };
+const NativeInput = TextInput as typeof TextInput & { defaultProps?: { style?: unknown } };
+NativeInput.defaultProps = { ...NativeInput.defaultProps, style: [{ fontFamily: "Inter" }, NativeInput.defaultProps?.style] };
+
 const API = process.env.EXPO_PUBLIC_API_URL || "https://dumo-network.vercel.app";
 type PartyTotal = { party: string; votes: number };
 type LgaResult = { lga: string; total_polling_units: number; submitted_polling_units: number; coverage_percent: number | null; party_totals?: PartyTotal[] };
