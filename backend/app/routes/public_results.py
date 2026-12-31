@@ -166,6 +166,38 @@ def public_election_overview(
         PollingUnit.state == "Rivers",
     )
 
+    # Vote totals use the latest verified report for each unit. A newer
+    # unverified correction remains visible in the report feed but must not
+    # erase the last verified figures from public aggregates.
+    ranked_verified_submissions = (
+        select(
+            ResultSubmission.id.label("submission_id"),
+            func.row_number().over(
+                partition_by=(
+                    ResultSubmission.election_id,
+                    ResultSubmission.polling_unit_id,
+                ),
+                order_by=(
+                    ResultSubmission.submitted_at.desc(),
+                    ResultSubmission.id.desc(),
+                ),
+            ).label("submission_rank"),
+        )
+        .where(
+            ResultSubmission.election_id == election.id,
+            ResultSubmission.verification_status == "verified",
+        )
+        .subquery()
+    )
+    latest_verified_submission_ids = select(
+        ranked_verified_submissions.c.submission_id
+    ).where(ranked_verified_submissions.c.submission_rank == 1)
+    verified_submission_filter = (
+        ResultSubmission.election_id == election.id,
+        ResultSubmission.id.in_(latest_verified_submission_ids),
+        PollingUnit.state == "Rivers",
+    )
+
     submitted_polling_units = db.scalar(
         select(func.count(func.distinct(ResultSubmission.polling_unit_id)))
         .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
@@ -188,7 +220,7 @@ def public_election_overview(
             ResultSubmission.id == PartyResult.submission_id,
         )
         .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
-        .where(*submission_filter, ResultSubmission.verification_status == "verified")
+        .where(*verified_submission_filter)
         .group_by(PartyResult.party)
         .order_by(func.sum(PartyResult.votes).desc())
     ).all()
@@ -225,7 +257,7 @@ def public_election_overview(
         )
         .join(ResultSubmission, ResultSubmission.polling_unit_id == PollingUnit.id)
         .join(PartyResult, PartyResult.submission_id == ResultSubmission.id)
-        .where(*submission_filter, ResultSubmission.verification_status == "verified")
+        .where(*verified_submission_filter)
         .group_by(PollingUnit.lga, PartyResult.party)
         .order_by(PollingUnit.lga, func.sum(PartyResult.votes).desc())
     ).all()
