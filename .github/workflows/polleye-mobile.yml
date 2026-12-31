@@ -1,4 +1,4 @@
-name: PollEye mobile validation
+name: PollEye Android APK
 
 on:
   push:
@@ -9,16 +9,43 @@ on:
   workflow_dispatch:
 
 jobs:
-  validate:
+  build-apk:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
-      - run: npm run typecheck
-      - run: npx expo export --platform android
+          cache: npm
+          cache-dependency-path: apps/mobile/package.json
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Type-check app
+        run: npm run typecheck
+
+      - name: Set up Expo authentication
+        run: |
+          if [ -z "${EXPO_TOKEN}" ]; then
+            echo "::error::Add EXPO_TOKEN under GitHub repository Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Link or initialize Expo project
+        run: npx --yes eas-cli@latest project:init --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build installable Android APK
+        run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
