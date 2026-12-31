@@ -34,7 +34,10 @@ def public_polling_unit_results(
                 ),
             ).label("submission_rank"),
         )
-        .where(ResultSubmission.election_id == election_id)
+        .where(
+            ResultSubmission.election_id == election_id,
+            ResultSubmission.verification_status == "verified",
+        )
         .subquery()
     )
     latest_submission_ids = select(ranked_submissions.c.submission_id).where(
