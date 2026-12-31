@@ -98,7 +98,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       </View>
 
       <View style={s.electionCountdown}>
-        <Text style={s.countdownLabel}>Nigeria 2027 General Elections | Rivers State Elections Monitoring</Text>
+        <Text style={s.countdownLabel}>Nigeria 2027 General Elections</Text>
         <Text style={s.countdownTitle}>{data?.election?.name || "Rivers State Governorship Election"}</Text>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 12 }}>
           <View style={{ flex: 1 }}>
@@ -164,7 +164,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
 
 const s = StyleSheet.create({
   electionCountdown: { backgroundColor: "#12233d", borderRadius: 20, padding: 18 },
-  countdownLabel: { color: "#8edbd0", fontSize: 10, fontFamily: "RobotoBold", fontWeight: "normal", letterSpacing: 1.3 },
+  countdownLabel: { color: "#8edbd0", fontSize: 10, fontFamily: "Roboto", fontWeight: "normal", letterSpacing: 1.3 },
   countdownTitle: { color: "#ffffff", fontSize: 18, fontFamily: "RobotoBold", fontWeight: "normal", marginTop: 7 },
   countdownDate: { color: "#ffffff", fontSize: 13, fontFamily: "RobotoBold", fontWeight: "normal" },
   countdownCaption: { color: "#cbd5e1", fontSize: 10, marginTop: 3 },
