@@ -34,7 +34,7 @@ export default function LocationFinder({api,dark}:{api:string;dark:boolean}) {
       const position=await currentPosition();
       const response=await fetch(api+"/api/nearby-polling-units/search",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({...position,radius_km:0.5})});
       if(!response.ok){let message="Nearby polling units are temporarily unavailable.";try{const body=await response.json();if(typeof body.detail==="string")message=body.detail;}catch{}throw new Error(message);}
-      setNearby(await response.json() as SearchResult["units"] extends never ? never : any);
+      setNearby(await response.json() as SearchResult);
     }catch(e){setError(e instanceof Error?e.message:"Could not determine your location. Check GPS permissions and try again.");}
     finally{setBusy(false);}
   };
