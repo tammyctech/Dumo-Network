@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, BackHandler, FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, TextInput, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
 import { Card, Input, Notice, Screen, T, theme } from "./ui";
@@ -14,6 +14,9 @@ const nameColor=(name:string)=>NAME_COLORS[[...name].reduce((sum,c)=>sum+c.charC
 const dayLabel=(value:string)=>{const day=new Date(value),today=new Date(),yesterday=new Date(Date.now()-86400000);return day.toDateString()===today.toDateString()?"Today":day.toDateString()===yesterday.toDateString()?"Yesterday":day.toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"});};
 const KEY="polleye.community.polling-unit.v1";
 const DEVICE_KEY="polleye.community.device-id.v1";
+const CHAT_PREFS_KEY="polleye.community.chat-notifications.v1";
+type ChatPrefs={enabled:boolean;unit:"all"|"replies"|"off";ward:"all"|"replies"|"off";everyone:"all"|"replies"|"off";replies:boolean;quiet:boolean};
+const DEFAULT_CHAT_PREFS:ChatPrefs={enabled:true,unit:"all",ward:"all",everyone:"all",replies:true,quiet:true};
 const rooms=[
  {key:"everyone",title:"Everyone",subtitle:"Open discussions across PollEye",icon:"globe",color:"#287B62"},
  {key:"lga",title:"My LGA",subtitle:"Updates from your local government",icon:"map",color:"#3976A8"},
@@ -37,7 +40,7 @@ export default function Community({api,dark,onRoom,token}:{api:string;dark:boole
  const [loading,setLoading]=useState(true);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
- const [showPicker,setShowPicker]=useState(false);
+ const [showPicker,setShowPicker]=useState(false);\n const [chatSettingsOpen,setChatSettingsOpen]=useState(false);\n const [chatPrefs,setChatPrefs]=useState<ChatPrefs>(DEFAULT_CHAT_PREFS);\n useEffect(()=>{void AsyncStorage.getItem(CHAT_PREFS_KEY).then(raw=>{if(raw){try{setChatPrefs({...DEFAULT_CHAT_PREFS,...JSON.parse(raw)});}catch{}}});},[]);\n const updateChatPrefs=(patch:Partial<ChatPrefs>)=>setChatPrefs(current=>{const next={...current,...patch};void AsyncStorage.setItem(CHAT_PREFS_KEY,JSON.stringify(next));return next;});
  const matches=useMemo(()=>search.trim()?units.filter(u=>[u.name,u.code,u.lga,u.ward].join(" ").toLowerCase().includes(search.toLowerCase())).slice(0,30):[],[units,search]);
  useEffect(()=>{let alive=true;(async()=>{try{const [saved,id]=await Promise.all([AsyncStorage.getItem(KEY),AsyncStorage.getItem(DEVICE_KEY)]);const guest=id||makeId();if(!id)await AsyncStorage.setItem(DEVICE_KEY,guest);if(alive)setDevice(guest);if(saved&&alive)setSelected(JSON.parse(saved) as Unit);const r=await fetch(api+"/api/public-result-reports/options");if(!r.ok)throw new Error("Polling-unit list unavailable.");const d=await r.json();if(alive)setUnits(d.polling_units||[]);}catch(e){if(alive)setError(e instanceof Error?e.message:"Could not load Community.");}finally{if(alive)setLoading(false);}})();return()=>{alive=false}},[api]);
  useEffect(()=>{if(!device)return;let alive=true;const refresh=async()=>{try{const params=new URLSearchParams({device_id:device,...(selected?{polling_unit_id:String(selected.id)}:{})});const r=await fetch(api+"/api/community/presence?"+params.toString(),{method:"POST"});if(!r.ok)throw new Error("Presence unavailable");const data=await r.json();if(alive)setRoomStats(data.rooms||{});}catch{ /* Keep the last successful counts visible during brief network interruptions. */ }};void refresh();const timer=setInterval(()=>void refresh(),30000);return()=>{alive=false;clearInterval(timer);};},[api,device,selected?.id]);
@@ -51,7 +54,7 @@ export default function Community({api,dark,onRoom,token}:{api:string;dark:boole
  // New messages arrive on their own while a room is open.
  useEffect(()=>{if(!scope)return;setPosts([]);setError("");void load();const timer=setInterval(()=>void load(true),5000);return()=>clearInterval(timer)},[scope,selected?.id,device]);
  const leave=()=>{setScope(null);setError("");setDraft("");setEditName(false);};
- useEffect(()=>{onRoom(!!scope);if(!scope)return;const back=BackHandler.addEventListener("hardwareBackPress",()=>{leave();return true});return()=>back.remove()},[scope]);
+ useEffect(()=>{onRoom(!!scope||chatSettingsOpen);if(!scope&&!chatSettingsOpen)return;const back=BackHandler.addEventListener("hardwareBackPress",()=>{if(chatSettingsOpen){setChatSettingsOpen(false);return true;}leave();return true;});return()=>back.remove()},[scope,chatSettingsOpen]);
  useEffect(()=>()=>onRoom(false),[]);
  const enter=(key:string)=>{if(key!=="everyone"&&!selected){setShowPicker(true);return;}setShowPicker(false);setScope(key);};
  const choose=async(u:Unit)=>{setSelected(u);setShowPicker(false);setSearch("");await AsyncStorage.setItem(KEY,JSON.stringify(u));};
@@ -95,6 +98,19 @@ export default function Community({api,dark,onRoom,token}:{api:string;dark:boole
    </View>
   </KeyboardAvoidingView>;
  }
+ if(chatSettingsOpen){
+  const bg=dark?"#0b141a":"#F2F7F4",card=dark?"#172235":"#ffffff",ink=dark?"#edf3fa":"#17231d",muted=dark?"#aab8ca":"#5F6B66",line=dark?"#29384d":"#e2e9e4";
+  const Toggle=({value,onPress}:{value:boolean;onPress:()=>void})=><Pressable accessibilityRole="switch" accessibilityState={{checked:value}} onPress={onPress} style={{width:86,height:52,borderRadius:28,backgroundColor:value?"#00875A":(dark?"#465365":"#d9dfdb"),padding:5,justifyContent:"center"}}><View style={{width:42,height:42,borderRadius:22,backgroundColor:"#ffffff",alignSelf:value?"flex-end":"flex-start"}}/></Pressable>;
+  const Choice=({value,onChange}:{value:"all"|"replies"|"off";onChange:(v:"all"|"replies"|"off")=>void})=><View style={{height:68,borderRadius:20,backgroundColor:dark?"#26352f":"#edf2ee",padding:4,flexDirection:"row",alignItems:"center"}}>{([{key:"all",label:"Every message"},{key:"replies",label:"Replies"},{key:"off",label:"Off"}] as const).map(option=><Pressable key={option.key} onPress={()=>onChange(option.key)} style={{flex:1,height:58,borderRadius:16,backgroundColor:value===option.key?card:"transparent",alignItems:"center",justifyContent:"center",elevation:value===option.key?1:0,borderWidth:value===option.key?1:0,borderColor:line}}><T t={t} size={13} bold color={value===option.key?"#17684f":ink}>{option.label}</T></Pressable>)}</View>;
+  const RowToggle=({title,subtitle,value,onPress}:{title:string;subtitle?:string;value:boolean;onPress:()=>void})=><View style={{minHeight:82,flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12}}><View style={{flex:1,gap:4}}><T t={t} bold size={15}>{title}</T>{subtitle&&<T t={t} size={12} muted>{subtitle}</T>}</View><Toggle value={value} onPress={onPress}/></View>;
+  const Group=({title,value,onChange}:{title:string;value:"all"|"replies"|"off";onChange:(v:"all"|"replies"|"off")=>void})=><View style={{gap:13,paddingVertical:14,borderBottomWidth:1,borderColor:line}}><T t={t} size={15} bold>{title}</T><Choice value={value} onChange={onChange}/></View>;
+  return <View style={{flex:1,backgroundColor:bg}}><StatusBar barStyle={dark?"light-content":"dark-content"} backgroundColor={bg}/><ScrollView contentContainerStyle={{paddingHorizontal:28,paddingTop:(StatusBar.currentHeight??20)+22,paddingBottom:28,gap:20}}><View style={{flexDirection:"row",alignItems:"center",gap:20,marginBottom:2}}><Pressable accessibilityLabel="Back to Community" onPress={()=>setChatSettingsOpen(false)} style={{width:76,height:76,borderRadius:21,backgroundColor:card,borderWidth:1,borderColor:line,alignItems:"center",justifyContent:"center"}}><Feather name="chevron-left" size={30} color={ink}/></Pressable><T t={t} size={27} bold>Chat alerts</T></View>
+  <View style={{backgroundColor:dark?"#2d2b20":"#fffaf0",borderWidth:2,borderColor:"#eadb9a",borderRadius:25,padding:27,gap:18}}><T t={t} size={18} bold color={ink}>Allow notifications to get chat alerts.</T><Pressable onPress={()=>Alert.alert("Notifications","System push notifications are not connected in this version yet. Your chat alert preferences will be saved on this device.")} style={{height:98,borderRadius:23,backgroundColor:"#00875A",alignItems:"center",justifyContent:"center"}}><T t={t} size={20} bold color="#ffffff">Allow notifications</T></Pressable></View>
+  <View style={{backgroundColor:card,borderRadius:25,borderWidth:1,borderColor:line,paddingHorizontal:27,paddingVertical:17}}><RowToggle title="Chat notifications" subtitle={chatPrefs.enabled?"On · choose below":"Off"} value={chatPrefs.enabled} onPress={()=>updateChatPrefs({enabled:!chatPrefs.enabled})}/></View>
+  <View style={{backgroundColor:card,borderRadius:25,borderWidth:1,borderColor:line,paddingHorizontal:27,paddingVertical:15}}><Group title="My unit group" value={chatPrefs.unit} onChange={v=>updateChatPrefs({unit:v})}/><Group title="My ward and state" value={chatPrefs.ward} onChange={v=>updateChatPrefs({ward:v})}/><View style={{paddingTop:14,gap:13}}><T t={t} size={15} bold>Everyone</T><Choice value={chatPrefs.everyone} onChange={v=>updateChatPrefs({everyone:v})}/></View></View>
+  <View style={{backgroundColor:card,borderRadius:25,borderWidth:1,borderColor:line,paddingHorizontal:27,paddingVertical:17}}><RowToggle title="Replies to me" value={chatPrefs.replies} onPress={()=>updateChatPrefs({replies:!chatPrefs.replies})}/><View style={{height:1,backgroundColor:line}}/><RowToggle title="Quiet at night" subtitle="10 pm to 6 am" value={chatPrefs.quiet} onPress={()=>updateChatPrefs({quiet:!chatPrefs.quiet})}/></View>
+  </ScrollView></View>;
+ }
  return <Screen t={t}>
    <View style={{gap:5,marginBottom:8}}>
     <T t={t} size={11} bold color={t.green}>POLLEYE COMMUNITY</T>
@@ -107,6 +123,11 @@ export default function Community({api,dark,onRoom,token}:{api:string;dark:boole
     <Feather name={showPicker?"chevron-up":"chevron-right"} size={19} color={t.green}/>
    </Pressable>
    {showPicker&&<Card t={t}><T t={t} bold>Find your polling unit</T><Input t={t} value={search} onChangeText={setSearch} placeholder="Search unit, code, ward or LGA"/><ScrollView style={{maxHeight:230}} keyboardShouldPersistTaps="handled">{matches.map(u=><Pressable key={u.id} onPress={()=>void choose(u)} style={{paddingVertical:11,borderBottomWidth:1,borderColor:t.border,gap:3}}><T t={t} bold>{u.name}</T><T t={t} size={11} muted>{u.code} · {u.ward} · {u.lga}</T></Pressable>)}</ScrollView>{!search.trim()&&<T t={t} size={11} muted>Type to search the polling-unit list.</T>}</Card>}
+   <Pressable onPress={()=>setChatSettingsOpen(true)} style={{marginTop:12,backgroundColor:t.card,borderColor:t.border,borderWidth:1,borderRadius:17,padding:15,flexDirection:"row",alignItems:"center",gap:12}}>
+    <View style={{width:42,height:42,borderRadius:14,backgroundColor:dark?"#173B30":"#E5F3EB",alignItems:"center",justifyContent:"center"}}><Feather name="bell" size={19} color={t.green}/></View>
+    <View style={{flex:1,gap:3}}><T t={t} bold>Chat Notifications</T><T t={t} size={11} muted>Manage alerts for your community chats</T></View>
+    <Feather name="chevron-right" size={19} color={t.green}/>
+   </Pressable>
    <View style={{marginTop:18,marginBottom:5}}><T t={t} size={16} bold>Community spaces</T><T t={t} size={12} muted>Tap a group to open its chat.</T></View>
    {rooms.map((room,index)=><Pressable key={room.key} onPress={()=>enter(room.key)} style={{backgroundColor:t.card,borderColor:t.border,borderWidth:1,borderRadius:17,padding:14,marginBottom:10,flexDirection:"row",alignItems:"center",gap:13}}>
     <View style={{width:47,height:47,borderRadius:15,backgroundColor:dark?"#20352D":"#EAF4EE",alignItems:"center",justifyContent:"center"}}><Feather name={room.icon as any} size={21} color={room.color}/></View>
