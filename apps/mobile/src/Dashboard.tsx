@@ -13,15 +13,17 @@ type Assignment = {assignment_id:string;election:{id:number;name:string;election
 type Incident = {id:number;category:string;severity:string;status:string;description:string;created_at:string;election_id:number;polling_unit_id:number|null;resolution_notes?:string|null;reporter_name?:string|null};
 type ManagedUser = {id:number;full_name:string;email:string;phone_number?:string|null;role:string;is_active:boolean};
 type Election = {id:number;name:string;election_date:string;state:string;is_active:boolean};
+type Submission = {id:number;election:{id:number;name:string};polling_unit:{code:string;name:string;lga:string;ward:string};agent:{full_name:string};submitted_at:string;is_flagged:boolean;verification_status:string};
+type SubmissionDetail = {id:number;verification_status:string;is_flagged:boolean;accredited_voters:number;valid_votes:number;rejected_votes:number;party_results:Array<{party:string;votes:number}>};
 type Props = {api:string;dark:boolean;onBack:()=>void;onNavigate:(tab:"Submit"|"Report"|"Results")=>void;onLogout:()=>void};
-type Screen = "overview"|"users"|"elections"|"incidents"|"profile";
+type Screen = "overview"|"users"|"elections"|"incidents"|"profile"|"verification";
 const n=(v?:number|null)=>v==null?"—":v.toLocaleString("en-NG");
 const pct=(v?:number|null)=>v==null?"—":v.toFixed(1)+"%";
 
 export default function Dashboard({api,dark,onBack,onNavigate,onLogout}:Props){
  const [user,setUser]=useState<User|null>(null),[stats,setStats]=useState<Stats|null>(null);
  const [assignments,setAssignments]=useState<Assignment[]>([]),[incidents,setIncidents]=useState<Incident[]>([]);
- const [adminUsers,setAdminUsers]=useState<ManagedUser[]>([]),[elections,setElections]=useState<Election[]>([]);
+ const [adminUsers,setAdminUsers]=useState<ManagedUser[]>([]),[elections,setElections]=useState<Election[]>([]),[submissions,setSubmissions]=useState<Submission[]>([]),[selectedSubmission,setSelectedSubmission]=useState<SubmissionDetail|null>(null),[reviewNotes,setReviewNotes]=useState("");
  const [screen,setScreen]=useState<Screen>("overview"),[loading,setLoading]=useState(true),[refreshing,setRefreshing]=useState(false),[error,setError]=useState("");
  const [search,setSearch]=useState(""),[editing,setEditing]=useState<ManagedUser|null>(null);
  const [fullName,setFullName]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState("");
@@ -38,9 +40,11 @@ export default function Dashboard({api,dark,onBack,onNavigate,onLogout}:Props){
    const jobs:Promise<void>[]=[];
    jobs.push(fetch(api+"/api/dashboard/statistics",{credentials:"include"}).then(async r=>{if(r.ok)setStats(await r.json());}));
    jobs.push(fetch(api+"/api/operations/incidents",{credentials:"include"}).then(async r=>{if(r.ok){const d=await r.json();setIncidents(d.incidents??[]);}}));
+   if(profile.role==="agent"){jobs.push(fetch(api+"/api/result-details",{credentials:"include"}).then(async r=>{if(r.ok){const d=await r.json();setSubmissions(d.submissions??[]);}}));}
    if(profile.role==="agent")jobs.push(fetch(api+"/api/agent/assignments",{credentials:"include"}).then(async r=>{if(r.ok){const d=await r.json();setAssignments(d.assignments??[]);}}));
    if(profile.role==="admin"){
     jobs.push(fetch(api+"/api/admin/users",{credentials:"include"}).then(async r=>{if(r.ok){const d=await r.json();setAdminUsers(d.users??[]);}}));
+    jobs.push(fetch(api+"/api/result-details",{credentials:"include"}).then(async r=>{if(r.ok){const d=await r.json();setSubmissions(d.submissions??[]);}}));
     jobs.push(fetch(api+"/api/admin/elections",{credentials:"include"}).then(async r=>{if(r.ok){const d=await r.json();setElections(d.elections??[]);}}));
    }
    await Promise.all(jobs);
@@ -81,6 +85,8 @@ export default function Dashboard({api,dark,onBack,onNavigate,onLogout}:Props){
  const activateElection=(item:Election)=>Alert.alert("Set active election?", "This will make this election the shared default for dashboards and public pages.",[
   {text:"Cancel",style:"cancel"},{text:"Activate",onPress:async()=>{try{await request("/api/admin/elections/"+item.id+"/activate","PUT");await load();say("Active election updated.");}catch(e){Alert.alert("Could not activate election",e instanceof Error?e.message:"Please try again.");}}}
  ]);
+ const openSubmission=async(item:Submission)=>{try{const d=await request("/api/result-details/"+item.id);setSelectedSubmission(d.submission);setReviewNotes("");}catch(e){Alert.alert("Could not load submission",e instanceof Error?e.message:"Please try again.");}};
+ const reviewResult=async(status:string)=>{if(!selectedSubmission)return;try{await request("/api/operations/results/"+selectedSubmission.id+"/reviews","POST",{status,notes:reviewNotes||null});setSelectedSubmission(null);await load();say("Result review saved.");}catch(e){Alert.alert("Review failed",e instanceof Error?e.message:"Please try again.");}};
  const updateIncident=async(item:Incident,status:string)=>{
   try{await request("/api/operations/incidents/"+item.id,"PATCH",{status,resolution_notes:item.resolution_notes??null,assigned_to:null});await load();say("Incident status updated.");}
   catch(e){Alert.alert("Could not update incident",e instanceof Error?e.message:"Please try again.");}
@@ -95,7 +101,7 @@ export default function Dashboard({api,dark,onBack,onNavigate,onLogout}:Props){
   catch(e){Alert.alert("Could not change password",e instanceof Error?e.message:"Please try again.");}finally{setSaving(false);}
  };
  const back=()=>{if(screen!=="overview"){setScreen("overview");setEditing(null);}else onBack();};
- const headerTitle=screen==="overview"?"Dashboard":screen==="users"?"User management":screen==="elections"?"Election management":screen==="incidents"?"Incident centre":"Account settings";
+ const headerTitle=screen==="overview"?"Dashboard":screen==="users"?"User management":screen==="elections"?"Election management":screen==="incidents"?"Incident centre":screen==="verification"?"Result verification":"Account settings";
  const inputStyle=[s.input,{backgroundColor:card,color:ink,borderColor:line}];
  const cardStyle=[s.card,{backgroundColor:card,borderColor:line}];
  return <ScrollView style={{flex:1,backgroundColor:bg}} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>{setRefreshing(true);void load();}} tintColor="#147d72"/>}>
@@ -117,6 +123,7 @@ export default function Dashboard({api,dark,onBack,onNavigate,onLogout}:Props){
    <Text style={[s.section,{color:ink}]}>Administration</Text><View style={cardStyle}>
     <RowAction title="User management" detail={adminUsers.length+" registered accounts"} icon="users" ink={ink} muted={muted} onPress={()=>setScreen("users")}/>
     <RowAction title="Election management" detail={elections.length+" election records"} icon="calendar" ink={ink} muted={muted} onPress={()=>setScreen("elections")}/>
+    <RowAction title="Result verification" detail={submissions.length+" submitted result records"} icon="check-circle" ink={ink} muted={muted} onPress={()=>setScreen("verification")}/>
     <RowAction title="Incident centre" detail={incidents.length+" incident reports"} icon="alert-circle" ink={ink} muted={muted} onPress={()=>setScreen("incidents")}/>
     <RowAction title="Result monitoring" detail="Open reporting figures and LGA progress" icon="bar-chart-2" ink={ink} muted={muted} onPress={()=>onNavigate("Results")}/>
    </View>
@@ -155,6 +162,12 @@ export default function Dashboard({api,dark,onBack,onNavigate,onLogout}:Props){
    <Text style={[s.section,{color:ink}]}>Election records</Text>
    {elections.map(item=><View key={item.id} style={cardStyle}><Text style={[s.rowTitle,{color:ink}]}>{item.name}</Text><Text style={[s.rowMeta,{color:muted}]}>{new Date(item.election_date).toLocaleDateString("en-NG")} · {item.state}</Text><View style={s.buttonRow}>{item.is_active?<Text style={s.activeLabel}>ACTIVE ELECTION</Text>:<Action title="Set as active" onPress={()=>activateElection(item)}/>}</View></View>)}
    {!elections.length?<Text style={{color:muted}}>No election records found.</Text>:null}
+  </>}
+
+  {screen==="verification"&&<><Text style={[s.help,{color:muted}]}>Review submitted polling-unit records. Admins can record verification decisions; agents can inspect the status of their own submissions.</Text>
+   {selectedSubmission?<View style={cardStyle}><Text style={[s.section,{color:ink,marginTop:0}]}>Submission #{selectedSubmission.id}</Text><Text style={[s.rowMeta,{color:muted}]}>Status: {selectedSubmission.verification_status} · {selectedSubmission.is_flagged?"Flagged for review":"No active flag"}</Text><View style={s.grid}><Metric label="Accredited voters" value={n(selectedSubmission.accredited_voters)} icon="users" card={card} ink={ink} muted={muted}/><Metric label="Valid votes" value={n(selectedSubmission.valid_votes)} icon="check" card={card} ink={ink} muted={muted}/><Metric label="Rejected votes" value={n(selectedSubmission.rejected_votes)} icon="x-circle" card={card} ink={ink} muted={muted}/></View><Text style={[s.section,{color:ink}]}>Party totals</Text>{selectedSubmission.party_results.map((p,i)=><Text key={p.party+"-"+i} style={[s.rowMeta,{color:ink,marginBottom:6}]}>{p.party}: {n(p.votes)}</Text>)}{isAdmin?<><Text style={[s.fieldLabel,{marginTop:14}]}>Review notes (optional)</Text><TextInput value={reviewNotes} onChangeText={setReviewNotes} multiline placeholder="Add a review note" placeholderTextColor={muted} style={[inputStyle,{minHeight:75,textAlignVertical:"top"}]}/><View style={s.buttonRow}><Action title="Under review" secondary onPress={()=>void reviewResult("under_review")}/><Action title="Verify" onPress={()=>void reviewResult("verified")}/><Action title="Dispute" danger onPress={()=>void reviewResult("disputed")}/><Action title="Request correction" secondary onPress={()=>void reviewResult("correction_requested")}/></View></>:null}<Action title="Close details" secondary onPress={()=>setSelectedSubmission(null)}/></View>:null}
+   {submissions.map(item=><Pressable key={item.id} onPress={()=>void openSubmission(item)} style={cardStyle}><View style={s.userHead}><View style={{flex:1}}><Text style={[s.rowTitle,{color:ink}]}>{item.polling_unit.code} · {item.polling_unit.name}</Text><Text style={[s.rowMeta,{color:muted}]}>{item.polling_unit.ward}, {item.polling_unit.lga}</Text><Text style={[s.rowMeta,{color:muted}]}>Submitted by {item.agent.full_name}</Text></View><Text style={[s.status,{color:item.verification_status==="verified"?"#147d72":item.verification_status==="disputed"?"#b42318":"#9a6700"}]}>{item.verification_status.replaceAll("_"," ").toUpperCase()}</Text></View><Text style={[s.rowMeta,{color:muted,marginTop:8}]}>{item.is_flagged?"Flagged · ":""}{new Date(item.submitted_at).toLocaleString("en-NG")} · Tap to inspect</Text></Pressable>)}
+   {!submissions.length?<Text style={{color:muted}}>No result submissions are available.</Text>:null}
   </>}
   {screen==="incidents"&&<><Text style={[s.help,{color:muted}]}>Review submitted incident reports. Administrators can update report status; agents can view their own reports.</Text>
    {incidents.map(item=><View key={item.id} style={cardStyle}><View style={s.userHead}><Text style={[s.rowTitle,{color:ink,flex:1}]}>{item.category}</Text><Text style={[s.status,{color:item.severity==="high"||item.severity==="critical"?"#b42318":"#9a6700"}]}>{item.severity.toUpperCase()}</Text></View><Text style={[s.rowMeta,{color:muted}]}>{new Date(item.created_at).toLocaleString("en-NG")} · {item.status}</Text><Text style={[s.description,{color:ink}]}>{item.description}</Text><Text style={[s.rowMeta,{color:muted}]}>Incident #{item.id} · Election #{item.election_id}</Text>
