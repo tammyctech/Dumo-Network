@@ -46,7 +46,7 @@ const RIVERS_LGAS = [
 
 
 
-type Election = { id: number; name: string; election_date: string };
+type Election = { id: number; name: string; election_date: string; is_active?: boolean };
 
 type PollingUnit = {
 
@@ -148,6 +148,7 @@ const [selectedAgent, setSelectedAgent] = useState("");
 const [loadingOptions, setLoadingOptions] = useState(true);
 
 const [creating, setCreating] = useState(false);
+const [activatingElectionId, setActivatingElectionId] = useState<number | null>(null);
 
 const [assigning, setAssigning] = useState(false);
 const [assignmentFeedback, setAssignmentFeedback] = useState<{ type: "error" | "success"; message: string } | null>(null);
@@ -222,6 +223,8 @@ const [electionsData, unitsData, agentsData] = await Promise.all([
         if (controller.signal.aborted) return;
 
         setElections(Array.isArray(electionsData.elections) ? electionsData.elections : []);
+        const activeElection = Array.isArray(electionsData.elections) ? electionsData.elections.find((item: Election) => item.is_active) : undefined;
+        if (activeElection) setSelectedElection((current) => current || String(activeElection.id));
 
         setPollingUnits(Array.isArray(unitsData.polling_units) ? unitsData.polling_units : []);
 
@@ -367,6 +370,37 @@ const election: ElectionResponse = await response.json();
   }
 
 
+
+  async function activateElection(election: Election) {
+    if (!token || !isAdmin || activatingElectionId !== null) return;
+    if (election.is_active) return;
+    const confirmed = window.confirm(
+      `Make "${election.name}" the active election for the system? Dashboards and public results will use this election. Existing election records and submissions will be preserved.`
+    );
+    if (!confirmed) return;
+
+    setError("");
+    setSuccess("");
+    setActivatingElectionId(election.id);
+    try {
+      const response = await fetch(
+        `${API_URL}/api/admin/elections/${election.id}/activate`,
+        { method: "PUT", headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!response.ok) throw new Error(await readApiError(response));
+      const data = await response.json();
+      setElections((previous) => previous.map((item) => ({
+        ...item,
+        is_active: item.id === election.id,
+      })));
+      setSelectedElection(String(election.id));
+      setSuccess(data.message || `"${election.name}" is now the active election.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to activate election.");
+    } finally {
+      setActivatingElectionId(null);
+    }
+  }
 
   async function assignAgent(event: FormEvent<HTMLFormElement>) {
 
@@ -579,7 +613,7 @@ const Icon = card.icon;
             Rivers State elections
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Select an election to use it in the agent assignment form.
+            Set the system-wide active election, or select an election separately for agent assignment.
           </p>
         </div>
 
@@ -612,9 +646,16 @@ const Icon = card.icon;
                   className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6"
                 >
                   <div className="min-w-0">
-                    <p className="break-words text-sm font-semibold text-[var(--workspace-ink)]">
-                      {election.name}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="break-words text-sm font-semibold text-[var(--workspace-ink)]">
+                        {election.name}
+                      </p>
+                      {election.is_active && (
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
+                          Active system election
+                        </span>
+                      )}
+                    </div>
                     <p className="admin-election-date mt-1 text-xs text-slate-600">
                       {new Date(election.election_date).toLocaleString(
                         "en-NG",
@@ -626,6 +667,14 @@ const Icon = card.icon;
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={Boolean(election.is_active) || activatingElectionId !== null}
+                      onClick={() => void activateElection(election)}
+                      className="min-h-11 rounded-lg border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-100 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {activatingElectionId === election.id ? "Activating…" : election.is_active ? "Active election" : "Set as active"}
+                    </button>
                     <button
                       type="button"
                       aria-pressed={isSelected}
