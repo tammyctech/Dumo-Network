@@ -13,6 +13,7 @@ type Report = { id: number; submitted_at: string; verification_status: string; s
 type Props = { api: string; dark: boolean; electionId?: number; electionName?: string; place: Place; onChange: (place: Place | null) => void };
 
 const when = (value: string) => new Date(value).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
+const aggregate = (units: Unit[]): Party[] => { const totals = new Map<string, number>(); for (const unit of units) if (unit.result_status === "submitted") for (const row of unit.party_totals || []) totals.set(row.party, (totals.get(row.party) || 0) + row.votes); return [...totals].map(([party, votes]) => ({ party, votes })).sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party)); };
 
 // LGA, ward and polling-unit screens, laid out like the website's pages.
 export default function GeographyScreens({ api, dark, electionId, electionName, place, onChange }: Props) {
@@ -70,6 +71,7 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
       .sort((a, b) => sort === "voters" ? registered(b) - registered(a) || a.code.localeCompare(b.code) : sort === "status" ? a.result_status.localeCompare(b.result_status) : a.name.localeCompare(b.name));
     return <Screen t={t}>{back}
       <Hero eyebrow={`${place.lga} · Rivers State`} title={ward.name} sub="Polling-unit register and live reporting status" stats={[["Registered voters", formatVoters(wardVoters(place.lga, ward.name))], ["Polling units", num(ward.total_polling_units)], ["Results submitted", num(ward.submitted_polling_units)], ["Awaiting", num(ward.total_polling_units - ward.submitted_polling_units)]]} />
+      <ResultCard t={t} title={`${ward.name} · Collated ward results`} note={`combined from ${ward.submitted_polling_units} submitted polling units`} parties={aggregate(ward.units)} registered={wardVoters(place.lga, ward.name)} />
       <Input t={t} value={search} onChangeText={setSearch} placeholder="Find a polling unit" />
       <Select t={t} label="Sort by" value={sort} onChange={setSort} options={[{ id: "voters", label: "Most registered voters" }, { id: "unit", label: "Polling unit A–Z" }, { id: "status", label: "Submission status" }]} />
       {units.map(u => <Row key={u.id} t={t} title={u.name} sub={`${u.code} · ${formatVoters(unitVoters(place.lga, ward.name, u.code))} registered`} badge={u.result_status === "submitted" ? "Submitted" : "Awaiting"} good={u.result_status === "submitted"} onPress={() => onChange({ ...place, unitId: u.id })} />)}
@@ -82,6 +84,7 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
     .sort((a, b) => sort === "voters" ? registered(b) - registered(a) || a.ward_number - b.ward_number : sort === "units" ? b.total_polling_units - a.total_polling_units : sort === "submitted" ? b.submitted_polling_units - a.submitted_polling_units : a.ward_number - b.ward_number);
   return <Screen t={t}>{back}
     <Hero eyebrow="Rivers State · Local government area" title={place.lga} sub="Wards and polling units" stats={[["Registered voters", formatVoters(lgaVoters(place.lga))], ["Wards", num(current.total_wards)], ["Polling units", num(current.total_polling_units)], ["Submitted", num(current.submitted_polling_units)], ["Awaiting", num(current.total_polling_units - current.submitted_polling_units)]]} />
+    <ResultCard t={t} title={`${place.lga} · Collated LGA results`} note={`combined from ${current.submitted_polling_units} submitted polling units`} parties={aggregate(current.wards.flatMap(w => w.units))} registered={lgaVoters(place.lga)} />
     <Input t={t} value={search} onChangeText={setSearch} placeholder="Find a ward" />
     <Select t={t} label="Sort by" value={sort} onChange={setSort} options={[{ id: "voters", label: "Most registered voters" }, { id: "ward", label: "Ward number" }, { id: "units", label: "Most polling units" }, { id: "submitted", label: "Most submitted results" }]} />
     {wards.map(w => <Row key={w.id} t={t} title={w.name} sub={`Ward ${String(w.ward_number).padStart(2, "0")} · ${formatVoters(wardVoters(place.lga, w.name))} registered`} badge={`${w.submitted_polling_units}/${w.total_polling_units}`} good={w.submitted_polling_units > 0} onPress={() => onChange({ lga: place.lga, wardId: w.id })} />)}
