@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from ..database import get_db
+from .notifications import create_notification_event
 
 router=APIRouter(prefix="/api/community",tags=["Community"])
 class NewPost(BaseModel):
@@ -39,8 +40,15 @@ def create_post(payload:NewPost,db:Session=Depends(get_db)):
       (scope,scope_key,device_id,display_name,body,created_at,is_hidden)
       VALUES (:scope,:key,:device,:name,:body,:created,false) RETURNING id"""),
       {"scope":payload.scope,"key":key,"device":payload.device_id,"name":payload.display_name.strip() or "PollEye Guest","body":payload.body.strip(),"created":datetime.now(timezone.utc)})
+    post_id = result.scalar_one()
+    create_notification_event(
+        db, title="New Community activity",
+        body=f"A new message was posted in the {payload.scope} community.",
+        kind="community", scope=payload.scope, scope_key=key,
+        url="/community",
+    )
     db.commit()
-    return {"id":result.scalar_one(),"status":"published"}
+    return {"id":post_id,"status":"published"}
 
 
 @router.post("/presence")
