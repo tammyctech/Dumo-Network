@@ -83,7 +83,7 @@ export default function LiveResults() {
     : true;
   const candidatePriority:Record<string,number>={NDC:0,ADC:1,APC:2};
   const candidates=(hasKnownRoster ? [...(race==="governorship"?GOVERNORSHIP_candidates:PRESIDENTIAL_candidates)] : [])
-    .sort((left,right)=>(candidatePriority[left[1]]??99)-(candidatePriority[right[1]]??99));
+    .sort((left,right)=>{const voteDiff=(overview.party_totals.find(row=>row.party===right[1])?.votes??0)-(overview.party_totals.find(row=>row.party===left[1])?.votes??0);return voteDiff||((candidatePriority[left[1]]??99)-(candidatePriority[right[1]]??99));});
   const remaining=Math.max(0,electionDay.getTime()-now.getTime());
   const countdown={days:Math.floor(remaining/86400000),hours:Math.floor(remaining/3600000)%24,mins:Math.floor(remaining/60000)%60,secs:Math.floor(remaining/1000)%60};
 
@@ -274,7 +274,7 @@ function rankPartyTotals(totals: PartyTotal[]) {
 }
 
 function PartyVoteChart({ totals }: { totals: PartyTotal[] }) {
-  const data = useMemo(() => rankPartyTotals(totals), [totals]);
+  const data = useMemo(() => rankPartyTotals(totals).slice(0,5), [totals]);
   if (!data.length) return <p className="mt-4 text-sm text-slate-600">No party totals reported yet.</p>;
 
   return (
