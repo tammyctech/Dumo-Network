@@ -199,29 +199,6 @@ export default function App() {
   const candidateRoster = data?.election?.name.toLowerCase().includes("president") ? PRESIDENTIAL_candidates : GOVERNORSHIP_candidates;
   const leadingCandidate = parties[0] ? candidateRoster.find(([,party])=>party===parties[0].party)?.[0] : undefined;
   const lgas = useMemo(()=>[...(data?.lga_results??[])].filter(x=>x.lga.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>{const at=a.latest_submission_at?new Date(a.latest_submission_at).getTime():0;const bt=b.latest_submission_at?new Date(b.latest_submission_at).getTime():0;return bt-at||b.submitted_polling_units-a.submitted_polling_units;}),[data,query]);
-  const openResultScope = async (scope:"unit"|"ward"|"lga"|"state") => {
-    if(scope==="state"){setPlace(null);return;}
-    try{
-      const raw=await AsyncStorage.getItem("polleye.community.polling-unit.v1");
-      if(!raw){setPlace(null);navigateTab("Locate");return;}
-      const selected=JSON.parse(raw) as {id:number;lga:string;ward:string;code?:string};
-      if(!selected?.id||!selected.lga||!selected.ward){setPlace(null);navigateTab("Locate");return;}
-      const response=await fetch(API+"/api/public/lga-geography?"+new URLSearchParams({lga:selected.lga,...(data?.election?.id?{election_id:String(data.election.id)}:{})}));
-      if(!response.ok)throw new Error("Could not load your selected area.");
-      const geo=await response.json();
-      const wards=Array.isArray(geo.wards)?geo.wards:[];
-      const normalize=(value:any)=>String(value??"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
-      const ward=wards.find((w:any)=>normalize(w.name)===normalize(selected.ward));
-      if(scope==="lga"){setPlace({lga:selected.lga});return;}
-      if(!ward){setPlace(null);navigateTab("Locate");return;}
-      if(scope==="ward"){setPlace({lga:selected.lga,wardId:ward.id});return;}
-      const code=normalize(selected.code);
-      const unit=ward.units?.find((u:any)=>code&&normalize(u.code)===code)||ward.units?.find((u:any)=>Number(u.id)===Number(selected.id));
-      if(!unit){setPlace(null);navigateTab("Locate");return;}
-      setPlace({lga:selected.lga,wardId:ward.id,unitId:unit.id});
-    }catch{setPlace(null);navigateTab("Locate");}
-  };
-
   // Back climbs one level at a time: unit, ward, LGA, then the state page.
   const goBackPlace=()=>setPlace(!place?null:place.unitId?{lga:place.lga,wardId:place.wardId}:place.wardId?{lga:place.lga}:null);
 
@@ -235,7 +212,7 @@ export default function App() {
       {place?<GeographyScreens api={API} dark={darkMode} electionId={data?.election?.id} electionName={data?.election?.name} place={place} onChange={setPlace} onBack={goBackPlace}/>:<>
       {tab==="Home"&&<Home header={<View style={[s.topbar,{paddingTop:12}]}><Image source={require("./assets/polleye-header.png")} style={s.headerLogo} resizeMode="contain"/><View style={{flex:1}}/><Pressable accessibilityRole="button" accessibilityLabel="Account" onPress={()=>void openAccount()} hitSlop={4} style={({pressed})=>[s.roundHeader,pressed&&s.roundHeaderPressed]}><Feather name="user" size={18} color="#ffffff"/></Pressable><Pressable accessibilityLabel={darkMode?"Switch to light mode":"Switch to dark mode"} onPress={()=>setDarkMode(v=>!v)} hitSlop={4} style={({pressed})=>[s.roundHeader,pressed&&s.roundHeaderPressed]}><Feather name={darkMode?"sun":"moon"} size={18} color="#ffffff"/></Pressable><Pressable accessibilityLabel="Notifications" onPress={()=>{setNotificationsOpen(true);void markNotificationsRead();}} hitSlop={4} style={({pressed})=>[s.roundHeader,pressed&&s.roundHeaderPressed]}><Feather name="bell" size={18} color="#ffffff"/>{(updateAvailable||unreadNotifications>0)&&<View style={s.notificationDot}/>}</Pressable></View>} api={API} dark={darkMode} data={data} loading={loading} error={error} refreshing={refreshing} onRefresh={()=>void refreshHome()} onRetry={()=>void load()} onSubmit={()=>navigateTab("Submit")} onReport={()=>navigateTab("Report")} onResults={()=>navigateTab("Results")} onScope={scope=>{if(scope==="state"){setPlace(null);setTab("Results");return;}void (async()=>{try{const raw=await (await import("@react-native-async-storage/async-storage")).default.getItem("polleye.community.polling-unit.v1");if(!raw){setPlace(null);navigateTab("Locate");return;}const selected=JSON.parse(raw) as {id:number;lga:string;ward:string};if(!selected||!selected.lga||!selected.ward||!selected.id){setPlace(null);navigateTab("Locate");return;}const r=await fetch(API+"/api/public/lga-geography?"+new URLSearchParams({lga:selected.lga,...(data?.election?.id?{election_id:String(data.election.id)}:{})}));if(!r.ok)throw new Error("Could not load your selected area.");const geo=await r.json();const wards=Array.isArray(geo.wards)?geo.wards:[];const normalize=(value:any)=>String(value??"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");const ward=wards.find((w:any)=>normalize(w.name)===normalize(selected.ward));if(scope==="unit"){const code=normalize((selected as any).code);const inWard=ward?.units?.find((u:any)=>code&&normalize(u.code)===code)||ward?.units?.find((u:any)=>Number(u.id)===Number(selected.id));const match=inWard?{ward,unit:inWard}:wards.reduce((found:any,w:any)=>found||({unit:w.units?.find((u:any)=>code&&normalize(u.code)===code),ward:w}),null);if(!match?.unit||!match.ward)throw new Error("Your saved polling unit could not be matched to the current ward register. Please select your polling unit again.");setPlace({lga:selected.lga,wardId:match.ward.id,unitId:match.unit.id});return;}if(!ward)throw new Error("Your selected ward could not be found.");setPlace({lga:selected.lga,wardId:ward.id});}catch(e){setPlace(null);navigateTab("Locate");}})();}} onOpenLga={lga=>setPlace({lga})} onLocate={()=>navigateTab("Locate")}/>}
       {tab==="Community"&&<Community api={API} dark={darkMode} token={agentToken} onRoom={setChatOpen}/>}
-      {tab==="Results"&&<MobileResults api={API} dark={darkMode} data={data} loading={loading} error={error} parties={parties} candidateRoster={candidateRoster} lgas={lgas} query={query} setQuery={setQuery} onRetry={()=>void load()} onScope={openResultScope} onOpenLga={lga=>setPlace({lga})}/>}\n      {tab==="Submit"&&<SubmitResult api={API} dark={darkMode} onLocate={()=>navigateTab("Locate")}/>}
+      {tab==="Results"&&<MobileResults api={API} dark={darkMode} data={data} loading={loading} error={error} parties={parties} candidateRoster={candidateRoster} lgas={lgas} query={query} setQuery={setQuery} onRetry={()=>void load()}/>}\n      {tab==="Submit"&&<SubmitResult api={API} dark={darkMode} onLocate={()=>navigateTab("Locate")}/>}
       {tab==="Locate"&&<LocationFinder api={API} dark={darkMode}/>}
       {tab==="Report"&&<ReportScreen dark={darkMode} onLocate={()=>navigateTab("Locate")}/>}
       </>}
@@ -261,11 +238,11 @@ export default function App() {
 }
 
 type MobileCandidate = readonly [string,string,string];
-function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas,query,setQuery,onRetry,onScope,onOpenLga}:{
+function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas,query,setQuery,onRetry}:{
  api:string;dark:boolean;data:Overview|null;loading:boolean;error:string;
  parties:{party:string;votes:number}[];candidateRoster:readonly MobileCandidate[];
  lgas:LgaResult[];query:string;setQuery:(value:string)=>void;onRetry:()=>void;
- onScope:(scope:"unit"|"ward"|"lga"|"state")=>void;onOpenLga:(lga:string)=>void;
+
 }){
  const [view,setView]=useState<"results"|"analysis">("results");
  const [scope,setScope]=useState<"state"|"lga"|"ward"|"unit">("state");
@@ -327,7 +304,7 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
  const coverage=total?reported/total*100:0;
  const scopeTitle=scope==="state"?"Statewide":scope==="lga"?geo?.lga||"LGA":scope==="ward"?selectedWard?.name||"Ward":selectedUnit?.name||selectedUnit?.code||"Polling unit";
  const reportingTitle=scope==="state"?"Reporting from LGAs":scope==="lga"?"Reporting from Wards":scope==="ward"?"Reporting from Units":"Polling unit reporting status";
- const bg=dark?"#0b1220":"#ffffff",card=dark?"#172235":"#ffffff",ink=dark?"#edf3fa":"#132440",muted=dark?"#aab8ca":"#64748b",line=dark?"#29384d":"#e5eaf0";
+ const card=dark?"#172235":"#ffffff",ink=dark?"#edf3fa":"#132440",muted=dark?"#aab8ca":"#64748b",line=dark?"#29384d":"#e5eaf0";
  const soft=dark?"#101a2b":"#f3f6f8";
  const segment=(active:boolean)=>({minHeight:40,flex:1,alignItems:"center" as const,justifyContent:"center" as const,borderRadius:9,backgroundColor:active?"#127267":"transparent"});
  const track={flexDirection:"row" as const,gap:4,padding:4,borderRadius:13,borderWidth:1,borderColor:line,backgroundColor:soft};
