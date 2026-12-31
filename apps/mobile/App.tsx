@@ -247,7 +247,6 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
  const [view,setView]=useState<"results"|"analysis">("results");
  const [scope,setScope]=useState<"state"|"lga"|"ward"|"unit">("state");
  const [geo,setGeo]=useState<any>(null);
- const [selectedArea,setSelectedArea]=useState<{id:number;lga:string;ward:string;code?:string}|null>(null);
  const [scopeLoading,setScopeLoading]=useState(false);
  const [scopeError,setScopeError]=useState("");
  useEffect(()=>{
@@ -268,7 +267,6 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
     const ward=(next.wards||[]).find((w:any)=>normalize(w.name)===normalize(saved.ward));
     const unit=ward?.units?.find((u:any)=>(saved.code&&normalize(u.code)===normalize(saved.code))||Number(u.id)===Number(saved.id));
     if(!ward||!unit)throw new Error("Your saved polling unit could not be matched to the current register. Please select it again.");
-    setSelectedArea({id:Number(unit.id),lga:String(saved.lga),ward:String(ward.name),code:String(unit.code||saved.code||"")});
     setGeo({...next,_selectedWard:ward,_selectedUnit:unit});
    }catch(e){if(active){setGeo(null);setScopeError(e instanceof Error?e.message:"Area results could not be loaded.");}}
    finally{if(active)setScopeLoading(false);}
@@ -358,7 +356,7 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
    </View>
    <View style={{gap:10}}>
     <Text style={title}>{reportingTitle}</Text>
-    {scope==="state"?<>{lgas.map(item=>{const percent=item.coverage_percent??(item.total_polling_units?item.submitted_polling_units/item.total_polling_units*100:0);const label=item.submitted_polling_units>0&&percent>0&&percent<1?"<1%":percent.toFixed(0)+"%";return <Pressable key={item.lga} onPress={()=>{setScope("lga");setQuery("");}} style={{minHeight:58,flexDirection:"row",alignItems:"center",gap:10,padding:12,borderWidth:1,borderColor:line,borderRadius:12,backgroundColor:card}}>
+    {scope==="state"?<>{lgas.map(item=>{const percent=item.coverage_percent??(item.total_polling_units?item.submitted_polling_units/item.total_polling_units*100:0);const label=item.submitted_polling_units>0&&percent>0&&percent<1?"<1%":percent.toFixed(0)+"%";return <Pressable key={item.lga} style={{minHeight:58,flexDirection:"row",alignItems:"center",gap:10,padding:12,borderWidth:1,borderColor:line,borderRadius:12,backgroundColor:card}}>
      <View style={{flex:1,gap:3}}><Text style={{fontFamily:"RobotoBold",fontSize:13,color:ink}}>{item.lga}</Text><Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{fmt(item.submitted_polling_units)} of {fmt(item.total_polling_units)} units reported</Text></View><Text style={{fontFamily:"RobotoBold",fontSize:13,color:"#127267"}}>{label}</Text>
     </Pressable>})}</>:scopeError?<Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>{scopeError}</Text>:visibleRows.map((item:any)=><View key={item.key} style={{minHeight:58,flexDirection:"row",alignItems:"center",gap:10,padding:12,borderWidth:1,borderColor:line,borderRadius:12,backgroundColor:card}}>
      <View style={{flex:1,gap:3}}><Text style={{fontFamily:"RobotoBold",fontSize:13,color:ink}}>{item.name}</Text><Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{fmt(item.reported)} of {fmt(item.total)} {item.kind} reported</Text></View><Text style={{fontFamily:"RobotoBold",fontSize:13,color:"#127267"}}>{item.total?(item.reported/item.total*100).toFixed(1):"0.0"}%</Text>
