@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, BackHandler, Image, Modal, Pressable, ScrollView, View } from "react-native";
+import { ActivityIndicator, Alert, BackHandler, Image, Modal, Pressable, ScrollView, StatusBar, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
@@ -28,7 +28,7 @@ const when = (value?: string) => (value ? new Date(value).toLocaleString("en-NG"
 const count = (value: number | null | undefined) => (value == null ? "—" : num(value));
 const words = (value: string) => value.replace(/_/g, " ");
 
-export default function Dashboard({ api, dark, onExit, onSignedOut }: { api: string; dark: boolean; onExit: () => void; onSignedOut: () => void }) {
+export default function Dashboard({ api, dark, updateAvailable, onTheme, onNotifications, onExit, onSignedOut }: { api: string; dark: boolean; updateAvailable: boolean; onTheme: () => void; onNotifications: () => void; onExit: () => void; onSignedOut: () => void }) {
   const t = theme(dark);
   const [user, setUser] = useState<User | null>(null);
   const [section, setSection] = useState<Section>("dashboard");
@@ -48,9 +48,17 @@ export default function Dashboard({ api, dark, onExit, onSignedOut }: { api: str
 
   const items = SECTIONS.filter(s => !s.admin || user?.role === "admin");
   const current = SECTIONS.find(s => s.key === section)!;
-  const header = <View style={{ backgroundColor: t.card, borderBottomWidth: 1, borderColor: t.border, paddingVertical: 8, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12 }}>
-    <Pressable accessibilityLabel="Menu" onPress={() => setMenu(true)} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}><Feather name="menu" size={24} color={t.text} /></Pressable>
-    <View style={{ flex: 1 }}><T t={t} size={17} bold>{current.label}</T><T t={t} size={11} muted>{user ? `${user.full_name} · ${user.role}` : "PollEye"}</T></View>
+  const icon = { width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: t.border, alignItems: "center" as const, justifyContent: "center" as const };
+  // The dashboard has its own header, like the website's: menu, logo, theme and notifications.
+  const header = <View style={{ backgroundColor: t.card, borderBottomWidth: 1, borderColor: t.border, paddingTop: (StatusBar.currentHeight ?? 20) + 10, paddingHorizontal: 14, paddingBottom: 10 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+      <Pressable accessibilityLabel="Menu" onPress={() => setMenu(true)} style={icon}><Feather name="menu" size={22} color={t.text} /></Pressable>
+      <Image source={dark ? require("../../../frontend/public/logos/polleye-dark.png") : require("../../../frontend/public/logos/polleye-primary.png")} resizeMode="contain" style={{ width: 130, height: 44 }} />
+      <View style={{ flex: 1 }} />
+      <Pressable accessibilityLabel={dark ? "Switch to light mode" : "Switch to dark mode"} onPress={onTheme} style={icon}><Feather name={dark ? "sun" : "moon"} size={19} color={t.text} /></Pressable>
+      <Pressable accessibilityLabel="Notifications" onPress={onNotifications} style={icon}><Feather name="bell" size={19} color={t.text} />{updateAvailable && <View style={{ position: "absolute", top: 9, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: "#f4b740" }} />}</Pressable>
+    </View>
+    <View style={{ marginTop: 10 }}><T t={t} size={18} bold>{current.label}</T><T t={t} size={12} muted>{user ? `${user.full_name} · ${user.role}` : "PollEye"}</T></View>
   </View>;
 
   if (!user) return <View style={{ flex: 1, backgroundColor: t.page }}>{header}<Screen t={t}>{error ? <><Notice t={t} tone="error">{error}</Notice><Button t={t} title="Try again" onPress={loadUser} /></> : <ActivityIndicator color={t.green} />}<Button t={t} outline title="Back to PollEye home" onPress={onExit} /></Screen></View>;
@@ -78,7 +86,7 @@ export default function Dashboard({ api, dark, onExit, onSignedOut }: { api: str
     </View>
     <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
       <Pressable style={{ flex: 1, flexDirection: "row", backgroundColor: "rgba(0,0,0,.45)" }} onPress={() => setMenu(false)}>
-        <View style={{ width: 280, backgroundColor: t.card, paddingTop: 16 }}>
+        <View style={{ width: 280, backgroundColor: t.card, paddingTop: (StatusBar.currentHeight ?? 20) + 16 }}>
           <ScrollView contentContainerStyle={{ padding: 14, gap: 4 }}>
             <T t={t} size={20} bold style={{ marginBottom: 10 }}>PollEye</T>
             {items.map(item => <MenuRow key={item.key} t={t} icon={item.icon} label={item.label} active={item.key === section} onPress={() => { setSection(item.key); setMenu(false); }} />)}
