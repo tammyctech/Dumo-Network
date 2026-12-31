@@ -143,7 +143,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         <Pressable onPress={onReport} style={[s.tile, { backgroundColor: "#ef6b73" }]}><Feather name="flag" size={26} color="#ffffff" /><Text style={s.tileText}>Report incident</Text></Pressable>
       </View>
 
-      <Text style={s.disclaimer}>PollEye does not declare election winners; only INEC does. Figures shown here are unofficial monitoring submissions.</Text>
+      
 
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1 }]}>
         <View style={s.between}>
