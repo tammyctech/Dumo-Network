@@ -234,6 +234,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
             </Pressable>;
           })}
         </View>
+        <View style={[s.tallyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.tallyHeading}>
           <Text style={[s.tallyTitle, { color: colors.text }]}>{scopeTitle}</Text>
           <Text style={s.unofficial}>UNOFFICIAL</Text>
@@ -255,6 +256,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         {showZeroVoteParties && <View style={s.partyList}>{zeroParties.map(renderPartyRow)}</View>}
         <Pressable accessibilityRole="button" onPress={onResults} style={s.textLink}><Text style={s.linkText}>Open full candidate standings <Feather name="arrow-right" size={14} color="#127267" /></Text></Pressable>
         {!!error && !!data && selectedScope === "state" && <Text style={[s.offlineNote, { color: colors.muted }]}>Offline — showing the last available figures.</Text>}
+        </View>
       </View>
 
       <View style={[s.rule, { backgroundColor: colors.border }]} />
@@ -319,7 +321,8 @@ const s = StyleSheet.create({
   segment: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 3, borderRadius: 9 },
   segmentActive: { backgroundColor: "#127267" },
   segmentText: { fontSize: 10, fontFamily: "RobotoBold", textAlign: "center" },
-  tallyHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 18 },
+  tallyCard: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingBottom: 14, marginTop: 14 },
+  tallyHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 14 },
   tallyTitle: { fontSize: 18, fontFamily: "RobotoBold", flex: 1 },
   unofficial: { color: "#B4303E", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: .8 },
   demoInline: { color: "#9B6B13", fontSize: 11, fontFamily: "RobotoBold", marginTop: 4 },
