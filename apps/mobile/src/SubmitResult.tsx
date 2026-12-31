@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, BackHandler, Image, Pressable, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { currentPosition, locationAvailable } from "./location";
@@ -31,6 +32,8 @@ export default function SubmitResult({ api, dark }: { api: string; dark: boolean
   const [busy, setBusy] = useState(false);
   const [electionId, setElectionId] = useState("");
   const [unit, setUnit] = useState<Unit | null>(null);
+  const [unitSaved, setUnitSaved] = useState(false);
+  const [savingUnit, setSavingUnit] = useState(false);
   const [manual, setManual] = useState(false);
   const [query, setQuery] = useState("");
   const [nearby, setNearby] = useState<Nearby[] | null>(null);
@@ -65,6 +68,16 @@ export default function SubmitResult({ api, dark }: { api: string; dark: boolean
   }, [step, done]);
 
   const go = (next: number) => { setError(""); setStep(next); };
+  const savePollingUnit = async () => {
+    if (!unit || savingUnit) return;
+    setSavingUnit(true); setError("");
+    try {
+      await AsyncStorage.setItem("polleye.community.polling-unit.v1", JSON.stringify(unit));
+      setUnitSaved(true);
+    } catch {
+      setError("Could not save your polling unit on this device. Please try again.");
+    } finally { setSavingUnit(false); }
+  };
   const reset = () => { setUnit(null); setManual(false); setQuery(""); setNearby(null); setLga(""); setWard(""); setPhoto(null); setAccredited(""); setValid(""); setRejected(""); setVotes({}); setIndex(0); setDone(null); setViewing(false); go(0); };
 
   const locate = async () => {
@@ -139,7 +152,7 @@ export default function SubmitResult({ api, dark }: { api: string; dark: boolean
 
   if (step === 0) {
     const matches = query.trim() ? units.filter(u => `${u.name} ${u.code} ${u.lga} ${u.ward}`.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 30) : [];
-    const pick = (u: Unit) => <UnitRow key={u.id} t={t} unit={u} selected={unit?.id === u.id} distance={(u as Nearby).distance_m} onPress={() => setUnit(units.find(x => x.id === u.id) ?? u)} />;
+    const pick = (u: Unit) => <UnitRow key={u.id} t={t} unit={u} selected={unit?.id === u.id} distance={(u as Nearby).distance_m} onPress={() => { const next = units.find(x => x.id === u.id) ?? u; setUnit(next); setUnitSaved(false); }} />;
     const lgas = [...new Set(units.map(u => u.lga))].sort();
     const wards = [...new Set(units.filter(u => u.lga === lga).map(u => u.ward))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     return <Screen t={t}>
@@ -158,12 +171,12 @@ export default function SubmitResult({ api, dark }: { api: string; dark: boolean
         {!!query.trim() && <View style={{ marginTop: 8, gap: 8 }}>{matches.length ? matches.map(pick) : <T t={t} muted>No matching polling unit found.</T>}</View>}
         <Button t={t} title={manual ? "Hide LGA and ward lists" : "Choose by LGA and ward instead"} onPress={() => setManual(v => !v)} />
         {manual && <>
-          <Select t={t} label="Local government" value={lga} options={lgas.map(x => ({ id: x, label: x }))} onChange={v => { setLga(v); setWard(""); setUnit(null); }} />
-          <Select t={t} label="Ward" disabled={!lga} value={ward} options={wards.map(x => ({ id: x, label: x }))} onChange={v => { setWard(v); setUnit(null); }} />
-          <Select t={t} label="Polling unit" disabled={!ward} value={unit ? String(unit.id) : ""} options={units.filter(u => u.lga === lga && u.ward === ward).map(u => ({ id: String(u.id), label: `${u.code} · ${u.name}` }))} onChange={v => setUnit(units.find(u => String(u.id) === v) ?? null)} />
+          <Select t={t} label="Local government" value={lga} options={lgas.map(x => ({ id: x, label: x }))} onChange={v => { setLga(v); setWard(""); setUnit(null); setUnitSaved(false); }} />
+          <Select t={t} label="Ward" disabled={!lga} value={ward} options={wards.map(x => ({ id: x, label: x }))} onChange={v => { setWard(v); setUnit(null); setUnitSaved(false); }} />
+          <Select t={t} label="Polling unit" disabled={!ward} value={unit ? String(unit.id) : ""} options={units.filter(u => u.lga === lga && u.ward === ward).map(u => ({ id: String(u.id), label: `${u.code} · ${u.name}` }))} onChange={v => { setUnit(units.find(u => String(u.id) === v) ?? null); setUnitSaved(false); }} />
         </>}
       </Card>
-      {unit && <Card t={t}><T t={t} size={11} bold color={t.green}>SELECTED POLLING UNIT</T><T t={t} bold>{unit.name}</T><T t={t} muted>{unitLine(unit)}</T><Button t={t} title="Continue" onPress={() => go(1)} /></Card>}
+      {unit && <Card t={t}><T t={t} size={11} bold color={t.green}>SELECTED POLLING UNIT</T><T t={t} bold>{unit.name}</T><T t={t} muted>{unitLine(unit)}</T><Button t={t} title={unitSaved ? "Polling unit saved" : "Save polling unit"} busy={savingUnit} disabled={unitSaved} onPress={() => void savePollingUnit()} /><Button t={t} title="Continue" onPress={() => go(1)} /></Card>}
     </Screen>;
   }
 
