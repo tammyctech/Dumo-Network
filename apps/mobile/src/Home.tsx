@@ -17,6 +17,7 @@ type Overview = {
   last_updated: string | null;
 };
 type Props = {
+  onScope: (scope: "unit" | "ward" | "lga" | "state") => void;
   api: string; dark: boolean; data: Overview | null; loading: boolean; error: string;
   onRetry: () => void; refreshing: boolean; onRefresh: () => void; onSubmit: () => void; onReport: () => void; onResults: () => void; onOpenLga: (lga: string) => void; onLocate: () => void;
 };
