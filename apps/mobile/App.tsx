@@ -118,6 +118,8 @@ export default function App() {
     const subscription=AppState.addEventListener("change",state=>{if(state==="active")void register();});
     return()=>{active=false;clearInterval(timer);subscription.remove();};
   },[]);
+  const [inAppNotifications,setInAppNotifications] = useState<Array<{id:number;title:string;body:string;kind:string;url:string;created_at:string;is_read:boolean}>>([]);
+  const [unreadNotifications,setUnreadNotifications] = useState(0);
   const [updateAvailable,setUpdateAvailable] = useState(false);
   const [updateBusy,setUpdateBusy] = useState(false);
   const load = useCallback(async () => {
@@ -141,6 +143,38 @@ export default function App() {
     const timer=setInterval(()=>void check(),6*60*60*1000);
     return()=>{active=false;subscription.remove();clearInterval(timer);};
   },[]);
+  const refreshInAppNotifications=useCallback(async()=>{
+    try{
+      let device=await AsyncStorage.getItem("polleye.community.device-id.v1");
+      if(!device){device="guest-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);await AsyncStorage.setItem("polleye.community.device-id.v1",device);}
+      const raw=await AsyncStorage.getItem("polleye.community.polling-unit.v1");
+      let unitId:number|undefined;
+      try{const unit=raw?JSON.parse(raw):null;if(unit&&Number.isFinite(Number(unit.id)))unitId=Number(unit.id);}catch{}
+      const params=new URLSearchParams({device_id:device,...(unitId?{polling_unit_id:String(unitId)}:{})});
+      const response=await fetch(API+"/api/notifications?"+params.toString(),{headers:{Accept:"application/json"}});
+      if(!response.ok)return;
+      const data=await response.json();
+      setInAppNotifications(Array.isArray(data.notifications)?data.notifications:[]);
+      setUnreadNotifications(Number(data.unread_count)||0);
+    }catch{/* Keep the last successful notification list visible during network interruptions. */}
+  },[]);
+  useEffect(()=>{
+    void refreshInAppNotifications();
+    const timer=setInterval(()=>void refreshInAppNotifications(),30000);
+    const subscription=AppState.addEventListener("change",state=>{if(state==="active")void refreshInAppNotifications();});
+    return()=>{clearInterval(timer);subscription.remove();};
+  },[refreshInAppNotifications]);
+  const markNotificationsRead=async()=>{
+    const unread=inAppNotifications.filter(item=>!item.is_read).map(item=>item.id);
+    if(!unread.length)return;
+    try{
+      const device=await AsyncStorage.getItem("polleye.community.device-id.v1");
+      if(!device)return;
+      await fetch(API+"/api/notifications/read",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device_id:device,notification_ids:unread})});
+      setInAppNotifications(items=>items.map(item=>({...item,is_read:true})));
+      setUnreadNotifications(0);
+    }catch{/* A later refresh will retry the read-state update. */}
+  };
   const installUpdate=async()=>{
     setUpdateBusy(true);
     try{await Updates.fetchUpdateAsync();await Updates.reloadAsync();}
@@ -170,7 +204,7 @@ export default function App() {
 
   if (!fontsLoaded || !onboardingReady) return null;
 
-  return <SafeAreaView style={[s.safe,darkMode&&s.darkSafe]}>{!workspace&&!firstRun&&tab==="Home"&&!signingIn&&!place&&<><StatusBar barStyle={darkMode?"light-content":"dark-content"} backgroundColor={darkMode?"#0b1220":"#ffffff"}/><View style={[s.topbar,{backgroundColor:darkMode?"#0b1220":"#ffffff",borderBottomWidth:1,borderBottomColor:darkMode?"#29384d":"#e5eae7",paddingTop:(StatusBar.currentHeight??20)+28,paddingBottom:22,minHeight:100+(StatusBar.currentHeight??20),borderBottomLeftRadius:28,borderBottomRightRadius:28}]}><Image source={darkMode?require("../../frontend/public/logos/polleye-dark.png"):require("../../frontend/public/logos/polleye-primary.png")} style={s.headerLogo} resizeMode="contain"/><View style={{flex:1}}/><Pressable accessibilityLabel={darkMode?"Switch to light mode":"Switch to dark mode"} onPress={()=>setDarkMode(v=>!v)} style={[s.roundHeader,darkMode&&{backgroundColor:"#172235",borderColor:"#29384d"}]}><Feather name={darkMode?"sun":"moon"} size={20} color={darkMode?"#edf3fa":"#12233d"}/></Pressable><Pressable accessibilityLabel="Notifications" onPress={()=>setNotificationsOpen(true)} style={[s.roundHeader,darkMode&&{backgroundColor:"#172235",borderColor:"#29384d"}]}><Feather name="bell" size={20} color={darkMode?"#edf3fa":"#12233d"}/>{updateAvailable&&<View style={s.notificationDot}/>}</Pressable></View></>}
+  return <SafeAreaView style={[s.safe,darkMode&&s.darkSafe]}>{!workspace&&!firstRun&&tab==="Home"&&!signingIn&&!place&&<><StatusBar barStyle={darkMode?"light-content":"dark-content"} backgroundColor={darkMode?"#0b1220":"#ffffff"}/><View style={[s.topbar,{backgroundColor:darkMode?"#0b1220":"#ffffff",borderBottomWidth:1,borderBottomColor:darkMode?"#29384d":"#e5eae7",paddingTop:(StatusBar.currentHeight??20)+28,paddingBottom:22,minHeight:100+(StatusBar.currentHeight??20),borderBottomLeftRadius:28,borderBottomRightRadius:28}]}><Image source={darkMode?require("../../frontend/public/logos/polleye-dark.png"):require("../../frontend/public/logos/polleye-primary.png")} style={s.headerLogo} resizeMode="contain"/><View style={{flex:1}}/><Pressable accessibilityLabel={darkMode?"Switch to light mode":"Switch to dark mode"} onPress={()=>setDarkMode(v=>!v)} style={[s.roundHeader,darkMode&&{backgroundColor:"#172235",borderColor:"#29384d"}]}><Feather name={darkMode?"sun":"moon"} size={20} color={darkMode?"#edf3fa":"#12233d"}/></Pressable><Pressable accessibilityLabel="Notifications" onPress={()=>{setNotificationsOpen(true);void markNotificationsRead();}} style={[s.roundHeader,darkMode&&{backgroundColor:"#172235",borderColor:"#29384d"}]}><Feather name="bell" size={20} color={darkMode?"#edf3fa":"#12233d"}/>{(updateAvailable||unreadNotifications>0)&&<View style={s.notificationDot}/>}</Pressable></View></>}
     <View style={[s.body,darkMode&&s.darkBody]}>
       {!workspace&&!signingIn&&!chatOpen&&(place||tab!=="Home")&&<View style={[s.pageHeader,darkMode&&s.darkPageHeader]}><Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={()=>{if(place){if(place.unitId)setPlace({lga:place.lga,wardId:place.wardId});else if(place.wardId)setPlace({lga:place.lga});else setPlace(null);}else navigateTab(previousTab===tab?"Home":previousTab);}} style={s.pageBack}><Feather name="chevron-left" size={29} color="#ffffff"/></Pressable><Text style={[s.pageHeaderTitle,tab==="Report"&&s.reportHeaderTitle,darkMode&&s.darkText]}>{place?(place.unitId?"Polling unit results":place.wardId?"Ward results":place.lga+" results"):tab==="Results"?"Election Result":tab==="Locate"?"Find My Polling Unit":tab==="Submit"?"Submit result":tab==="Report"?"Report a problem":tab}</Text><View style={s.headerAccent}/></View>}
       {workspace?<AgentProfile api={API} dark={darkMode} token={agentToken} onSignOut={()=>{setWorkspace(false);setAgentToken(null);setSigningIn(true)}}/>:<>
@@ -187,7 +221,7 @@ export default function App() {
       {!chatOpen&&!firstRun&&<View style={[s.nav,darkMode&&s.darkNav]}>{NAV.map(item=><Pressable key={item.key} onPress={()=>{if(item.key==="Account"){void openAccount()}else{setSigningIn(false);setPlace(null);navigateTab(item.key)}}} style={s.navItem}><Feather name={item.icon} size={21} color={(signingIn?"Account":tab)===item.key?"#008751":"#8490a1"}/><Text style={[s.navLabel,(signingIn?"Account":tab)===item.key&&s.navActive,darkMode&&s.darkNavLabel]}>{item.key==="Account"?"Account":item.key}</Text></Pressable>)}</View>}
       </>}
     </View>
-    <Modal visible={notificationsOpen} transparent animationType="slide" onRequestClose={()=>setNotificationsOpen(false)}><View style={s.notificationShade}><View style={[s.notificationSheet,darkMode&&s.darkCard]}><View style={s.notificationHead}><Text style={[s.sectionTitle,darkMode&&s.darkText]}>Notifications</Text><Pressable accessibilityLabel="Close notifications" onPress={()=>setNotificationsOpen(false)}><AppIcon name="x" size={22} color={darkMode?"#e5edf6":"#12233d"}/></Pressable></View>{updateAvailable?<Pressable onPress={()=>{setNotificationsOpen(false)}} style={s.notificationItem}><AppIcon name="download-cloud" size={20} color="#008751"/><View style={{flex:1}}><Text style={[s.partyName,darkMode&&s.darkText]}>PollEye update available</Text><Text style={s.muted}>A new version is ready to install.</Text></View><AppIcon name="chevron-right" color="#8290a3"/></Pressable>:<View style={s.notificationEmpty}><AppIcon name="bell-off" size={25} color="#8290a3"/><Text style={[s.partyName,darkMode&&s.darkText]}>You’re all caught up</Text><Text style={s.muted}>New app notices will appear here.</Text></View>}<Pressable onPress={()=>setNotificationsOpen(false)} style={s.secondaryButton}><Text style={s.secondaryText}>Close</Text></Pressable></View></View></Modal>
+    <Modal visible={notificationsOpen} transparent animationType="slide" onRequestClose={()=>setNotificationsOpen(false)}><View style={s.notificationShade}><View style={[s.notificationSheet,darkMode&&s.darkCard]}><View style={s.notificationHead}><Text style={[s.sectionTitle,darkMode&&s.darkText]}>Notifications</Text><Pressable accessibilityLabel="Close notifications" onPress={()=>setNotificationsOpen(false)}><AppIcon name="x" size={22} color={darkMode?"#e5edf6":"#12233d"}/></Pressable></View>{updateAvailable&&<Pressable onPress={()=>setNotificationsOpen(false)} style={s.notificationItem}><AppIcon name="download-cloud" size={20} color="#008751"/><View style={{flex:1}}><Text style={[s.partyName,darkMode&&s.darkText]}>PollEye update available</Text><Text style={s.muted}>A new version is ready to install.</Text></View><AppIcon name="chevron-right" color="#8290a3"/></Pressable>}{inAppNotifications.length?inAppNotifications.map(item=><View key={item.id} style={[s.notificationItem,{borderTopWidth:1,borderTopColor:darkMode?"#29384d":"#e8edf2"}]}><AppIcon name={item.kind==="result"?"file-text":item.kind==="community"?"users":"bell"} size={20} color="#008751"/><View style={{flex:1,gap:3}}><Text style={[s.partyName,darkMode&&s.darkText]}>{item.title}</Text><Text style={s.muted}>{item.body}</Text><Text style={s.muted}>{new Date(item.created_at).toLocaleString("en-NG")}</Text></View>{!item.is_read&&<View style={{width:8,height:8,borderRadius:4,backgroundColor:"#008751"}}/>}</View>):!updateAvailable?<View style={s.notificationEmpty}><AppIcon name="bell-off" size={25} color="#8290a3"/><Text style={[s.partyName,darkMode&&s.darkText]}>You’re all caught up</Text><Text style={s.muted}>New app notices will appear here.</Text></View>:null}<Pressable onPress={()=>setNotificationsOpen(false)} style={s.secondaryButton}><Text style={s.secondaryText}>Close</Text></Pressable></View></View></Modal>
     <Modal visible={updateAvailable} transparent animationType="fade" onRequestClose={()=>setUpdateAvailable(false)}>
       <View style={s.updateShade}>
         <View style={s.updateCard}>
