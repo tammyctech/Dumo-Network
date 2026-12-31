@@ -84,9 +84,10 @@ export default function App() {
   const closeAccount = () => { setSigningIn(false); setWorkspace(false); setAgentToken(null); };
   // Already signed in goes straight to the dashboard; otherwise show the app's sign-in screen.
   const openAccount = async () => {
+    if (agentToken) { setSigningIn(false); setWorkspace(true); return; }
     try {
       const renewed = await fetch(API+"/api/auth/refresh",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"}});
-      if(renewed.ok){const session=await renewed.json();await openWorkspace(session);return;}
+      if(renewed.ok){const session=await renewed.json();await openWorkspace(session);setWorkspace(true);return;}
       const response = await fetch(API+"/api/auth/me",{credentials:"include"});
       if(response.ok){setSigningIn(true);return;}
     } catch {}
