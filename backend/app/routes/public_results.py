@@ -36,6 +36,7 @@ def public_polling_unit_results(
             Election.state == "Rivers",
             PollingUnit.state == "Rivers",
             PollingUnit.lga == lga,
+            ResultSubmission.verification_status == "verified",
         )
         .order_by(ResultSubmission.id)
         .offset(offset)
@@ -332,7 +333,7 @@ def public_lga_geography(lga: str = Query(min_length=2, max_length=100), electio
     latest_by_unit = {}
     unit_ids = [unit.id for unit in units]
     if election is not None and unit_ids:
-        rows = db.execute(select(ResultSubmission, PollingUnit.id).join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id).where(ResultSubmission.election_id == election.id, PollingUnit.id.in_(unit_ids)).order_by(ResultSubmission.submitted_at.desc(), ResultSubmission.id.desc())).all()
+        rows = db.execute(select(ResultSubmission, PollingUnit.id).join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id).where(ResultSubmission.election_id == election.id, ResultSubmission.verification_status == "verified", PollingUnit.id.in_(unit_ids)).order_by(ResultSubmission.submitted_at.desc(), ResultSubmission.id.desc())).all()
         for submission, unit_id in rows:
             latest_by_unit.setdefault(unit_id, submission)
     party_totals = defaultdict(list)
