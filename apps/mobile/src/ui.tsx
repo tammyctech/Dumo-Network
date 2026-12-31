@@ -5,7 +5,7 @@ import { Feather } from "@expo/vector-icons";
 
 // App-wide icon treatment: teal glyphs with a subtle matching glow.
 export function AppIcon(props: React.ComponentProps<typeof Feather>) {
-  return <Feather {...props} color="#25b7a2" style={[props.style, { color: "#25b7a2", textShadowColor: "rgba(37,183,162,0.42)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 5, elevation: 2 }]} />;
+  return <Feather {...props} color="#147d72" style={[props.style, { color: "#147d72", textShadowColor: "rgba(20,125,114,0.28)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3, elevation: 1 }]} />;
 }
 
 // The same colours the website uses, for both themes.
