@@ -109,7 +109,7 @@ class AdminResultSubmissionTests(unittest.TestCase):
             self.assertEqual(submission.agent_id, admin.id)
             self.assertEqual(submission.polling_unit_id, unit.id)
 
-            correction = submit_election_result(payload(election.id), db, admin)
+            correction = submit_election_result(payload, db, admin)
             correction_row = db.get(ResultSubmission, correction.submission_id)
             self.assertEqual(correction_row.version, 2)
             self.assertEqual(correction_row.verification_status, "under_review")
