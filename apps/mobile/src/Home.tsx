@@ -1,0 +1,127 @@
+import React, { useMemo } from "react";
+import { ActivityIndicator, Image, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import { WebView } from "react-native-webview";
+import { partyColor } from "../../../frontend/src/constants/partyColors";
+import RiversMap, { type MapLga } from "./RiversMap";
+
+type Overview = {
+  election: { id: number; name: string; election_date: string } | null;
+  total_polling_units: number; submitted_polling_units: number; submission_coverage_percent: number | null;
+  party_totals: { party: string; votes: number }[];
+  lga_results: (MapLga & { coverage_percent: number | null })[];
+  last_updated: string | null;
+};
+type Props = {
+  api: string; dark: boolean; data: Overview | null; loading: boolean; error: string; hasNotice: boolean;
+  onRetry: () => void; onBell: () => void; onTheme: () => void; onSubmit: () => void; onReport: () => void; onResults: () => void; onOpenLga: (lga: string) => void;
+};
+const num = (value: number) => value.toLocaleString("en-NG");
+
+// The same home screen as the website's /public-app page.
+export default function Home({ api, dark, data, loading, error, hasNotice, onRetry, onBell, onTheme, onSubmit, onReport, onResults, onOpenLga }: Props) {
+  const parties = useMemo(() => [...(data?.party_totals ?? [])].sort((a, b) => b.votes - a.votes), [data]);
+  const total = parties.reduce((sum, p) => sum + p.votes, 0);
+  const coverage = data?.submission_coverage_percent ?? 0;
+  const lgas = [...(data?.lga_results ?? [])].sort((a, b) => b.submitted_polling_units - a.submitted_polling_units).slice(0, 3);
+  const date = data?.election?.election_date ? new Date(data.election.election_date) : null;
+  const days = date ? Math.max(0, Math.ceil((date.getTime() - Date.now()) / 86400000)) : null;
+
+  // The ring is a tiny local drawing, so no extra native module is needed.
+  const donut = useMemo(() => {
+    let start = 0;
+    const slices = total ? parties.map(p => { const end = start + p.votes / total * 100; const slice = `${partyColor(p.party)} ${start}% ${end}%`; start = end; return slice; }).join(",") : "#33445f 0% 100%";
+    const centre = total > 999 ? `${(total / 1000).toFixed(1)}k` : num(total);
+    return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#12233d;font-family:sans-serif"><div style="width:128px;height:128px;border-radius:64px;background:conic-gradient(${slices});position:relative"><div style="position:absolute;inset:28px;border-radius:50%;background:#12233d;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff"><b style="font-size:18px">${centre}</b><span style="font-size:11px;color:#9fb0c8">votes</span></div></div></body>`;
+  }, [parties, total]);
+
+  return <ScrollView style={{ backgroundColor: dark ? "#0b1220" : "#f2f4f8" }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+    <View style={[s.header, { paddingTop: (StatusBar.currentHeight ?? 20) + 16 }]}>
+      <View style={s.between}>
+        <Image source={require("../../../frontend/public/logos/polleye-dark.png")} style={{ width: 150, height: 50 }} resizeMode="contain" />
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <Pressable accessibilityLabel={dark ? "Switch to light mode" : "Switch to dark mode"} onPress={onTheme} style={s.round}><Feather name={dark ? "sun" : "moon"} size={20} color="#fff" /></Pressable>
+          <Pressable accessibilityLabel="Notifications" onPress={onBell} style={s.round}><Feather name="bell" size={20} color="#fff" />{hasNotice && <View style={s.dot} />}</Pressable>
+        </View>
+      </View>
+      <View style={[s.between, { marginTop: 22, alignItems: "flex-end" }]}>
+        <View style={{ flex: 1, paddingRight: 12 }}>
+          <Text style={s.election}>{data?.election?.name || "Rivers State election"}</Text>
+          <Text style={s.date}>{date ? date.toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" }) : "Public election information"}</Text>
+        </View>
+        {days !== null && <View style={{ alignItems: "flex-end" }}><Text style={s.days}>{days}</Text><Text style={s.election}>days to go</Text></View>}
+      </View>
+    </View>
+
+    <View style={{ padding: 16, gap: 14 }}>
+      <View style={s.card}>
+        <View style={s.between}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><View style={s.live} /><Text style={s.heading}>Live tally</Text></View>
+          <Text style={s.muted}>Unofficial figures</Text>
+        </View>
+        {loading ? <ActivityIndicator color="#25b7a2" style={{ marginVertical: 40 }} />
+          : error ? <Pressable onPress={onRetry}><Text style={[s.muted, { marginVertical: 20 }]}>{error} Tap to try again.</Text></Pressable>
+          : !parties.length ? <Text style={[s.muted, { marginVertical: 20 }]}>No party has reported votes yet.</Text>
+          : <View style={{ flexDirection: "row", alignItems: "center", gap: 20, marginTop: 20 }}>
+              <View style={{ width: 128, height: 128 }} pointerEvents="none"><WebView originWhitelist={["*"]} source={{ html: donut }} scrollEnabled={false} style={{ backgroundColor: "#12233d" }} /></View>
+              <View style={{ flex: 1, gap: 12 }}>{parties.slice(0, 4).map(p => <View key={p.party} style={s.between}>
+                <Text style={{ fontWeight: "800", color: partyColor(p.party) }}>{p.party}</Text>
+                <Text style={s.value}>{num(p.votes)} · {total ? Math.round(p.votes / total * 100) : 0}%</Text>
+              </View>)}</View>
+            </View>}
+        <View style={[s.between, { marginTop: 22 }]}>
+          <Text style={s.muted}>{num(data?.submitted_polling_units ?? 0)} of {num(data?.total_polling_units ?? 0)} units reported</Text>
+          <Text style={s.value}>{coverage.toFixed(coverage % 1 ? 1 : 0)}%</Text>
+        </View>
+        <View style={s.track}><View style={[s.fill, { width: `${Math.min(100, Math.max(0, coverage))}%` }]} /></View>
+      </View>
+
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <Pressable onPress={onSubmit} style={[s.tile, { backgroundColor: "#147d72" }]}><Feather name="upload" size={26} color="#fff" /><Text style={s.tileText}>Submit result</Text></Pressable>
+        <Pressable onPress={onReport} style={[s.tile, { backgroundColor: "#12233d" }]}><Feather name="flag" size={26} color="#e5484d" /><Text style={s.tileText}>Report incident</Text></Pressable>
+      </View>
+
+      <Text style={s.disclaimer}>PollEye does not declare election winners; only INEC does. Figures shown here are unofficial monitoring submissions.</Text>
+
+      <View style={s.card}>
+        <View style={s.between}>
+          <View><Text style={s.heading}>Reporting by LGA</Text><Text style={s.muted}>Polling-unit submission coverage</Text></View>
+          <Pressable onPress={onResults} style={{ minHeight: 44, justifyContent: "center" }}><Text style={s.value}>All results →</Text></Pressable>
+        </View>
+        {lgas.length ? lgas.map(l => <Pressable key={l.lga} onPress={() => onOpenLga(l.lga)} style={s.row}>
+          <View style={{ flex: 1 }}><Text style={s.value}>{l.lga}</Text><Text style={s.muted}>{num(l.submitted_polling_units)} of {num(l.total_polling_units)} units reported</Text></View>
+          <Text style={{ fontWeight: "800", color: "#25b7a2" }}>{Math.round(l.coverage_percent ?? 0)}%</Text>
+        </Pressable>) : <Text style={[s.muted, { marginTop: 12 }]}>No reports yet.</Text>}
+      </View>
+
+      <View style={s.card}>
+        <Text style={s.heading}>Rivers State map</Text>
+        <RiversMap api={api} results={data?.lga_results ?? []} dark onOpen={onOpenLga} />
+      </View>
+
+      <View style={[s.card, { flexDirection: "row", gap: 10 }]}><Feather name="shield" size={18} color="#25b7a2" /><Text style={[s.muted, { flex: 1 }]}>Public results are unofficial and may change as reports are reviewed. Always refer to INEC for official declarations.</Text></View>
+      {data?.last_updated ? <Text style={s.disclaimer}>Updated {new Date(data.last_updated).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}</Text> : null}
+    </View>
+  </ScrollView>;
+}
+
+const s = StyleSheet.create({
+  header: { backgroundColor: "#0d1d36", borderBottomLeftRadius: 28, borderBottomRightRadius: 28, paddingHorizontal: 18, paddingBottom: 26 },
+  between: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
+  round: { width: 48, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,.12)", backgroundColor: "rgba(255,255,255,.05)", alignItems: "center", justifyContent: "center" },
+  dot: { position: "absolute", top: 10, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: "#e5484d" },
+  election: { color: "#cbd5e1", fontSize: 14 },
+  date: { color: "#fff", fontSize: 20, fontWeight: "900", marginTop: 4 },
+  days: { color: "#25b7a2", fontSize: 50, lineHeight: 56, fontWeight: "900" },
+  card: { backgroundColor: "#12233d", borderRadius: 26, padding: 20 },
+  live: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#25b7a2" },
+  heading: { color: "#f1f5f9", fontSize: 16, fontWeight: "800" },
+  value: { color: "#f1f5f9", fontWeight: "800", fontSize: 13 },
+  muted: { color: "#9fb0c8", fontSize: 12, lineHeight: 18 },
+  track: { height: 8, borderRadius: 4, backgroundColor: "#263a5c", marginTop: 8, overflow: "hidden" },
+  fill: { height: 8, backgroundColor: "#25b7a2" },
+  tile: { flex: 1, height: 120, borderRadius: 24, padding: 18, justifyContent: "space-between" },
+  tileText: { color: "#fff", fontSize: 16, fontWeight: "900" },
+  disclaimer: { color: "#8190a8", fontSize: 12, lineHeight: 19, textAlign: "center", paddingHorizontal: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "rgba(255,255,255,.05)" },
+});
