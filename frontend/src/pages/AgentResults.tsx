@@ -16,6 +16,7 @@ import ViewportPortal from "../components/ViewportPortal";
 import { PartyLogo } from "../constants/partyLogos";
 import { preparePhoto } from "../utils/photo";
 import MissingPhotos from "../components/MissingPhotos";
+import SubmissionSuccess from "../components/SubmissionSuccess";
 
 const API_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "")
@@ -593,7 +594,7 @@ export default function AgentResults() {
         </div>
       )}
 
-      {success && (
+      {success && !imageUploaded && (
         <div
           role="status"
           className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700"
@@ -603,6 +604,22 @@ export default function AgentResults() {
         </div>
       )}
 
+      {imageUploaded && selectedAssignment ? (
+        <SubmissionSuccess
+          result={{
+            reference: savedSubmissionId,
+            election: selectedAssignment.election.name,
+            unitName: selectedAssignment.polling_unit.name,
+            unitCode: selectedAssignment.polling_unit.code,
+            accredited: Number(accreditedVoters),
+            valid: Number(validVotes),
+            rejected: Number(rejectedVotes),
+            parties: partyResults.map((row) => ({ party: row.party, votes: Number(row.votes) })),
+            photo: resultSheet,
+          }}
+          onAnother={startAnotherSubmission}
+        />
+      ) : (
       <form onSubmit={handleSubmit} className="space-y-6">
 
 {submissionStep===1&&<>        {/* ASSIGNMENT SELECTION */}
@@ -996,6 +1013,7 @@ export default function AgentResults() {
         )}
 </>}
       </form>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AlertTriangle, Camera, CheckCircle2, ChevronLeft, ChevronRight, FileImage, LoaderCircle, ShieldCheck, UploadCloud } from "lucide-react";
 import { preparePhoto } from "../utils/photo";
+import SubmissionSuccess, { type SubmittedResult } from "../components/SubmissionSuccess";
 import PublicPageHeader from "../components/PublicPageHeader";
 import SubmissionUnitFinder from "../components/SubmissionUnitFinder";
 import { PartyLogo } from "../constants/partyLogos";
@@ -36,6 +37,7 @@ export default function PublicResultSubmission() {
   const cameraRef=useRef<HTMLInputElement>(null), galleryRef=useRef<HTMLInputElement>(null);
   const [preview,setPreview]=useState("");
   const [choosingUnit,setChoosingUnit]=useState(true);
+  const [done,setDone]=useState<SubmittedResult|null>(null);
   const [submissionStep,setSubmissionStep]=useState(1);
   function selectUnit(unit:Unit){
     const registered=units.find(item=>item.id===unit.id);
@@ -106,7 +108,7 @@ export default function PublicResultSubmission() {
     if(Object.values(normalized).reduce((sum,votes)=>sum+votes,0)!==Number(valid)){setError("Party vote totals must add up to valid votes.");return}
     if(Number(valid)+Number(rejected)>Number(accredited)){setError("Valid and rejected votes cannot exceed accredited voters.");return}
     setSending(true);
-    try{const body=new FormData();body.append("election_id",electionId);body.append("polling_unit_id",unitId);body.append("accredited_voters",accredited);body.append("valid_votes",valid);body.append("rejected_votes",rejected);body.append("party_results",JSON.stringify(normalized));body.append("file",file);const response=await fetch(`${API}/api/public-result-reports`,{method:"POST",body});if(!response.ok)throw new Error(await errorMessage(response));const result=await response.json();setMessage(result.message);setFile(null);setAccredited("");setValid("");setRejected("");setPartyVotes(Object.fromEntries(parties.map(party=>[party.acronym,"0"])));setCurrentPartyIndex(0);await loadReports();}
+    try{const body=new FormData();body.append("election_id",electionId);body.append("polling_unit_id",unitId);body.append("accredited_voters",accredited);body.append("valid_votes",valid);body.append("rejected_votes",rejected);body.append("party_results",JSON.stringify(normalized));body.append("file",file);const response=await fetch(`${API}/api/public-result-reports`,{method:"POST",body});if(!response.ok)throw new Error(await errorMessage(response));const result=await response.json();setDone({reference:result.id??null,election:elections.find(item=>String(item.id)===electionId)?.name||"",unitName:selectedUnit?.name||"",unitCode:selectedUnit?.code||"",accredited:Number(accredited),valid:Number(valid),rejected:Number(rejected),parties:Object.entries(normalized).map(([party,votes])=>({party,votes})),photo:file});setFile(null);setAccredited("");setValid("");setRejected("");setPartyVotes(Object.fromEntries(parties.map(party=>[party.acronym,"0"])));setCurrentPartyIndex(0);await loadReports();}
     catch(caught){setError(caught instanceof TypeError?`Could not reach the server. Check your internet connection and try again. (${caught.message})`:caught instanceof Error?caught.message:"Could not submit this sheet.")}finally{setSending(false)}
   }
 
@@ -114,7 +116,7 @@ export default function PublicResultSubmission() {
     <header><PublicPageHeader className="mb-8"/><p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-emerald-700">Community result reporting</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">{choosingUnit?"Find your polling unit":"Submit result sheet"}</h1><p className="mt-3 max-w-3xl leading-7 text-slate-600">{choosingUnit?"Find the polling unit whose result you want to report. No account is needed.":"Upload a photo of the result sheet, then enter the figures for each party manually. No account is needed."}</p></header>
     <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><AlertTriangle className="shrink-0" size={19}/><p>Enter the figures exactly as shown on the result sheet. Reports are public and marked unverified; they do not replace an assigned agent’s result or confirm an official result.</p></div>
     {error&&<p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}{message&&<p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">{message}</p>}
-    {loading?<div className="rounded-2xl border bg-white p-10 text-center text-slate-500"><LoaderCircle className="mx-auto animate-spin"/></div>:choosingUnit?<SubmissionUnitFinder api={API} units={units} onSelect={selectUnit} onManual={()=>{setChoosingUnit(false);setSubmissionStep(1);}}/>:<form onSubmit={submit} className="space-y-6 rounded-3xl border bg-white p-5 shadow-sm sm:p-8">
+    {done?<SubmissionSuccess result={done} onAnother={()=>{setDone(null);changeUnit();}}/>:loading?<div className="rounded-2xl border bg-white p-10 text-center text-slate-500"><LoaderCircle className="mx-auto animate-spin"/></div>:choosingUnit?<SubmissionUnitFinder api={API} units={units} onSelect={selectUnit} onManual={()=>{setChoosingUnit(false);setSubmissionStep(1);}}/>:<form onSubmit={submit} className="space-y-6 rounded-3xl border bg-white p-5 shadow-sm sm:p-8">
       <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-widest text-emerald-700">Step {submissionStep} of 4</p><h2 className="text-xl font-black">{submissionStep===1?"Confirm polling unit":submissionStep===2?"Upload result sheet":submissionStep===3?"Voter figures":"Party results"}</h2></div><button type="button" disabled={sending} onClick={changeUnit} className="text-sm font-bold text-emerald-700 underline disabled:opacity-50">Change polling unit</button></div>
 {submissionStep===1&&<>      <div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-bold">Election<select required value={electionId} onChange={event=>setElectionId(event.target.value)} className="mt-2 w-full rounded-xl border p-3"><option value="">Select active election</option>{elections.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       {!selectedUnit&&<><label className="text-sm font-bold">Local government<select required value={lga} onChange={event=>{setLga(event.target.value);setWard("");setUnitId("");}} className="mt-2 w-full rounded-xl border p-3"><option value="">Select LGA</option>{lgas.map(item=><option key={item}>{item}</option>)}</select></label>
