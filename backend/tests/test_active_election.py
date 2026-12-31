@@ -84,12 +84,30 @@ class ActiveElectionTests(unittest.TestCase):
             db.flush()
             reports = [
                 ResultSubmission(election_id=historical.id, polling_unit_id=unit.id, agent_id=admin.id,
-                                 accredited_voters=12, valid_votes=10, rejected_votes=2)
+                                 accredited_voters=12, valid_votes=10, rejected_votes=2,
+                                 verification_status="verified")
                 for unit in units
             ]
             db.add_all(reports)
             db.flush()
             db.add_all([PartyResult(submission_id=report.id, party="APC", votes=10) for report in reports])
+            corrected = ResultSubmission(
+                election_id=historical.id, polling_unit_id=units[0].id, agent_id=admin.id,
+                accredited_voters=12, valid_votes=24, rejected_votes=0,
+                version=2, verification_status="verified",
+            )
+            pending_conflict = ResultSubmission(
+                election_id=historical.id, polling_unit_id=units[1].id, agent_id=admin.id,
+                accredited_voters=1000, valid_votes=999, rejected_votes=1,
+                version=2, verification_status="under_review",
+            )
+            db.add_all([corrected, pending_conflict])
+            db.flush()
+            db.add_all([
+                PartyResult(submission_id=corrected.id, party="APC", votes=4),
+                PartyResult(submission_id=corrected.id, party="PDP", votes=20),
+                PartyResult(submission_id=pending_conflict.id, party="APC", votes=999),
+            ])
             db.commit()
 
             overview = public_election_overview(None, db)
@@ -99,7 +117,8 @@ class ActiveElectionTests(unittest.TestCase):
 
             historical_overview = public_election_overview(None, db, election_id=historical.id)
             self.assertEqual(historical_overview["submitted_polling_units"], 26)
-            self.assertEqual(historical_overview["lga_results"][0]["leader"], {"party": "APC", "votes": 260})
+            self.assertEqual(historical_overview["lga_results"][0]["leader"], {"party": "APC", "votes": 254})
+            self.assertEqual({item["party"]: item["votes"] for item in historical_overview["party_totals"]}, {"APC": 254, "PDP": 20})
 
             first_page = public_polling_unit_results(historical.id, "Abua/Odual", db, offset=0)
             self.assertEqual(len(first_page["reports"]), 25)
@@ -108,6 +127,9 @@ class ActiveElectionTests(unittest.TestCase):
             self.assertEqual(first_page["next_offset"], 25)
             last_page = public_polling_unit_results(historical.id, "Abua/Odual", db, offset=25)
             self.assertEqual(len(last_page["reports"]), 1)
+            self.assertEqual(last_page["reports"][0]["party_totals"], [
+                {"party": "APC", "votes": 4}, {"party": "PDP", "votes": 20}
+            ])
             self.assertIsNone(last_page["next_offset"])
             self.assertEqual(public_polling_unit_results(active.id, "Abua/Odual", db, offset=0)["reports"], [])
 
