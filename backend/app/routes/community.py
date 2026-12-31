@@ -18,7 +18,7 @@ def scope_key(db:Session,scope:str,unit_id:int|None):
     if not unit_id: raise HTTPException(400,"Choose a polling unit for this community.")
     row=db.execute(text("SELECT id,lga,ward FROM polling_units WHERE id=:id AND state='Rivers'"),{"id":unit_id}).mappings().first()
     if not row: raise HTTPException(404,"Polling unit not found.")
-    return str(row["id"] if scope=="unit" else row["ward"] if scope=="ward" else row["lga"])
+    return str(row["id"] if scope=="unit" else f"{row['lga']}::{row['ward']}" if scope=="ward" else row["lga"])
 
 @router.get("/posts")
 def list_posts(scope:str=Query("everyone",pattern="^(everyone|lga|ward|unit)$"),polling_unit_id:int|None=None,db:Session=Depends(get_db)):
