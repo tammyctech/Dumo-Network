@@ -91,7 +91,9 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
         </Pressable>)}
       </View>
 
-      <Pressable onPress={onLocate} style={[s.locator, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}><View style={s.locatorIcon}><Feather name="navigation" size={20} color="#147d72" /></View><View style={{ flex: 1 }}><Text style={[s.scopeTitle, { color: colors.text }]}>Find a polling unit near me</Text><Text style={[s.scopeSub, { color: colors.muted }]}>Use GPS or search by LGA, ward and unit</Text></View><Feather name="chevron-right" color="#147d72" size={20}/></Pressable>\n\n      <View style={{ flexDirection: "row", gap: 12 }}>
+      <Pressable onPress={onLocate} style={[s.locator, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}><View style={s.locatorIcon}><Feather name="navigation" size={20} color="#147d72" /></View><View style={{ flex: 1 }}><Text style={[s.scopeTitle, { color: colors.text }]}>Find a polling unit near me</Text><Text style={[s.scopeSub, { color: colors.muted }]}>Use GPS or search by LGA, ward and unit</Text></View><Feather name="chevron-right" color="#147d72" size={20}/></Pressable>
+
+      <View style={{ flexDirection: "row", gap: 12 }}>
         <Pressable onPress={onSubmit} style={[s.tile, { backgroundColor: "#147d72" }]}><Feather name="upload" size={26} color="#fff" /><Text style={s.tileText}>Submit result</Text></Pressable>
         <Pressable onPress={onReport} style={[s.tile, { backgroundColor: "#12233d" }]}><Feather name="flag" size={26} color="#e5484d" /><Text style={s.tileText}>Report incident</Text></Pressable>
       </View>
