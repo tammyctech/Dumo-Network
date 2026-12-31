@@ -108,7 +108,12 @@ class AdminResultSubmissionTests(unittest.TestCase):
             submission = db.get(ResultSubmission, result.submission_id)
             self.assertEqual(submission.agent_id, admin.id)
             self.assertEqual(submission.polling_unit_id, unit.id)
-            notify.assert_called_once()
+
+            correction = submit_election_result(payload(election.id), db, admin)
+            correction_row = db.get(ResultSubmission, correction.submission_id)
+            self.assertEqual(correction_row.version, 2)
+            self.assertEqual(correction_row.verification_status, "under_review")
+            notify.assert_called()
         engine.dispose()
 
 
