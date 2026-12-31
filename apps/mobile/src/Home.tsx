@@ -77,9 +77,9 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
           : !parties.length ? <Text style={[s.muted, { marginVertical: 20 }]}>No party has reported votes yet.</Text>
           : <View style={{ flexDirection: "row", alignItems: "center", gap: 20, marginTop: 20 }}>
               <View style={{ width: 128, height: 128 }} pointerEvents="none"><WebView originWhitelist={["*"]} source={{ html: donut }} scrollEnabled={false} style={{ backgroundColor: colors.card }} /></View>
-              <View style={{ flex: 1, gap: 12 }}>{parties.slice(0, 6).map(p => <View key={p.party} style={s.between}>
-                <Text style={{ fontWeight: "800", color: partyColor(p.party) }}>{p.party}</Text>
-                <Text style={[s.value, { color: colors.text }]}>{num(p.votes)} · {total ? Math.round(p.votes / total * 100) : 0}%</Text>
+              <View style={{ flex: 1, gap: 11 }}>{parties.slice(0, 6).map((p, i) => <View key={p.party} style={{ gap: 5 }}>
+                <View style={s.between}><View style={{ flexDirection: "row", alignItems: "center", gap: 7, flex: 1 }}><Text style={[s.rank, { color: colors.muted }]}>{i + 1}</Text><View style={[s.partyDot, { backgroundColor: partyColor(p.party) }]} /><Text numberOfLines={1} style={{ fontWeight: "800", color: colors.text, flex: 1 }}>{p.party}</Text></View><Text style={[s.value, { color: colors.text }]}>{num(p.votes)} · {total ? (p.votes / total * 100).toFixed(1) : "0.0"}%</Text></View>
+                <View style={[s.partyTrack, { backgroundColor: colors.track }]}><View style={{ height: 5, width: `${total ? p.votes / total * 100 : 0}%`, backgroundColor: partyColor(p.party), borderRadius: 4 }} /></View>
               </View>)}</View>
             </View>}
         <View style={[s.between, { marginTop: 22 }]}>
@@ -89,7 +89,20 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
         <View style={[s.track, { backgroundColor: colors.track }]}><View style={[s.fill, { width: `${Math.min(100, Math.max(0, coverage))}%` }]} /></View>
       </View>
 
-      <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1, gap: 12 }]}>\n        <View style={s.between}><Text style={[s.heading, { color: colors.text }]}>Candidate standings</Text><Text style={[s.muted, { color: colors.muted }]}>Ranked by votes</Text></View>\n        <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={236} decelerationRate="fast" contentContainerStyle={{ gap: 10 }}>\n          {candidateStandings.map((candidate, i) => <View key={candidate.party} style={[s.candidateCard, { backgroundColor: dark ? "#0f1a2c" : "#f7f9fb", borderColor: colors.cardBorder }]}>\n            <View style={s.between}><Text style={[s.candidateRank, { color: colors.muted }]}>#{i + 1}</Text><Text style={[s.candidateParty, { color: partyColor(candidate.party) }]}>{candidate.party}</Text></View>\n            <Text numberOfLines={2} style={[s.candidateName, { color: colors.text }]}>{candidate.name}</Text>\n            <Text style={[s.candidateVotes, { color: colors.text }]}>{num(candidate.votes)} votes</Text>\n            <Text style={[s.candidateShare, { color: colors.muted }]}>{total ? (candidate.votes / total * 100).toFixed(1) : "0.0"}% of reported votes</Text>\n          </View>)}\n        </ScrollView>\n        <Text style={[s.muted, { color: colors.muted }]}>Unofficial standings based on submitted vote totals; ties are shown alphabetically. INEC declares official results.</Text>\n      </View>\n\n      <View style={s.electionCountdown}>
+      <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1, gap: 12 }]}>
+        <View style={s.between}><Text style={[s.heading, { color: colors.text }]}>Candidate standings</Text><Text style={[s.muted, { color: colors.muted }]}>Ranked by votes</Text></View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={236} decelerationRate="fast" contentContainerStyle={{ gap: 10 }}>
+          {candidateStandings.map((candidate, i) => <View key={candidate.party} style={[s.candidateCard, { backgroundColor: dark ? "#0f1a2c" : "#f7f9fb", borderColor: colors.cardBorder }]}>
+            <View style={s.between}><Text style={[s.candidateRank, { color: colors.muted }]}>#{i + 1}</Text><Text style={[s.candidateParty, { color: partyColor(candidate.party) }]}>{candidate.party}</Text></View>
+            <Text numberOfLines={2} style={[s.candidateName, { color: colors.text }]}>{candidate.name}</Text>
+            <Text style={[s.candidateVotes, { color: colors.text }]}>{num(candidate.votes)} votes</Text>
+            <Text style={[s.candidateShare, { color: colors.muted }]}>{total ? (candidate.votes / total * 100).toFixed(1) : "0.0"}% of reported votes</Text>
+          </View>)}
+        </ScrollView>
+        <Text style={[s.muted, { color: colors.muted }]}>Unofficial standings based on submitted vote totals; ties are shown alphabetically. INEC declares official results.</Text>
+      </View>
+
+      <View style={s.electionCountdown}>
         <Text style={s.countdownLabel}>RIVERS STATE GOVERNORSHIP</Text>
         <Text style={s.countdownTitle}>{data?.election?.name || "Rivers State Governorship Election"}</Text>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 12 }}>
@@ -187,7 +200,16 @@ const s = StyleSheet.create({
   tileText: { color: "#fff", fontSize: 16, fontWeight: "900" },
   disclaimer: { color: "#555555", fontSize: 12, lineHeight: 19, textAlign: "center", paddingHorizontal: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "rgba(255,255,255,.05)" },
-  rank: { width: 16, fontSize: 10, fontWeight: "900" },\n  partyDot: { width: 9, height: 9, borderRadius: 5 },\n  partyTrack: { height: 5, borderRadius: 4, overflow: "hidden", marginLeft: 24 },\n  candidateCard: { width: 226, minHeight: 142, borderRadius: 16, borderWidth: 1, padding: 13, justifyContent: "space-between", gap: 8 },\n  candidateRank: { fontSize: 11, fontWeight: "900" },\n  candidateParty: { fontSize: 11, fontWeight: "900" },\n  candidateName: { fontSize: 14, lineHeight: 19, fontWeight: "900", minHeight: 38 },\n  candidateVotes: { fontSize: 18, fontWeight: "900" },\n  candidateShare: { fontSize: 10 },\n  recentRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth },
+  rank: { width: 16, fontSize: 10, fontWeight: "900" },
+  partyDot: { width: 9, height: 9, borderRadius: 5 },
+  partyTrack: { height: 5, borderRadius: 4, overflow: "hidden", marginLeft: 24 },
+  candidateCard: { width: 226, minHeight: 142, borderRadius: 16, borderWidth: 1, padding: 13, justifyContent: "space-between", gap: 8 },
+  candidateRank: { fontSize: 11, fontWeight: "900" },
+  candidateParty: { fontSize: 11, fontWeight: "900" },
+  candidateName: { fontSize: 14, lineHeight: 19, fontWeight: "900", minHeight: 38 },
+  candidateVotes: { fontSize: 18, fontWeight: "900" },
+  candidateShare: { fontSize: 10 },
+  recentRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth },
   recentTime: { fontSize: 10, marginTop: 2 },
   recentParty: { fontSize: 12, fontWeight: "900" },
   flagged: { fontSize: 9, fontWeight: "800", color: "#c47a23" },
