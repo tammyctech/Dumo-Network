@@ -28,7 +28,7 @@ type LgaResult = { lga: string; total_polling_units: number; submitted_polling_u
 type RecentUpdate = { id: number; submitted_at: string; lga: string; ward: string; polling_unit_name: string; polling_unit_code: string; leading_party: PartyTotal | null; is_flagged: boolean };
 type Overview = { election: { id: number; name: string; election_date: string } | null; total_polling_units: number; submitted_polling_units: number; submission_coverage_percent: number | null; party_totals: PartyTotal[]; lga_results: LgaResult[]; updates: RecentUpdate[]; last_updated: string | null };
 type Tab = "Home" | "Community" | "Results" | "Locate" | "Submit" | "Report" | "Account";
-const NAV: {key:Tab;icon:keyof typeof Feather.glyphMap}[] = [{key:"Home",icon:"home"},{key:"Community",icon:"users"},{key:"Results",icon:"bar-chart-2"},{key:"Submit",icon:"plus-circle"},{key:"Report",icon:"flag"},{key:"Account",icon:"user"}];
+const NAV: {key:Tab;icon:keyof typeof Feather.glyphMap}[] = [{key:"Home",icon:"home"},{key:"Results",icon:"bar-chart-2"},{key:"Submit",icon:"plus-circle"},{key:"Community",icon:"users"},{key:"Report",icon:"flag"},{key:"Account",icon:"user"}];
 const fmt = (n:number) => n.toLocaleString("en-NG");
 const palette = ["#008751","#315f9c","#c17a35","#8055a6","#b34c58","#547d91"];
 const colorFor = (name:string) => palette[[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%palette.length];
