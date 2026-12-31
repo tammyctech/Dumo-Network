@@ -136,7 +136,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         </Pressable>)}
       </View>
 
-      <Pressable onPress={onLocate} style={[s.locator, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}><View style={s.locatorIcon}><AppIcon name="navigation" size={20} color="#147d72" /></View><View style={{ flex: 1 }}><Text style={[s.scopeTitle, { color: colors.text }]}>Find My Polling Unit</Text><Text style={[s.scopeSub, { color: colors.muted }]}>Use GPS or search by LGA, ward and unit</Text></View><AppIcon name="chevron-right" color={dark ? "#25b7a2" : "#000000"} size={20}/></Pressable>
+      <Pressable onPress={onLocate} style={[s.locator, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}><View style={s.locatorIcon}><AppIcon name="map-pin" size={20} color="#147d72" /></View><View style={{ flex: 1, gap: 3 }}><Text style={[s.scopeTitle, { color: colors.text }]}>{selectedUnit?.name || "Find My Polling Unit"}</Text><Text style={[s.scopeSub, { color: colors.muted }]}>{selectedUnit ? `${selectedUnit.ward} · ${selectedUnit.lga} · ${selectedUnit.code}` : "Use GPS or search by LGA, ward and unit"}</Text></View><AppIcon name="chevron-right" color={dark ? "#25b7a2" : "#000000"} size={20}/></Pressable>
 
       <View style={{ flexDirection: "row", gap: 12 }}>
         <Pressable onPress={onSubmit} style={[s.tile, { backgroundColor: "#147d72" }]}><Feather name="upload" size={26} color="#ffffff" /><Text style={s.tileText}>Submit result</Text></Pressable>
