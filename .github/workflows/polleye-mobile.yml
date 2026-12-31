@@ -8,8 +8,8 @@ on:
       - ".github/workflows/polleye-mobile.yml"
   workflow_dispatch:
     inputs:
-      update_only:
-        description: "Send the in-app update without building a new APK"
+      build_apk:
+        description: "Build a new APK (leave off for an in-app update only)"
         type: boolean
         default: false
 
@@ -51,7 +51,7 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Build installable Android APK
-        if: ${{ !inputs.update_only }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_apk }}
         run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
