@@ -3,6 +3,7 @@ import { useFonts, Roboto_400Regular, Roboto_700Bold } from "@expo-google-fonts/
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, LayoutAnimation, Platform, Image, Modal, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, UIManager, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { Feather } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppIcon } from "./src/ui";
 import * as Updates from "expo-updates";
 import SignIn from "./src/SignIn";
@@ -36,6 +37,10 @@ export default function App() {
   const [fontsLoaded] = useFonts({ Roboto: Roboto_400Regular, RobotoBold: Roboto_700Bold });
   useEffect(()=>{if(Platform.OS==="android")UIManager.setLayoutAnimationEnabledExperimental?.(true);},[]);
   const [tab,setTab] = useState<Tab>("Home");
+  const [firstRun,setFirstRun] = useState(true);
+  const [onboardingReady,setOnboardingReady] = useState(false);
+  const [onboardingStep,setOnboardingStep] = useState<"choice"|"locate">("choice");
+  useEffect(()=>{let active=true;AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw=>{let valid=false;try{const u=raw?JSON.parse(raw):null;valid=!!u&&Number.isFinite(Number(u.id))&&!!u.code&&!!u.name&&!!u.lga&&!!u.ward;}catch{}if(active)setFirstRun(!valid);}).catch(()=>{if(active)setFirstRun(true);}).finally(()=>{if(active)setOnboardingReady(true);});return()=>{active=false;};},[]);
   const [previousTab,setPreviousTab] = useState<Tab>("Home");
   const navigateTab = (next:Tab) => { if(next!==tab)setPreviousTab(tab); setTab(next); };
   const [darkMode,setDarkMode] = useState(false);
@@ -115,13 +120,13 @@ export default function App() {
   const leadingCandidate = parties[0] ? candidateRoster.find(([,party])=>party===parties[0].party)?.[0] : undefined;
   const lgas = useMemo(()=>[...(data?.lga_results??[])].filter(x=>x.lga.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.submitted_polling_units-a.submitted_polling_units),[data,query]);
 
-  if (!fontsLoaded) return null;
+  if (!fontsLoaded || !onboardingReady) return null;
 
-  return <SafeAreaView style={[s.safe,darkMode&&s.darkSafe]}>{!workspace&&tab==="Home"&&!signingIn&&!place&&<><StatusBar barStyle={darkMode?"light-content":"dark-content"} backgroundColor={darkMode?"#0b1220":"#ffffff"}/><View style={[s.topbar,{backgroundColor:darkMode?"#0b1220":"#ffffff",borderBottomWidth:1,borderBottomColor:darkMode?"#29384d":"#e5eae7",paddingTop:(StatusBar.currentHeight??20)+28,paddingBottom:22,minHeight:100+(StatusBar.currentHeight??20),borderBottomLeftRadius:28,borderBottomRightRadius:28}]}><Image source={darkMode?require("../../frontend/public/logos/polleye-dark.png"):require("../../frontend/public/logos/polleye-primary.png")} style={s.headerLogo} resizeMode="contain"/><View style={{flex:1}}/><Pressable accessibilityLabel={darkMode?"Switch to light mode":"Switch to dark mode"} onPress={()=>setDarkMode(v=>!v)} style={[s.roundHeader,darkMode&&{backgroundColor:"#172235",borderColor:"#29384d"}]}><Feather name={darkMode?"sun":"moon"} size={20} color={darkMode?"#edf3fa":"#12233d"}/></Pressable><Pressable accessibilityLabel="Notifications" onPress={()=>setNotificationsOpen(true)} style={[s.roundHeader,darkMode&&{backgroundColor:"#172235",borderColor:"#29384d"}]}><Feather name="bell" size={20} color={darkMode?"#edf3fa":"#12233d"}/>{updateAvailable&&<View style={s.notificationDot}/>}</Pressable></View></>}
+  return <SafeAreaView style={[s.safe,darkMode&&s.darkSafe]}>{!workspace&&!firstRun&&tab==="Home"&&!signingIn&&!place&&<><StatusBar barStyle={darkMode?"light-content":"dark-content"} backgroundColor={darkMode?"#0b1220":"#ffffff"}/><View style={[s.topbar,{backgroundColor:darkMode?"#0b1220":"#ffffff",borderBottomWidth:1,borderBottomColor:darkMode?"#29384d":"#e5eae7",paddingTop:(StatusBar.currentHeight??20)+28,paddingBottom:22,minHeight:100+(StatusBar.currentHeight??20),borderBottomLeftRadius:28,borderBottomRightRadius:28}]}><Image source={darkMode?require("../../frontend/public/logos/polleye-dark.png"):require("../../frontend/public/logos/polleye-primary.png")} style={s.headerLogo} resizeMode="contain"/><View style={{flex:1}}/><Pressable accessibilityLabel={darkMode?"Switch to light mode":"Switch to dark mode"} onPress={()=>setDarkMode(v=>!v)} style={[s.roundHeader,darkMode&&{backgroundColor:"#172235",borderColor:"#29384d"}]}><Feather name={darkMode?"sun":"moon"} size={20} color={darkMode?"#edf3fa":"#12233d"}/></Pressable><Pressable accessibilityLabel="Notifications" onPress={()=>setNotificationsOpen(true)} style={[s.roundHeader,darkMode&&{backgroundColor:"#172235",borderColor:"#29384d"}]}><Feather name="bell" size={20} color={darkMode?"#edf3fa":"#12233d"}/>{updateAvailable&&<View style={s.notificationDot}/>}</Pressable></View></>}
     <View style={[s.body,darkMode&&s.darkBody]}>
       {!workspace&&!signingIn&&!chatOpen&&(place||tab!=="Home")&&<View style={[s.pageHeader,darkMode&&s.darkPageHeader]}><Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={()=>{if(place){if(place.unitId)setPlace({lga:place.lga,wardId:place.wardId});else if(place.wardId)setPlace({lga:place.lga});else setPlace(null);}else navigateTab(previousTab===tab?"Home":previousTab);}} style={s.pageBack}><Feather name="chevron-left" size={29} color="#ffffff"/></Pressable><Text style={[s.pageHeaderTitle,tab==="Report"&&s.reportHeaderTitle,darkMode&&s.darkText]}>{place?(place.unitId?"Polling unit results":place.wardId?"Ward results":place.lga+" results"):tab==="Results"?"Election Result":tab==="Locate"?"Find My Polling Unit":tab==="Submit"?"Submit result":tab==="Report"?"Report a problem":tab}</Text><View style={s.headerAccent}/></View>}
       {workspace?<Dashboard api={API} dark={darkMode} onTheme={setDarkMode} onExit={closeAccount} onSignedOut={()=>{setWorkspace(false);setSigningIn(true)}}/>:<>
-      {signingIn?<SignIn api={API} dark={darkMode} onSignedIn={openWorkspace}/>:<>
+      {signingIn?<SignIn api={API} dark={darkMode} onSignedIn={openWorkspace}/>:firstRun?(onboardingStep==="choice"?<FirstRunChoice dark={darkMode} onFind={()=>setOnboardingStep("locate")} onAgent={()=>setSigningIn(true)}/>:<LocationFinder api={API} dark={darkMode} onBack={()=>setOnboardingStep("choice")} onSaved={()=>{setFirstRun(false);setOnboardingStep("choice");setTab("Home");}}/>):<>
       {place?<GeographyScreens api={API} dark={darkMode} electionId={data?.election?.id} electionName={data?.election?.name} place={place} onChange={setPlace}/>:<>
       {tab==="Home"&&<Home api={API} dark={darkMode} data={data} loading={loading} error={error} refreshing={refreshing} onRefresh={()=>void refreshHome()} onRetry={()=>void load()} onSubmit={()=>navigateTab("Submit")} onReport={()=>navigateTab("Report")} onResults={()=>navigateTab("Results")} onScope={scope=>{if(scope==="state"){setPlace(null);setTab("Results");return;}void (async()=>{try{const raw=await (await import("@react-native-async-storage/async-storage")).default.getItem("polleye.community.polling-unit.v1");if(!raw){setPlace(null);navigateTab("Locate");return;}const selected=JSON.parse(raw) as {id:number;lga:string;ward:string};if(!selected||!selected.lga||!selected.ward||!selected.id){setPlace(null);navigateTab("Locate");return;}const r=await fetch(API+"/api/public/lga-geography?"+new URLSearchParams({lga:selected.lga,...(data?.election?.id?{election_id:String(data.election.id)}:{})}));if(!r.ok)throw new Error("Could not load your selected area.");const geo=await r.json();const wards=Array.isArray(geo.wards)?geo.wards:[];const normalize=(value:any)=>String(value??"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");const ward=wards.find((w:any)=>normalize(w.name)===normalize(selected.ward));if(scope==="unit"){const code=normalize((selected as any).code);const inWard=ward?.units?.find((u:any)=>code&&normalize(u.code)===code)||ward?.units?.find((u:any)=>Number(u.id)===Number(selected.id));const match=inWard?{ward,unit:inWard}:wards.reduce((found:any,w:any)=>found||({unit:w.units?.find((u:any)=>code&&normalize(u.code)===code),ward:w}),null);if(!match?.unit||!match.ward)throw new Error("Your saved polling unit could not be matched to the current ward register. Please select your polling unit again.");setPlace({lga:selected.lga,wardId:match.ward.id,unitId:match.unit.id});return;}if(!ward)throw new Error("Your selected ward could not be found.");setPlace({lga:selected.lga,wardId:ward.id});}catch(e){setPlace(null);navigateTab("Locate");}})();}} onOpenLga={lga=>setPlace({lga})} onLocate={()=>navigateTab("Locate")}/>}
       {tab==="Community"&&<Community api={API} dark={darkMode} onRoom={setChatOpen}/>}
@@ -131,7 +136,7 @@ export default function App() {
       {tab==="Report"&&<ReportScreen onLocate={()=>navigateTab("Locate")}/>}
       </>}
       </>}
-      {!chatOpen&&<View style={[s.nav,darkMode&&s.darkNav]}>{NAV.map(item=><Pressable key={item.key} onPress={()=>{if(item.key==="Account"){void openAccount()}else{setSigningIn(false);setPlace(null);navigateTab(item.key)}}} style={s.navItem}><Feather name={item.icon} size={21} color={(signingIn?"Account":tab)===item.key?"#008751":"#8490a1"}/><Text style={[s.navLabel,(signingIn?"Account":tab)===item.key&&s.navActive,darkMode&&s.darkNavLabel]}>{item.key==="Account"?"Account":item.key}</Text></Pressable>)}</View>}
+      {!chatOpen&&!firstRun&&<View style={[s.nav,darkMode&&s.darkNav]}>{NAV.map(item=><Pressable key={item.key} onPress={()=>{if(item.key==="Account"){void openAccount()}else{setSigningIn(false);setPlace(null);navigateTab(item.key)}}} style={s.navItem}><Feather name={item.icon} size={21} color={(signingIn?"Account":tab)===item.key?"#008751":"#8490a1"}/><Text style={[s.navLabel,(signingIn?"Account":tab)===item.key&&s.navActive,darkMode&&s.darkNavLabel]}>{item.key==="Account"?"Account":item.key}</Text></Pressable>)}</View>}
       </>}
     </View>
     <Modal visible={notificationsOpen} transparent animationType="slide" onRequestClose={()=>setNotificationsOpen(false)}><View style={s.notificationShade}><View style={[s.notificationSheet,darkMode&&s.darkCard]}><View style={s.notificationHead}><Text style={[s.sectionTitle,darkMode&&s.darkText]}>Notifications</Text><Pressable accessibilityLabel="Close notifications" onPress={()=>setNotificationsOpen(false)}><AppIcon name="x" size={22} color={darkMode?"#e5edf6":"#12233d"}/></Pressable></View>{updateAvailable?<Pressable onPress={()=>{setNotificationsOpen(false)}} style={s.notificationItem}><AppIcon name="download-cloud" size={20} color="#008751"/><View style={{flex:1}}><Text style={[s.partyName,darkMode&&s.darkText]}>PollEye update available</Text><Text style={s.muted}>A new version is ready to install.</Text></View><AppIcon name="chevron-right" color="#8290a3"/></Pressable>:<View style={s.notificationEmpty}><AppIcon name="bell-off" size={25} color="#8290a3"/><Text style={[s.partyName,darkMode&&s.darkText]}>You’re all caught up</Text><Text style={s.muted}>New app notices will appear here.</Text></View>}<Pressable onPress={()=>setNotificationsOpen(false)} style={s.secondaryButton}><Text style={s.secondaryText}>Close</Text></Pressable></View></View></Modal>
@@ -150,6 +155,34 @@ export default function App() {
     </Modal>
   </SafeAreaView>;
 }
+function FirstRunChoice({dark,onFind,onAgent}:{dark:boolean;onFind:()=>void;onAgent:()=>void}) {
+  const background=dark?"#0b1220":"#F2F7F4";
+  const card=dark?"#172235":"#ffffff";
+  const border=dark?"#29384d":"#dce8df";
+  const primary=dark?"#edf3fa":"#11201A";
+  const muted=dark?"#aab8ca":"#5F6B66";
+  return <View style={{flex:1,backgroundColor:background,justifyContent:"center",padding:20}}>
+    <View style={{alignItems:"center",marginBottom:28}}>
+      <View style={{width:66,height:66,borderRadius:22,backgroundColor:dark?"#183d35":"#e2f3e9",alignItems:"center",justifyContent:"center",marginBottom:18}}>
+        <Feather name="map-pin" size={30} color="#008751"/>
+      </View>
+      <Text style={{fontFamily:"RobotoBold",fontSize:25,color:primary,textAlign:"center"}}>Welcome to PollEye</Text>
+      <Text style={{fontFamily:"Roboto",fontSize:14,lineHeight:21,color:muted,textAlign:"center",marginTop:9}}>To get started, choose how you want to continue.</Text>
+    </View>
+    <Pressable onPress={onFind} style={{backgroundColor:card,borderColor:"#008751",borderWidth:1.5,borderRadius:18,padding:18,flexDirection:"row",alignItems:"center",gap:14,marginBottom:13}}>
+      <View style={{width:46,height:46,borderRadius:14,backgroundColor:dark?"#183d35":"#e7f5ec",alignItems:"center",justifyContent:"center"}}><Feather name="map-pin" size={22} color="#008751"/></View>
+      <View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:16,color:primary}}>Find My Polling Unit</Text><Text style={{fontFamily:"Roboto",fontSize:12,color:muted,marginTop:4}}>Select and save your polling unit to continue to the app.</Text></View>
+      <Feather name="chevron-right" size={21} color="#008751"/>
+    </Pressable>
+    <Pressable onPress={onAgent} style={{backgroundColor:card,borderColor:border,borderWidth:1,borderRadius:18,padding:18,flexDirection:"row",alignItems:"center",gap:14}}>
+      <View style={{width:46,height:46,borderRadius:14,backgroundColor:dark?"#24334a":"#edf1f5",alignItems:"center",justifyContent:"center"}}><Feather name="shield" size={22} color={dark?"#c5d3e5":"#40536b"}/></View>
+      <View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:16,color:primary}}>Registered agent?</Text><Text style={{fontFamily:"Roboto",fontSize:12,color:muted,marginTop:4}}>Sign in to your authorised PollEye account.</Text></View>
+      <Feather name="chevron-right" size={21} color={muted}/>
+    </Pressable>
+    <Text style={{fontFamily:"Roboto",fontSize:11,lineHeight:17,color:muted,textAlign:"center",marginTop:22}}>You must select a polling unit or sign in with an authorised agent account before entering PollEye.</Text>
+  </View>;
+}
+
 function LivePartyCup({party,rank,votes,color,logo,fillPercent}:{party:string;rank:number;votes:number;color?:string;logo?:string;fillPercent:number}){
  const countValue=useRef(new Animated.Value(0)).current;
  const fillValue=useRef(new Animated.Value(0)).current;
