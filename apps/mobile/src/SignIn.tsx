@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
-type Props = { api: string; dark: boolean; onSignedIn: () => void; onForgot: () => void };
+type Props = { api: string; dark: boolean; onSignedIn: () => void };
 
 async function problem(response: Response, fallback: string) {
   try {
@@ -13,7 +13,7 @@ async function problem(response: Response, fallback: string) {
 
 // Signs in against the same API as the website. The session cookie it returns is
 // shared with the in-app dashboard, so no second sign-in is needed there.
-export default function SignIn({ api, dark, onSignedIn, onForgot }: Props) {
+export default function SignIn({ api, dark, onSignedIn }: Props) {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -21,6 +21,21 @@ export default function SignIn({ api, dark, onSignedIn, onForgot }: Props) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [forgot, setForgot] = useState(false);
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState("");
+
+  const sendReset = async () => {
+    if (!email.trim()) { setError("Enter your email address."); return; }
+    setBusy(true); setError(""); setSent("");
+    try {
+      const response = await fetch(api + "/api/auth/forgot-password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim() }) });
+      if (!response.ok) throw new Error(await problem(response, "Enter a valid email address."));
+      setSent((await response.json()).message);
+    } catch (caught) {
+      setError(caught instanceof TypeError ? "Could not reach PollEye. Check your internet connection." : caught instanceof Error ? caught.message : "Unable to send the link.");
+    } finally { setBusy(false); }
+  };
 
   const submit = async () => {
     if (busy) return;
@@ -56,7 +71,11 @@ export default function SignIn({ api, dark, onSignedIn, onForgot }: Props) {
         <Text style={[s.title, text]}>Sign in to PollEye</Text>
         <Text style={s.copy}>Enter your account details to access the monitoring workspace.</Text>
         {error ? <View style={s.error}><Text style={s.errorText}>{error}</Text></View> : null}
-        {challenge ? <>
+        {forgot ? <>
+          {sent ? <Text style={[s.copy, text]}>{sent}</Text> : null}
+          <Text style={[s.label, text]}>Email address</Text>
+          <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" style={input} placeholder="Enter your email" placeholderTextColor="#8895a8" />
+        </> : challenge ? <>
           <Text style={[s.label, text]}>Verification code</Text>
           <TextInput value={code} onChangeText={setCode} autoFocus autoCapitalize="none" style={input} placeholder="Authenticator or recovery code" placeholderTextColor="#8895a8" onSubmitEditing={() => void submit()} />
         </> : <>
@@ -68,11 +87,11 @@ export default function SignIn({ api, dark, onSignedIn, onForgot }: Props) {
             <Pressable accessibilityLabel={show ? "Hide password" : "Show password"} onPress={() => setShow(v => !v)} style={s.show}><Text style={s.link}>{show ? "Hide" : "Show"}</Text></Pressable>
           </View>
         </>}
-        <Pressable disabled={busy} onPress={() => void submit()} style={[s.button, busy && { opacity: 0.6 }]}>
-          {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.buttonText}>{challenge ? "Verify" : "Sign in"}</Text>}
+        <Pressable disabled={busy} onPress={() => void (forgot ? sendReset() : submit())} style={[s.button, busy && { opacity: 0.6 }]}>
+          {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.buttonText}>{forgot ? "Send reset link" : challenge ? "Verify" : "Sign in"}</Text>}
         </Pressable>
-        <Pressable onPress={challenge ? () => { setChallenge(""); setCode(""); setError(""); } : onForgot} style={s.secondary}>
-          <Text style={s.link}>{challenge ? "Back to sign in" : "Forgot password?"}</Text>
+        <Pressable onPress={() => { setError(""); setSent(""); if (challenge) { setChallenge(""); setCode(""); } else setForgot(v => !v); }} style={s.secondary}>
+          <Text style={s.link}>{challenge || forgot ? "Back to sign in" : "Forgot password?"}</Text>
         </Pressable>
       </View>
     </ScrollView>

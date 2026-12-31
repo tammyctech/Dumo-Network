@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ActivityIndicator, Alert, AppState, BackHandler, Platform, Image, Modal, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { Feather } from "@expo/vector-icons";
-import { WebView } from "react-native-webview";
 import * as Updates from "expo-updates";
 import SignIn from "./src/SignIn";
 import Dashboard from "./src/Dashboard";
@@ -20,8 +19,6 @@ type RecentUpdate = { id: number; submitted_at: string; lga: string; ward: strin
 type Overview = { election: { id: number; name: string; election_date: string } | null; total_polling_units: number; submitted_polling_units: number; submission_coverage_percent: number | null; party_totals: PartyTotal[]; lga_results: LgaResult[]; updates: RecentUpdate[]; last_updated: string | null };
 type Tab = "Home" | "Community" | "Results" | "Locate" | "Submit" | "Report" | "Account";
 const NAV: {key:Tab;icon:keyof typeof Feather.glyphMap}[] = [{key:"Home",icon:"home"},{key:"Community",icon:"users"},{key:"Results",icon:"bar-chart-2"},{key:"Locate",icon:"map-pin"},{key:"Submit",icon:"plus-circle"},{key:"Report",icon:"flag"},{key:"Account",icon:"user"}];
-// Tells the app which dashboard page is showing, including in-page navigation.
-const PATH_WATCH = `(function(){if(window.__pe)return;window.__pe=1;var send=function(){window.ReactNativeWebView.postMessage(location.pathname)};["pushState","replaceState"].forEach(function(n){var f=history[n];history[n]=function(){var r=f.apply(this,arguments);send();return r}});addEventListener("popstate",send);send()})();true;`;
 const fmt = (n:number) => n.toLocaleString("en-NG");
 const palette = ["#147d72","#315f9c","#c17a35","#8055a6","#b34c58","#547d91"];
 const colorFor = (name:string) => palette[[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%palette.length];
@@ -35,29 +32,25 @@ export default function App() {
   const [refreshing,setRefreshing] = useState(false);
   const [error,setError] = useState("");
   const [query,setQuery] = useState("");
-  const [portalOpen,setPortalOpen] = useState(false);
-  const [portalUrl,setPortalUrl] = useState(API+"/login");
   const [signingIn,setSigningIn] = useState(false);
   const [workspace,setWorkspace] = useState(false);
   const [place,setPlace] = useState<Place|null>(null);
-  const portalRef = useRef<WebView<{}>>(null);
-  const canGoBack = useRef(false);
-  const openPage = (path:string) => { setSigningIn(false); setWorkspace(false); setPortalUrl(API+path); setPortalOpen(true); };
-  const openWorkspace = () => { setSigningIn(false); setPortalOpen(false); setWorkspace(true); };
-  const closePortal = () => { setPortalOpen(false); setSigningIn(false); setWorkspace(false); canGoBack.current=false; };
+  const openWorkspace = () => { setSigningIn(false); setWorkspace(true); };
+  const closeAccount = () => { setSigningIn(false); setWorkspace(false); };
   // Already signed in goes straight to the dashboard; otherwise show the app's sign-in screen.
   const openAccount = async () => {
-    try { const response = await fetch(API+"/api/auth/me",{credentials:"include"}); if(response.ok){openWorkspace();return;} } catch {}
-    setWorkspace(false); setPortalOpen(false); setSigningIn(true);
+    try {
+      let response = await fetch(API+"/api/auth/me",{credentials:"include"});
+      if(response.status===401){const renewed=await fetch(API+"/api/auth/refresh",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"}});if(renewed.ok)response=await fetch(API+"/api/auth/me",{credentials:"include"});}
+      if(response.ok){openWorkspace();return;}
+    } catch {}
+    setWorkspace(false); setSigningIn(true);
   };
   useEffect(()=>{
-    const back = BackHandler.addEventListener("hardwareBackPress",()=>{
-      if(portalOpen&&canGoBack.current){portalRef.current?.goBack();return true;}
-      if(portalOpen||signingIn){closePortal();return true;}
-      return false;
-    });
+    if(!signingIn)return;
+    const back = BackHandler.addEventListener("hardwareBackPress",()=>{closeAccount();return true;});
     return ()=>back.remove();
-  },[portalOpen,signingIn]);
+  },[signingIn]);
   const [updateAvailable,setUpdateAvailable] = useState(false);
   const [updateBusy,setUpdateBusy] = useState(false);
   const load = useCallback(async () => {
@@ -93,9 +86,9 @@ export default function App() {
   const leadingCandidate = parties[0] ? candidateRoster.find(([,party])=>party===parties[0].party)?.[0] : undefined;
   const lgas = useMemo(()=>[...(data?.lga_results??[])].filter(x=>x.lga.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.submitted_polling_units-a.submitted_polling_units),[data,query]);
 
-  return <SafeAreaView style={[s.safe,darkMode&&s.darkSafe]}><StatusBar barStyle="light-content" backgroundColor="#12233d"/><View style={[s.topbar,{backgroundColor:"#12233d",paddingTop:(StatusBar.currentHeight??20)+28,paddingBottom:22,minHeight:100+(StatusBar.currentHeight??20),borderBottomLeftRadius:28,borderBottomRightRadius:28}]}><Image source={require("../../frontend/public/logos/polleye-dark.png")} style={s.headerLogo} resizeMode="contain"/><View style={{flex:1}}/><Pressable accessibilityLabel={darkMode?"Switch to light mode":"Switch to dark mode"} onPress={()=>setDarkMode(v=>!v)} style={s.roundHeader}><Feather name={darkMode?"sun":"moon"} size={20} color="#ffffff"/></Pressable><Pressable accessibilityLabel="Notifications" onPress={()=>setNotificationsOpen(true)} style={s.roundHeader}><Feather name="bell" size={20} color="#ffffff"/>{updateAvailable&&<View style={s.notificationDot}/>}</Pressable><Pressable accessibilityLabel="Account" onPress={()=>portalOpen||signingIn?closePortal():void openAccount()} style={s.roundHeader}><Feather name="user" size={20} color="#ffffff"/></Pressable><Pressable accessibilityLabel="Refresh" onPress={()=>void load()} style={s.roundHeader}><Feather name="refresh-cw" size={19} color="#ffffff"/></Pressable></View>
+  return <SafeAreaView style={[s.safe,darkMode&&s.darkSafe]}><StatusBar barStyle="light-content" backgroundColor="#12233d"/><View style={[s.topbar,{backgroundColor:"#12233d",paddingTop:(StatusBar.currentHeight??20)+28,paddingBottom:22,minHeight:100+(StatusBar.currentHeight??20),borderBottomLeftRadius:28,borderBottomRightRadius:28}]}><Image source={require("../../frontend/public/logos/polleye-dark.png")} style={s.headerLogo} resizeMode="contain"/><View style={{flex:1}}/><Pressable accessibilityLabel={darkMode?"Switch to light mode":"Switch to dark mode"} onPress={()=>setDarkMode(v=>!v)} style={s.roundHeader}><Feather name={darkMode?"sun":"moon"} size={20} color="#ffffff"/></Pressable><Pressable accessibilityLabel="Notifications" onPress={()=>setNotificationsOpen(true)} style={s.roundHeader}><Feather name="bell" size={20} color="#ffffff"/>{updateAvailable&&<View style={s.notificationDot}/>}</Pressable><Pressable accessibilityLabel="Account" onPress={()=>signingIn||workspace?closeAccount():void openAccount()} style={s.roundHeader}><Feather name="user" size={20} color="#ffffff"/></Pressable><Pressable accessibilityLabel="Refresh" onPress={()=>void load()} style={s.roundHeader}><Feather name="refresh-cw" size={19} color="#ffffff"/></Pressable></View>
     <View style={[s.body,darkMode&&s.darkBody]}>
-      {signingIn?<SignIn api={API} dark={darkMode} onSignedIn={openWorkspace} onForgot={()=>openPage("/forgot-password")}/>:workspace?<Dashboard api={API} dark={darkMode} onBack={closePortal} onNavigate={next=>{setWorkspace(false);setPortalOpen(false);setTab(next)}} onLogout={()=>{void fetch(API+"/api/auth/logout",{method:"POST",credentials:"include"}).catch(()=>{}).finally(closePortal)}}/>:portalOpen?<WebView ref={portalRef} source={{uri:portalUrl}} javaScriptEnabled domStorageEnabled sharedCookiesEnabled thirdPartyCookiesEnabled allowsBackForwardNavigationGestures startInLoadingState renderLoading={()=><Loading/>} injectedJavaScript={PATH_WATCH} onNavigationStateChange={state=>{canGoBack.current=state.canGoBack}} onMessage={event=>{if(event.nativeEvent.data==="/login"){canGoBack.current=false;setTimeout(()=>{setPortalOpen(false);setWorkspace(false);setSigningIn(true)},800)}}} onError={()=>Alert.alert("Connection problem","This page could not be loaded. Check your internet connection and try again.")} style={{flex:1,backgroundColor:"#ffffff"}}/>:<>
+      {signingIn?<SignIn api={API} dark={darkMode} onSignedIn={openWorkspace}/>:workspace?<Dashboard api={API} dark={darkMode} onExit={closeAccount} onSignedOut={()=>{setWorkspace(false);setSigningIn(true)}}/>:<>
       {place?<GeographyScreens api={API} dark={darkMode} electionId={data?.election?.id} electionName={data?.election?.name} place={place} onChange={setPlace}/>:<>
       {tab==="Home"&&<Home api={API} dark={darkMode} data={data} loading={loading} error={error} refreshing={refreshing} onRefresh={()=>void refreshHome()} onRetry={()=>void load()} onSubmit={()=>setTab("Submit")} onReport={()=>setTab("Report")} onResults={()=>setTab("Results")} onOpenLga={lga=>setPlace({lga})} onLocate={()=>setTab("Locate")}/>}
       {tab==="Community"&&<Community api={API} dark={darkMode}/>}
