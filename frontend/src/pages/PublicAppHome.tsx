@@ -4,7 +4,7 @@ import { Bell, ChartNoAxesColumn, Flag, Upload, ArrowRight, Clock3, ShieldCheck 
 import PublicMobileNav from "../components/PublicMobileNav";
 import { partyColor } from "../constants/partyColors";
 
-const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\\/$/, "") : "";
+const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "") : "";
 type PartyTotal = { party: string; votes: number };
 type LgaResult = { lga: string; total_polling_units: number; submitted_polling_units: number; coverage_percent: number | null };
 type Overview = {
@@ -62,7 +62,7 @@ export default function PublicAppHome() {
       <div className="mx-auto max-w-5xl">
         <div className="flex items-center justify-between">
           <Link to="/public-app" aria-label="PollEye home" className="text-[1.8rem] font-black tracking-tight text-white">Poll<span className="text-[#25b7a2]">Eye</span></Link>
-          <button type="button" aria-label="Notifications" className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/5 text-white"><Bell size={21}/></button>
+          <div aria-hidden="true" className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/5 text-white"><Bell size={21}/></div>
         </div>
         <div className="mt-8 flex items-end justify-between gap-4">
           <div className="min-w-0">
