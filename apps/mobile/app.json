@@ -1,8 +1,8 @@
 {
   "expo": {
-    "owner": "tammygeorge",
+    "owner": "adokiyes-team",
     "name": "PollEye",
-    "slug": "polleye-mobile",
+    "slug": "polleye",
     "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -48,14 +48,14 @@
     "extra": {
       "apiUrl": "https://dumo-network.vercel.app",
       "eas": {
-        "projectId": "28505552-222c-4d1d-ae38-b13469021114"
+        "projectId": "a3d9c38f-6bd2-4fc5-8135-67abb2c9fa9a"
       }
     },
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/28505552-222c-4d1d-ae38-b13469021114",
+      "url": "https://u.expo.dev/a3d9c38f-6bd2-4fc5-8135-67abb2c9fa9a",
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
     }
