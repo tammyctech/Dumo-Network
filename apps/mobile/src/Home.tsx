@@ -32,7 +32,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
   // The ring is a tiny local drawing, so no extra native module is needed.
   const donut = useMemo(() => {
     let start = 0;
-    const slices = total ? parties.map(p => { const end = start + p.votes / total * 100; const slice = `${partyColor(p.party)} ${start}% ${end}%`; start = end; return slice; }).join(",") : "#33445f 0% 100%";
+    const slices = total ? parties.slice(0, 6).map(p => { const end = start + p.votes / total * 100; const slice = `${partyColor(p.party)} ${start}% ${end}%`; start = end; return slice; }).join(",") + (parties.slice(6).reduce((sum, p) => sum + p.votes, 0) ? `, #cbd5e1 ${(parties.slice(0, 6).reduce((sum, p) => sum + p.votes, 0) / total * 100)}% 100%` : "") : "#33445f 0% 100%";
     const centre = total > 999 ? `${(total / 1000).toFixed(1)}k` : num(total);
     return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#12233d;font-family:sans-serif"><div style="width:128px;height:128px;border-radius:64px;background:conic-gradient(${slices});position:relative"><div style="position:absolute;inset:28px;border-radius:50%;background:#12233d;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff"><b style="font-size:18px">${centre}</b><span style="font-size:11px;color:#9fb0c8">votes</span></div></div></body>`;
   }, [parties, total]);
@@ -66,7 +66,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
           : !parties.length ? <Text style={[s.muted, { marginVertical: 20 }]}>No party has reported votes yet.</Text>
           : <View style={{ flexDirection: "row", alignItems: "center", gap: 20, marginTop: 20 }}>
               <View style={{ width: 128, height: 128 }} pointerEvents="none"><WebView originWhitelist={["*"]} source={{ html: light ? donut.replace(/#12233d/g, "#ffffff") : donut }} scrollEnabled={false} style={{ backgroundColor: colors.card }} /></View>
-              <View style={{ flex: 1, gap: 12 }}>{parties.slice(0, 4).map(p => <View key={p.party} style={s.between}>
+              <View style={{ flex: 1, gap: 12 }}>{parties.slice(0, 6).map(p => <View key={p.party} style={s.between}>
                 <Text style={{ fontWeight: "800", color: partyColor(p.party) }}>{p.party}</Text>
                 <Text style={[s.value, { color: colors.text }]}>{num(p.votes)} · {total ? Math.round(p.votes / total * 100) : 0}%</Text>
               </View>)}</View>
