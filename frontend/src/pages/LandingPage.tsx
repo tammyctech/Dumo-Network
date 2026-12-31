@@ -508,7 +508,7 @@ export default function LandingPage() {
   const electionYear = displayOverview.election ? new Date(displayOverview.election.election_date).getUTCFullYear() : 2027;
   // Before an election is selected, show the presidential list, which is the next race.
   const race = electionYear !== 2027 ? null : /governor/i.test(electionName) ? "Governorship" : !electionName || /president/i.test(electionName) ? "Presidential" : null;
-  const candidateRoster: readonly (readonly [string, string])[] = race === "Governorship" ? GOVERNORSHIP_candidates : race === "Presidential" ? PRESIDENTIAL_candidates : [];
+  const candidateRoster = race === "Governorship" ? GOVERNORSHIP_candidates : race === "Presidential" ? PRESIDENTIAL_candidates : [];
   const votesByParty = new Map(displayOverview.party_totals.map(item => [item.party, item.votes]));
   const byVotes = (a: PartyTotal, b: PartyTotal) => b.votes - a.votes || a.party.localeCompare(b.party);
   const fallbackRoster = candidateRoster.length ? candidateRoster : PRESIDENTIAL_candidates;
@@ -519,7 +519,7 @@ export default function LandingPage() {
   const countsForGovernor = electionYear === 2027 && !/president/i.test(electionName);
   const governorVotes = countsForGovernor ? votesByParty : new Map<string, number>();
   const candidates = [...new Set([...GOVERNORSHIP_candidates.map(([, code]) => code as string), ...governorVotes.keys()])]
-    .map(party => ({ party, votes: governorVotes.get(party) ?? 0, candidate: GOVERNORSHIP_candidates.find(([, code]) => code === party)?.[0] as string | undefined }))
+    .map(party => ({ party, votes: governorVotes.get(party) ?? 0, candidate: GOVERNORSHIP_candidates.find(([, code]) => code === party)?.[0] as string | undefined, deputy: GOVERNORSHIP_candidates.find(([, code]) => code === party)?.[2] as string | undefined }))
     .sort(byVotes);
   const governorTotal = candidates.reduce((sum, item) => sum + item.votes, 0);
   const totalVotes =
@@ -718,7 +718,7 @@ export default function LandingPage() {
                     return <article key={party.party} className="flex min-w-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                       <span className="text-xs font-black text-slate-400">{index === 0 && party.votes > 0 ? "01 - Leading" : String(index+1).padStart(2,"0")}</span>
                       <div className="mt-4 flex items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-slate-100 text-xs font-black">{name.split(/\s+/).slice(0,2).map(part=>part[0]).join("")}</span><PartyLogo party={party.party} className="h-14 w-14"/></div>
-                      <h3 className="mt-4 break-words font-black leading-snug">{name}</h3><p className="mt-1 text-sm font-bold text-sky-700">{party.party}</p>
+                      <h3 className="mt-4 break-words font-black leading-snug">{name}</h3><p className="mt-1 text-sm font-bold text-sky-700">{party.party}</p>{party.deputy && <p className="mt-2 text-xs leading-5 text-slate-600">Deputy candidate: <strong className="font-bold text-slate-800">{party.deputy}</strong></p>}
                       <div className="mt-auto pt-4"><p className="border-t border-slate-100 pt-3 text-xs text-slate-500">Live score: <strong className="text-slate-700">{formatNumber(party.votes)} votes</strong> ({share.toFixed(1)}%)</p><progress aria-label={party.party+" share of recorded votes"} value={share} max={100} className="mt-2 block h-2 w-full" style={{accentColor:partyColor(party.party)}}/></div>
                     </article>;
                   })}
