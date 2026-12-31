@@ -106,6 +106,34 @@ def mark_notifications_read(payload: MarkRead, db: Session = Depends(get_db)):
     return {"marked_read": result.rowcount or 0}
 
 
+@router.get("/admin/history")
+def list_admin_notification_history(
+    limit: int = Query(30, ge=1, le=100),
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Return recent in-app announcements for the authenticated admin."""
+    rows = db.execute(text("""
+        SELECT n.id, n.title, n.body, n.scope, n.scope_key, n.created_at,
+               COUNT(r.id) AS read_count
+        FROM notification_events n
+        LEFT JOIN notification_reads r ON r.event_id = n.id
+        GROUP BY n.id, n.title, n.body, n.scope, n.scope_key, n.created_at
+        ORDER BY n.created_at DESC, n.id DESC
+        LIMIT :limit
+    """), {"limit": limit}).mappings().all()
+    return {
+        "notifications": [
+            {
+                **dict(row),
+                "created_at": row["created_at"].isoformat(),
+                "read_count": int(row["read_count"] or 0),
+            }
+            for row in rows
+        ]
+    }
+
+
 @router.post("/admin", status_code=201)
 def create_admin_notification(
     payload: NotificationCreate,
