@@ -275,21 +275,30 @@ function rankPartyTotals(totals: PartyTotal[]) {
   return [...totals].sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party));
 }
 
+function VotePrism({ x = 0, y = 0, width = 0, height = 0, fill = "#008751" }: { x?: number; y?: number; width?: number; height?: number; fill?: string }) {
+  const depth = Math.min(9, Math.max(4, width * 0.22));
+  const top = depth;
+  return <g>
+    <polygon points={String(x) + "," + y + " " + (x + depth) + "," + (y - top) + " " + (x + width + depth) + "," + (y - top) + " " + (x + width) + "," + y} fill={fill} opacity={0.72}/>
+    <polygon points={(x + width) + "," + y + " " + (x + width + depth) + "," + (y - top) + " " + (x + width + depth) + "," + (y + height - top) + " " + (x + width) + "," + (y + height)} fill={fill} opacity={0.48}/>
+    <rect x={x} y={y} width={width} height={height} rx={2} fill={fill}/>
+    <path d={"M" + (x + 3) + " " + (y + 3) + " V" + (y + height - 3)} stroke="#ffffff" strokeOpacity={0.2} strokeWidth={2}/>
+  </g>;
+}
+
 function PartyVoteChart({ totals }: { totals: PartyTotal[] }) {
   const data = useMemo(() => rankPartyTotals(totals).slice(0,5), [totals]);
   if (!data.length) return <p className="mt-4 text-sm text-slate-600">No party totals reported yet.</p>;
-
   return (
     <div className="mt-5 overflow-x-auto">
-      <div className="h-80" style={{ minWidth: 90 + data.length * 44 }}>
+      <div className="h-80" style={{ minWidth: 90 + data.length * 52 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} accessibilityLayer margin={{ top: 12, right: 12, bottom: 12, left: 0 }}>
+          <BarChart data={data} accessibilityLayer margin={{ top: 18, right: 18, bottom: 12, left: 0 }}>
             <CartesianGrid stroke="var(--chart-grid, #dce3e8)" strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="party" interval={0} tickLine={false} tick={{ fontSize: 12, fill: "#64748b" }} />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={72}
-              tickFormatter={value => Number(value).toLocaleString("en-NG")} />
+            <XAxis dataKey="party" interval={0} tickLine={false} tick={{ fontSize: 12, fontWeight: 700, fill: "#334155" }} />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={72} tick={{ fontSize: 11, fontWeight: 700, fill: "#475569" }} tickFormatter={value => Number(value).toLocaleString("en-NG")} />
             <Tooltip formatter={value => [Number(value).toLocaleString("en-NG"), "Votes"]} />
-            <Bar dataKey="votes" name="Reported votes" radius={[5, 5, 0, 0]} maxBarSize={42} isAnimationActive={false}>
+            <Bar dataKey="votes" name="Reported votes" shape={<VotePrism />} maxBarSize={42} isAnimationActive={false}>
               {data.map(({ party }) => <Cell key={party} fill={partyColor(party)} />)}
             </Bar>
           </BarChart>
