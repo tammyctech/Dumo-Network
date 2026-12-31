@@ -23,6 +23,8 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
   const parties = useMemo(() => [...(data?.party_totals ?? [])].sort((a, b) => b.votes - a.votes), [data]);
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
+  const light = !dark;
+  const colors = light ? { header: "#e8f2ef", headerText: "#24443f", headerMuted: "#58736d", card: "#ffffff", cardBorder: "#dce9e5", text: "#263b38", muted: "#71827e", track: "#e3ece9" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
   const lgas = [...(data?.lga_results ?? [])].sort((a, b) => b.submitted_polling_units - a.submitted_polling_units).slice(0, 3);
   const date = data?.election?.election_date ? new Date(data.election.election_date) : null;
   const days = date ? Math.max(0, Math.ceil((date.getTime() - Date.now()) / 86400000)) : null;
@@ -46,18 +48,18 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
       </View>
       <View style={[s.between, { marginTop: 22, alignItems: "flex-end" }]}>
         <View style={{ flex: 1, paddingRight: 12 }}>
-          <Text style={s.election}>{data?.election?.name || "Rivers State election"}</Text>
-          <Text style={s.date}>{date ? date.toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" }) : "Public election information"}</Text>
+          <Text style={[s.election, { color: colors.headerMuted }]}>{data?.election?.name || "Rivers State election"}</Text>
+          <Text style={[s.date, { color: colors.headerText }]}>{date ? date.toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" }) : "Public election information"}</Text>
         </View>
-        {days !== null && <View style={{ alignItems: "flex-end" }}><Text style={s.days}>{days}</Text><Text style={s.election}>days to go</Text></View>}
+        {days !== null && <View style={{ alignItems: "flex-end" }}><Text style={s.days}>{days}</Text><Text style={[s.election, { color: colors.headerMuted }]}>days to go</Text></View>}
       </View>
     </View>
 
     <View style={{ padding: 16, gap: 14 }}>
-      <View style={s.card}>
+      <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: light ? 1 : 0 }]}>
         <View style={s.between}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><View style={s.live} /><Text style={s.heading}>Live tally</Text></View>
-          <Text style={s.muted}>Unofficial figures</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><View style={s.live} /><Text style={[s.heading, { color: colors.text }]}>Live tally</Text></View>
+          <Text style={[s.muted, { color: colors.muted }]}>Unofficial figures</Text>
         </View>
         {loading ? <ActivityIndicator color="#25b7a2" style={{ marginVertical: 40 }} />
           : error ? <Pressable onPress={onRetry}><Text style={[s.muted, { marginVertical: 20 }]}>{error} Tap to try again.</Text></Pressable>
@@ -66,14 +68,14 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
               <View style={{ width: 128, height: 128 }} pointerEvents="none"><WebView originWhitelist={["*"]} source={{ html: donut }} scrollEnabled={false} style={{ backgroundColor: "#12233d" }} /></View>
               <View style={{ flex: 1, gap: 12 }}>{parties.slice(0, 4).map(p => <View key={p.party} style={s.between}>
                 <Text style={{ fontWeight: "800", color: partyColor(p.party) }}>{p.party}</Text>
-                <Text style={s.value}>{num(p.votes)} · {total ? Math.round(p.votes / total * 100) : 0}%</Text>
+                <Text style={[s.value, { color: colors.text }]}>{num(p.votes)} · {total ? Math.round(p.votes / total * 100) : 0}%</Text>
               </View>)}</View>
             </View>}
         <View style={[s.between, { marginTop: 22 }]}>
           <Text style={s.muted}>{num(data?.submitted_polling_units ?? 0)} of {num(data?.total_polling_units ?? 0)} units reported</Text>
           <Text style={s.value}>{coverage.toFixed(coverage % 1 ? 1 : 0)}%</Text>
         </View>
-        <View style={s.track}><View style={[s.fill, { width: `${Math.min(100, Math.max(0, coverage))}%` }]} /></View>
+        <View style={[s.track, { backgroundColor: colors.track }]}><View style={[s.fill, { width: `${Math.min(100, Math.max(0, coverage))}%` }]} /></View>
       </View>
 
       <View style={{ flexDirection: "row", gap: 12 }}>
@@ -85,7 +87,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
 
       <View style={s.card}>
         <View style={s.between}>
-          <View><Text style={s.heading}>Reporting by LGA</Text><Text style={s.muted}>Polling-unit submission coverage</Text></View>
+          <View><Text style={[s.heading, { color: colors.text }]}>Reporting by LGA</Text><Text style={[s.muted, { color: colors.muted }]}>Polling-unit submission coverage</Text></View>
           <Pressable onPress={onResults} style={{ minHeight: 44, justifyContent: "center" }}><Text style={s.value}>All results →</Text></Pressable>
         </View>
         {lgas.length ? lgas.map(l => <Pressable key={l.lga} onPress={() => onOpenLga(l.lga)} style={s.row}>
@@ -95,7 +97,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
       </View>
 
       <View style={s.card}>
-        <Text style={s.heading}>Rivers State map</Text>
+        <Text style={[s.heading, { color: colors.text }]}>Rivers State map</Text>
         <RiversMap api={api} results={data?.lga_results ?? []} dark onOpen={onOpenLga} />
       </View>
 
@@ -106,19 +108,19 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
 }
 
 const s = StyleSheet.create({
-  header: { backgroundColor: "#0d1d36", borderBottomLeftRadius: 28, borderBottomRightRadius: 28, paddingHorizontal: 18, paddingBottom: 26 },
+  header: { backgroundColor: "#e8f2ef", borderBottomLeftRadius: 28, borderBottomRightRadius: 28, paddingHorizontal: 18, paddingBottom: 26 },
   between: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   round: { width: 48, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,.12)", backgroundColor: "rgba(255,255,255,.05)", alignItems: "center", justifyContent: "center" },
   dot: { position: "absolute", top: 10, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: "#e5484d" },
   election: { color: "#cbd5e1", fontSize: 14 },
   date: { color: "#fff", fontSize: 20, fontWeight: "900", marginTop: 4 },
   days: { color: "#25b7a2", fontSize: 50, lineHeight: 56, fontWeight: "900" },
-  card: { backgroundColor: "#12233d", borderRadius: 26, padding: 20 },
+  card: { backgroundColor: "#ffffff", borderRadius: 26, padding: 20 },
   live: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#25b7a2" },
-  heading: { color: "#f1f5f9", fontSize: 16, fontWeight: "800" },
-  value: { color: "#f1f5f9", fontWeight: "800", fontSize: 13 },
-  muted: { color: "#9fb0c8", fontSize: 12, lineHeight: 18 },
-  track: { height: 8, borderRadius: 4, backgroundColor: "#263a5c", marginTop: 8, overflow: "hidden" },
+  heading: { color: "#263b38", fontSize: 16, fontWeight: "800" },
+  value: { color: "#263b38", fontWeight: "800", fontSize: 13 },
+  muted: { color: "#71827e", fontSize: 12, lineHeight: 18 },
+  track: { height: 8, borderRadius: 4, backgroundColor: "#e3ece9", marginTop: 8, overflow: "hidden" },
   fill: { height: 8, backgroundColor: "#25b7a2" },
   tile: { flex: 1, height: 120, borderRadius: 24, padding: 18, justifyContent: "space-between" },
   tileText: { color: "#fff", fontSize: 16, fontWeight: "900" },
