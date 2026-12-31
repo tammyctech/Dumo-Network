@@ -352,6 +352,27 @@ export default function AgentResults() {
     }
   }
 
+  // Names exactly which voter-figure box is empty or wrong.
+  function goToPartyStep() {
+    setError("");
+    const boxes: [string, string][] = [["Accredited Voters", accreditedVoters], ["Valid Votes", validVotes], ["Rejected Votes", rejectedVotes]];
+    const empty = boxes.filter(([, value]) => value.trim() === "").map(([label]) => label);
+    if (empty.length) {
+      setError(`Enter a value for ${empty.join(" and ")}.`);
+      return;
+    }
+    const wrong = boxes.find(([, value]) => !/^\d+$/.test(value));
+    if (wrong) {
+      setError(`${wrong[0]} must be a whole number, 0 or more.`);
+      return;
+    }
+    if (Number(validVotes) + Number(rejectedVotes) > Number(accreditedVoters)) {
+      setError("Valid and rejected votes cannot exceed accredited voters.");
+      return;
+    }
+    setSubmissionStep(4);
+  }
+
   // ==========================================
   // SUBMIT RESULT
   // ==========================================
@@ -857,7 +878,7 @@ export default function AgentResults() {
           </div>
         </section>
 
-        <div className="mt-5 flex justify-between gap-3"><button type="button" onClick={()=>setSubmissionStep(2)} className="rounded-xl border px-5 py-3 font-semibold">Back to result sheet</button><button type="button" disabled={[accreditedVoters,validVotes,rejectedVotes].some(v=>v==="" || !Number.isInteger(Number(v)) || Number(v)<0) || Number(validVotes)+Number(rejectedVotes)>Number(accreditedVoters)} onClick={()=>{setError("");setSubmissionStep(4);}} className="rounded-xl bg-teal-700 px-6 py-3 font-bold text-white disabled:opacity-40">Next: Enter party votes <ChevronRight className="ml-1 inline" size={18}/></button></div>
+        <div className="mt-5 flex justify-between gap-3"><button type="button" onClick={()=>setSubmissionStep(2)} className="rounded-xl border px-5 py-3 font-semibold">Back to result sheet</button><button type="button" onClick={goToPartyStep} className="rounded-xl bg-teal-700 px-6 py-3 font-bold text-white disabled:opacity-40">Next: Enter party votes <ChevronRight className="ml-1 inline" size={18}/></button></div>
 </>}
 
 {submissionStep===4&&<>
