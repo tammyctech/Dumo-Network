@@ -1,0 +1,125 @@
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from ..models import User
+from ..security import get_current_user, require_admin
+
+router = APIRouter(prefix="/api/notifications", tags=["In-app notifications"])
+
+
+class NotificationCreate(BaseModel):
+    title: str = Field(min_length=2, max_length=120)
+    body: str = Field(min_length=2, max_length=500)
+    kind: str = Field(default="announcement", max_length=40)
+    url: str = Field(default="", max_length=500)
+    scope: str = Field(default="everyone", pattern="^(everyone|lga|ward|unit)$")
+    polling_unit_id: int | None = None
+
+
+class MarkRead(BaseModel):
+    device_id: str = Field(min_length=8, max_length=80)
+    notification_ids: list[int] = Field(default_factory=list, max_length=200)
+
+
+def create_notification_event(
+    db: Session, *, title: str, body: str, kind: str,
+    scope: str = "everyone", scope_key: str = "everyone",
+    url: str = "", created_by: int | None = None,
+) -> int:
+    result = db.execute(text("""
+        INSERT INTO notification_events (title, body, kind, url, scope, scope_key, created_by, created_at)
+        VALUES (:title, :body, :kind, :url, :scope, :scope_key, :created_by, :created_at)
+        RETURNING id
+    """), {
+        "title": title[:120], "body": body[:500], "kind": kind[:40],
+        "url": url[:500], "scope": scope, "scope_key": scope_key,
+        "created_by": created_by, "created_at": datetime.now(timezone.utc),
+    })
+    return int(result.scalar_one())
+
+
+def _scope_keys(db: Session, polling_unit_id: int | None) -> dict[str, str]:
+    if not polling_unit_id:
+        return {}
+    unit = db.execute(text("""
+        SELECT id, lga, ward FROM polling_units
+        WHERE id=:id AND lower(state)='rivers'
+    """), {"id": polling_unit_id}).mappings().first()
+    if not unit:
+        raise HTTPException(404, "Polling unit not found.")
+    return {
+        "unit": str(unit["id"]),
+        "ward": f'{unit["lga"]}::{unit["ward"]}',
+        "lga": str(unit["lga"]),
+    }
+
+
+@router.get("")
+def list_notifications(
+    device_id: str = Query(..., min_length=8, max_length=80),
+    polling_unit_id: int | None = None,
+    limit: int = Query(50, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    keys = _scope_keys(db, polling_unit_id)
+    rows = db.execute(text("""
+        SELECT n.id, n.title, n.body, n.kind, n.url, n.scope, n.created_at,
+               (r.id IS NOT NULL) AS is_read
+        FROM notification_events n
+        LEFT JOIN notification_reads r
+          ON r.event_id=n.id AND r.device_id=:device
+        WHERE n.scope='everyone'
+           OR (n.scope='unit' AND n.scope_key=:unit_key)
+           OR (n.scope='ward' AND n.scope_key=:ward_key)
+           OR (n.scope='lga' AND n.scope_key=:lga_key)
+        ORDER BY n.created_at DESC, n.id DESC
+        LIMIT :limit
+    """), {
+        "device": device_id, "unit_key": keys.get("unit", ""),
+        "ward_key": keys.get("ward", ""), "lga_key": keys.get("lga", ""),
+        "limit": limit,
+    }).mappings().all()
+    items = [{
+        **dict(row),
+        "created_at": row["created_at"].isoformat(),
+    } for row in rows]
+    return {"notifications": items, "unread_count": sum(not item["is_read"] for item in items)}
+
+
+@router.post("/read")
+def mark_notifications_read(payload: MarkRead, db: Session = Depends(get_db)):
+    if not payload.notification_ids:
+        return {"marked_read": 0}
+    result = db.execute(text("""
+        INSERT INTO notification_reads (event_id, device_id, read_at)
+        SELECT id, :device, now()
+        FROM notification_events
+        WHERE id = ANY(:ids)
+        ON CONFLICT (event_id, device_id) DO NOTHING
+    """), {"device": payload.device_id, "ids": payload.notification_ids})
+    db.commit()
+    return {"marked_read": result.rowcount or 0}
+
+
+@router.post("/admin", status_code=201)
+def create_admin_notification(
+    payload: NotificationCreate,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    keys = _scope_keys(db, payload.polling_unit_id)
+    if payload.scope != "everyone" and payload.scope not in keys:
+        raise HTTPException(400, "Choose a polling unit for this audience.")
+    key = "everyone" if payload.scope == "everyone" else keys[payload.scope]
+    event_id = create_notification_event(
+        db, title=payload.title, body=payload.body, kind=payload.kind,
+        url=payload.url, scope=payload.scope, scope_key=key,
+        created_by=current_user.id,
+    )
+    db.commit()
+    return {"id": event_id, "status": "created"}
