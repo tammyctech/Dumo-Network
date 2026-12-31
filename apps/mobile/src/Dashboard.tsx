@@ -128,7 +128,7 @@ export default function Dashboard({api,dark,onBack,onNavigate,onLogout}:Props){
     <RowAction title="Result monitoring" detail="Open reporting figures and LGA progress" icon="bar-chart-2" ink={ink} muted={muted} onPress={()=>onNavigate("Results")}/>
    </View>
    <Text style={[s.section,{color:ink}]}>LGA reporting progress</Text><View style={cardStyle}>
-    {(stats?.lga_progress??[]).map(x=><View key={x.lga} style={s.progressRow}><View style={s.progressHead}><Text style={[s.rowTitle,{color:ink}]}>{x.lga}</Text><Text style={[s.rowMeta,{color:muted}]}>{n(x.submitted_polling_units)} / {n(x.total_polling_units)} · {pct(x.coverage_percent)}</Text></View><View style={s.track}><View style={[s.fill,{width:Math.max(0,Math.min(100,x.coverage_percent??0))+"%"}]}/></View></View>)}
+    {(stats?.lga_progress??[]).map(x=><View key={x.lga} style={s.progressRow}><View style={s.progressHead}><Text style={[s.rowTitle,{color:ink}]}>{x.lga}</Text><Text style={[s.rowMeta,{color:muted}]}>{n(x.submitted_polling_units)} / {n(x.total_polling_units)} · {pct(x.coverage_percent)}</Text></View><View style={s.track}><View style={[s.fill,{width:(Math.max(0,Math.min(100,x.coverage_percent??0))+"%") as `${number}%`}]}/></View></View>)}
     {!stats?.lga_progress?.length?<Text style={{color:muted}}>No LGA reporting data available yet.</Text>:null}
    </View>
    </>:<><Text style={[s.section,{color:ink}]}>Your overview</Text><View style={s.grid}>
