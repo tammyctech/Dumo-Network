@@ -3,7 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 
 const items = [
   { label: "Home", to: "/public-app", icon: House, active: (path: string) => path === "/public-app" },
-  { label: "Results", to: "/live-results", icon: ChartNoAxesColumn, active: (path: string) => path.startsWith("/live-results") },
+  { label: "Results", to: "/public-results", icon: ChartNoAxesColumn, active: (path: string) => path === "/public-results" || path.startsWith("/live-results") },
   { label: "Submit", to: "/submit-result", icon: Plus, active: (path: string) => path.startsWith("/submit-result") },
   { label: "Report", to: "/report-incident", icon: Flag, active: (path: string) => path.startsWith("/report-incident") },
 ];
