@@ -26,6 +26,7 @@ type Overview = {
 type Scope = "unit" | "ward" | "lga" | "state";
 type Props = {
   onScope: (scope: Scope) => void;
+  header?: React.ReactNode;
   api: string; dark: boolean; data: Overview | null; loading: boolean; error: string;
   onRetry: () => void; refreshing: boolean; onRefresh: () => void;
   onSubmit: () => void; onReport: () => void; onResults: () => void;
@@ -58,7 +59,7 @@ function PartyEmblem({ party, dark, size = 34 }: { party: string; dark: boolean;
   return <View style={{ width: size, height: size, borderRadius: 9, borderWidth: 1, borderColor: dark ? "#40516a" : "#E3E8ED", backgroundColor: dark ? "#26364D" : "#F2F5F7", alignItems: "center", justifyContent: "center" }}><Text style={{ color: dark ? "#EDF3FA" : "#132440", fontSize: 10, fontFamily: "RobotoBold" }}>{code}</Text></View>;
 }
 
-export default function Home({ api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate }: Props) {
+export default function Home({ api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate, header }: Props) {
   const [selectedUnit, setSelectedUnit] = useState<SavedUnit | null>(null);
   const [selectedScope, setSelectedScope] = useState<Scope>("unit");
   const [scopeUnits, setScopeUnits] = useState<Unit[] | null>(null);
@@ -161,7 +162,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       const ranked = [...(item.party_totals ?? (item.leading_party ? [item.leading_party] : []))].sort((a, b) => b.votes - a.votes);
       const leading = ranked[0] && ranked.filter(row => row.votes === ranked[0].votes).length === 1 ? ranked[0] : null;
       return { ...item, leading_party: leading };
-    }).sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()).slice(0, 2);
+    }).sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()).slice(0, 3);
     return relevantUnits
       .filter(unit => unit.result_status === "submitted" && unit.verification_status !== "rejected" && !!unit.submitted_at)
       .map(unit => {
@@ -170,7 +171,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         return { id: unit.id, submitted_at: unit.submitted_at as string, lga: selectedUnit?.lga ?? "", ward: unit.ward, polling_unit_name: unit.name, polling_unit_code: unit.code, leading_party: leading, is_flagged: false };
       })
       .sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime())
-      .slice(0, 2);
+      .slice(0, 3);
   }, [data, relevantUnits, selectedScope, selectedUnit]);
 
   const electionDay = new Date(2027, 1, 6);
@@ -205,6 +206,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
 
   return <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 20 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#127267" colors={["#127267"]} />}>
+      {header}
       <View style={s.hero}>
         <Text style={s.heroEyebrow}>RIVERS STATE</Text>
         <Text style={s.heroTitle}>{beforeElection ? <><Text style={s.heroDays}>{daysUntil + (daysUntil === 1 ? " Day" : " Days")}</Text>{"\nUntil Rivers Decide"}</> : num(data?.submitted_polling_units ?? 0) + " of 6,866 units reported"}</Text>
@@ -261,6 +263,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
 
       <View style={[s.rule, { backgroundColor: colors.border }]} />
       <View style={s.section}>
+        <View style={[s.reportsCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.sectionHead}>
           <Text style={[s.sectionTitle, { color: colors.text }]}>Latest reports</Text>
           <Pressable accessibilityRole="button" onPress={onResults} style={s.allResults}><Text style={s.linkText}>All results <Feather name="arrow-right" size={14} color="#127267" /></Text></Pressable>
@@ -280,6 +283,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
             </View>
           </Pressable>)
           : <Text style={[s.emptyText, { color: colors.muted }]}>No reports have been submitted for this area yet.</Text>}
+        </View>
       </View>
       <View style={{ height: 12 }} />
     </ScrollView>
@@ -321,6 +325,7 @@ const s = StyleSheet.create({
   segment: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 3, borderRadius: 9 },
   segmentActive: { backgroundColor: "#127267" },
   segmentText: { fontSize: 10, fontFamily: "RobotoBold", textAlign: "center" },
+  reportsCard: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 6 },
   tallyCard: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingBottom: 14, marginTop: 14 },
   tallyHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 14 },
   tallyTitle: { fontSize: 18, fontFamily: "RobotoBold", flex: 1 },
