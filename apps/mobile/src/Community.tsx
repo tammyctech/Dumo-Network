@@ -6,6 +6,7 @@ import { Card, Input, Notice, Screen, T, theme } from "./ui";
 
 type Unit={id:number;code:string;name:string;lga:string;ward:string};
 type Post={id:number;scope:string;display_name:string;body:string;created_at:string;comment_count:number;mine?:boolean};
+type RegisteredMember={id:number;name:string;polling_unit:string;code:string;lga:string;ward:string};
 const NAME_KEY="polleye.community.name.v1";
 const MINE_KEY="polleye.community.my-posts.v1";
 const NAME_COLORS=["#c2410c","#7c3aed","#0369a1","#be185d","#15803d","#a16207"];
@@ -31,6 +32,8 @@ export default function Community({api,dark,onRoom,token}:{api:string;dark:boole
  const [alias,setAlias]=useState("");
  const [device,setDevice]=useState("");
  const [roomStats,setRoomStats]=useState<Record<string,{members:number;online:number}>>({});
+ const [registeredMembers,setRegisteredMembers]=useState<RegisteredMember[]>([]);
+ const [membersLoading,setMembersLoading]=useState(false);
  const [loading,setLoading]=useState(true);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
@@ -110,6 +113,10 @@ export default function Community({api,dark,onRoom,token}:{api:string;dark:boole
     <View style={{flex:1,gap:4}}><T t={t} bold size={14}>{room.title}</T><T t={t} muted size={11}>{room.subtitle}</T><View style={{flexDirection:"row",alignItems:"center",gap:14,marginTop:3}}><View style={{flexDirection:"row",alignItems:"center",gap:4}}><Feather name="users" size={12} color={t.muted}/><T t={t} size={11} muted>{roomStats[room.key]?.members??0} members</T></View><View style={{flexDirection:"row",alignItems:"center",gap:4}}><View style={{width:7,height:7,borderRadius:4,backgroundColor:"#16A34A"}}/><T t={t} size={11} color="#16A34A">{roomStats[room.key]?.online??0} online</T></View></View></View>
     <View style={{width:31,height:31,borderRadius:11,backgroundColor:dark?"#24372F":"#F1F6F2",alignItems:"center",justifyContent:"center"}}><Feather name="chevron-right" size={18} color={t.green}/></View>
    </Pressable>)}
+   <View style={{marginTop:10,marginBottom:5}}><T t={t} size={16} bold>Registered agents</T><T t={t} size={12} muted>Agents with assigned polling units are included as Community members.</T></View>
+   <Card t={t}>
+    {membersLoading?<View style={{paddingVertical:12,alignItems:"center"}}><ActivityIndicator color={t.green}/><T t={t} size={11} muted>Loading registered agents…</T></View>:registeredMembers.length?<><View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:8}}><T t={t} bold>{registeredMembers.length} registered members shown</T><Feather name="users" size={17} color={t.green}/></View>{registeredMembers.map(member=><View key={member.id} style={{flexDirection:"row",alignItems:"center",gap:10,paddingVertical:9,borderBottomWidth:0.5,borderColor:t.border}}><View style={{width:34,height:34,borderRadius:17,backgroundColor:dark?"#20352D":"#E5F3EB",alignItems:"center",justifyContent:"center"}}><T t={t} bold color={t.green}>{member.name.slice(0,1).toUpperCase()}</T></View><View style={{flex:1,gap:2}}><T t={t} bold>{member.name}</T><T t={t} size={10} muted>{member.polling_unit} · {member.ward}, {member.lga}</T></View><View style={{width:7,height:7,borderRadius:4,backgroundColor:"#008751"}}/></View>)}</>:<T t={t} size={12} muted>No active registered agents with polling-unit assignments were found.</T>}
+   </Card>
    <Notice t={t} tone="warn">Community spaces are based on the polling unit selected on this device. Selection is not identity verification. Keep discussions respectful and do not share private personal information.</Notice>
  </Screen>;
 }
