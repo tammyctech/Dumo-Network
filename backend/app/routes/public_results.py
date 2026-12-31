@@ -51,8 +51,8 @@ def public_polling_unit_results(
         .join(Election, Election.id == ResultSubmission.election_id)
         .where(
             Election.id == election_id,
-            Election.state == "Rivers",
-            PollingUnit.state == "Rivers",
+            Election.state.ilike("rivers"),
+            PollingUnit.state.ilike("rivers"),
             PollingUnit.lga == lga,
             ResultSubmission.id.in_(latest_submission_ids),
         )
@@ -282,7 +282,7 @@ def public_election_overview(
         .limit(12)
     ).all()
 
-    recent_ids = [submission_id for submission_id, _, _, _ in recent_rows]
+    recent_ids = [submission_id for submission_id, _, _, _, _ in recent_rows]
     recent_parties: dict[int, list[dict]] = defaultdict(list)
 
     if recent_ids:
