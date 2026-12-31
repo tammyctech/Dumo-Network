@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "PollEye",
+    "slug": "polleye-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "polleye",
+    "icon": "../../frontend/public/logos/polleye-icon.png",
+    "splash": {
+      "backgroundColor": "#0d1d36",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ng.polleye.mobile"
+    },
+    "android": {
+      "package": "ng.polleye.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "../../frontend/public/logos/polleye-icon.png",
+        "backgroundColor": "#0d1d36"
+      },
+      "softwareKeyboardLayoutMode": "pan",
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PollEye needs access to your photos so you can attach an election result sheet or incident evidence.",
+          "cameraPermission": "PollEye needs camera access so you can capture a result sheet or incident evidence."
+        }
+      ]
+    ],
+    "extra": {
+      "apiUrl": "https://dumo-network.vercel.app"
+    }
+  }
+}
