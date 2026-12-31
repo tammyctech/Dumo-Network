@@ -65,6 +65,7 @@ export default function App() {
     catch(e){setError(e instanceof Error?e.message:"Could not connect to PollEye.");}
     finally{setLoading(false);}
   },[]);
+  const refreshHome = useCallback(async () => { setRefreshing(true); try { await load(); } finally { setRefreshing(false); } },[load]);
   useEffect(()=>{void load();const timer=setInterval(()=>void load(),60000);return()=>clearInterval(timer);},[load]);
   useEffect(()=>{
     let active=true;
