@@ -67,7 +67,7 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
     if (!ward) return <Screen t={t}>{back}<Notice t={t} tone="warn">This ward could not be found.</Notice></Screen>;
     const registered = (u: Unit) => unitVoters(place.lga, ward.name, u.code) ?? -1;
     const units = ward.units.filter(u => `${u.name} ${u.code}`.toLowerCase().includes(search.toLowerCase()))
-      .sort((a, b) => sort === "voters" ? registered(b) - registered(a) || a.code.localeCompare(b.code) : sort === "status" ? a.result_status.localeCompare(b.result_status) : a.name.localeCompare(b.name));
+      .sort((a, b) => (b.submitted_at ? new Date(b.submitted_at).getTime() : 0) - (a.submitted_at ? new Date(a.submitted_at).getTime() : 0) || a.code.localeCompare(b.code));
     return <Screen t={t}>{back}
       <Hero eyebrow={`${place.lga} · Rivers State`} title={ward.name} sub="Polling-unit register and live reporting status" stats={[["Registered voters", formatVoters(wardVoters(place.lga, ward.name))], ["Polling units", num(ward.total_polling_units)], ["Results submitted", num(ward.submitted_polling_units)], ["Awaiting", num(ward.total_polling_units - ward.submitted_polling_units)]]} />
       <ResultCard t={t} title={`${ward.name} · Collated ward results`} note={`combined from ${ward.submitted_polling_units} submitted polling units`} parties={aggregate(ward.units)} registered={wardVoters(place.lga, ward.name)} />
