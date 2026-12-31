@@ -1,6 +1,57 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, BackHandler, Linking, Platform, Pressable, StatusBar, Text, View } from "react-native";
+import { Alert, BackHandler, Linking, Platform, Pressable, StatusBar, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
+
+// Makes the website look like the app: the app's theme and the phone's own font, and no
+// full-screen loaders. Runs before the page draws, and again after it loads.
+const appearance = (dark: boolean) => `(function(){
+  var mode="${dark ? "dark" : "light"}",root=document.documentElement;
+  if(!root)return;
+  try{localStorage.setItem("polleye-theme",mode);localStorage.setItem("polleye-theme-user-set","true")}catch(e){}
+  if(!document.getElementById("pe-app-style")){
+    var style=document.createElement("style");style.id="pe-app-style";
+    style.textContent='body,body *{font-family:system-ui,sans-serif!important}html,body{overscroll-behavior-y:contain}.app-loading-screen,.min-h-screen:has(> div > .animate-spin){visibility:hidden!important}';
+    root.appendChild(style);
+  }
+})();true;`;
+
+// Drag down from the top of a page to reload it.
+const PULL = `(function(){
+  if(window.__pull)return;window.__pull=1;
+  var start=null,distance=0,typed=false,path=location.pathname;
+  var dot=document.createElement("div");
+  dot.style.cssText="position:fixed;left:50%;top:-52px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:2147483647;pointer-events:none;display:none";
+  var ring=document.createElement("div");
+  ring.style.cssText="position:absolute;left:9px;top:9px;width:16px;height:16px;border-radius:50%;border:3px solid #147d72;border-right-color:transparent";
+  dot.appendChild(ring);document.body.appendChild(dot);
+  var hide=function(){start=null;distance=0;dot.style.display="none"};
+  var atTop=function(el){
+    for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+      if(el.scrollTop>0||el.matches('[role="dialog"],.viewport-popup,aside,input,textarea,select'))return false;
+    }
+    return (window.scrollY||document.documentElement.scrollTop)<=0;
+  };
+  document.addEventListener("input",function(){typed=true},true);
+  document.addEventListener("touchstart",function(e){
+    if(location.pathname!==path){path=location.pathname;typed=false}
+    start=e.touches.length===1&&atTop(e.target)?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;
+  },{passive:true});
+  document.addEventListener("touchmove",function(e){
+    if(!start)return;
+    var dx=e.touches[0].clientX-start.x,dy=e.touches[0].clientY-start.y;
+    if(dy<=0||Math.abs(dx)>dy){distance=0;dot.style.display="none";return}
+    distance=Math.min(dy*0.5,100);
+    dot.style.display="block";dot.style.transform="translateY("+distance+"px)";ring.style.transform="rotate("+distance*4+"deg)";
+  },{passive:true});
+  document.addEventListener("touchcancel",hide,{passive:true});
+  document.addEventListener("touchend",function(){
+    if(!start||distance<70){hide();return}
+    start=null;
+    if(typed&&!confirm("Refresh this page? What you have typed will be lost.")){hide();return}
+    ring.animate([{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],{duration:700,iterations:Infinity});
+    location.reload();
+  },{passive:true});
+})();true;`;
 
 // The user and admin dashboards are the website's own screens, shown inside the app,
 // so both stay identical. The app's sign-in cookie is shared with this view.
@@ -10,8 +61,9 @@ const BRIDGE = `(function(){
   var path=function(){post("path",location.pathname)};
   ["pushState","replaceState"].forEach(function(n){var f=history[n];history[n]=function(){var r=f.apply(this,arguments);path();return r}});
   addEventListener("popstate",path);path();
-  var theme=function(){post("dark",document.documentElement.classList.contains("dark"))};
-  new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});theme();
+  // Report later theme changes, so the website's own switch also changes the app.
+  var shown=document.documentElement.classList.contains("dark");
+  new MutationObserver(function(){var now=document.documentElement.classList.contains("dark");if(now!==shown){shown=now;post("dark",now)}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
   // File downloads cannot be saved from inside the app, so say so instead of failing silently.
   var isDownload=function(a){return a&&(a.hasAttribute("download")||/^blob:/.test(a.href))};
   var click=HTMLAnchorElement.prototype.click;
@@ -19,16 +71,21 @@ const BRIDGE = `(function(){
   document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(isDownload(a)){e.preventDefault();post("download")}},true);
 })();true;`;
 
-type Props = { api: string; dark: boolean; onExit: () => void; onSignedOut: () => void };
+// If the page drew before the app's theme was saved, load it once more in the right one.
+const matchTheme = (dark: boolean) => `(function(){
+  var wrong=document.documentElement.classList.contains("dark")!==${dark};
+  try{if(wrong&&!sessionStorage.getItem("pe-theme-reload")){sessionStorage.setItem("pe-theme-reload","1");location.reload()}else if(!wrong){sessionStorage.removeItem("pe-theme-reload")}}catch(e){}
+})();true;`;
 
-export default function Dashboard({ api, dark, onExit, onSignedOut }: Props) {
+type Props = { api: string; dark: boolean; onTheme: (dark: boolean) => void; onExit: () => void; onSignedOut: () => void };
+
+export default function Dashboard({ api, dark, onTheme, onExit, onSignedOut }: Props) {
   const web = useRef<WebView<{}>>(null);
   const canGoBack = useRef(false);
   const leaving = useRef(false);
-  const [webDark, setWebDark] = useState(dark);
-  const [busy, setBusy] = useState(true);
+  const [covered, setCovered] = useState(false);
   const [failed, setFailed] = useState(false);
-  const background = webDark ? "#0b1526" : "#ffffff";
+  const background = dark ? "#0b1526" : "#ffffff";
 
   useEffect(() => {
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -41,17 +98,17 @@ export default function Dashboard({ api, dark, onExit, onSignedOut }: Props) {
   const onMessage = (data: string) => {
     let message: { type: string; value?: unknown };
     try { message = JSON.parse(data); } catch { return; }
-    if (message.type === "dark") setWebDark(Boolean(message.value));
+    if (message.type === "dark") onTheme(Boolean(message.value));
     else if (message.type === "download") Alert.alert("Not available in the app", "Downloading and printing files works on the PollEye website.");
     else if (message.type === "path" && !leaving.current) {
       // Signing out, or an expired session, brings back the app's own sign-in screen.
-      if (message.value === "/login") { leaving.current = true; setBusy(true); setTimeout(onSignedOut, 800); }
+      if (message.value === "/login") { leaving.current = true; setCovered(true); setTimeout(onSignedOut, 800); }
       else if (message.value === "/" || message.value === "/public-app") { leaving.current = true; onExit(); }
     }
   };
 
   return <View style={{ flex: 1, backgroundColor: background, paddingTop: StatusBar.currentHeight ?? 20, paddingBottom: Platform.OS === "android" ? 12 : 0 }}>
-    <StatusBar barStyle={webDark ? "light-content" : "dark-content"} backgroundColor={background} />
+    <StatusBar barStyle={dark ? "light-content" : "dark-content"} backgroundColor={background} />
     <View style={{ flex: 1 }}>
       <WebView
         ref={web}
@@ -62,7 +119,8 @@ export default function Dashboard({ api, dark, onExit, onSignedOut }: Props) {
         thirdPartyCookiesEnabled
         allowsBackForwardNavigationGestures
         setSupportMultipleWindows={false}
-        injectedJavaScript={BRIDGE}
+        injectedJavaScriptBeforeContentLoaded={appearance(dark)}
+        injectedJavaScript={appearance(dark) + matchTheme(dark) + BRIDGE + PULL}
         onMessage={event => onMessage(event.nativeEvent.data)}
         onNavigationStateChange={state => { canGoBack.current = state.canGoBack; }}
         onShouldStartLoadWithRequest={request => {
@@ -70,16 +128,15 @@ export default function Dashboard({ api, dark, onExit, onSignedOut }: Props) {
           void Linking.openURL(request.url);
           return false;
         }}
-        onLoadEnd={() => { if (!leaving.current) setBusy(false); }}
         onError={() => setFailed(true)}
         style={{ flex: 1, backgroundColor: background }}
       />
-      {(busy || failed) && <View style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: background, alignItems: "center", justifyContent: "center", gap: 14, padding: 24 }}>
-        {failed ? <>
-          <Text style={{ color: webDark ? "#edf3fa" : "#000000", textAlign: "center" }}>The dashboard could not be loaded. Check your internet connection.</Text>
-          <Pressable onPress={() => { setFailed(false); setBusy(true); web.current?.reload(); }} style={{ backgroundColor: "#147d72", borderRadius: 12, paddingHorizontal: 24, paddingVertical: 14 }}><Text style={{ color: "#ffffff", fontWeight: "800" }}>Try again</Text></Pressable>
+      {(covered || failed) && <View style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: background, alignItems: "center", justifyContent: "center", gap: 14, padding: 24 }}>
+        {failed && <>
+          <Text style={{ color: dark ? "#edf3fa" : "#000000", textAlign: "center" }}>The dashboard could not be loaded. Check your internet connection.</Text>
+          <Pressable onPress={() => { setFailed(false); web.current?.reload(); }} style={{ backgroundColor: "#147d72", borderRadius: 12, paddingHorizontal: 24, paddingVertical: 14 }}><Text style={{ color: "#ffffff", fontWeight: "800" }}>Try again</Text></Pressable>
           <Pressable onPress={onExit} style={{ padding: 12 }}><Text style={{ color: "#147d72", fontWeight: "800" }}>Back to PollEye home</Text></Pressable>
-        </> : <ActivityIndicator color="#147d72" size="large" />}
+        </>}
       </View>}
     </View>
   </View>;
