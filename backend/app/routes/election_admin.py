@@ -76,6 +76,30 @@ def require_admin(
     return current_user
 
 
+@router.get("/api/admin/elections")
+def list_elections(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    elections = db.scalars(
+        select(Election)
+        .where(Election.state == "Rivers")
+        .order_by(Election.election_date.desc(), Election.id.desc())
+    ).all()
+    return {
+        "elections": [
+            {
+                "id": item.id,
+                "name": item.name,
+                "election_date": item.election_date,
+                "state": item.state,
+                "is_active": item.is_active,
+            }
+            for item in elections
+        ]
+    }
+
+
 @router.post(
     "/api/elections",
     response_model=ElectionResponse,
