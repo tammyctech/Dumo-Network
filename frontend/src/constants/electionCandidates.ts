@@ -4,7 +4,7 @@ export const GOVERNORSHIP_candidates = [
   ["West Ivy", "AAC", "Eletuo Ezekiel Ijendu"],
   ["Pidomson Gabriel Baritulem", "ADC", "Okumgba David Amapakaye"],
   ["Lawson Anyanate Angel", "ADP", "Orlu Ibrahim Nyekachi"],
-  ["Chinda Kingsley Ogundu", "APC", "Jack Major Miakiapu ye"],
+  ["Chinda Kingsley Ogundu", "APC", "Jack Major Miakiapuye"],
   ["Idoniboye-Obu Omangima", "APGA", "John-Woke Geraldine"],
   ["Whyte Churchill Dagogo", "APM", "Badom Zaavalo"],
   ["Atata Okechukwu Kenneth", "APP", "Dappa Kelvin"],
