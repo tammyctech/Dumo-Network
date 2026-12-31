@@ -37,6 +37,14 @@ type SavedUnit = { id: number; code: string; name: string; lga: string; ward: st
 type ReportRow = { id: number; submitted_at: string; lga: string; ward: string; polling_unit_name: string; polling_unit_code: string; leading_party: Party | null; is_flagged: boolean };
 
 const num = (value: number) => value.toLocaleString("en-NG");
+const electionDateValue = (value?: string | null) => {
+  if (!value) return null;
+  const dateOnly = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value.trim());
+  const parsed = dateOnly
+    ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+    : new Date(value);
+  return Number.isFinite(parsed.getTime()) ? parsed : null;
+};
 const partyLabel = (party: string) => party.trim().toUpperCase() === "A" ? "Accord" : party;
 const normalize = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
 const submittedAgo = (value: string) => {
@@ -163,8 +171,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
     .sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime())
     .slice(0, 3), [scopeUnits, selectedUnit]);
 
-  const electionDay = data?.election?.election_date ? new Date(data.election.election_date) : null;
-  const validElectionDay = electionDay && Number.isFinite(electionDay.getTime()) ? electionDay : null;
+  const validElectionDay = electionDateValue(data?.election?.election_date);
   if (validElectionDay) validElectionDay.setHours(0, 0, 0, 0);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
