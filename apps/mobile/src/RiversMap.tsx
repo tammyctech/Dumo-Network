@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./text";
 import { WebView } from "react-native-webview";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
 
@@ -51,7 +52,7 @@ function buildPage(features: Feature[], rows: Map<string, MapLga>, dark: boolean
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=4"><style>
 html,body{margin:0;height:100%;background:${dark ? "#172235" : "#ffffff"}}svg{width:100%;height:100%}
 path{stroke:${dark ? "#0b1220" : "#5b6b82"};stroke-width:2}path.on{stroke:#f59e0b;stroke-width:8}
-text{font:700 19px sans-serif;text-anchor:middle;pointer-events:none;fill:#0b1b33;paint-order:stroke;stroke:#fff;stroke-width:5px}
+text{font:700 19px Roboto,sans-serif;text-anchor:middle;pointer-events:none;fill:#0b1b33;paint-order:stroke;stroke:#fff;stroke-width:5px}
 </style></head><body><svg viewBox="-12 -12 1024 ${height + 24}">${paths.join("")}${labels.join("")}</svg><script>
 document.querySelectorAll("path").forEach(function(p){p.addEventListener("click",function(){
 document.querySelectorAll("path.on").forEach(function(o){o.classList.remove("on")});p.classList.add("on");p.parentNode.insertBefore(p,p.parentNode.querySelector("text"));

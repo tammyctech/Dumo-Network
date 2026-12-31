@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "./text";
 
 type Session = { access_token: string; refresh_token: string; token_type?: string };
 type Props = { api: string; dark: boolean; onSignedIn: (session: Session) => void };

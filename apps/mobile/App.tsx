@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFonts, Roboto_400Regular, Roboto_700Bold } from "@expo-google-fonts/roboto";
-import { ActivityIndicator, Alert, Animated, AppState, BackHandler, LayoutAnimation, Platform, Image, Modal, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, UIManager, View } from "react-native";
+import { ActivityIndicator, Alert, Animated, AppState, BackHandler, LayoutAnimation, Platform, Image, Modal, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, UIManager, View } from "react-native";
+import { Text, TextInput } from "./src/text";
 import * as ImagePicker from "expo-image-picker";
 import { Feather } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -16,11 +17,6 @@ import LocationFinder from "./src/LocationFinder";
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../../frontend/src/constants/electionCandidates";
 import { PARTY_COLORS } from "../../frontend/src/constants/partyColors";
 import { partyLogoUrls } from "./src/partyLogoUrls";
-
-const NativeText = Text as typeof Text & { defaultProps?: { style?: unknown } };
-NativeText.defaultProps = { ...NativeText.defaultProps, style: [{ fontFamily: "Roboto" }, NativeText.defaultProps?.style] };
-const NativeInput = TextInput as typeof TextInput & { defaultProps?: { style?: unknown } };
-NativeInput.defaultProps = { ...NativeInput.defaultProps, style: [{ fontFamily: "Roboto" }, NativeInput.defaultProps?.style] };
 
 const API = process.env.EXPO_PUBLIC_API_URL || "https://dumo-network.vercel.app";
 type PartyTotal = { party: string; votes: number };

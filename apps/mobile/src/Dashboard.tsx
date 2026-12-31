@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Alert, BackHandler, Linking, Platform, Pressable, StatusBar, Text, View } from "react-native";
+import { Alert, BackHandler, Linking, Platform, Pressable, StatusBar, View } from "react-native";
+import { Text } from "./text";
 import { WebView } from "react-native-webview";
 
 // Makes the website look like the app: the app's theme and the phone's own font, and no
@@ -10,7 +11,7 @@ const appearance = (dark: boolean) => `(function(){
   try{localStorage.setItem("polleye-theme",mode);localStorage.setItem("polleye-theme-user-set","true")}catch(e){}
   if(!document.getElementById("pe-app-style")){
     var style=document.createElement("style");style.id="pe-app-style";
-    style.textContent='body,body *{font-family:system-ui,sans-serif!important}html,body{overscroll-behavior-y:contain}.app-loading-screen,.min-h-screen:has(> div > .animate-spin){visibility:hidden!important}';
+    style.textContent='body,body *{font-family:Roboto,sans-serif!important}h1,h2,h3,h4,h5,h6{font-weight:700!important}html,body{overscroll-behavior-y:contain}.app-loading-screen,.min-h-screen:has(> div > .animate-spin){visibility:hidden!important}';
     root.appendChild(style);
   }
 })();true;`;

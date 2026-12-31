@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "./text";
 import { Feather } from "@expo/vector-icons";
 
 type Props = { api: string; dark: boolean; token?: string | null; onBack: () => void; onSignOut: () => void };
