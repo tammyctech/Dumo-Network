@@ -52,7 +52,7 @@ export default function ResultCard({ title, date, note, parties, registered, acc
       )}
 
       <ul className="mt-5 space-y-4">
-        {ranked.filter(item => item.votes > 0).slice(0, 6).map(item => (
+        {ranked.filter(item => item.votes > 0).slice(0, 5).map(item => (
           <li key={item.party} className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3 text-sm">
             <span className="font-semibold">{item.party}</span>
             <span className="h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
