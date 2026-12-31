@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
+from .notifications import create_notification_event
 from ..models import (
     User,
     PollingUnit,
@@ -244,6 +245,15 @@ def submit_election_result(
         submission.is_flagged = bool(anomaly_rows)
 
         # 10. Commit all records together.
+        create_notification_event(
+            db,
+            title="Polling-unit result submitted",
+            body=f"New result submitted for {polling_unit.code} - {polling_unit.name}.",
+            kind="result",
+            scope="unit",
+            scope_key=str(polling_unit.id),
+            url="/results",
+        )
         db.commit()
         db.refresh(submission)
 
