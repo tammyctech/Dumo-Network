@@ -5,7 +5,7 @@ from fastapi import (
     Depends,
     HTTPException,
 )
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -344,7 +344,19 @@ def view_result_evidence(
             detail="Evidence not found.",
         )
 
-    # Restrict access to the private evidence directory.
+    private_headers = {
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+    }
+    if evidence.image_data:
+        return Response(
+            content=evidence.image_data,
+            media_type="image/png" if evidence.file_path.lower().endswith(".png") else "image/jpeg",
+            headers=private_headers,
+        )
+
+    # Older photos are files in the private evidence directory.
     # Never trust a stored path without checking its location.
 
     evidence_root = (
@@ -394,9 +406,5 @@ def view_result_evidence(
     return FileResponse(
         path=str(image_path),
         media_type=media_type,
-        headers={
-            "Cache-Control": "private, no-store",
-            "X-Content-Type-Options": "nosniff",
-            "Content-Security-Policy": "default-src 'none'; sandbox",
-        },
+        headers=private_headers,
     )

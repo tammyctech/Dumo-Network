@@ -1,6 +1,5 @@
 from pathlib import Path
 from uuid import uuid4
-import os
 
 from fastapi import (
     APIRouter,
@@ -10,6 +9,7 @@ from fastapi import (
     UploadFile,
     status,
 )
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -22,6 +22,7 @@ from ..models import (
     PollingUnit,
 )
 from ..security import get_current_user
+from .public_result_reports import _clean_image
 
 
 router = APIRouter(
@@ -29,14 +30,54 @@ router = APIRouter(
     tags=["Result Sheet Uploads"],
 )
 
-UPLOAD_DIR = Path("uploads/result_sheets").resolve()
-
 MAX_FILE_SIZE = 5 * 1024 * 1024
 
 ALLOWED_IMAGE_TYPES = {
     "image/jpeg": ".jpg",
     "image/png": ".png",
 }
+
+
+def _has_photo(db: Session, submission_id: int) -> bool:
+    rows = db.execute(
+        select(ResultEvidence.file_path, ResultEvidence.image_data.is_not(None))
+        .where(ResultEvidence.submission_id == submission_id)
+    ).all()
+    # A path without stored bytes only counts while the old file still exists.
+    return any(stored or Path(path).is_file() for path, stored in rows)
+
+
+@router.get("/missing-photos")
+def submissions_missing_photos(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """The signed-in user's own results that have no viewable sheet photo."""
+    if not current_user.is_active:
+        raise HTTPException(status_code=403, detail="Your account is inactive.")
+    query = (
+        select(ResultSubmission, Election, PollingUnit)
+        .join(Election, Election.id == ResultSubmission.election_id)
+        .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
+        .where(ResultSubmission.agent_id == current_user.id)
+        .order_by(ResultSubmission.id.desc())
+    )
+    if current_user.role == "agent":
+        query = query.join(
+            AgentAssignment,
+            (AgentAssignment.polling_unit_id == PollingUnit.id)
+            & (AgentAssignment.agent_id == current_user.id),
+        ).distinct()
+    return {"submissions": [
+        {
+            "submission_id": submission.id,
+            "election": election.name,
+            "polling_unit_code": unit.code,
+            "polling_unit_name": unit.name,
+        }
+        for submission, election, unit in db.execute(query).all()
+        if not _has_photo(db, submission.id)
+    ][:50]}
 
 
 @router.post(
@@ -164,30 +205,16 @@ async def upload_result_sheet(
             detail="The uploaded image is invalid or corrupted.",
         )
 
-    # 10. Generate a random filename.
+    # 10. Re-encode to drop camera location data, under a random filename.
     extension = ALLOWED_IMAGE_TYPES[file.content_type]
+    clean = _clean_image(content, extension)
 
-    filename = f"{uuid4().hex}{extension}"
-
-    UPLOAD_DIR.mkdir(
-        parents=True,
-        exist_ok=True,
-        mode=0o700,
-    )
-
-    destination = UPLOAD_DIR / filename
-
-    # 11. Save the image privately.
+    # 11. Keep the photo in the database so restarts and redeploys keep it.
     try:
-        with open(destination, "xb") as output:
-            output.write(content)
-
-        os.chmod(destination, 0o600)
-
-        # 12. Record the uploaded evidence.
         evidence = ResultEvidence(
             submission_id=submission.id,
-            file_path=str(destination),
+            file_path=f"{uuid4().hex}{extension}",
+            image_data=clean,
         )
 
         db.add(evidence)
@@ -196,8 +223,6 @@ async def upload_result_sheet(
 
     except Exception:
         db.rollback()
-
-        destination.unlink(missing_ok=True)
 
         raise HTTPException(
             status_code=500,

@@ -613,6 +613,13 @@ class ResultEvidence(Base):
         nullable=False,
     )
 
+    # The photo itself. Older rows have none and point at a file on local disk.
+    image_data: Mapped[bytes | None] = mapped_column(
+        LargeBinary,
+        nullable=True,
+        deferred=True,
+    )
+
     uploaded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

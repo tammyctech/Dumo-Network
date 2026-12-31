@@ -15,6 +15,7 @@ import { useAuth } from "../context/AuthContext";
 import ViewportPortal from "../components/ViewportPortal";
 import { PartyLogo } from "../constants/partyLogos";
 import { preparePhoto } from "../utils/photo";
+import MissingPhotos from "../components/MissingPhotos";
 
 const API_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "")
@@ -571,6 +572,8 @@ export default function AgentResults() {
           </p>
         </div>
       </div>
+
+      {token && !submitting && <MissingPhotos key={`${savedSubmissionId}-${imageUploaded}`} token={token} />}
 
       {assignmentError && (
         <div
