@@ -52,6 +52,7 @@ from .routes import (
     irev_monitoring,
     public_result_reports,
     trending,
+    community,
 )
 
 
@@ -238,6 +239,7 @@ app.include_router(result_details.router)
 
 # Privacy-safe, read-only election overview for the public landing page.
 app.include_router(public_results.router)
+app.include_router(community.router)
 app.include_router(operations.router)
 app.include_router(agent_applications.router)
 app.include_router(admin_email.router)
