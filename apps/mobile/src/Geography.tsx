@@ -111,11 +111,21 @@ function ResultCard({ t, title, note, parties, registered, accredited, rejected 
     <Notice t={t} tone="warn">Unofficial · {note}</Notice>
     <View style={{ flexDirection: "row", gap: 10, marginTop: 14 }}>{stats.map(([label, value]) => <View key={label} style={{ flex: 1 }}><T t={t} size={19} bold>{value}</T><T t={t} size={11} muted>{label}</T></View>)}</View>
     {top > 0 && <View style={{ marginTop: 14, padding: 14, borderRadius: 16, backgroundColor: t.greenSoft }}><T t={t} size={12} bold muted>{leaders.length > 1 ? "Tied" : "Leading"}</T><T t={t} size={26} bold>{leaders.map(p => p.party).join(" · ")}</T><T t={t} bold color={t.green}>{total ? (top / total * 100).toFixed(1) : "0.0"}% of votes</T></View>}
-    {ranked.filter(p => p.votes > 0).slice(0, 6).map(p => <View key={p.party} style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 }}>
-      <T t={t} bold style={{ width: 52 }}>{p.party}</T>
-      <View style={{ flex: 1, height: 16, borderRadius: 4, backgroundColor: t.soft, justifyContent: "center" }}><View style={{ height: 12, width: `${top ? p.votes / top * 100 : 0}%`, minWidth: p.votes > 0 ? 4 : 0, backgroundColor: partyColor(p.party), borderTopWidth: 3, borderTopColor: "rgba(255,255,255,0.42)", borderRightWidth: 5, borderRightColor: "rgba(0,0,0,0.22)", borderBottomWidth: 2, borderBottomColor: "rgba(0,0,0,0.18)", borderRadius: 2, shadowColor: "#000000", shadowOpacity: 0.16, shadowRadius: 3, shadowOffset: { width: 1, height: 2 }, elevation: 2 }} /></View>
-      <T t={t} bold>{num(p.votes)}</T>
-    </View>)}
+    {ranked.filter(p => p.votes > 0).slice(0, 6).map(p => {
+      const barWidth = `${top ? p.votes / top * 100 : 0}%`;
+      const color = partyColor(p.party);
+      return <View key={p.party} style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 }}>
+        <T t={t} bold style={{ width: 52, fontFamily: "RobotoBold" }}>{p.party}</T>
+        <View style={{ flex: 1, height: 22, justifyContent: "flex-end", overflow: "visible" }}>
+          <View style={{ width: barWidth, height: 14, position: "relative", overflow: "visible" }}>
+            <View style={{ position: "absolute", left: 0, right: 0, top: -4, height: 4, backgroundColor: color, opacity: 0.82, transform: [{ skewX: "-35deg" }] }} />
+            <View style={{ position: "absolute", right: -6, top: -4, width: 6, height: 18, backgroundColor: color, opacity: 0.58 }} />
+            <View style={{ width: "100%", height: 14, minWidth: 4, backgroundColor: color, borderTopWidth: 2, borderTopColor: "rgba(255,255,255,0.48)", borderBottomWidth: 2, borderBottomColor: "rgba(0,0,0,0.24)", borderRadius: 2, shadowColor: "#000000", shadowOpacity: 0.24, shadowRadius: 4, shadowOffset: { width: 1, height: 2 }, elevation: 4 }} />
+          </View>
+        </View>
+        <T t={t} bold style={{ fontFamily: "RobotoBold" }}>{num(p.votes)}</T>
+      </View>;
+    })}
     {!top && <T t={t} muted style={{ marginTop: 14 }}>No party votes were recorded.</T>}
     {rejected !== undefined && <T t={t} size={12} muted style={{ marginTop: 12 }}>Rejected votes: {num(rejected)}</T>}
     <T t={t} size={13} bold style={{ marginTop: 12 }}>PollEye does not declare election winners; only INEC does.</T>
