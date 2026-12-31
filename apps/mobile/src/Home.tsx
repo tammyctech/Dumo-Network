@@ -36,7 +36,8 @@ const submittedAgo = (value: string) => {
 // The same home screen as the website's /public-app page.
 export default function Home({ api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate, onScope }: Props) {
   const [selectedUnit, setSelectedUnit] = useState<{id:number;code:string;name:string;lga:string;ward:string}|null>(null);
-  useEffect(() => { let active = true; AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw => { if (active && raw) { try { setSelectedUnit(JSON.parse(raw)); } catch {} } }).catch(() => {}); return () => { active = false; }; }, []);
+  const [assignedUnits, setAssignedUnits] = useState<{id:number;code:string;name:string;lga:string;ward:string}[]>([]);
+  useEffect(() => { let active = true; Promise.all([AsyncStorage.getItem("polleye.community.polling-unit.v1"), AsyncStorage.getItem("polleye.agent.assigned-units.v1")]).then(([raw, assignedRaw]) => { if (!active) return; try { if (raw) setSelectedUnit(JSON.parse(raw)); } catch {} try { if (assignedRaw) setAssignedUnits(JSON.parse(assignedRaw)); } catch {} }).catch(() => {}); return () => { active = false; }; }, []);
   const parties = useMemo(() => [...(data?.party_totals ?? [])].sort((a, b) => b.votes - a.votes), [data]);
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
@@ -122,6 +123,14 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           </View>}
         </View>
       </View>
+
+      {assignedUnits.length > 0 && <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1, gap: 10 }]}>
+        <View style={s.between}><Text style={[s.heading, { color: colors.text }]}>Your assigned polling units</Text><Text style={[s.muted, { color: colors.muted }]}>{assignedUnits.length} assigned</Text></View>
+        {assignedUnits.map(unit => <View key={unit.id} style={{ paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.cardBorder, gap: 4 }}>
+          <Text style={[s.scopeTitle, { color: colors.text }]}>{unit.name}</Text>
+          <Text style={[s.scopeSub, { color: colors.muted }]}>{unit.code} · {unit.ward} · {unit.lga}</Text>
+        </View>)}
+      </View>}
 
       <View style={s.scopeGrid}>
         {[
