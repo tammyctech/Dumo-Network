@@ -123,7 +123,7 @@ export default function LiveResults() {
         </div>
       </section>
 
-      <section className="py-12 sm:py-16">
+      <section id="rivers-state-map" className="scroll-mt-4 py-12 sm:py-16">
         <div className="mx-auto max-w-[96rem] px-3 sm:px-5 lg:px-8">
           <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-950/5 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.16em] text-sky-700">Rivers State map</p><h2 className="mt-2 text-2xl font-black">Select an LGA</h2></div><span className="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800">23 LGAs</span></div>
