@@ -5,6 +5,7 @@ import { useState } from "react";
 const INEC_ASSET = "https://inecnigeria.org/_nuxt/";
 
 export const partyLogoUrls: Record<string, string> = {
+  A: "https://accordofficial.com/membership-registration/img/accordnewlogo.jpeg",
   AA: `${INEC_ASSET}action-alliance-aa_logo.DQolkzM6.jpg`,
   AAC: `${INEC_ASSET}african-action-congress-aac_logo.BiPR0ZxO.jpg`,
   ADC: `${INEC_ASSET}african-democratic-congress-adc_logo.DBilnanA.jpg`,
