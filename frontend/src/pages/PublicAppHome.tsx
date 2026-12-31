@@ -50,11 +50,11 @@ export default function PublicAppHome() {
   const daysLeft = electionTime && Number.isFinite(electionTime) ? Math.max(0, Math.ceil((electionTime - now) / 86400000)) : null;
   const coverage = overview?.submission_coverage_percent ?? 0;
   const gradient = parties.length && totalVotes
-    ? `conic-gradient(${parties.map((item, index) => {
+    ? `conic-gradient(${parties.slice(0, 6).map((item, index) => {
         const start = parties.slice(0, index).reduce((sum, party) => sum + party.votes, 0) / totalVotes * 100;
         const end = start + item.votes / totalVotes * 100;
         return `${partyColor(item.party)} ${start}% ${end}%`;
-      }).join(", ")})`
+      }).join(", ")}, ${parties.slice(6).reduce((sum, item) => sum + item.votes, 0) ? `${parties.slice(0, 6).reduce((sum, item) => sum + item.votes, 0) / totalVotes * 100}% #cbd5e1 100%` : ""})`
     : "conic-gradient(#dbe2ea 0% 100%)";
 
   return <div className="min-h-screen bg-[#f2f4f8] pb-24 text-[#12233d] md:pb-0">
@@ -86,7 +86,7 @@ export default function PublicAppHome() {
               <div className="absolute inset-[22%] grid place-items-center rounded-full bg-[#12233d]"><span className="text-center"><strong className="block text-lg">{totalVotes > 999 ? (totalVotes / 1000).toFixed(1) + "k" : number(totalVotes)}</strong><small className="text-[10px] text-slate-400">votes</small></span></div>
             </div>
             <div className="min-w-0 flex-1 space-y-2.5">
-              {parties.slice(0, 4).map(item => <div key={item.party} className="flex items-center justify-between gap-2 text-sm"><strong style={{ color: partyColor(item.party) }}>{item.party}</strong><span className="font-bold tabular-nums">{number(item.votes)} · {percent(item.votes, totalVotes)}%</span></div>)}
+              {parties.slice(0, 6).map(item => <div key={item.party} className="flex items-center justify-between gap-2 text-sm"><strong style={{ color: partyColor(item.party) }}>{item.party}</strong><span className="font-bold tabular-nums">{number(item.votes)} · {percent(item.votes, totalVotes)}%</span></div>)}
             </div>
           </div>
         </>}
