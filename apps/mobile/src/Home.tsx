@@ -24,7 +24,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
   const light = !dark;
-  const colors = light ? { header: "#e8f2ef", headerText: "#24443f", headerMuted: "#58736d", card: "#ffffff", cardBorder: "#dce9e5", text: "#263b38", muted: "#71827e", track: "#e3ece9" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
+  const colors = light ? { header: "#30343b", headerText: "#ffffff", headerMuted: "#d4d8de", card: "#ffffff", cardBorder: "#dce9e5", text: "#263b38", muted: "#71827e", track: "#e3ece9" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
   const lgas = [...(data?.lga_results ?? [])].sort((a, b) => b.submitted_polling_units - a.submitted_polling_units).slice(0, 3);
   const date = data?.election?.election_date ? new Date(data.election.election_date) : null;
   const days = date ? Math.max(0, Math.ceil((date.getTime() - Date.now()) / 86400000)) : null;
@@ -78,6 +78,19 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
         <View style={[s.track, { backgroundColor: colors.track }]}><View style={[s.fill, { width: `${Math.min(100, Math.max(0, coverage))}%` }]} /></View>
       </View>
 
+      <View style={s.scopeGrid}>
+        {[
+          { title: "My Unit", sub: "Polling-unit results", icon: "map-pin" as const },
+          { title: "My Ward", sub: "Ward-wide results", icon: "map" as const },
+          { title: "My LGA", sub: "Local government results", icon: "layers" as const },
+          { title: "StateWide", sub: "Rivers State overview", icon: "globe" as const },
+        ].map(item => <Pressable key={item.title} onPress={onResults} style={[s.scopeCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <View style={s.scopeIcon}><Feather name={item.icon} size={19} color="#147d72" /></View>
+          <Text style={[s.scopeTitle, { color: colors.text }]}>{item.title}</Text>
+          <Text style={[s.scopeSub, { color: colors.muted }]}>{item.sub}</Text>
+        </Pressable>)}
+      </View>
+
       <View style={{ flexDirection: "row", gap: 12 }}>
         <Pressable onPress={onSubmit} style={[s.tile, { backgroundColor: "#147d72" }]}><Feather name="upload" size={26} color="#fff" /><Text style={s.tileText}>Submit result</Text></Pressable>
         <Pressable onPress={onReport} style={[s.tile, { backgroundColor: "#12233d" }]}><Feather name="flag" size={26} color="#e5484d" /><Text style={s.tileText}>Report incident</Text></Pressable>
@@ -98,7 +111,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
 
       <View style={s.card}>
         <Text style={[s.heading, { color: colors.text }]}>Rivers State map</Text>
-        <RiversMap api={api} results={data?.lga_results ?? []} dark onOpen={onOpenLga} />
+        <RiversMap api={api} results={data?.lga_results ?? []} dark={dark} onOpen={onOpenLga} />
       </View>
 
       <View style={[s.card, { flexDirection: "row", gap: 10 }]}><Feather name="shield" size={18} color="#25b7a2" /><Text style={[s.muted, { flex: 1 }]}>Public results are unofficial and may change as reports are reviewed. Always refer to INEC for official declarations.</Text></View>
@@ -123,6 +136,11 @@ const s = StyleSheet.create({
   track: { height: 8, borderRadius: 4, backgroundColor: "#e3ece9", marginTop: 8, overflow: "hidden" },
   fill: { height: 8, backgroundColor: "#25b7a2" },
   tile: { flex: 1, height: 120, borderRadius: 24, padding: 18, justifyContent: "space-between" },
+  scopeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  scopeCard: { width: "48%", minHeight: 124, borderRadius: 18, borderWidth: 1, padding: 13, gap: 5 },
+  scopeIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: "#eaf5f3", alignItems: "center", justifyContent: "center", marginBottom: 3 },
+  scopeTitle: { fontSize: 14, fontWeight: "900" },
+  scopeSub: { fontSize: 10, lineHeight: 14 },
   tileText: { color: "#fff", fontSize: 16, fontWeight: "900" },
   disclaimer: { color: "#8190a8", fontSize: 12, lineHeight: 19, textAlign: "center", paddingHorizontal: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "rgba(255,255,255,.05)" },
