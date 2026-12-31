@@ -38,7 +38,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
   }, [parties, total]);
 
   return <ScrollView style={{ backgroundColor: dark ? "#0b1220" : "#f2f4f8" }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-    <View style={[s.header, { paddingTop: (StatusBar.currentHeight ?? 20) + 16 }]}>
+    <View style={[s.header, { backgroundColor: colors.header, paddingTop: (StatusBar.currentHeight ?? 20) + 16 }]}>
       <View style={s.between}>
         <Image source={require("../../../frontend/public/logos/polleye-dark.png")} style={{ width: 150, height: 50 }} resizeMode="contain" />
         <View style={{ flexDirection: "row", gap: 10 }}>
@@ -65,7 +65,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
           : error ? <Pressable onPress={onRetry}><Text style={[s.muted, { marginVertical: 20 }]}>{error} Tap to try again.</Text></Pressable>
           : !parties.length ? <Text style={[s.muted, { marginVertical: 20 }]}>No party has reported votes yet.</Text>
           : <View style={{ flexDirection: "row", alignItems: "center", gap: 20, marginTop: 20 }}>
-              <View style={{ width: 128, height: 128 }} pointerEvents="none"><WebView originWhitelist={["*"]} source={{ html: donut }} scrollEnabled={false} style={{ backgroundColor: "#12233d" }} /></View>
+              <View style={{ width: 128, height: 128 }} pointerEvents="none"><WebView originWhitelist={["*"]} source={{ html: light ? donut.replace(/#12233d/g, "#ffffff") : donut }} scrollEnabled={false} style={{ backgroundColor: colors.card }} /></View>
               <View style={{ flex: 1, gap: 12 }}>{parties.slice(0, 4).map(p => <View key={p.party} style={s.between}>
                 <Text style={{ fontWeight: "800", color: partyColor(p.party) }}>{p.party}</Text>
                 <Text style={[s.value, { color: colors.text }]}>{num(p.votes)} · {total ? Math.round(p.votes / total * 100) : 0}%</Text>
