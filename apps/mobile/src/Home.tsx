@@ -108,9 +108,9 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
 
       <Text style={s.disclaimer}>PollEye does not declare election winners; only INEC does. Figures shown here are unofficial monitoring submissions.</Text>
 
-      <View style={s.card}>
+      <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1 }]}>
         <View style={s.between}>
-          <View><Text style={[s.heading, { color: colors.text }]}>Reporting by LGA</Text><Text style={[s.muted, { color: colors.muted }]}>Polling-unit submission coverage</Text></View>
+          <View><Text style={[s.heading, { color: colors.text }]}>Recent Submitted Results</Text><Text style={[s.muted, { color: colors.muted }]}>Latest submitted reports by LGA</Text></View>
           <Pressable onPress={onResults} style={{ minHeight: 44, justifyContent: "center" }}><Text style={s.value}>All results →</Text></Pressable>
         </View>
         {lgas.length ? lgas.map(l => <Pressable key={l.lga} onPress={() => onOpenLga(l.lga)} style={s.row}>
@@ -119,7 +119,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
         </Pressable>) : <Text style={[s.muted, { marginTop: 12 }]}>No reports yet.</Text>}
       </View>
 
-      <View style={s.card}>
+      <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1 }]}>
         <Text style={[s.heading, { color: colors.text }]}>Rivers State map</Text>
         <RiversMap api={api} results={data?.lga_results ?? []} dark={dark} onOpen={onOpenLga} />
       </View>
