@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChartNoAxesColumn, MapPin, RefreshCw, ShieldCheck } from "lucide-react";
+import { ArrowRight, ChartNoAxesColumn, MapPin, ShieldCheck } from "lucide-react";
 import BrandLogo from "../components/BrandLogo";
 import PublicMobileNav from "../components/PublicMobileNav";
 import { partyColor } from "../constants/partyColors";
