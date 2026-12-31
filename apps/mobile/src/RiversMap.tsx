@@ -42,7 +42,7 @@ function buildPage(features: Feature[], rows: Map<string, MapLga>, dark: boolean
       const [x, y] = project(point);
       return `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
     }).join("") + "Z").join("");
-    paths.push(`<path d="${d}" data-name="${escape(shape.name)}" fill="${top ? partyColor(top.party) : hasTie(row) ? "#64748b" : dark ? "#33445f" : "#AEB7C2"}"/>`);
+    paths.push(`<path d="${d}" data-name="${escape(shape.name)}" fill="${top ? partyColor(top.party) : hasTie(row) ? "#64748b" : "#AEB7C2"}"/>`);
     const main = shape.rings.reduce((a, b) => (b.length > a.length ? b : a)).map(project);
     const cx = (Math.min(...main.map(p => p[0])) + Math.max(...main.map(p => p[0]))) / 2;
     const cy = (Math.min(...main.map(p => p[1])) + Math.max(...main.map(p => p[1]))) / 2;
