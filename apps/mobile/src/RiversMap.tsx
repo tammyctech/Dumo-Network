@@ -12,7 +12,14 @@ const key = (name: string) => {
   const plain = name.toLowerCase().replace(/[^a-z]/g, "");
   return ({ emuoha: "emohua", omumma: "omuma", obiaakpor: "obioakpor" } as Record<string, string>)[plain] || plain;
 };
-const leader = (row?: MapLga) => [...(row?.party_totals ?? [])].filter(p => p.votes > 0).sort((a, b) => b.votes - a.votes)[0];
+const leader = (row?: MapLga) => {
+  const ranked = [...(row?.party_totals ?? [])].filter(p => p.votes > 0).sort((a, b) => b.votes - a.votes);
+  return ranked.length && ranked.filter(p => p.votes === ranked[0].votes).length === 1 ? ranked[0] : undefined;
+};
+const hasTie = (row?: MapLga) => {
+  const ranked = [...(row?.party_totals ?? [])].filter(p => p.votes > 0).sort((a, b) => b.votes - a.votes);
+  return ranked.length > 1 && ranked[0].votes === ranked[1].votes;
+};
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
 // The boundaries are the same file the website draws, so both show the same map.
@@ -35,7 +42,7 @@ function buildPage(features: Feature[], rows: Map<string, MapLga>, dark: boolean
       const [x, y] = project(point);
       return `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
     }).join("") + "Z").join("");
-    paths.push(`<path d="${d}" data-name="${escape(shape.name)}" fill="${top ? partyColor(top.party) : dark ? "#33445f" : "#d5dde7"}"/>`);
+    paths.push(`<path d="${d}" data-name="${escape(shape.name)}" fill="${top ? partyColor(top.party) : hasTie(row) ? "#64748b" : dark ? "#33445f" : "#AEB7C2"}"/>`);
     const main = shape.rings.reduce((a, b) => (b.length > a.length ? b : a)).map(project);
     const cx = (Math.min(...main.map(p => p[0])) + Math.max(...main.map(p => p[0]))) / 2;
     const cy = (Math.min(...main.map(p => p[1])) + Math.max(...main.map(p => p[1]))) / 2;
@@ -81,14 +88,14 @@ export default function RiversMap({ api, results, dark, onOpen }: { api: string;
     {selected ? <View style={[s.panel, dark && { backgroundColor: "#0b1220" }]}>
       <Text style={[s.name, dark && { color: "#edf3fa" }]}>{selected}</Text>
       <Text style={s.muted}>{(row?.submitted_polling_units ?? 0).toLocaleString("en-NG")} of {(row?.total_polling_units ?? 0).toLocaleString("en-NG")} units reported</Text>
-      <Text style={s.muted}>{top ? `${top.party} leads with ${top.votes.toLocaleString("en-NG")} votes (unofficial)` : "No votes reported yet"}</Text>
+      <Text style={s.muted}>{top ? `${top.party.trim().toUpperCase() === "A" ? "Accord" : top.party} leads with ${top.votes.toLocaleString("en-NG")} votes (unofficial)` : hasTie(row) ? "Tied standings — no leader shown" : "No votes reported yet"}</Text>
       <Pressable onPress={() => onOpen(selected)} style={s.button}><Text style={s.buttonText}>Open wards and polling units</Text></Pressable>
     </View> : <Text style={[s.muted, { marginTop: 4 }]}>Tap a local government to see its figures.</Text>}
   </View>;
 }
 
 const s = StyleSheet.create({
-  frame: { height: 340, marginTop: 10, marginBottom: 8, borderRadius: 14, overflow: "hidden" },
+  frame: { height: 250, marginTop: 10, marginBottom: 8, borderRadius: 14, overflow: "hidden" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   muted: { fontSize: 12, color: "#728096", lineHeight: 18 },
   panel: { marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "#f2f6f8" },
