@@ -257,7 +257,7 @@ def create_incident(payload: IncidentCreate, db: Session = Depends(get_db),
 
 @router.post("/incidents/{incident_id}/videos", status_code=status.HTTP_201_CREATED)
 async def upload_incident_videos(
-    incident_id: int, files: list[UploadFile] = File(default=[]), db: Session = Depends(get_db),
+    incident_id: int, files: list[UploadFile] = File(...), db: Session = Depends(get_db),
     user: User = Depends(require_operations_user),
 ):
     incident = db.get(Incident, incident_id)
@@ -308,7 +308,7 @@ async def create_public_incident(
     category: str = Form(..., min_length=2, max_length=80),
     severity: IncidentSeverity = Form("medium"),
     description: str = Form(..., min_length=5, max_length=3000),
-    files: list[UploadFile] = File(...), db: Session = Depends(get_db),
+    files: list[UploadFile] = File(default=[]), db: Session = Depends(get_db),
 ):
     election = db.get(Election, election_id)
     unit = db.get(PollingUnit, polling_unit_id)
