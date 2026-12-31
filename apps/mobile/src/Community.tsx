@@ -20,7 +20,7 @@ const rooms=[
  {key:"unit",title:"My Unit",subtitle:"Your selected polling-unit space",icon:"map-pin",color:"#B47B38"}
 ] as const;
 const makeId=()=> "guest-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);
-export default function Community({api,dark,onRoom}:{api:string;dark:boolean;onRoom:(open:boolean)=>void}){
+export default function Community({api,dark,onRoom,token}:{api:string;dark:boolean;onRoom:(open:boolean)=>void;token?:string|null}){
  const t=theme(dark);
  const [units,setUnits]=useState<Unit[]>([]);
  const [selected,setSelected]=useState<Unit|null>(null);
@@ -43,7 +43,7 @@ export default function Community({api,dark,onRoom}:{api:string;dark:boolean;onR
  const current=useRef("");
  const room=scope?scope+":"+(selected?.id??""):"";
  current.current=room;
- useEffect(()=>{void (async()=>{const [name,ids]=await Promise.all([AsyncStorage.getItem(NAME_KEY),AsyncStorage.getItem(MINE_KEY)]);if(name)setAlias(name);if(ids)setMine(JSON.parse(ids) as number[]);})().catch(()=>{})},[]);
+ useEffect(()=>{let alive=true;void (async()=>{const [name,ids]=await Promise.all([AsyncStorage.getItem(NAME_KEY),AsyncStorage.getItem(MINE_KEY)]);if(name){if(alive)setAlias(name);}else if(token){try{const response=await fetch(api+"/api/auth/me",{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});if(response.ok){const profile=await response.json();const firstName=String(profile.full_name||"").trim().split(/\\s+/)[0];if(firstName&&alive){setAlias(firstName);await AsyncStorage.setItem(NAME_KEY,firstName);}}}catch{}}if(ids&&alive)setMine(JSON.parse(ids) as number[]);})().catch(()=>{});return()=>{alive=false;};},[api,token]);
  const load=async(quiet=false)=>{if(!scope)return;const asked=room;if(!quiet)setLoading(true);try{const params=new URLSearchParams({scope,...(selected?{polling_unit_id:String(selected.id)}:{}),...(device?{device_id:device}:{})});const r=await fetch(api+"/api/community/posts?"+params.toString());if(!r.ok)throw new Error("Chat is temporarily unavailable.");const d=await r.json();if(current.current===asked){setPosts(d.posts||[]);setError("");}}catch(e){if(current.current===asked)setError(e instanceof TypeError?"No connection. Trying again…":e instanceof Error?e.message:"Could not load messages.");}finally{if(current.current===asked)setLoading(false);}};
  // New messages arrive on their own while a room is open.
  useEffect(()=>{if(!scope)return;setPosts([]);setError("");void load();const timer=setInterval(()=>void load(true),5000);return()=>clearInterval(timer)},[scope,selected?.id,device]);
