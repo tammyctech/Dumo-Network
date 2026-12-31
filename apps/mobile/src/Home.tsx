@@ -63,6 +63,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   const [scopeUnits, setScopeUnits] = useState<Unit[] | null>(null);
   const [scopeLoading, setScopeLoading] = useState(false);
   const [scopeError, setScopeError] = useState("");
+  const [scopeAttempt, setScopeAttempt] = useState(0);
   const [showZeroVoteParties, setShowZeroVoteParties] = useState(false);
 
   useEffect(() => {
@@ -116,7 +117,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
     void loadScope();
     const timer = setInterval(() => void loadScope(), 60000);
     return () => { active = false; clearInterval(timer); };
-  }, [api, selectedScope, selectedUnit, data?.election?.id]);
+  }, [api, selectedScope, selectedUnit, data?.election?.id, scopeAttempt]);
 
   const colors = dark
     ? { bg: "#0B1220", surface: "#172235", border: "#29384D", text: "#EDF3FA", muted: "#AAB8CA", soft: "#26364D", track: "#26384F" }
@@ -155,7 +156,11 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   const isTie = tiedParties.length > 1;
   const otherParties = positiveParties.filter(row => row.votes < topVotes);
   const latestReports: ReportRow[] = useMemo(() => {
-    if (selectedScope === "state") return [...(data?.updates ?? [])].sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()).slice(0, 2);
+    if (selectedScope === "state") return [...(data?.updates ?? [])].map(item => {
+      const ranked = [...(item.party_totals ?? (item.leading_party ? [item.leading_party] : []))].sort((a, b) => b.votes - a.votes);
+      const leading = ranked[0] && ranked.filter(row => row.votes === ranked[0].votes).length === 1 ? ranked[0] : null;
+      return { ...item, leading_party: leading };
+    }).sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()).slice(0, 2);
     return relevantUnits
       .filter(unit => unit.result_status === "submitted" && unit.verification_status !== "rejected" && !!unit.submitted_at)
       .map(unit => {
@@ -212,8 +217,8 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         </View>
         <RiversMap api={api} results={data?.lga_results ?? []} dark={dark} onOpen={onOpenLga} />
         <View style={s.legend}>
-          {(data?.party_totals ?? []).filter(row => row.votes > 0).slice(0, 8).map(row => <View key={row.party} style={s.legendItem}><View style={[s.legendDot, { backgroundColor: partyColor(row.party) }]} /><Text style={[s.legendText, { color: colors.muted }]}>{partyLabel(row.party)}</Text></View>)}
-          <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: "#AEB7C2" }]} /><Text style={[s.legendText, { color: colors.muted }]}>No reports</Text></View>
+          {(data?.party_totals ?? []).filter(row => row.votes > 0).map(row => <View key={row.party} style={s.legendItem}><View style={[s.legendDot, { backgroundColor: partyColor(row.party) }]} /><Text style={[s.legendText, { color: colors.muted }]}>{partyLabel(row.party)}</Text></View>)}
+          <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: "#64748b" }]} /><Text style={[s.legendText, { color: colors.muted }]}>Tied</Text></View><View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: "#AEB7C2" }]} /><Text style={[s.legendText, { color: colors.muted }]}>No reports</Text></View>
         </View>
       </View>
 
@@ -233,7 +238,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         </View>
         {demoData && <Text style={s.demoInline}>Demo data</Text>}
         {tallyLoading ? <View style={s.stateRow}><ActivityIndicator color="#127267" /><Text style={[s.stateText, { color: colors.muted }]}>Loading {scopeTitle.toLowerCase()} results…</Text></View>
-          : tallyError ? <Pressable accessibilityRole="button" onPress={() => { if (selectedScope === "state") onRetry(); else setSelectedScope(selectedScope); }} style={s.stateRow}><Feather name="wifi-off" size={18} color="#B4303E" /><Text style={[s.stateText, { color: colors.muted }]}>Offline — area results unavailable. Pull down to retry.</Text></Pressable>
+          : tallyError ? <Pressable accessibilityRole="button" onPress={() => { if (selectedScope === "state") onRetry(); else setScopeAttempt(value => value + 1); }} style={s.stateRow}><Feather name="wifi-off" size={18} color="#B4303E" /><Text style={[s.stateText, { color: colors.muted }]}>Offline — area results unavailable. Pull down to retry.</Text></Pressable>
           : selectedScope !== "state" && !hasAssignedUnit ? <View style={s.emptyState}><Text style={[s.emptyText, { color: colors.muted }]}>Choose a polling unit to view your unit, ward and LGA tallies.</Text><Pressable onPress={onLocate} style={s.locateButton}><Text style={s.locateButtonText}>Select polling unit</Text></Pressable></View>
           : !positiveParties.length ? <Text style={[s.emptyText, { color: colors.muted }]}>No party votes have been reported for this area yet.</Text>
           : <>
