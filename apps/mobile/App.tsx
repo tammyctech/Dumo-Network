@@ -312,57 +312,28 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
  const visibleRows=childRows.filter((item:any)=>String(item.name).toLowerCase().includes(query.toLowerCase())||String(item.code||"").toLowerCase().includes(query.toLowerCase()));
  return <ScrollView contentContainerStyle={{padding:16,paddingBottom:28,gap:14,backgroundColor:dark?"#0b1220":"#ffffff"}} keyboardShouldPersistTaps="handled">
   <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10}}>
-   <View style={{flex:1}}><Text numberOfLines={2} style={{fontFamily:"RobotoBold",fontSize:18,color:ink}}>{data?.election?.name??"Rivers State election"}</Text><Text style={{fontFamily:"Roboto",fontSize:11,color:muted,marginTop:3}}>{scopeTitle} results</Text></View>
+   <View style={{flex:1}}><Text numberOfLines={2} style={{fontFamily:"RobotoBold",fontSize:18,color:ink}}>{data?.election?.name??"Rivers State election"}</Text><Text style={{fontFamily:"Roboto",fontSize:11,color:muted,marginTop:3}}>{view==="results"?"Party votes":"Reporting analysis · "+scopeTitle}</Text></View>
    <View style={{borderWidth:1,borderColor:"#B4303E",paddingHorizontal:9,paddingVertical:4,borderRadius:20}}><Text style={{fontFamily:"RobotoBold",fontSize:11,color:dark?"#f29aa4":"#B4303E"}}>UNOFFICIAL</Text></View>
   </View>
-  <View style={{borderWidth:1,borderColor:line,borderRadius:16,backgroundColor:card}}>
-   <View style={{flexDirection:"row"}}>{stat("Total votes",fmt(totalVotes))}<View style={{width:1,backgroundColor:line}}/>{stat(scope==="state"?"Units reported":scope==="lga"?"Units reported":scope==="ward"?"Units reported":"Result status",scope==="unit"?(reported?"Reported":"Awaiting"):fmt(reported)+" / "+fmt(total))}</View>
-   <View style={{borderTopWidth:1,borderTopColor:line,paddingHorizontal:14,paddingVertical:10,gap:7}}>
-    <View style={{height:5,borderRadius:5,backgroundColor:soft,overflow:"hidden"}}><View style={{height:5,width:(Math.min(100,coverage)+"%") as `${number}%`,backgroundColor:"#127267"}}/></View>
-    <Text style={{fontFamily:"Roboto",fontSize:11,color:muted}}>{coverage.toFixed(1)}% coverage · Last update: {data?.last_updated?new Date(data.last_updated).toLocaleString("en-NG"):"Not available"}</Text>
-   </View>
-  </View>
-  <View style={track}>
-   {([{key:"state",label:"Statewide"},{key:"lga",label:"LGA"},{key:"ward",label:"Ward"},{key:"unit",label:"Unit"}] as const).map(item=><Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.label+" results"} onPress={()=>{setScope(item.key);setQuery("");}} style={segment(scope===item.key)}><Text style={{fontFamily:"RobotoBold",fontSize:12,color:scope===item.key?"#ffffff":ink}}>{item.label}</Text></Pressable>)}
-  </View>
-  {(scopeLoading||scopeError)&&scope!=="state"?<View style={{padding:13,borderRadius:12,borderWidth:1,borderColor:line,backgroundColor:card}}>{scopeLoading?<ActivityIndicator color="#127267"/>:<Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>{scopeError}</Text>}</View>:null}
   <View style={{flexDirection:"row",borderBottomWidth:1,borderBottomColor:line}}>
    {([{key:"results",label:"Results"},{key:"analysis",label:"Analysis"}] as const).map(item=><Pressable key={item.key} accessibilityRole="tab" accessibilityState={{selected:view===item.key}} onPress={()=>setView(item.key)} style={{flex:1,minHeight:42,alignItems:"center",justifyContent:"center",borderBottomWidth:3,borderBottomColor:view===item.key?"#127267":"transparent"}}><Text style={{fontFamily:"RobotoBold",fontSize:13,color:view===item.key?"#127267":muted}}>{item.label}</Text></Pressable>)}
   </View>
   {loading&&!data?<View style={{minHeight:150,alignItems:"center",justifyContent:"center",gap:10}}><ActivityIndicator color="#127267"/><Text style={{fontFamily:"RobotoBold",fontSize:13,color:muted}}>Loading provisional results…</Text></View>:error&&!data?<View style={{backgroundColor:card,borderRadius:14,borderWidth:1,borderColor:line,padding:16,gap:10}}><Text style={{fontFamily:"RobotoBold",fontSize:14,color:ink}}>Results are offline</Text><Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>{error}</Text><Pressable onPress={onRetry} style={{minHeight:46,backgroundColor:"#127267",borderRadius:11,alignItems:"center",justifyContent:"center"}}><Text style={{fontFamily:"RobotoBold",color:"#ffffff"}}>Retry</Text></Pressable></View>:view==="results"?<>
-   {leader?<View style={{backgroundColor:PARTY_COLORS[leader.party]||"#64748b",borderRadius:18,padding:16,gap:8}}>
-    <Text style={{fontFamily:"RobotoBold",fontSize:10,color:"#ffffff",opacity:.9}}>TOP REPORTED PARTY · PROVISIONAL</Text>
-    <View style={{flexDirection:"row",alignItems:"center",gap:12}}>
-     {partyLogoUrls[leader.party]?<Image source={{uri:partyLogoUrls[leader.party]}} style={{width:48,height:48,borderRadius:12,backgroundColor:"#ffffff"}} resizeMode="contain"/>:<View style={{width:48,height:48,borderRadius:12,backgroundColor:"#ffffff",alignItems:"center",justifyContent:"center"}}><Text style={{fontFamily:"RobotoBold",color:"#132440"}}>{leader.party}</Text></View>}
-     <View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:17,color:"#ffffff"}}>{leader.name}</Text><Text style={{fontFamily:"Roboto",fontSize:12,color:"#ffffff"}}>{leader.party} · Running mate: {leader.runningMate}</Text></View>
-    </View>
-    <View style={{flexDirection:"row",gap:16,marginTop:4}}>
-     <View><Text style={{fontFamily:"Roboto",fontSize:10,color:"#ffffff"}}>Votes</Text><Text style={{fontFamily:"RobotoBold",fontSize:20,color:"#ffffff"}}>{fmt(leader.votes)}</Text></View>
-     <View><Text style={{fontFamily:"Roboto",fontSize:10,color:"#ffffff"}}>Share</Text><Text style={{fontFamily:"RobotoBold",fontSize:20,color:"#ffffff"}}>{totalVotes?(leader.votes/totalVotes*100).toFixed(1):"0.0"}%</Text></View>
-     <View><Text style={{fontFamily:"Roboto",fontSize:10,color:"#ffffff"}}>Margin</Text><Text style={{fontFamily:"RobotoBold",fontSize:20,color:"#ffffff"}}>{fmt(leader.votes-(standings[1]?.votes??0))}</Text></View>
-    </View>
-   </View>:<View style={{backgroundColor:card,borderWidth:1,borderColor:line,borderRadius:15,padding:14,gap:5}}><Text style={{fontFamily:"RobotoBold",fontSize:14,color:ink}}>{tied?"Top positions are tied":"No party totals available"}</Text><Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>No party is highlighted unless reported totals support it.</Text></View>}
    <View style={{backgroundColor:card,borderRadius:16,borderWidth:1,borderColor:line,padding:14,gap:12}}>
     <Text style={title}>Party results</Text>
     {standings.map((item,index)=>{const share=totalVotes?item.votes/totalVotes*100:0;return <View key={item.party} style={{gap:6,paddingVertical:7,borderBottomWidth:index===standings.length-1?0:1,borderBottomColor:line}}>
      <View style={{flexDirection:"row",alignItems:"center",gap:9}}>
       {partyLogoUrls[item.party]?<Image source={{uri:partyLogoUrls[item.party]}} style={{width:34,height:34,borderRadius:9,backgroundColor:"#ffffff"}} resizeMode="contain"/>:<View style={{width:34,height:34,borderRadius:9,backgroundColor:line,alignItems:"center",justifyContent:"center"}}><Text style={{fontFamily:"RobotoBold",fontSize:9,color:ink}}>{item.party}</Text></View>}
-      <View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:12,color:ink}}>{item.name}</Text><Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{item.party} · {item.runningMate}</Text></View>
+      <View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:13,color:ink}}>{item.party}</Text></View>
       <View style={{alignItems:"flex-end"}}><Text style={{fontFamily:"RobotoBold",fontSize:13,color:ink,fontVariant:["tabular-nums"]}}>{fmt(item.votes)}</Text><Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{share.toFixed(1)}%</Text></View>
      </View>
      <View style={{height:6,backgroundColor:line,borderRadius:6,overflow:"hidden"}}><View style={{height:6,width:(share+"%") as `${number}%`,backgroundColor:PARTY_COLORS[item.party]||"#64748b",borderRadius:6}}/></View>
     </View>})}
     <Text style={{fontFamily:"Roboto",fontSize:10,lineHeight:15,color:muted}}>All figures are unofficial and provisional. Only INEC declares official results.</Text>
    </View>
-   <View style={{gap:10}}>
-    <Text style={title}>{reportingTitle}</Text>
-    {scope==="state"?<>{lgas.map(item=>{const percent=item.coverage_percent??(item.total_polling_units?item.submitted_polling_units/item.total_polling_units*100:0);const label=item.submitted_polling_units>0&&percent>0&&percent<1?"<1%":percent.toFixed(0)+"%";return <Pressable key={item.lga} style={{minHeight:58,flexDirection:"row",alignItems:"center",gap:10,padding:12,borderWidth:1,borderColor:line,borderRadius:12,backgroundColor:card}}>
-     <View style={{flex:1,gap:3}}><Text style={{fontFamily:"RobotoBold",fontSize:13,color:ink}}>{item.lga}</Text><Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{fmt(item.submitted_polling_units)} of {fmt(item.total_polling_units)} units reported</Text></View><Text style={{fontFamily:"RobotoBold",fontSize:13,color:"#127267"}}>{label}</Text>
-    </Pressable>})}</>:scopeError?<Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>{scopeError}</Text>:visibleRows.map((item:any)=><View key={item.key} style={{minHeight:58,flexDirection:"row",alignItems:"center",gap:10,padding:12,borderWidth:1,borderColor:line,borderRadius:12,backgroundColor:card}}>
-     <View style={{flex:1,gap:3}}><Text style={{fontFamily:"RobotoBold",fontSize:13,color:ink}}>{item.name}</Text><Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{fmt(item.reported)} of {fmt(item.total)} {item.kind} reported</Text></View><Text style={{fontFamily:"RobotoBold",fontSize:13,color:"#127267"}}>{item.total?(item.reported/item.total*100).toFixed(1):"0.0"}%</Text>
-    </View>)}
-   </View>
-  </>:<View style={{gap:12}}>
+   </>:<View style={{gap:12}}>
+   <View style={track}>{([{key:"state",label:"Statewide"},{key:"lga",label:"LGA"},{key:"ward",label:"Ward"},{key:"unit",label:"Unit"}] as const).map(item=><Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.label+" reporting"} onPress={()=>{setScope(item.key);setQuery("");}} style={segment(scope===item.key)}><Text style={{fontFamily:"RobotoBold",fontSize:12,color:scope===item.key?"#ffffff":ink}}>{item.label}</Text></Pressable>)}</View>
+   {(scopeLoading||scopeError)&&scope!=="state"?<View style={{padding:13,borderRadius:12,borderWidth:1,borderColor:line,backgroundColor:card}}>{scopeLoading?<ActivityIndicator color="#127267"/>:<Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>{scopeError}</Text>}</View>:null}
    <Text style={{fontFamily:"RobotoBold",fontSize:16,color:ink}}>Reporting overview</Text>
    <Text style={{fontFamily:"Roboto",fontSize:12,lineHeight:18,color:muted}}>This view summarises report coverage and data completeness. It does not predict outcomes or rank areas by candidate advantage.</Text>
    <View style={{flexDirection:"row",gap:9}}>
