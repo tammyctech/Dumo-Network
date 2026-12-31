@@ -14,6 +14,7 @@ type Stats = {
 };
 type Assignment = { assignment_id:string; election:{id:number;name:string;election_date:string}; polling_unit:{id:number;code:string;name:string;lga:string;ward:string;state:string} };
 type Incident = { id:number; category:string; severity:string; status:string; description:string; created_at:string };
+type ManagedUser = { id:number; full_name:string; email:string; role:string; is_active:boolean };
 type Props = { api:string; dark:boolean; onBack:()=>void; onNavigate:(tab:"Submit"|"Report"|"Results")=>void; onLogout:()=>void };
 const n=(v?:number|null)=>v==null?"—":v.toLocaleString("en-NG");
 const pct=(v?:number|null)=>v==null?"—":v.toFixed(1)+"%";
@@ -30,7 +31,7 @@ export default function Dashboard({api,dark,onBack,onNavigate,onLogout}:Props){
    jobs.push(fetch(api+"/api/dashboard/statistics",{credentials:"include"}).then(async r=>{if(r.ok)setStats(await r.json());}));
    jobs.push(fetch(api+"/api/operations/incidents",{credentials:"include"}).then(async r=>{if(r.ok){const d=await r.json();setIncidents(d.incidents??[]);}}));
    if(profile.role==="agent")jobs.push(fetch(api+"/api/agent/assignments",{credentials:"include"}).then(async r=>{if(r.ok){const d=await r.json();setAssignments(d.assignments??[]);}}));
-   if(profile.role==="admin")jobs.push(fetch(api+"/api/admin/users",{credentials:"include"}).then(async r=>{if(r.ok){const d=await r.json();setUsersCount(d.total??0);}}));
+   if(profile.role==="admin")jobs.push(fetch(api+"/api/admin/users",{credentials:"include"}).then(async r=>{if(r.ok){const d=await r.json();setUsersCount(d.total??0);setAdminUsers(d.users??[]);}}));
    await Promise.all(jobs);
   }catch(e){setError(e instanceof Error?e.message:"Dashboard could not be loaded.");}
   finally{setLoading(false);setRefreshing(false);}
@@ -50,12 +51,11 @@ export default function Dashboard({api,dark,onBack,onNavigate,onLogout}:Props){
      <Metric label="Submitted units" value={n(stats?.submitted_polling_units)} icon="file-text" card={card} ink={ink} muted={muted}/>
      <Metric label="Reporting coverage" value={pct(stats?.submission_coverage_percent)} icon="activity" card={card} ink={ink} muted={muted}/>
      <Metric label="Open incidents" value={n(stats?.open_incidents)} icon="alert-triangle" card={card} ink={ink} muted={muted}/>
-     <Metric label="Review flags" value={n(stats?.active_flags)} icon="flag" card={card} ink={ink} muted={muted}/>
+     <Metric label="Review flags" value={n(stats?.active_flags)} icon="flag" card={card} ink={ink} muted={muted}/><Metric label="Registered accounts" value={n(usersCount)} icon="user-check" card={card} ink={ink} muted={muted}/>
     </View>
     <Text style={[s.section,{color:ink}]}>Administration</Text>
     <View style={[s.card,{backgroundColor:card,borderColor:line}]}>
-     <RowAction title="User and agent accounts" detail={usersCount==null?"Account management":n(usersCount)+" registered accounts"} icon="users" ink={ink} muted={muted} onPress={()=>onNavigate("Results")}/>
-     <RowAction title="Result monitoring" detail="View public reporting figures and LGA progress" icon="bar-chart-2" ink={ink} muted={muted} onPress={()=>onNavigate("Results")}/>
+      <RowAction title="Result monitoring" detail="View public reporting figures and LGA progress" icon="bar-chart-2" ink={ink} muted={muted} onPress={()=>onNavigate("Results")}/>
      <RowAction title="Incident centre" detail={incidents.length+" incident reports available"} icon="alert-circle" ink={ink} muted={muted} onPress={()=>onNavigate("Report")}/>
      <RowAction title="Result submission" detail="Open result submission workspace" icon="file-plus" ink={ink} muted={muted} onPress={()=>onNavigate("Submit")}/>
     </View>
@@ -70,7 +70,7 @@ export default function Dashboard({api,dark,onBack,onNavigate,onLogout}:Props){
      <Metric label="Assigned units" value={n(assignments.length?new Set(assignments.map(a=>a.polling_unit.id)).size:0)} icon="map-pin" card={card} ink={ink} muted={muted}/>
      <Metric label="Area reporting" value={pct(stats?.submission_coverage_percent)} icon="activity" card={card} ink={ink} muted={muted}/>
      <Metric label="Open incidents" value={n(incidents.filter(i=>i.status==="open"||i.status==="investigating").length)} icon="alert-triangle" card={card} ink={ink} muted={muted}/>
-     <Metric label="Recent submissions" value={n(stats?.recent_submissions?.length??0)} icon="file-text" card={card} ink={ink} muted={muted}/>
+     <Metric label="Area submissions" value={n(stats?.recent_submissions?.length??0)} icon="file-text" card={card} ink={ink} muted={muted}/>
     </View>
     <Text style={[s.section,{color:ink}]}>Your polling-unit assignments</Text>
     <View style={[s.card,{backgroundColor:card,borderColor:line}]}>
