@@ -3,9 +3,6 @@ name: PollEye Android APK
 on:
   push:
     branches: [main]
-    paths:
-      - "apps/mobile/**"
-      - ".github/workflows/polleye-mobile.yml"
   workflow_dispatch:
     inputs:
       build_apk:
