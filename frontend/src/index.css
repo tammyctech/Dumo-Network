@@ -1770,3 +1770,9 @@ body,
 #root * {
   font-family: "Roboto", Arial, ui-sans-serif, system-ui, sans-serif !important;
 }
+
+
+/* Keep every semantic heading bold throughout the website. */
+:where(h1, h2, h3, h4, h5, h6) {
+  font-weight: 700 !important;
+}
