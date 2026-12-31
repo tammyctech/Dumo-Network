@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { WebView } from "react-native-webview";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
@@ -16,7 +16,7 @@ type Overview = {
 };
 type Props = {
   api: string; dark: boolean; data: Overview | null; loading: boolean; error: string; hasNotice: boolean;
-  onRetry: () => void; refreshing: boolean; onRefresh: () => void; onBell: () => void; onTheme: () => void; onSubmit: () => void; onReport: () => void; onResults: () => void; onOpenLga: (lga: string) => void; onLocate: () => void;
+  onRetry: () => void; refreshing: boolean; onRefresh: () => void; onSubmit: () => void; onReport: () => void; onResults: () => void; onOpenLga: (lga: string) => void; onLocate: () => void;
 };
 const num = (value: number) => value.toLocaleString("en-NG");
 const submittedAgo = (value: string) => {
@@ -31,7 +31,7 @@ const submittedAgo = (value: string) => {
 };
 
 // The same home screen as the website's /public-app page.
-export default function Home({ api, dark, data, loading, error, hasNotice, onRetry, refreshing, onRefresh, onBell, onTheme, onSubmit, onReport, onResults, onOpenLga, onLocate }: Props) {
+export default function Home({ api, dark, data, loading, error, hasNotice, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate }: Props) {
   const parties = useMemo(() => [...(data?.party_totals ?? [])].sort((a, b) => b.votes - a.votes), [data]);
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
@@ -56,16 +56,6 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
   }, [parties, total, light]);
 
   return <ScrollView style={{ backgroundColor: dark ? "#0b1220" : "#ffffff" }} contentContainerStyle={{ paddingBottom: 8 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#147d72" colors={["#147d72"]} />} >
-    <View style={[s.header, { backgroundColor: colors.header, paddingTop: (StatusBar.currentHeight ?? 20) + 28 }]}>
-      <View style={s.between}>
-        <Image source={require("../../../frontend/public/logos/polleye-dark.png")} style={{ width: 150, height: 50 }} resizeMode="contain" />
-        <View style={{ flexDirection: "row", gap: 10 }}>
-          <Pressable accessibilityLabel={dark ? "Switch to light mode" : "Switch to dark mode"} onPress={onTheme} style={s.round}><Feather name={dark ? "sun" : "moon"} size={20} color="#ffffff" /></Pressable>
-          <Pressable accessibilityLabel="Notifications" onPress={onBell} style={s.round}><Feather name="bell" size={20} color="#ffffff" />{hasNotice && <View style={s.dot} />}</Pressable>
-        </View>
-      </View>
-    </View>
-
     <View style={{ padding: 16, paddingBottom: 10, gap: 14 }}>
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: light ? 1 : 0 }]}>
         <View style={s.between}>
@@ -168,7 +158,6 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
 }
 
 const s = StyleSheet.create({
-  header: { backgroundColor: "#12233d", borderBottomLeftRadius: 28, borderBottomRightRadius: 28, paddingHorizontal: 18, paddingBottom: 22 },
   electionCountdown: { backgroundColor: "#12233d", borderRadius: 20, padding: 18 },
   countdownLabel: { color: "#8edbd0", fontSize: 10, fontWeight: "900", letterSpacing: 1.3 },
   countdownTitle: { color: "#ffffff", fontSize: 18, fontWeight: "900", marginTop: 7 },
@@ -176,8 +165,6 @@ const s = StyleSheet.create({
   countdownCaption: { color: "#cbd5e1", fontSize: 10, marginTop: 3 },
   countdownDays: { color: "#8edbd0", fontSize: 38, lineHeight: 44, fontWeight: "900" },
   between: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  round: { width: 48, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,.12)", backgroundColor: "rgba(255,255,255,.05)", alignItems: "center", justifyContent: "center" },
-  dot: { position: "absolute", top: 10, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: "#e5484d" },
   election: { color: "#cbd5e1", fontSize: 14 },
   date: { color: "#fff", fontSize: 20, fontWeight: "900", marginTop: 4 },
   days: { color: "#25b7a2", fontSize: 50, lineHeight: 56, fontWeight: "900" },
