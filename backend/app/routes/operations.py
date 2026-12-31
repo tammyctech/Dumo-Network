@@ -257,7 +257,7 @@ def create_incident(payload: IncidentCreate, db: Session = Depends(get_db),
 
 @router.post("/incidents/{incident_id}/videos", status_code=status.HTTP_201_CREATED)
 async def upload_incident_videos(
-    incident_id: int, files: list[UploadFile] = File(...), db: Session = Depends(get_db),
+    incident_id: int, files: list[UploadFile] = File(default=[]), db: Session = Depends(get_db),
     user: User = Depends(require_operations_user),
 ):
     incident = db.get(Incident, incident_id)
@@ -325,7 +325,7 @@ async def create_public_incident(
     db.commit()
     db.refresh(incident)
     try:
-        videos = await _save_incident_videos(db, incident, files)
+        videos = await _save_incident_videos(db, incident, files) if files else []
     except Exception:
         db.delete(incident)
         db.commit()
