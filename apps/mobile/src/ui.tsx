@@ -5,7 +5,7 @@ import { Feather } from "@expo/vector-icons";
 
 // App-wide icon treatment: teal glyphs with a subtle matching glow.
 export function AppIcon(props: React.ComponentProps<typeof Feather>) {
-  return <Feather {...props} color="#147d72" style={[props.style, { color: "#147d72", textShadowColor: "rgba(20,125,114,0.28)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3, elevation: 1 }]} />;
+  return <Feather {...props} color="#008751" style={[props.style, { color: "#008751", textShadowColor: "rgba(20,125,114,0.28)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3, elevation: 1 }]} />;
 }
 
 // The same colours the website uses, for both themes.
@@ -34,11 +34,11 @@ export function Card({ t, children }: { t: Theme; children: React.ReactNode }) {
   return <View style={[s.card, { backgroundColor: t.card, borderColor: t.border }]}>{children}</View>;
 }
 export function T({ t, children, size = 14, bold, muted, color, style }: { t: Theme; children: React.ReactNode; size?: number; bold?: boolean; muted?: boolean; color?: string; style?: object }) {
-  return <Text style={[{ fontFamily: "Inter", fontSize: size, lineHeight: Math.round(size * 1.4), fontWeight: bold ? "800" : "400", color: color ?? (muted ? t.muted : t.text) }, style]}>{children}</Text>;
+  return <Text style={[{ fontFamily: bold ? "RobotoBold" : "Roboto", fontSize: size, lineHeight: Math.round(size * 1.4), fontWeight: bold ? "700" : "400", color: color ?? (muted ? t.muted : t.text) }, style]}>{children}</Text>;
 }
 export function Button({ t, title, onPress, outline, disabled, busy }: { t: Theme; title: string; onPress: () => void; outline?: boolean; disabled?: boolean; busy?: boolean }) {
-  return <Pressable accessibilityRole="button" disabled={disabled || busy} onPress={onPress} style={[s.button, { backgroundColor: "#147d72" }, (disabled || busy) && { opacity: 0.45 }]}>
-    {busy ? <ActivityIndicator color="#ffffff" /> : <Text style={{ fontWeight: "800", color: "#ffffff", textAlign: "center" }}>{title}</Text>}
+  return <Pressable accessibilityRole="button" disabled={disabled || busy} onPress={onPress} style={[s.button, { backgroundColor: "#008751" }, (disabled || busy) && { opacity: 0.45 }]}>
+    {busy ? <ActivityIndicator color="#ffffff" /> : <Text style={{ fontWeight: "700", color: "#ffffff", textAlign: "center" }}>{title}</Text>}
   </Pressable>;
 }
 export function Input({ t, label, ...props }: { t: Theme; label?: string } & React.ComponentProps<typeof TextInput>) {
@@ -89,7 +89,7 @@ export function PartyLogo({ party, size = 56 }: { party: string; size?: number }
 const s = StyleSheet.create({
   screen: { padding: 18, paddingTop: 24, gap: 16, paddingBottom: 36, backgroundColor: "#f7f9fc" },
   card: { borderRadius: 20, borderWidth: 1, padding: 18, shadowColor: "#12233d", shadowOpacity: 0.045, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 1 },
-  button: { minHeight: 52, borderRadius: 14, paddingHorizontal: 18, alignItems: "center", justifyContent: "center", marginTop: 14, shadowColor: "#147d72", shadowOpacity: 0.14, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  button: { minHeight: 52, borderRadius: 14, paddingHorizontal: 18, alignItems: "center", justifyContent: "center", marginTop: 14, shadowColor: "#008751", shadowOpacity: 0.14, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   input: { minHeight: 50, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, fontSize: 15 },
   shade: { flex: 1, backgroundColor: "rgba(0,0,0,.55)", justifyContent: "flex-end" },
   sheet: { maxHeight: "70%", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20 },
