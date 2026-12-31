@@ -24,7 +24,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
   const light = !dark;
-  const colors = light ? { header: "#f8f7f2", headerText: "#30343b", headerMuted: "#73766f", card: "#ffffff", cardBorder: "#dce9e5", text: "#263b38", muted: "#71827e", track: "#e3ece9" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
+  const colors = light ? { header: "#ffffff", headerText: "#000000", headerMuted: "#555555", card: "#ffffff", cardBorder: "#e5e5e5", text: "#000000", muted: "#555555", track: "#eeeeee" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
   const lgas = [...(data?.lga_results ?? [])].sort((a, b) => b.submitted_polling_units - a.submitted_polling_units).slice(0, 3);
   const date = data?.election?.election_date ? new Date(data.election.election_date) : null;
   const days = date ? Math.max(0, Math.ceil((date.getTime() - Date.now()) / 86400000)) : null;
@@ -37,13 +37,13 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
     return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#12233d;font-family:sans-serif"><div style="width:128px;height:128px;border-radius:64px;background:conic-gradient(${slices});position:relative"><div style="position:absolute;inset:28px;border-radius:50%;background:#12233d;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff"><b style="font-size:18px">${centre}</b><span style="font-size:11px;color:#9fb0c8">votes</span></div></div></body>`;
   }, [parties, total]);
 
-  return <ScrollView style={{ backgroundColor: dark ? "#0b1220" : "#f2f4f8" }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+  return <ScrollView style={{ backgroundColor: dark ? "#0b1220" : "#ffffff" }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
     <View style={[s.header, { backgroundColor: colors.header, paddingTop: (StatusBar.currentHeight ?? 20) + 16 }]}>
       <View style={s.between}>
         <Image source={require("../../../frontend/public/logos/polleye-dark.png")} style={{ width: 150, height: 50 }} resizeMode="contain" />
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <Pressable accessibilityLabel={dark ? "Switch to light mode" : "Switch to dark mode"} onPress={onTheme} style={s.round}><Feather name={dark ? "sun" : "moon"} size={20} color={light ? "#30343b" : "#fff"} /></Pressable>
-          <Pressable accessibilityLabel="Notifications" onPress={onBell} style={s.round}><Feather name="bell" size={20} color="#fff" />{hasNotice && <View style={s.dot} />}</Pressable>
+          <Pressable accessibilityLabel={dark ? "Switch to light mode" : "Switch to dark mode"} onPress={onTheme} style={s.round}><Feather name={dark ? "sun" : "moon"} size={20} color={light ? "#000000" : "#fff"} /></Pressable>
+          <Pressable accessibilityLabel="Notifications" onPress={onBell} style={s.round}><Feather name="bell" size={20} color={light ? "#000000" : "#fff"} />{hasNotice && <View style={s.dot} />}</Pressable>
         </View>
       </View>
       <View style={[s.between, { marginTop: 22, alignItems: "flex-end" }]}>
@@ -85,13 +85,13 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
           { title: "My LGA", sub: "Local government results", icon: "layers" as const },
           { title: "StateWide", sub: "Rivers State overview", icon: "globe" as const },
         ].map(item => <Pressable key={item.title} onPress={onResults} style={[s.scopeCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <View style={s.scopeIcon}><Feather name={item.icon} size={19} color="#147d72" /></View>
+          <View style={s.scopeIcon}><Feather name={item.icon} size={19} color={dark ? "#25b7a2" : "#000000"} /></View>
           <Text style={[s.scopeTitle, { color: colors.text }]}>{item.title}</Text>
           <Text style={[s.scopeSub, { color: colors.muted }]}>{item.sub}</Text>
         </Pressable>)}
       </View>
 
-      <Pressable onPress={onLocate} style={[s.locator, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}><View style={s.locatorIcon}><Feather name="navigation" size={20} color="#147d72" /></View><View style={{ flex: 1 }}><Text style={[s.scopeTitle, { color: colors.text }]}>Find a polling unit near me</Text><Text style={[s.scopeSub, { color: colors.muted }]}>Use GPS or search by LGA, ward and unit</Text></View><Feather name="chevron-right" color="#147d72" size={20}/></Pressable>
+      <Pressable onPress={onLocate} style={[s.locator, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}><View style={s.locatorIcon}><Feather name="navigation" size={20} color="#147d72" /></View><View style={{ flex: 1 }}><Text style={[s.scopeTitle, { color: colors.text }]}>Find a polling unit near me</Text><Text style={[s.scopeSub, { color: colors.muted }]}>Use GPS or search by LGA, ward and unit</Text></View><Feather name="chevron-right" color={dark ? "#25b7a2" : "#000000"} size={20}/></Pressable>
 
       <View style={{ flexDirection: "row", gap: 12 }}>
         <Pressable onPress={onSubmit} style={[s.tile, { backgroundColor: "#147d72" }]}><Feather name="upload" size={26} color="#fff" /><Text style={s.tileText}>Submit result</Text></Pressable>
@@ -123,7 +123,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
 }
 
 const s = StyleSheet.create({
-  header: { backgroundColor: "#e8f2ef", borderBottomLeftRadius: 28, borderBottomRightRadius: 28, paddingHorizontal: 18, paddingBottom: 26 },
+  header: { backgroundColor: "#ffffff", borderBottomLeftRadius: 28, borderBottomRightRadius: 28, paddingHorizontal: 18, paddingBottom: 26 },
   between: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   round: { width: 48, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,.12)", backgroundColor: "rgba(255,255,255,.05)", alignItems: "center", justifyContent: "center" },
   dot: { position: "absolute", top: 10, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: "#e5484d" },
@@ -132,9 +132,9 @@ const s = StyleSheet.create({
   days: { color: "#25b7a2", fontSize: 50, lineHeight: 56, fontWeight: "900" },
   card: { backgroundColor: "#ffffff", borderRadius: 26, padding: 20 },
   live: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#25b7a2" },
-  heading: { color: "#263b38", fontSize: 16, fontWeight: "800" },
+  heading: { color: "#000000", fontSize: 16, fontWeight: "800" },
   value: { color: "#263b38", fontWeight: "800", fontSize: 13 },
-  muted: { color: "#71827e", fontSize: 12, lineHeight: 18 },
+  muted: { color: "#555555", fontSize: 12, lineHeight: 18 },
   track: { height: 8, borderRadius: 4, backgroundColor: "#e3ece9", marginTop: 8, overflow: "hidden" },
   fill: { height: 8, backgroundColor: "#25b7a2" },
   tile: { flex: 1, height: 120, borderRadius: 24, padding: 18, justifyContent: "space-between" },
@@ -146,6 +146,6 @@ const s = StyleSheet.create({
   scopeTitle: { fontSize: 14, fontWeight: "900" },
   scopeSub: { fontSize: 10, lineHeight: 14 },
   tileText: { color: "#fff", fontSize: 16, fontWeight: "900" },
-  disclaimer: { color: "#8190a8", fontSize: 12, lineHeight: 19, textAlign: "center", paddingHorizontal: 8 },
+  disclaimer: { color: "#555555", fontSize: 12, lineHeight: 19, textAlign: "center", paddingHorizontal: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "rgba(255,255,255,.05)" },
 });
