@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, Arial, sans-serif;
+  --font-sans: "Roboto", Arial, ui-sans-serif, system-ui, sans-serif;
 
   /* The dashboard sidebar navy is the product-wide primary palette. */
   --color-sky-50: #f1f5f7;
@@ -18,9 +18,9 @@
 
   --color-brand-50: #f0fdf4;
   --color-brand-100: #dcfce7;
-  --color-brand-600: #25B7A2;
-  --color-brand-700: #12233D;
-  --color-canvas: #FFFFFF;
+  --color-brand-600: #008751;
+  --color-brand-700: #008751;
+  --color-canvas: #F2F7F4;
 }
 
 /* ==========================================
@@ -28,14 +28,14 @@
 ========================================== */
 
 :root {
-  --brand-primary: #25B7A2;
-  --brand-background: #FFFFFF;
+  --brand-primary: #008751;
+  --brand-background: #F2F7F4;
   --brand-text: #12233D;
   --brand-font-size: 16px;
-  --brand-font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  --brand-font-family: "Roboto", Arial, ui-sans-serif, system-ui, sans-serif;
   --brand-font-style: normal;
   --brand-background-image: none;
-  font-family: var(--font-sans);
+  font-family: "Roboto", Arial, ui-sans-serif, system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -1749,3 +1749,9 @@ header h3 {
 @layer base {
   :root.dark *, :root.dark ::before, :root.dark ::after { border-color: var(--ui-border); }
 }
+
+/* PollEye product-wide visual foundation */
+:root { --ui-brand: #008751; --ui-page: #F2F7F4; --ui-subtle: #EAF2ED; --ui-border-strong: #008751; }
+html, body, #root { font-family: "Roboto", Arial, ui-sans-serif, system-ui, sans-serif; }
+body { background-color: #F2F7F4; }
+button, input, select, textarea { font-family: inherit; }
