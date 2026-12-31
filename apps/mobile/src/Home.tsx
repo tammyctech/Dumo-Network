@@ -36,7 +36,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
   const coverage = data?.submission_coverage_percent ?? 0;
   const light = !dark;
   const colors = light ? { header: "#12233d", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#ffffff", cardBorder: "#e5e5e5", text: "#000000", muted: "#555555", track: "#eeeeee" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
-  const recentUpdates = (data?.updates ?? []).filter(item => { const time = new Date(item.submitted_at).getTime(); return Number.isFinite(time) && time <= Date.now() && time >= Date.now() - 24 * 60 * 60 * 1000; }).slice(0, 6);
+  const recentUpdates = [...(data?.updates ?? [])].sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()).slice(0, 5);
   const date = data?.election?.election_date ? new Date(data.election.election_date) : null;
   const days = date ? Math.max(0, Math.ceil((date.getTime() - Date.now()) / 86400000)) : null;
 
@@ -125,7 +125,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
 
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1 }]}>
         <View style={s.between}>
-          <View><Text style={[s.heading, { color: colors.text }]}>Recent Submitted Results</Text><Text style={[s.muted, { color: colors.muted }]}>Submissions received in the last 24 hours</Text></View>
+          <View><Text style={[s.heading, { color: colors.text }]}>Recent Submitted Results</Text><Text style={[s.muted, { color: colors.muted }]}>Latest 5 submissions</Text></View>
           <Pressable onPress={onResults} style={{ minHeight: 44, justifyContent: "center" }}><Text style={s.value}>All results →</Text></Pressable>
         </View>
         {recentUpdates.length ? recentUpdates.map(item => <Pressable key={item.id} onPress={() => onOpenLga(item.lga)} style={[s.recentRow, { borderBottomColor: colors.cardBorder }]}>
@@ -138,7 +138,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
             {item.leading_party ? <><Text style={[s.recentParty, { color: colors.text }]}>{item.leading_party.party}</Text><Text style={[s.muted, { color: colors.muted }]}>{num(item.leading_party.votes)} votes</Text></> : <Text style={[s.muted, { color: colors.muted }]}>Votes pending</Text>}
             {item.is_flagged ? <Text style={s.flagged}>Flagged for review</Text> : null}
           </View>
-        </Pressable>) : <Text style={[s.muted, { marginTop: 12 }]}>No results have been submitted in the last 24 hours.</Text>}
+        </Pressable>) : <Text style={[s.muted, { marginTop: 12 }]}>No submissions have been received yet.</Text>}
       </View>
 
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1 }]}>
