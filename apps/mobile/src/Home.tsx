@@ -73,7 +73,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           : <View style={{ flexDirection: "row", alignItems: "center", gap: 20, marginTop: 20 }}>
               <View style={{ width: 128, height: 128 }} pointerEvents="none"><WebView originWhitelist={["*"]} source={{ html: donut }} scrollEnabled={false} style={{ backgroundColor: colors.card }} /></View>
               <View style={{ flex: 1, gap: 11 }}>{parties.slice(0, 6).map((p, i) => <View key={p.party} style={{ gap: 5 }}>
-                <View style={s.between}><View style={{ flexDirection: "row", alignItems: "center", gap: 7, flex: 1 }}><Text style={[s.rank, { color: colors.muted }]}>{i + 1}</Text><View style={[s.partyDot, { backgroundColor: partyColor(p.party) }]} /><Text numberOfLines={1} style={{ fontWeight: "800", color: colors.text, flex: 1 }}>{p.party}</Text></View><Text style={[s.value, { color: colors.text }]}>{num(p.votes)} · {total ? (p.votes / total * 100).toFixed(1) : "0.0"}%</Text></View>
+                <View style={s.between}><View style={{ flexDirection: "row", alignItems: "center", gap: 7, flex: 1 }}><Text style={[s.rank, { color: colors.muted }]}>{i + 1}</Text><View style={[s.partyDot, { backgroundColor: partyColor(p.party) }]} /><Text numberOfLines={1} style={{ fontFamily: "RobotoBold", fontWeight: "normal", color: colors.text, flex: 1 }}>{p.party}</Text></View><Text style={[s.value, { color: colors.text }]}>{num(p.votes)} · {total ? (p.votes / total * 100).toFixed(1) : "0.0"}%</Text></View>
                 <View style={[s.partyTrack, { backgroundColor: colors.track }]}><View style={{ height: 5, width: `${total ? p.votes / total * 100 : 0}%`, backgroundColor: partyColor(p.party), borderRadius: 4 }} /></View>
               </View>)}</View>
             </View>}
@@ -164,19 +164,19 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
 
 const s = StyleSheet.create({
   electionCountdown: { backgroundColor: "#12233d", borderRadius: 20, padding: 18 },
-  countdownLabel: { color: "#8edbd0", fontSize: 10, fontWeight: "900", letterSpacing: 1.3 },
-  countdownTitle: { color: "#ffffff", fontSize: 18, fontWeight: "900", marginTop: 7 },
-  countdownDate: { color: "#ffffff", fontSize: 13, fontWeight: "700" },
+  countdownLabel: { color: "#8edbd0", fontSize: 10, fontFamily: "RobotoBold", fontWeight: "normal", letterSpacing: 1.3 },
+  countdownTitle: { color: "#ffffff", fontSize: 18, fontFamily: "RobotoBold", fontWeight: "normal", marginTop: 7 },
+  countdownDate: { color: "#ffffff", fontSize: 13, fontFamily: "RobotoBold", fontWeight: "normal" },
   countdownCaption: { color: "#cbd5e1", fontSize: 10, marginTop: 3 },
-  countdownDays: { color: "#8edbd0", fontSize: 38, lineHeight: 44, fontWeight: "900" },
+  countdownDays: { color: "#8edbd0", fontSize: 38, lineHeight: 44, fontFamily: "RobotoBold", fontWeight: "normal" },
   between: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   election: { color: "#cbd5e1", fontSize: 14 },
-  date: { color: "#fff", fontSize: 20, fontWeight: "900", marginTop: 4 },
-  days: { color: "#25b7a2", fontSize: 50, lineHeight: 56, fontWeight: "900" },
+  date: { color: "#fff", fontSize: 20, fontFamily: "RobotoBold", fontWeight: "normal", marginTop: 4 },
+  days: { color: "#25b7a2", fontSize: 50, lineHeight: 56, fontFamily: "RobotoBold", fontWeight: "normal" },
   card: { backgroundColor: "#ffffff", borderRadius: 26, padding: 20 },
   live: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#25b7a2" },
-  heading: { color: "#000000", fontSize: 16, fontWeight: "800" },
-  value: { color: "#263b38", fontWeight: "800", fontSize: 13 },
+  heading: { color: "#000000", fontSize: 16, fontFamily: "RobotoBold", fontWeight: "normal" },
+  value: { color: "#263b38", fontFamily: "RobotoBold", fontWeight: "normal", fontSize: 13 },
   muted: { color: "#555555", fontSize: 12, lineHeight: 18 },
   track: { height: 8, borderRadius: 4, backgroundColor: "#e3ece9", marginTop: 8, overflow: "hidden" },
   fill: { height: 8, backgroundColor: "#25b7a2" },
@@ -186,22 +186,22 @@ const s = StyleSheet.create({
   locatorIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: "#eaf5f3", alignItems: "center", justifyContent: "center" },
   scopeCard: { width: "48%", minHeight: 124, borderRadius: 18, borderWidth: 1, padding: 13, gap: 5 },
   scopeIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: "#eaf5f3", alignItems: "center", justifyContent: "center", marginBottom: 3 },
-  scopeTitle: { fontSize: 14, fontWeight: "900" },
+  scopeTitle: { fontSize: 14, fontFamily: "RobotoBold", fontWeight: "normal" },
   scopeSub: { fontSize: 10, lineHeight: 14 },
-  tileText: { color: "#fff", fontSize: 16, fontWeight: "900" },
+  tileText: { color: "#fff", fontSize: 16, fontFamily: "RobotoBold", fontWeight: "normal" },
   disclaimer: { color: "#555555", fontSize: 12, lineHeight: 19, textAlign: "center", paddingHorizontal: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "rgba(255,255,255,.05)" },
-  rank: { width: 16, fontSize: 10, fontWeight: "900" },
+  rank: { width: 16, fontSize: 10, fontFamily: "RobotoBold", fontWeight: "normal" },
   partyDot: { width: 9, height: 9, borderRadius: 5 },
   partyTrack: { height: 5, borderRadius: 4, overflow: "hidden", marginLeft: 24 },
   candidateCard: { width: 226, minHeight: 142, borderRadius: 16, borderWidth: 1, padding: 13, justifyContent: "space-between", gap: 8 },
-  candidateRank: { fontSize: 11, fontWeight: "900" },
-  candidateParty: { fontSize: 11, fontWeight: "900" },
-  candidateName: { fontSize: 14, lineHeight: 19, fontWeight: "900", minHeight: 38 },
-  candidateVotes: { fontSize: 18, fontWeight: "900" },
+  candidateRank: { fontSize: 11, fontFamily: "RobotoBold", fontWeight: "normal" },
+  candidateParty: { fontSize: 11, fontFamily: "RobotoBold", fontWeight: "normal" },
+  candidateName: { fontSize: 14, lineHeight: 19, fontFamily: "RobotoBold", fontWeight: "normal", minHeight: 38 },
+  candidateVotes: { fontSize: 18, fontFamily: "RobotoBold", fontWeight: "normal" },
   candidateShare: { fontSize: 10 },
   recentRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth },
   recentTime: { fontSize: 10, marginTop: 2 },
-  recentParty: { fontSize: 12, fontWeight: "900" },
-  flagged: { fontSize: 9, fontWeight: "800", color: "#c47a23" },
+  recentParty: { fontSize: 12, fontFamily: "RobotoBold", fontWeight: "normal" },
+  flagged: { fontSize: 9, fontFamily: "RobotoBold", fontWeight: "normal", color: "#c47a23" },
 });
