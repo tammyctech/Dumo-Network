@@ -108,7 +108,7 @@ function ResultCard({ t, title, note, parties, registered, accredited, rejected 
     <Notice t={t} tone="warn">Unofficial · {note}</Notice>
     <View style={{ flexDirection: "row", gap: 10, marginTop: 14 }}>{stats.map(([label, value]) => <View key={label} style={{ flex: 1 }}><T t={t} size={19} bold>{value}</T><T t={t} size={11} muted>{label}</T></View>)}</View>
     {top > 0 && <View style={{ marginTop: 14, padding: 14, borderRadius: 16, backgroundColor: t.greenSoft }}><T t={t} size={12} bold muted>{leaders.length > 1 ? "Tied" : "Leading"}</T><T t={t} size={26} bold>{leaders.map(p => p.party).join(" · ")}</T><T t={t} bold color={t.green}>{total ? (top / total * 100).toFixed(1) : "0.0"}% of votes</T></View>}
-    {ranked.filter(p => p.votes > 0).slice(0, 5).map(p => <View key={p.party} style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 }}>
+    {ranked.filter(p => p.votes > 0).slice(0, 6).map(p => <View key={p.party} style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 }}>
       <T t={t} bold style={{ width: 52 }}>{p.party}</T>
       <View style={{ flex: 1, height: 12, borderRadius: 6, backgroundColor: t.soft }}><View style={{ height: 12, borderRadius: 6, width: `${top ? p.votes / top * 100 : 0}%`, backgroundColor: partyColor(p.party) }} /></View>
       <T t={t} bold>{num(p.votes)}</T>
