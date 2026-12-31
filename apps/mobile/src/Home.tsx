@@ -98,7 +98,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       </View>
 
       <View style={s.electionCountdown}>
-        <Text style={s.countdownLabel}>RIVERS STATE GOVERNORSHIP</Text>
+        <Text style={s.countdownLabel}>Nigeria 2027 General Elections | Rivers State Elections Monitoring</Text>
         <Text style={s.countdownTitle}>{data?.election?.name || "Rivers State Governorship Election"}</Text>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 12 }}>
           <View style={{ flex: 1 }}>
