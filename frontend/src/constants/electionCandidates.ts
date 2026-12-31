@@ -22,7 +22,6 @@ export const GOVERNORSHIP_candidates = [
 ] as const;
 
 export const PRESIDENTIAL_candidates = [
-  ["Pending Court Order", "A", "Not listed by INEC"],
   ["Rufai Adekunle F. Omo-Aje", "AA", "Shehu Hussaini"],
   ["Sowore Omoyele", "AAC", "Magashi Haruna Garba"],
   ["Abubakar Atiku", "ADC", "Amaechi Chibuike Rotimi"],
