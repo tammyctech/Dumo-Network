@@ -24,7 +24,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
   const light = !dark;
-  const colors = light ? { header: "#ffffff", headerText: "#000000", headerMuted: "#555555", card: "#ffffff", cardBorder: "#e5e5e5", text: "#000000", muted: "#555555", track: "#eeeeee" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
+  const colors = light ? { header: "#12233d", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#ffffff", cardBorder: "#e5e5e5", text: "#000000", muted: "#555555", track: "#eeeeee" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
   const lgas = [...(data?.lga_results ?? [])].sort((a, b) => b.submitted_polling_units - a.submitted_polling_units).slice(0, 3);
   const date = data?.election?.election_date ? new Date(data.election.election_date) : null;
   const days = date ? Math.max(0, Math.ceil((date.getTime() - Date.now()) / 86400000)) : null;
@@ -42,16 +42,9 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
       <View style={s.between}>
         <Image source={require("../../../frontend/public/logos/polleye-dark.png")} style={{ width: 150, height: 50 }} resizeMode="contain" />
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <Pressable accessibilityLabel={dark ? "Switch to light mode" : "Switch to dark mode"} onPress={onTheme} style={s.round}><Feather name={dark ? "sun" : "moon"} size={20} color={light ? "#000000" : "#fff"} /></Pressable>
-          <Pressable accessibilityLabel="Notifications" onPress={onBell} style={s.round}><Feather name="bell" size={20} color={light ? "#000000" : "#fff"} />{hasNotice && <View style={s.dot} />}</Pressable>
+          <Pressable accessibilityLabel={dark ? "Switch to light mode" : "Switch to dark mode"} onPress={onTheme} style={s.round}><Feather name={dark ? "sun" : "moon"} size={20} color="#ffffff" /></Pressable>
+          <Pressable accessibilityLabel="Notifications" onPress={onBell} style={s.round}><Feather name="bell" size={20} color="#ffffff" />{hasNotice && <View style={s.dot} />}</Pressable>
         </View>
-      </View>
-      <View style={[s.between, { marginTop: 22, alignItems: "flex-end" }]}>
-        <View style={{ flex: 1, paddingRight: 12 }}>
-          <Text style={[s.election, { color: colors.headerMuted }]}>{data?.election?.name || "Rivers State election"}</Text>
-          <Text style={[s.date, { color: colors.headerText }]}>{date ? date.toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" }) : "Public election information"}</Text>
-        </View>
-        {days !== null && <View style={{ alignItems: "flex-end" }}><Text style={s.days}>{days}</Text><Text style={[s.election, { color: colors.headerMuted }]}>days to go</Text></View>}
       </View>
     </View>
 
@@ -76,6 +69,21 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
           <Text style={s.value}>{coverage.toFixed(coverage % 1 ? 1 : 0)}%</Text>
         </View>
         <View style={[s.track, { backgroundColor: colors.track }]}><View style={[s.fill, { width: `${Math.min(100, Math.max(0, coverage))}%` }]} /></View>
+      </View>
+
+      <View style={s.electionCountdown}>
+        <Text style={s.countdownLabel}>RIVERS STATE GOVERNORSHIP</Text>
+        <Text style={s.countdownTitle}>{data?.election?.name || "Rivers State Governorship Election"}</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.countdownDate}>{date ? date.toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" }) : "Election date to be confirmed"}</Text>
+            <Text style={s.countdownCaption}>Countdown to election day</Text>
+          </View>
+          {days !== null && <View style={{ alignItems: "center", minWidth: 72 }}>
+            <Text style={s.countdownDays}>{days}</Text>
+            <Text style={s.countdownCaption}>days to go</Text>
+          </View>}
+        </View>
       </View>
 
       <View style={s.scopeGrid}>
@@ -123,7 +131,13 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
 }
 
 const s = StyleSheet.create({
-  header: { backgroundColor: "#ffffff", borderBottomLeftRadius: 28, borderBottomRightRadius: 28, paddingHorizontal: 18, paddingBottom: 26 },
+  header: { backgroundColor: "#12233d", borderBottomLeftRadius: 28, borderBottomRightRadius: 28, paddingHorizontal: 18, paddingBottom: 22 },
+  electionCountdown: { backgroundColor: "#12233d", borderRadius: 20, padding: 18 },
+  countdownLabel: { color: "#8edbd0", fontSize: 10, fontWeight: "900", letterSpacing: 1.3 },
+  countdownTitle: { color: "#ffffff", fontSize: 18, fontWeight: "900", marginTop: 7 },
+  countdownDate: { color: "#ffffff", fontSize: 13, fontWeight: "700" },
+  countdownCaption: { color: "#cbd5e1", fontSize: 10, marginTop: 3 },
+  countdownDays: { color: "#8edbd0", fontSize: 38, lineHeight: 44, fontWeight: "900" },
   between: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   round: { width: 48, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,.12)", backgroundColor: "rgba(255,255,255,.05)", alignItems: "center", justifyContent: "center" },
   dot: { position: "absolute", top: 10, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: "#e5484d" },
