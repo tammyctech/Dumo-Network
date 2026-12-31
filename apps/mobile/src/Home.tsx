@@ -14,12 +14,12 @@ type Overview = {
 };
 type Props = {
   api: string; dark: boolean; data: Overview | null; loading: boolean; error: string; hasNotice: boolean;
-  onRetry: () => void; onBell: () => void; onTheme: () => void; onSubmit: () => void; onReport: () => void; onResults: () => void; onOpenLga: (lga: string) => void;
+  onRetry: () => void; onBell: () => void; onTheme: () => void; onSubmit: () => void; onReport: () => void; onResults: () => void; onOpenLga: (lga: string) => void; onLocate: () => void;
 };
 const num = (value: number) => value.toLocaleString("en-NG");
 
 // The same home screen as the website's /public-app page.
-export default function Home({ api, dark, data, loading, error, hasNotice, onRetry, onBell, onTheme, onSubmit, onReport, onResults, onOpenLga }: Props) {
+export default function Home({ api, dark, data, loading, error, hasNotice, onRetry, onBell, onTheme, onSubmit, onReport, onResults, onOpenLga, onLocate }: Props) {
   const parties = useMemo(() => [...(data?.party_totals ?? [])].sort((a, b) => b.votes - a.votes), [data]);
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
@@ -91,7 +91,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
         </Pressable>)}
       </View>
 
-      <View style={{ flexDirection: "row", gap: 12 }}>
+      <Pressable onPress={onLocate} style={[s.locator, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}><View style={s.locatorIcon}><Feather name="navigation" size={20} color="#147d72" /></View><View style={{ flex: 1 }}><Text style={[s.scopeTitle, { color: colors.text }]}>Find a polling unit near me</Text><Text style={[s.scopeSub, { color: colors.muted }]}>Use GPS or search by LGA, ward and unit</Text></View><Feather name="chevron-right" color="#147d72" size={20}/></Pressable>\n\n      <View style={{ flexDirection: "row", gap: 12 }}>
         <Pressable onPress={onSubmit} style={[s.tile, { backgroundColor: "#147d72" }]}><Feather name="upload" size={26} color="#fff" /><Text style={s.tileText}>Submit result</Text></Pressable>
         <Pressable onPress={onReport} style={[s.tile, { backgroundColor: "#12233d" }]}><Feather name="flag" size={26} color="#e5484d" /><Text style={s.tileText}>Report incident</Text></Pressable>
       </View>
@@ -136,7 +136,7 @@ const s = StyleSheet.create({
   track: { height: 8, borderRadius: 4, backgroundColor: "#e3ece9", marginTop: 8, overflow: "hidden" },
   fill: { height: 8, backgroundColor: "#25b7a2" },
   tile: { flex: 1, height: 120, borderRadius: 24, padding: 18, justifyContent: "space-between" },
-  scopeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  scopeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },\n  locator: { minHeight: 76, borderRadius: 18, borderWidth: 1, padding: 14, flexDirection: "row", alignItems: "center", gap: 12 },\n  locatorIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: "#eaf5f3", alignItems: "center", justifyContent: "center" },
   scopeCard: { width: "48%", minHeight: 124, borderRadius: 18, borderWidth: 1, padding: 13, gap: 5 },
   scopeIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: "#eaf5f3", alignItems: "center", justifyContent: "center", marginBottom: 3 },
   scopeTitle: { fontSize: 14, fontWeight: "900" },
