@@ -114,10 +114,10 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
 
       <View style={s.scopeGrid}>
         {[
-          { title: "My Unit", sub: "Polling-unit results", icon: "map-pin" as const },
-          { title: "My Ward", sub: "Ward-wide results", icon: "map" as const },
-          { title: "My LGA", sub: "Local government results", icon: "layers" as const },
-          { title: "StateWide", sub: "Rivers State overview", icon: "globe" as const },
+          { title: "My Unit", sub: "Polling-unit results", icon: "map-pin" as const, scope: "unit" as const },
+          { title: "My Ward", sub: "Ward-wide results", icon: "map" as const, scope: "ward" as const },
+          { title: "My LGA", sub: "Local government results", icon: "layers" as const, scope: "lga" as const },
+          { title: "StateWide", sub: "Rivers State overview", icon: "globe" as const, scope: "state" as const },
         ].map(item => <Pressable key={item.title} onPress={() => item.scope === "state" ? onScope("state") : selectedUnit ? onScope(item.scope) : onLocate()} style={[s.scopeCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <View style={s.scopeIcon}><AppIcon name={item.icon} size={19} color={dark ? "#25b7a2" : "#000000"} /></View>
           <Text style={[s.scopeTitle, { color: colors.text }]}>{item.title}</Text>
