@@ -41,6 +41,7 @@ export default function PublicResultSubmission() {
   const [done,setDone]=useState<SubmittedResult|null>(null);
   const [submissionStep,setSubmissionStep]=useState(1);
   function selectUnit(unit:Unit){
+    if(!electionId){setError("Select an election before choosing a polling unit.");return;}
     const registered=units.find(item=>item.id===unit.id);
     if(!registered){setError("This unit is not in the current reporting directory. Choose another unit or retry.");return;}
     setLga(registered.lga);setWard(registered.ward);setUnitId(String(registered.id));setError("");setChoosingUnit(false);setSubmissionStep(2);
