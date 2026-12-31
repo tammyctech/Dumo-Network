@@ -41,7 +41,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
   const candidateRoster = data?.election?.name.toLowerCase().includes("president") ? PRESIDENTIAL_candidates : GOVERNORSHIP_candidates;
-  const candidateStandings = candidateRoster.map(([name, party]) => ({ name, party, votes: data?.party_totals?.find(p => p.party.toUpperCase() === party)?.votes ?? 0 })).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
+  const candidateStandings = candidateRoster.map(([name, party, runningMate]) => ({ name, party, runningMate, votes: data?.party_totals?.find(p => p.party.toUpperCase() === party)?.votes ?? 0 })).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
   const light = !dark;
   const colors = light ? { header: "#12233d", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#ffffff", cardBorder: "#DCE8DF", text: "#000000", muted: "#555555", track: "#E6EEE8" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
   const recentUpdates = [...(data?.updates ?? [])].sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()).slice(0, 3);
@@ -89,7 +89,10 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={236} decelerationRate="fast" contentContainerStyle={{ gap: 10 }}>
           {candidateStandings.map((candidate, i) => <View key={candidate.party} style={[s.candidateCard, { backgroundColor: dark ? "#0f1a2c" : "#f7f9fb", borderColor: colors.cardBorder }]}>
             <View style={s.between}><Text style={[s.candidateRank, { color: colors.muted }]}>#{i + 1}</Text><Text style={[s.candidateParty, { color: partyColor(candidate.party) }]}>{candidate.party}</Text></View>
-            <Text numberOfLines={2} style={[s.candidateName, { color: colors.text }]}>{candidate.name}</Text>
+            <View style={{ gap: 3 }}>
+              <Text numberOfLines={2} style={[s.candidateName, { color: colors.text }]}>{candidate.name}</Text>
+              <Text numberOfLines={2} style={{ fontFamily: "Roboto", fontSize: 11, lineHeight: 15, color: colors.muted }}>Running mate: {candidate.runningMate}</Text>
+            </View>
             <Text style={[s.candidateVotes, { color: colors.text }]}>{num(candidate.votes)} votes</Text>
             <Text style={[s.candidateShare, { color: colors.muted }]}>{total ? (candidate.votes / total * 100).toFixed(1) : "0.0"}% of reported votes</Text>
           </View>)}
