@@ -54,9 +54,24 @@ export default function ResultCard({ title, date, note, parties, registered, acc
       <ul className="mt-5 space-y-4">
         {ranked.filter(item => item.votes > 0).slice(0, 6).map(item => (
           <li key={item.party} className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3 text-sm">
-            <strong className="font-black">{item.party}</strong>
-            <span className="h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-              <span className="block h-full rounded-full" style={{ width: `${top ? (item.votes / top) * 100 : 0}%`, backgroundColor: partyColor(item.party) }} />
+            <strong className="font-black tracking-wide">{item.party}</strong>
+            <span className="relative block h-[18px] overflow-visible rounded-sm bg-slate-100" aria-hidden="true">
+              <span
+                className="absolute bottom-[3px] left-0 block h-3 rounded-[2px] shadow-md"
+                style={{
+                  width: `${top ? (item.votes / top) * 100 : 0}%`,
+                  backgroundColor: partyColor(item.party),
+                  boxShadow: "inset 0 2px 0 rgba(255,255,255,.38), inset 0 -2px 0 rgba(0,0,0,.2), 0 2px 3px rgba(15,23,42,.18)",
+                }}
+              />
+              <span
+                className="absolute left-0 top-0 block h-[3px] origin-bottom-left -skew-x-[35deg]"
+                style={{ width: `${top ? (item.votes / top) * 100 : 0}%`, backgroundColor: partyColor(item.party), filter: "brightness(1.28)" }}
+              />
+              <span
+                className="absolute right-0 top-[3px] block h-3 w-[5px]"
+                style={{ backgroundColor: partyColor(item.party), filter: "brightness(.62)" }}
+              />
             </span>
             <strong className="min-w-[3rem] text-right font-black tabular-nums">{format(item.votes)}</strong>
           </li>
