@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Pressable, View } from "react-native";
-import { AppIcon } from "@expo/vector-icons";
+import { AppIcon } from "./ui";
 import { currentPosition, locationAvailable } from "./location";
 import { Button, Card, Input, Notice, Screen, T, theme } from "./ui";
 
@@ -84,7 +84,7 @@ export default function LocationFinder({api,dark}:{api:string;dark:boolean}) {
       <T t={t} bold>Search manually</T>
       <Input t={t} value={query} onChangeText={setQuery} placeholder="Polling unit, code, ward or LGA"/>
       {loading?<ActivityIndicator color={t.green} style={{marginTop:12}}/>:query.trim()?matches.length?matches.map(u=>row(u)):<T t={t} muted>No matching polling unit found.</T>:<T t={t} size={12} muted>{units.length.toLocaleString()} polling units available to search.</T>}
-      {saving&&<Notice t={t} tone="info">Saving selected polling unit…</Notice>}
+      {saving&&<T t={t} size={12} muted>Saving selected polling unit…</T>}
       {saved&&<Notice t={t} tone="ok">Polling unit saved on this device: {saved.name} · {saved.code} · {saved.ward} · {saved.lga}</Notice>}
     </Card>
   </Screen>;
