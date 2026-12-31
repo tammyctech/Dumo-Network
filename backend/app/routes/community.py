@@ -41,3 +41,46 @@ def create_post(payload:NewPost,db:Session=Depends(get_db)):
       {"scope":payload.scope,"key":key,"device":payload.device_id,"name":payload.display_name.strip() or "PollEye Guest","body":payload.body.strip(),"created":datetime.now(timezone.utc)})
     db.commit()
     return {"id":result.scalar_one(),"status":"published"}
+
+
+@router.post("/presence")
+def update_presence(device_id:str=Query(...,min_length=8,max_length=80),polling_unit_id:int|None=None,db:Session=Depends(get_db)):
+    # Presence is anonymous: only a random installation ID and room scope are stored.
+    db.execute(text("""
+      CREATE TABLE IF NOT EXISTS community_room_presence (
+        device_id VARCHAR(80) NOT NULL,
+        scope VARCHAR(20) NOT NULL,
+        scope_key VARCHAR(150) NOT NULL,
+        last_seen_at TIMESTAMPTZ NOT NULL,
+        PRIMARY KEY (device_id, scope, scope_key)
+      )
+    """))
+    db.execute(text("CREATE INDEX IF NOT EXISTS ix_community_presence_room_seen ON community_room_presence (scope, scope_key, last_seen_at)"))
+    rooms=[("everyone","everyone")]
+    if polling_unit_id:
+        unit=db.execute(text("SELECT id,lga,ward FROM polling_units WHERE id=:id AND state='Rivers'"),{"id":polling_unit_id}).mappings().first()
+        if not unit:
+            raise HTTPException(404,"Polling unit not found.")
+        rooms.extend([
+            ("lga",str(unit["lga"])),
+            ("ward",f"{unit['lga']}::{unit['ward']}"),
+            ("unit",str(unit["id"]))
+        ])
+    now=datetime.now(timezone.utc)
+    for room_scope,key in rooms:
+        db.execute(text("""
+          INSERT INTO community_room_presence (device_id,scope,scope_key,last_seen_at)
+          VALUES (:device,:scope,:key,:seen)
+          ON CONFLICT (device_id,scope,scope_key)
+          DO UPDATE SET last_seen_at=EXCLUDED.last_seen_at
+        """),{"device":device_id,"scope":room_scope,"key":key,"seen":now})
+    db.commit()
+    stats={}
+    for room_scope,key in rooms:
+        row=db.execute(text("""
+          SELECT count(*) FILTER (WHERE last_seen_at > now() - interval '30 days') AS members,
+                 count(*) FILTER (WHERE last_seen_at > now() - interval '2 minutes') AS online
+          FROM community_room_presence WHERE scope=:scope AND scope_key=:key
+        """),{"scope":room_scope,"key":key}).mappings().one()
+        stats[room_scope]={"members":int(row["members"] or 0),"online":int(row["online"] or 0)}
+    return {"rooms":stats,"updated_at":now.isoformat()}
