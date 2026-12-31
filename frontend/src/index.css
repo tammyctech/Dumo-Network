@@ -1761,3 +1761,12 @@ button, input, select, textarea { font-family: inherit; }
 :where(html, body, #root, #root *) {
   font-family: "Roboto", Arial, ui-sans-serif, system-ui, sans-serif !important;
 }
+
+
+/* Enforce the PollEye typeface across every website surface and control. */
+html,
+body,
+#root,
+#root * {
+  font-family: "Roboto", Arial, ui-sans-serif, system-ui, sans-serif !important;
+}
