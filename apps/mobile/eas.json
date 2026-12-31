@@ -4,7 +4,8 @@
       "node": "22.16.0",
       "distribution": "internal",
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "image": "latest"
       },
       "channel": "preview"
     },
