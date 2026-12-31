@@ -1,8 +1,9 @@
 import React, { useMemo } from "react";
-import { ActivityIndicator, Image, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { WebView } from "react-native-webview";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
+import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../../../frontend/src/constants/electionCandidates";
 import RiversMap, { type MapLga } from "./RiversMap";
 
 type Overview = {
@@ -15,7 +16,7 @@ type Overview = {
 };
 type Props = {
   api: string; dark: boolean; data: Overview | null; loading: boolean; error: string; hasNotice: boolean;
-  onRetry: () => void; onBell: () => void; onTheme: () => void; onSubmit: () => void; onReport: () => void; onResults: () => void; onOpenLga: (lga: string) => void; onLocate: () => void;
+  onRetry: () => void; refreshing: boolean; onRefresh: () => void; onBell: () => void; onTheme: () => void; onSubmit: () => void; onReport: () => void; onResults: () => void; onOpenLga: (lga: string) => void; onLocate: () => void;
 };
 const num = (value: number) => value.toLocaleString("en-NG");
 const submittedAgo = (value: string) => {
@@ -30,13 +31,15 @@ const submittedAgo = (value: string) => {
 };
 
 // The same home screen as the website's /public-app page.
-export default function Home({ api, dark, data, loading, error, hasNotice, onRetry, onBell, onTheme, onSubmit, onReport, onResults, onOpenLga, onLocate }: Props) {
+export default function Home({ api, dark, data, loading, error, hasNotice, onRetry, refreshing, onRefresh, onBell, onTheme, onSubmit, onReport, onResults, onOpenLga, onLocate }: Props) {
   const parties = useMemo(() => [...(data?.party_totals ?? [])].sort((a, b) => b.votes - a.votes), [data]);
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
+  const candidateRoster = data?.election?.name.toLowerCase().includes("president") ? PRESIDENTIAL_candidates : GOVERNORSHIP_candidates;
+  const candidateStandings = candidateRoster.map(([name, party]) => ({ name, party, votes: data?.party_totals?.find(p => p.party.toUpperCase() === party)?.votes ?? 0 })).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
   const light = !dark;
   const colors = light ? { header: "#12233d", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#ffffff", cardBorder: "#e5e5e5", text: "#000000", muted: "#555555", track: "#eeeeee" } : { header: "#0d1d36", headerText: "#ffffff", headerMuted: "#cbd5e1", card: "#172235", cardBorder: "#29384d", text: "#f1f5f9", muted: "#9fb0c8", track: "#263a5c" };
-  const recentUpdates = [...(data?.updates ?? [])].sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()).slice(0, 5);
+  const recentUpdates = [...(data?.updates ?? [])].sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()).slice(0, 3);
   const date = data?.election?.election_date ? new Date(data.election.election_date) : null;
   const days = date ? Math.max(0, Math.ceil((date.getTime() - Date.now()) / 86400000)) : null;
 
@@ -52,7 +55,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
     return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:${pageBackground};font-family:sans-serif"><div style="width:128px;height:128px;border-radius:64px;background:conic-gradient(${slices});position:relative"><div style="position:absolute;inset:28px;border-radius:50%;background:${centreBackground};display:flex;flex-direction:column;align-items:center;justify-content:center;color:${centreText}"><b style="font-size:18px">${centre}</b><span style="font-size:11px;color:${centreMuted}">votes</span></div></div></body>`;
   }, [parties, total, light]);
 
-  return <ScrollView style={{ backgroundColor: dark ? "#0b1220" : "#ffffff" }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+  return <ScrollView style={{ backgroundColor: dark ? "#0b1220" : "#ffffff" }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#147d72" colors={["#147d72"]} />} >
     <View style={[s.header, { backgroundColor: colors.header, paddingTop: (StatusBar.currentHeight ?? 20) + 28 }]}>
       <View style={s.between}>
         <Image source={require("../../../frontend/public/logos/polleye-dark.png")} style={{ width: 150, height: 50 }} resizeMode="contain" />
@@ -86,7 +89,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
         <View style={[s.track, { backgroundColor: colors.track }]}><View style={[s.fill, { width: `${Math.min(100, Math.max(0, coverage))}%` }]} /></View>
       </View>
 
-      <View style={s.electionCountdown}>
+      <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1, gap: 12 }]}>\n        <View style={s.between}><Text style={[s.heading, { color: colors.text }]}>Candidate standings</Text><Text style={[s.muted, { color: colors.muted }]}>Ranked by votes</Text></View>\n        <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={236} decelerationRate="fast" contentContainerStyle={{ gap: 10 }}>\n          {candidateStandings.map((candidate, i) => <View key={candidate.party} style={[s.candidateCard, { backgroundColor: dark ? "#0f1a2c" : "#f7f9fb", borderColor: colors.cardBorder }]}>\n            <View style={s.between}><Text style={[s.candidateRank, { color: colors.muted }]}>#{i + 1}</Text><Text style={[s.candidateParty, { color: partyColor(candidate.party) }]}>{candidate.party}</Text></View>\n            <Text numberOfLines={2} style={[s.candidateName, { color: colors.text }]}>{candidate.name}</Text>\n            <Text style={[s.candidateVotes, { color: colors.text }]}>{num(candidate.votes)} votes</Text>\n            <Text style={[s.candidateShare, { color: colors.muted }]}>{total ? (candidate.votes / total * 100).toFixed(1) : "0.0"}% of reported votes</Text>\n          </View>)}\n        </ScrollView>\n        <Text style={[s.muted, { color: colors.muted }]}>Unofficial standings based on submitted vote totals; ties are shown alphabetically. INEC declares official results.</Text>\n      </View>\n\n      <View style={s.electionCountdown}>
         <Text style={s.countdownLabel}>RIVERS STATE GOVERNORSHIP</Text>
         <Text style={s.countdownTitle}>{data?.election?.name || "Rivers State Governorship Election"}</Text>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 12 }}>
@@ -125,7 +128,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
 
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1 }]}>
         <View style={s.between}>
-          <View><Text style={[s.heading, { color: colors.text }]}>Recent Submitted Results</Text><Text style={[s.muted, { color: colors.muted }]}>Latest 5 submissions</Text></View>
+          <View><Text style={[s.heading, { color: colors.text }]}>Recent Submitted Results</Text><Text style={[s.muted, { color: colors.muted }]}>Latest 3 submissions</Text></View>
           <Pressable onPress={onResults} style={{ minHeight: 44, justifyContent: "center" }}><Text style={s.value}>All results →</Text></Pressable>
         </View>
         {recentUpdates.length ? recentUpdates.map(item => <Pressable key={item.id} onPress={() => onOpenLga(item.lga)} style={[s.recentRow, { borderBottomColor: colors.cardBorder }]}>
@@ -184,7 +187,7 @@ const s = StyleSheet.create({
   tileText: { color: "#fff", fontSize: 16, fontWeight: "900" },
   disclaimer: { color: "#555555", fontSize: 12, lineHeight: 19, textAlign: "center", paddingHorizontal: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "rgba(255,255,255,.05)" },
-  recentRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth },
+  rank: { width: 16, fontSize: 10, fontWeight: "900" },\n  partyDot: { width: 9, height: 9, borderRadius: 5 },\n  partyTrack: { height: 5, borderRadius: 4, overflow: "hidden", marginLeft: 24 },\n  candidateCard: { width: 226, minHeight: 142, borderRadius: 16, borderWidth: 1, padding: 13, justifyContent: "space-between", gap: 8 },\n  candidateRank: { fontSize: 11, fontWeight: "900" },\n  candidateParty: { fontSize: 11, fontWeight: "900" },\n  candidateName: { fontSize: 14, lineHeight: 19, fontWeight: "900", minHeight: 38 },\n  candidateVotes: { fontSize: 18, fontWeight: "900" },\n  candidateShare: { fontSize: 10 },\n  recentRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth },
   recentTime: { fontSize: 10, marginTop: 2 },
   recentParty: { fontSize: 12, fontWeight: "900" },
   flagged: { fontSize: 9, fontWeight: "800", color: "#c47a23" },
