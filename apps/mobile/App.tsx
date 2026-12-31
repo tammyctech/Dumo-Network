@@ -8,7 +8,8 @@ import SignIn from "./src/SignIn";
 import GeographyScreens, { type Place } from "./src/Geography";
 import SubmitResult from "./src/SubmitResult";
 import Home from "./src/Home";
-import Community from "./src/Community";\nimport LocationFinder from "./src/LocationFinder";
+import Community from "./src/Community";
+import LocationFinder from "./src/LocationFinder";
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../../frontend/src/constants/electionCandidates";
 
 const API = process.env.EXPO_PUBLIC_API_URL || "https://dumo-network.vercel.app";
@@ -95,7 +96,8 @@ export default function App() {
       {tab==="Home"&&<Home api={API} dark={darkMode} data={data} loading={loading} error={error} hasNotice={updateAvailable} onRetry={()=>void load()} onBell={()=>setNotificationsOpen(true)} onTheme={()=>setDarkMode(v=>!v)} onSubmit={()=>setTab("Submit")} onReport={()=>setTab("Report")} onResults={()=>setTab("Results")} onOpenLga={lga=>setPlace({lga})} onLocate={()=>setTab("Locate")}/>}
       {tab==="Community"&&<Community api={API} dark={darkMode}/>}
       {tab==="Results"&&<ScrollView contentContainerStyle={[s.content,darkMode&&s.darkContent]} keyboardShouldPersistTaps="handled"><Text style={[s.pageTitle,darkMode&&s.darkText]}>Election results</Text><Text style={[s.pageCopy,darkMode&&{color:"#aab8ca"}]}>Public monitoring figures across Rivers State. These are not official declarations.</Text>{loading?<Loading/>:error?<ErrorBox message={error} retry={()=>void load()}/>:<><View style={s.metricRow}><Metric label="Votes reported" value={fmt(totalVotes)}/><Metric label="Reporting coverage" value={(data?.submission_coverage_percent??0).toFixed(1)+"%"}/></View><View style={[s.card,darkMode&&s.darkCard]}><Text style={s.sectionTitle}>Party vote totals</Text>{parties.map(p=><View key={p.party} style={{marginTop:16}}><View style={s.coverageHead}><Text style={s.partyName}>{p.party}</Text><Text style={s.partyVotes}>{fmt(p.votes)} · {totalVotes?(p.votes/totalVotes*100).toFixed(1):"0.0"}%</Text></View><View style={s.track}><View style={[s.fill,{backgroundColor:colorFor(p.party),width:`${totalVotes?p.votes/totalVotes*100:0}%` as `${number}%`}]}/></View></View>)}</View><View style={s.sectionHead}><Text style={s.sectionTitle}>Results by LGA</Text></View><TextInput value={query} onChangeText={setQuery} placeholder="Search local government" placeholderTextColor="#8994a5" style={s.search}/>{lgas.map(l=><Pressable key={l.lga} onPress={()=>setPlace({lga:l.lga})} style={[s.lgaCard,darkMode&&s.darkCard]}><View style={{flex:1}}><Text style={s.lgaName}>{l.lga}</Text><Text style={s.smallMuted}>{fmt(l.submitted_polling_units)} of {fmt(l.total_polling_units)} units reported</Text></View><Text style={s.coverageValue}>{(l.coverage_percent??0).toFixed(0)}% ›</Text></Pressable>)}</>}<Notice/></ScrollView>}
-      {tab==="Submit"&&<SubmitResult api={API} dark={darkMode}/>}\n      {tab==="Locate"&&<LocationFinder api={API} dark={darkMode}/>}
+      {tab==="Submit"&&<SubmitResult api={API} dark={darkMode}/>}
+      {tab==="Locate"&&<LocationFinder api={API} dark={darkMode}/>}
       {tab==="Report"&&<ReportScreen/>}
       </>}
       <View style={[s.nav,darkMode&&s.darkNav]}>{NAV.map(item=><Pressable key={item.key} onPress={()=>{if(item.key==="Account"){void openAccount()}else{setPlace(null);setTab(item.key)}}} style={s.navItem}><Feather name={item.icon} size={21} color={tab===item.key?"#147d72":"#8490a1"}/><Text style={[s.navLabel,tab===item.key&&s.navActive]}>{item.key==="Account"?"Login":item.key}</Text></Pressable>)}</View>
