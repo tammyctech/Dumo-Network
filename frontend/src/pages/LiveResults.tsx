@@ -8,6 +8,7 @@ import LandingFooter from "../components/LandingFooter";
 import { PartyLogo } from "../constants/partyLogos";
 import { partyColor } from "../constants/partyColors";
 import BrandLogo from "../components/BrandLogo";
+import PublicMobileNav from "../components/PublicMobileNav";
 import { useAuth } from "../context/AuthContext";
 
 const riversLgaSlug = (name: string) => name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -86,7 +87,7 @@ export default function LiveResults() {
   const remaining=Math.max(0,electionDay.getTime()-now.getTime());
   const countdown={days:Math.floor(remaining/86400000),hours:Math.floor(remaining/3600000)%24,mins:Math.floor(remaining/60000)%60,secs:Math.floor(remaining/1000)%60};
 
-  return <div className="min-h-screen bg-slate-50 text-slate-950">
+  return <div className="min-h-screen bg-slate-50 pb-24 text-slate-950 md:pb-0">
     <header className="border-b border-slate-200/80 bg-white/95 pt-8 backdrop-blur-xl">
       <div className="mx-auto flex min-h-[4.5rem] max-w-[1120px] items-center justify-between gap-3 px-4 pb-5 sm:px-6">
         <Link to="/" className="inline-flex min-w-0 items-center">
@@ -154,6 +155,7 @@ export default function LiveResults() {
 
     <p role="note" className="mt-4 text-sm font-bold text-sky-700 dark:text-sky-400 mx-auto mb-6 max-w-6xl">PollEye does not declare election winners; only INEC does.</p></main>
     <LandingFooter />
+    <PublicMobileNav />
   </div>;
 }
 function CandidateCarousel({ candidates, totals, totalVotes, lgaResults, label }: {
