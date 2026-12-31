@@ -136,5 +136,27 @@ def update_presence(device_id:str=Query(...,min_length=8,max_length=80),polling_
                  count(*) FILTER (WHERE last_seen_at > now() - interval '2 minutes') AS online
           FROM community_room_presence WHERE scope=:scope AND scope_key=:key
         """),{"scope":room_scope,"key":key}).mappings().one()
-        stats[room_scope]={"members":int(row["members"] or 0),"online":int(row["online"] or 0)}
+        assigned_conditions = ["u.is_active = true", "pu.state = 'Rivers'"]
+        assigned_params: dict[str, object] = {}
+        if room_scope == "unit":
+            assigned_conditions.append("pu.id = :unit_id")
+            assigned_params["unit_id"] = int(key)
+        elif room_scope == "ward":
+            lga, ward = key.split("::", 1)
+            assigned_conditions.extend(["pu.lga = :lga", "pu.ward = :ward"])
+            assigned_params.update({"lga": lga, "ward": ward})
+        elif room_scope == "lga":
+            assigned_conditions.append("pu.lga = :lga")
+            assigned_params["lga"] = key
+        assigned_count = db.execute(text(f"""
+          SELECT count(DISTINCT u.id)
+          FROM users u
+          JOIN agent_assignments aa ON aa.agent_id = u.id
+          JOIN polling_units pu ON pu.id = aa.polling_unit_id
+          WHERE {" AND ".join(assigned_conditions)}
+        """), assigned_params).scalar() or 0
+        # Presence is installation-based and anonymous; use the larger count to
+        # avoid losing registered assigned members when their devices have not
+        # opened Community yet, without pretending we can deduplicate identities.
+        stats[room_scope]={"members":max(int(row["members"] or 0), int(assigned_count)),"online":int(row["online"] or 0)}
     return {"rooms":stats,"updated_at":now.isoformat()}
