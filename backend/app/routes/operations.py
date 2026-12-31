@@ -28,7 +28,8 @@ IncidentSeverity = Literal["low", "medium", "high", "critical"]
 IncidentStatus = Literal["open", "investigating", "resolved", "closed"]
 INCIDENT_VIDEO_DIR = Path("uploads/incident_videos").resolve()
 MAX_INCIDENT_VIDEO_SIZE = 100 * 1024 * 1024
-ALLOWED_VIDEO_TYPES = {"video/mp4": ".mp4", "video/webm": ".webm", "video/quicktime": ".mov"}
+ALLOWED_VIDEO_TYPES = {"video/mp4": ".mp4", "video/webm": ".webm", "video/quicktime": ".mov", "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+MAX_INCIDENT_IMAGE_SIZE = 10 * 1024 * 1024
 
 
 class ReviewInput(BaseModel):
@@ -99,7 +100,7 @@ def _notify_admins_of_incident(
 
 async def _save_incident_videos(db: Session, incident: Incident, files: list[UploadFile]) -> list[IncidentVideo]:
     if len(files) > 3:
-        raise HTTPException(422, "Upload no more than 3 videos per incident.")
+        raise HTTPException(422, "Upload no more than 3 attachments per incident.")
     saved: list[IncidentVideo] = []
     created_paths: list[Path] = []
     try:
@@ -107,18 +108,27 @@ async def _save_incident_videos(db: Session, incident: Incident, files: list[Upl
             if not file.filename:
                 continue
             if file.content_type not in ALLOWED_VIDEO_TYPES:
-                raise HTTPException(400, "Videos must be MP4, WebM, or MOV files.")
-            content = await file.read(MAX_INCIDENT_VIDEO_SIZE + 1)
+                raise HTTPException(400, "Attach a JPEG, PNG, or WebP photo.")
+            is_image = file.content_type.startswith("image/")
+            max_size = MAX_INCIDENT_IMAGE_SIZE if is_image else MAX_INCIDENT_VIDEO_SIZE
+            content = await file.read(max_size + 1)
             if not content:
-                raise HTTPException(400, "An uploaded video is empty.")
-            if len(content) > MAX_INCIDENT_VIDEO_SIZE:
-                raise HTTPException(413, "Each video must not exceed 100 MB.")
-            valid = (
-                (file.content_type in {"video/mp4", "video/quicktime"} and len(content) > 11 and content[4:8] == b"ftyp")
-                or (file.content_type == "video/webm" and content.startswith(b"\x1aE\xdf\xa3"))
-            )
+                raise HTTPException(400, "An uploaded attachment is empty.")
+            if len(content) > max_size:
+                raise HTTPException(413, "Photos must not exceed 10 MB; videos must not exceed 100 MB.")
+            if file.content_type == "image/jpeg":
+                valid = content.startswith(bytes.fromhex("ffd8ff"))
+            elif file.content_type == "image/png":
+                valid = content.startswith(bytes.fromhex("89504e470d0a1a0a"))
+            elif file.content_type == "image/webp":
+                valid = len(content) > 12 and content[:4] == b"RIFF" and content[8:12] == b"WEBP"
+            else:
+                valid = (
+                    (file.content_type in {"video/mp4", "video/quicktime"} and len(content) > 11 and content[4:8] == b"ftyp")
+                    or (file.content_type == "video/webm" and content.startswith(bytes.fromhex("1a45dfa3")))
+                )
             if not valid:
-                raise HTTPException(400, "File contents do not match the selected video type.")
+                raise HTTPException(400, "File contents do not match the selected attachment type.")
             INCIDENT_VIDEO_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
             destination = INCIDENT_VIDEO_DIR / f"{uuid4().hex}{ALLOWED_VIDEO_TYPES[file.content_type]}"
             with open(destination, "xb") as output:
@@ -303,8 +313,8 @@ def public_incident_options(db: Session = Depends(get_db)):
 @router.post("/public/incidents", status_code=status.HTTP_201_CREATED)
 async def create_public_incident(
     election_id: int = Form(...), polling_unit_id: int = Form(...),
-    reporter_name: str = Form(..., min_length=2, max_length=150),
-    reporter_phone: str = Form(..., min_length=7, max_length=30),
+    reporter_name: str | None = Form(None, min_length=2, max_length=150),
+    reporter_phone: str | None = Form(None, min_length=7, max_length=30),
     category: str = Form(..., min_length=2, max_length=80),
     severity: IncidentSeverity = Form("medium"),
     description: str = Form(..., min_length=5, max_length=3000),
@@ -318,7 +328,8 @@ async def create_public_incident(
         raise HTTPException(404, "Rivers State polling unit not found.")
     incident = Incident(
         election_id=election.id, polling_unit_id=unit.id, reported_by=None,
-        reporter_name=reporter_name.strip(), reporter_phone=reporter_phone.strip(),
+        reporter_name=reporter_name.strip() if reporter_name else None,
+        reporter_phone=reporter_phone.strip() if reporter_phone else None,
         category=category.strip(), severity=severity, description=description.strip(),
     )
     db.add(incident)
