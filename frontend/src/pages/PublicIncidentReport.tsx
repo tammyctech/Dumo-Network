@@ -16,6 +16,7 @@ export default function PublicIncidentReport() {
   const [selectedLga, setSelectedLga] = useState("");
   const [selectedWard, setSelectedWard] = useState("");
   const [selectedUnit, setSelectedUnit] = useState("");
+  const [category, setCategory] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -36,7 +37,9 @@ export default function PublicIncidentReport() {
     const form = event.currentTarget;
     setBusy(true); setError(""); setMessage("");
     const data = new FormData(form);
+    data.set("category", category);
     const files = data.getAll("files") as File[];
+    if (!category) { setError("Choose an incident category."); setBusy(false); return; }
     if (files.length < 1 || files.length > 3 || files.some(file => file.size > 100 * 1024 * 1024)) {
       setError("Attach between 1 and 3 videos, no more than 100 MB each.");
       setBusy(false);
@@ -80,7 +83,7 @@ export default function PublicIncidentReport() {
           <label className="text-sm font-bold">LGA<select required value={selectedLga} onChange={event=>{setSelectedLga(event.target.value);setSelectedWard("");setSelectedUnit("");}} className="input mt-2"><option value="">Select LGA</option>{lgas.map(lga=><option key={lga} value={lga}>{lga}</option>)}</select></label>
           <label className="text-sm font-bold">Ward<select required disabled={!selectedLga} value={selectedWard} onChange={event=>{setSelectedWard(event.target.value);setSelectedUnit("");}} className="input mt-2"><option value="">Select ward</option>{wards.map(ward=><option key={ward} value={ward}>{ward}</option>)}</select></label>
           <label className="text-sm font-bold sm:col-span-2">Polling unit<select name="polling_unit_id" required disabled={!selectedWard} value={selectedUnit} onChange={event=>setSelectedUnit(event.target.value)} className="input mt-2"><option value="">Select polling unit</option>{pollingUnits.map(item=><option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</select></label>
-          <label className="text-sm font-bold">Category<select name="category" required className="input mt-2"><option value="">Select category</option>{["Violence or intimidation","Vote buying","Equipment failure","Missing or late materials","Access restriction","Result-sheet problem","Other"].map(item=><option key={item}>{item}</option>)}</select></label>
+          <fieldset className="sm:col-span-2"><legend className="mb-3 text-sm font-bold">What type of incident are you reporting?</legend><div className="grid grid-cols-2 gap-3">{["Violence or intimidation","Vote buying","Missing or late materials","Equipment failure","Access restriction","Result-sheet problem","Other"].map(item=><button key={item} type="button" aria-pressed={category===item} onClick={()=>setCategory(item)} className={`min-h-16 rounded-2xl border px-3 py-3 text-sm font-bold transition ${category===item?"border-[#b42318] bg-rose-50 text-[#12233d] ring-1 ring-[#b42318]":"border-slate-200 bg-white text-slate-800 hover:border-slate-300"}`}>{item}</button>)}</div></fieldset>
           <label className="text-sm font-bold">Severity<select name="severity" defaultValue="medium" className="input mt-2"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
           <label className="text-sm font-bold sm:col-span-2">What happened?<textarea name="description" required minLength={5} maxLength={3000} rows={5} className="input mt-2" placeholder="Describe what happened, when it happened, and who may be at risk."/></label>
           <label className="sm:col-span-2 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/60 p-5 text-sm font-bold"><span className="flex items-center gap-2"><UploadCloud className="text-sky-700"/> Video evidence</span><span className="mt-1 block text-xs font-normal text-slate-500">Attach 1–3 MP4, WebM, or MOV videos. Maximum 100 MB each.</span><input name="files" required type="file" multiple accept="video/mp4,video/webm,video/quicktime" className="mt-3 block w-full text-sm"/></label>
