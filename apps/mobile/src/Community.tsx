@@ -1,11 +1,16 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, BackHandler, FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, TextInput, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
-import { Button, Card, Input, Notice, Screen, T, theme } from "./ui";
+import { Card, Input, Notice, Screen, T, theme } from "./ui";
 
 type Unit={id:number;code:string;name:string;lga:string;ward:string};
-type Post={id:number;scope:string;display_name:string;body:string;created_at:string;comment_count:number};
+type Post={id:number;scope:string;display_name:string;body:string;created_at:string;comment_count:number;mine?:boolean};
+const NAME_KEY="polleye.community.name.v1";
+const MINE_KEY="polleye.community.my-posts.v1";
+const NAME_COLORS=["#c2410c","#7c3aed","#0369a1","#be185d","#15803d","#a16207"];
+const nameColor=(name:string)=>NAME_COLORS[[...name].reduce((sum,c)=>sum+c.charCodeAt(0),0)%NAME_COLORS.length];
+const dayLabel=(value:string)=>{const day=new Date(value),today=new Date(),yesterday=new Date(Date.now()-86400000);return day.toDateString()===today.toDateString()?"Today":day.toDateString()===yesterday.toDateString()?"Yesterday":day.toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"});};
 const KEY="polleye.community.polling-unit.v1";
 const DEVICE_KEY="polleye.community.device-id.v1";
 const rooms=[
@@ -15,7 +20,7 @@ const rooms=[
  {key:"unit",title:"My Unit",subtitle:"Your selected polling-unit space",icon:"map-pin",color:"#B47B38"}
 ] as const;
 const makeId=()=> "guest-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);
-export default function Community({api,dark}:{api:string;dark:boolean}){
+export default function Community({api,dark,onRoom}:{api:string;dark:boolean;onRoom:(open:boolean)=>void}){
  const t=theme(dark);
  const [units,setUnits]=useState<Unit[]>([]);
  const [selected,setSelected]=useState<Unit|null>(null);
@@ -31,13 +36,61 @@ export default function Community({api,dark}:{api:string;dark:boolean}){
  const [showPicker,setShowPicker]=useState(false);
  const matches=useMemo(()=>search.trim()?units.filter(u=>[u.name,u.code,u.lga,u.ward].join(" ").toLowerCase().includes(search.toLowerCase())).slice(0,30):[],[units,search]);
  useEffect(()=>{let alive=true;(async()=>{try{const [saved,id]=await Promise.all([AsyncStorage.getItem(KEY),AsyncStorage.getItem(DEVICE_KEY)]);const guest=id||makeId();if(!id)await AsyncStorage.setItem(DEVICE_KEY,guest);if(alive)setDevice(guest);if(saved&&alive)setSelected(JSON.parse(saved) as Unit);const r=await fetch(api+"/api/public-result-reports/options");if(!r.ok)throw new Error("Polling-unit list unavailable.");const d=await r.json();if(alive)setUnits(d.polling_units||[]);}catch(e){if(alive)setError(e instanceof Error?e.message:"Could not load Community.");}finally{if(alive)setLoading(false);}})();return()=>{alive=false}},[api]);
- const load=async(nextScope=scope)=>{if(!nextScope)return;if(nextScope!=="everyone"&&!selected){setShowPicker(true);return;}setLoading(true);setError("");try{const params=new URLSearchParams({scope:nextScope,...(selected?{polling_unit_id:String(selected.id)}:{})});const r=await fetch(api+"/api/community/posts?"+params.toString());if(!r.ok)throw new Error("Community is temporarily unavailable.");const d=await r.json();setPosts(d.posts||[]);}catch(e){setError(e instanceof Error?e.message:"Could not load discussions.");}finally{setLoading(false);}};
- useEffect(()=>{if(scope)void load(scope)},[scope,selected?.id]);
+ const [mine,setMine]=useState<number[]>([]);
+ const [editName,setEditName]=useState(false);
+ const current=useRef("");
+ const room=scope?scope+":"+(selected?.id??""):"";
+ current.current=room;
+ useEffect(()=>{void (async()=>{const [name,ids]=await Promise.all([AsyncStorage.getItem(NAME_KEY),AsyncStorage.getItem(MINE_KEY)]);if(name)setAlias(name);if(ids)setMine(JSON.parse(ids) as number[]);})().catch(()=>{})},[]);
+ const load=async(quiet=false)=>{if(!scope)return;const asked=room;if(!quiet)setLoading(true);try{const params=new URLSearchParams({scope,...(selected?{polling_unit_id:String(selected.id)}:{}),...(device?{device_id:device}:{})});const r=await fetch(api+"/api/community/posts?"+params.toString());if(!r.ok)throw new Error("Chat is temporarily unavailable.");const d=await r.json();if(current.current===asked){setPosts(d.posts||[]);setError("");}}catch(e){if(current.current===asked)setError(e instanceof TypeError?"No connection. Trying again…":e instanceof Error?e.message:"Could not load messages.");}finally{if(current.current===asked)setLoading(false);}};
+ // New messages arrive on their own while a room is open.
+ useEffect(()=>{if(!scope)return;setPosts([]);setError("");void load();const timer=setInterval(()=>void load(true),5000);return()=>clearInterval(timer)},[scope,selected?.id,device]);
+ const leave=()=>{setScope(null);setError("");setDraft("");setEditName(false);};
+ useEffect(()=>{onRoom(!!scope);if(!scope)return;const back=BackHandler.addEventListener("hardwareBackPress",()=>{leave();return true});return()=>back.remove()},[scope]);
+ useEffect(()=>()=>onRoom(false),[]);
+ const enter=(key:string)=>{if(key!=="everyone"&&!selected){setShowPicker(true);return;}setShowPicker(false);setScope(key);};
  const choose=async(u:Unit)=>{setSelected(u);setShowPicker(false);setSearch("");await AsyncStorage.setItem(KEY,JSON.stringify(u));};
- const submit=async()=>{if(!draft.trim()||busy||!scope)return;if(scope!=="everyone"&&!selected){setShowPicker(true);return;}setBusy(true);setError("");try{const r=await fetch(api+"/api/community/posts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scope,polling_unit_id:selected?.id??null,device_id:device,display_name:alias.trim()||"PollEye Guest",body:draft.trim()})});if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.detail||"Your post could not be published.");}setDraft("");await load(scope);}catch(e){setError(e instanceof Error?e.message:"Could not publish post.");}finally{setBusy(false);}};
+ const saveName=(value:string)=>{setAlias(value);void AsyncStorage.setItem(NAME_KEY,value);};
+ const submit=async()=>{const body=draft.trim();if(!body||busy||!scope)return;setBusy(true);setError("");try{const r=await fetch(api+"/api/community/posts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scope,polling_unit_id:selected?.id??null,device_id:device,display_name:alias.trim()||"PollEye Guest",body})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"Your message could not be sent.");if(d.id){const ids=[...mine,d.id].slice(-500);setMine(ids);void AsyncStorage.setItem(MINE_KEY,JSON.stringify(ids));}setDraft("");await load(true);}catch(e){setError(e instanceof TypeError?"Message not sent. Check your connection.":e instanceof Error?e.message:"Message not sent.");}finally{setBusy(false);}};
  const activeRoom=rooms.find(r=>r.key===scope);
+ if(scope){
+  const bar=dark?"#172235":"#ffffff";
+  return <KeyboardAvoidingView style={{flex:1,backgroundColor:dark?"#0b141a":"#ECE5DD"}} behavior={Platform.OS==="ios"?"padding":undefined}>
+   <StatusBar barStyle={dark?"light-content":"dark-content"} backgroundColor={bar}/>
+   <View style={{flexDirection:"row",alignItems:"center",gap:10,backgroundColor:bar,paddingTop:(StatusBar.currentHeight??20)+10,paddingBottom:10,paddingHorizontal:10,borderBottomWidth:1,borderColor:t.border}}>
+    <Pressable accessibilityLabel="Back to community" onPress={leave} hitSlop={8} style={{padding:6}}><Feather name="arrow-left" size={23} color={t.text}/></Pressable>
+    <View style={{width:40,height:40,borderRadius:20,backgroundColor:dark?"#20352D":"#DCEFE3",alignItems:"center",justifyContent:"center"}}><Feather name={activeRoom?.icon as any} size={19} color={activeRoom?.color}/></View>
+    <View style={{flex:1}}><T t={t} size={16} bold>{activeRoom?.title}</T><T t={t} size={11} muted>{scope==="everyone"?"All PollEye app users":scope==="lga"?selected?.lga:scope==="ward"?selected?.ward+" · "+selected?.lga:selected?.name}</T></View>
+    <Pressable accessibilityLabel="Change your chat name" onPress={()=>setEditName(v=>!v)} hitSlop={8} style={{padding:8}}><Feather name="edit-3" size={19} color={t.green}/></Pressable>
+   </View>
+   {editName&&<View style={{flexDirection:"row",alignItems:"center",gap:10,backgroundColor:bar,paddingHorizontal:12,paddingVertical:8,borderBottomWidth:1,borderColor:t.border}}>
+    <TextInput value={alias} onChangeText={saveName} maxLength={40} placeholder="Your chat name" placeholderTextColor={t.muted} style={{flex:1,color:t.text,fontFamily:"Roboto",fontSize:14,borderWidth:1,borderColor:t.border,borderRadius:10,paddingHorizontal:12,paddingVertical:8}}/>
+    <Pressable onPress={()=>setEditName(false)} style={{padding:8}}><T t={t} bold color={t.green}>Done</T></Pressable>
+   </View>}
+   <View style={{flex:1}}>
+    {loading&&!posts.length?<ActivityIndicator color={t.green} style={{marginTop:30}}/>:!posts.length?<View style={{alignSelf:"center",marginTop:24,marginHorizontal:30,backgroundColor:dark?"#182229":"#FFF5C4",borderRadius:10,padding:12}}><T t={t} size={12} muted>No messages yet. Say hello. Be respectful and do not share private information.</T></View>:
+    <FlatList inverted data={posts} keyExtractor={p=>String(p.id)} contentContainerStyle={{paddingHorizontal:10,paddingVertical:8}} keyboardShouldPersistTaps="handled" renderItem={({item:p,index})=>{
+     const own=!!p.mine||mine.includes(p.id);
+     const older=posts[index+1];
+     const newDay=!older||new Date(older.created_at).toDateString()!==new Date(p.created_at).toDateString();
+     const first=newDay||older.display_name!==p.display_name;
+     return <View>
+      {newDay&&<View style={{alignSelf:"center",backgroundColor:dark?"#182229":"#ffffff",borderRadius:8,paddingHorizontal:10,paddingVertical:4,marginVertical:8}}><T t={t} size={11} muted>{dayLabel(p.created_at)}</T></View>}
+      <View style={{alignSelf:own?"flex-end":"flex-start",maxWidth:"82%",minWidth:90,marginTop:first?8:2,backgroundColor:own?(dark?"#005C4B":"#D9FDD3"):(dark?"#202c33":"#ffffff"),borderRadius:12,borderTopRightRadius:own&&first?2:12,borderTopLeftRadius:!own&&first?2:12,paddingHorizontal:10,paddingTop:6,paddingBottom:4,elevation:1}}>
+       {!own&&first&&<T t={t} size={12} bold color={nameColor(p.display_name)}>{p.display_name}</T>}
+       <T t={t} size={15}>{p.body}</T>
+       <T t={t} size={10} muted style={{alignSelf:"flex-end"}}>{new Date(p.created_at).toLocaleTimeString("en-NG",{hour:"2-digit",minute:"2-digit"})}</T>
+      </View>
+     </View>;}}/>}
+   </View>
+   {error?<View style={{backgroundColor:t.red,paddingHorizontal:14,paddingVertical:7}}><T t={t} size={12} color={t.redText}>{error}</T></View>:null}
+   <View style={{flexDirection:"row",alignItems:"flex-end",gap:8,paddingHorizontal:8,paddingTop:6,paddingBottom:Platform.OS==="android"?20:8}}>
+    <TextInput value={draft} onChangeText={setDraft} placeholder="Message" placeholderTextColor={t.muted} multiline maxLength={2000} style={{flex:1,minHeight:46,maxHeight:120,backgroundColor:dark?"#202c33":"#ffffff",color:t.text,borderRadius:23,paddingHorizontal:16,paddingVertical:11,fontFamily:"Roboto",fontSize:15}}/>
+    <Pressable accessibilityLabel="Send message" disabled={busy||!draft.trim()} onPress={()=>void submit()} style={{width:46,height:46,borderRadius:23,backgroundColor:"#008751",alignItems:"center",justifyContent:"center",opacity:busy||!draft.trim()?0.55:1}}>{busy?<ActivityIndicator color="#ffffff"/>:<Feather name="send" size={20} color="#ffffff"/>}</Pressable>
+   </View>
+  </KeyboardAvoidingView>;
+ }
  return <Screen t={t}>
-  {!scope?<>
    <View style={{gap:5,marginBottom:8}}>
     <T t={t} size={11} bold color={t.green}>POLLEYE COMMUNITY</T>
     <T t={t} size={27} bold>Community</T>
@@ -49,30 +102,12 @@ export default function Community({api,dark}:{api:string;dark:boolean}){
     <Feather name={showPicker?"chevron-up":"chevron-right"} size={19} color={t.green}/>
    </Pressable>
    {showPicker&&<Card t={t}><T t={t} bold>Find your polling unit</T><Input t={t} value={search} onChangeText={setSearch} placeholder="Search unit, code, ward or LGA"/><ScrollView style={{maxHeight:230}} keyboardShouldPersistTaps="handled">{matches.map(u=><Pressable key={u.id} onPress={()=>void choose(u)} style={{paddingVertical:11,borderBottomWidth:1,borderColor:t.border,gap:3}}><T t={t} bold>{u.name}</T><T t={t} size={11} muted>{u.code} · {u.ward} · {u.lga}</T></Pressable>)}</ScrollView>{!search.trim()&&<T t={t} size={11} muted>Type to search the polling-unit list.</T>}</Card>}
-   <View style={{marginTop:18,marginBottom:5}}><T t={t} size={16} bold>Community spaces</T><T t={t} size={12} muted>Choose a space to view and share posts.</T></View>
-   {rooms.map((room,index)=><Pressable key={room.key} onPress={()=>setScope(room.key)} style={{backgroundColor:t.card,borderColor:t.border,borderWidth:1,borderRadius:17,padding:14,marginBottom:10,flexDirection:"row",alignItems:"center",gap:13}}>
+   <View style={{marginTop:18,marginBottom:5}}><T t={t} size={16} bold>Community spaces</T><T t={t} size={12} muted>Tap a group to open its chat.</T></View>
+   {rooms.map((room,index)=><Pressable key={room.key} onPress={()=>enter(room.key)} style={{backgroundColor:t.card,borderColor:t.border,borderWidth:1,borderRadius:17,padding:14,marginBottom:10,flexDirection:"row",alignItems:"center",gap:13}}>
     <View style={{width:47,height:47,borderRadius:15,backgroundColor:dark?"#20352D":"#EAF4EE",alignItems:"center",justifyContent:"center"}}><Feather name={room.icon as any} size={21} color={room.color}/></View>
     <View style={{flex:1,gap:4}}><T t={t} bold size={14}>{room.title}</T><T t={t} muted size={11}>{room.subtitle}</T></View>
     <View style={{width:31,height:31,borderRadius:11,backgroundColor:dark?"#24372F":"#F1F6F2",alignItems:"center",justifyContent:"center"}}><Feather name="chevron-right" size={18} color={t.green}/></View>
    </Pressable>)}
    <Notice t={t} tone="warn">Community spaces are based on the polling unit selected on this device. Selection is not identity verification. Keep discussions respectful and do not share private personal information.</Notice>
-  </>:<>
-   <View style={{flexDirection:"row",alignItems:"center",gap:10,marginBottom:10}}>
-    <Pressable onPress={()=>{setScope(null);setError("");}} style={{width:40,height:40,borderRadius:13,backgroundColor:t.green,alignItems:"center",justifyContent:"center"}}><Feather name="arrow-left" size={20} color="#fff"/></Pressable>
-    <View style={{flex:1,gap:2}}><T t={t} size={20} bold>{activeRoom?.title||"Community"}</T><T t={t} size={11} muted>{activeRoom?.subtitle}</T></View>
-    <Pressable onPress={()=>void load(scope)} style={{width:38,height:38,borderRadius:12,backgroundColor:t.card,alignItems:"center",justifyContent:"center"}}><Feather name="refresh-cw" size={16} color={t.green}/></Pressable>
-   </View>
-   {selected&&<View style={{backgroundColor:dark?"#18352A":"#EAF5EE",borderRadius:13,padding:11,flexDirection:"row",alignItems:"center",gap:8,marginBottom:12}}><Feather name="map-pin" size={15} color={t.green}/><View style={{flex:1}}><T t={t} size={11} bold>{selected.name}</T><T t={t} size={10} muted>{selected.ward} · {selected.lga}</T></View><Pressable onPress={()=>setShowPicker(true)}><T t={t} size={11} bold color={t.green}>Change</T></Pressable></View>}
-   {showPicker&&<Card t={t}><T t={t} bold>Choose polling unit</T><Input t={t} value={search} onChangeText={setSearch} placeholder="Search unit, code, ward or LGA"/><ScrollView style={{maxHeight:190}} keyboardShouldPersistTaps="handled">{matches.map(u=><Pressable key={u.id} onPress={()=>void choose(u)} style={{paddingVertical:10,borderBottomWidth:1,borderColor:t.border}}><T t={t} bold>{u.name}</T><T t={t} size={11} muted>{u.code} · {u.ward} · {u.lga}</T></Pressable>)}</ScrollView></Card>}
-   <View style={{backgroundColor:dark?"#14251E":"#E8F3EC",borderRadius:14,padding:12,marginBottom:12}}><T t={t} size={11} color={t.green}>COMMUNITY GUIDELINE</T><T t={t} size={12} muted>Share helpful, factual information. Avoid personal data, harassment and unverified claims.</T></View>
-   <Card t={t}><T t={t} bold>Start a discussion</T><Input t={t} value={alias} onChangeText={setAlias} placeholder="Display name (optional)"/><TextInput value={draft} onChangeText={setDraft} placeholder="Write a message…" placeholderTextColor={t.muted} multiline maxLength={2000} style={{minHeight:86,textAlignVertical:"top",padding:13,borderRadius:12,borderWidth:1,borderColor:t.border,color:t.text,marginTop:10,backgroundColor:dark?"#101C17":"#F8FBF9",fontFamily:"Roboto",fontSize:13}}/><View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:8}}><T t={t} size={10} muted>{draft.length}/2000</T><View style={{minWidth:118}}><Button t={t} title="Send post" busy={busy} onPress={()=>void submit()}/></View></View></Card>
-   {error?<Notice t={t} tone="error">{error}</Notice>:null}
-   {loading?<ActivityIndicator color={t.green} style={{marginTop:20}}/>:posts.length?posts.map(p=><View key={p.id} style={{marginTop:12,alignSelf:"stretch",backgroundColor:t.card,borderWidth:1,borderColor:t.border,borderRadius:16,padding:14,gap:8}}>
-    <View style={{flexDirection:"row",alignItems:"center",gap:9}}><View style={{width:34,height:34,borderRadius:17,backgroundColor:dark?"#244638":"#DCEFE3",alignItems:"center",justifyContent:"center"}}><Feather name="user" size={16} color={t.green}/></View><View style={{flex:1,gap:2}}><T t={t} size={12} bold>{p.display_name}</T><T t={t} size={10} muted>{new Date(p.created_at).toLocaleString()}</T></View><Feather name="more-horizontal" size={18} color={t.muted}/></View>
-    <T t={t} size={13}>{p.body}</T>
-    <View style={{borderTopWidth:1,borderColor:t.border,paddingTop:8,flexDirection:"row",alignItems:"center",gap:6}}><Feather name="message-circle" size={14} color={t.green}/><T t={t} size={11} muted>{p.comment_count} comments</T></View>
-   </View>):<Card t={t}><View style={{alignItems:"center",paddingVertical:20,gap:8}}><Feather name="message-circle" size={27} color={t.green}/><T t={t} bold>No posts yet</T><T t={t} size={12} muted>Start a useful conversation in this space.</T></View></Card>}
-   <Notice t={t} tone="warn">Posts are visible to app users in this space. Polling-unit selection does not verify a person's location.</Notice>
-  </>}
  </Screen>;
 }

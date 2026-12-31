@@ -21,12 +21,12 @@ def scope_key(db:Session,scope:str,unit_id:int|None):
     return str(row["id"] if scope=="unit" else f"{row['lga']}::{row['ward']}" if scope=="ward" else row["lga"])
 
 @router.get("/posts")
-def list_posts(scope:str=Query("everyone",pattern="^(everyone|lga|ward|unit)$"),polling_unit_id:int|None=None,db:Session=Depends(get_db)):
+def list_posts(scope:str=Query("everyone",pattern="^(everyone|lga|ward|unit)$"),polling_unit_id:int|None=None,device_id:str|None=None,db:Session=Depends(get_db)):
     key=scope_key(db,scope,polling_unit_id)
-    rows=db.execute(text("""SELECT p.id,p.scope,p.display_name,p.body,p.created_at,
+    rows=db.execute(text("""SELECT p.id,p.scope,p.display_name,p.body,p.created_at,(p.device_id=:device) IS TRUE AS mine,
       (SELECT count(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count
       FROM community_posts p WHERE p.scope=:scope AND p.scope_key=:key AND p.is_hidden=false
-      ORDER BY p.created_at DESC LIMIT 100"""),{"scope":scope,"key":key}).mappings().all()
+      ORDER BY p.created_at DESC LIMIT 100"""),{"scope":scope,"key":key,"device":device_id}).mappings().all()
     return {"posts":[{**dict(r),"created_at":r["created_at"].isoformat()} for r in rows]}
 
 @router.post("/posts")
@@ -34,7 +34,7 @@ def create_post(payload:NewPost,db:Session=Depends(get_db)):
     key=scope_key(db,payload.scope,payload.polling_unit_id)
     recent=db.execute(text("""SELECT count(*) FROM community_posts WHERE device_id=:device
       AND created_at > now() - interval '60 seconds'"""),{"device":payload.device_id}).scalar() or 0
-    if recent>=3: raise HTTPException(429,"Please wait a moment before posting again.")
+    if recent>=20: raise HTTPException(429,"Please wait a moment before posting again.")
     result=db.execute(text("""INSERT INTO community_posts
       (scope,scope_key,device_id,display_name,body,created_at,is_hidden)
       VALUES (:scope,:key,:device,:name,:body,:created,false) RETURNING id"""),
