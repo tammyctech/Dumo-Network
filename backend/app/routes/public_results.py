@@ -343,6 +343,7 @@ def public_election_overview(
                 "polling_unit_name": unit.name,
                 "polling_unit_code": unit.code,
                 "leading_party": parties[0] if parties else None,
+                "party_totals": parties,
                 "is_flagged": is_flagged,
                 "verification_status": verification_status,
             }
