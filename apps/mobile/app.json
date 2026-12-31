@@ -9,7 +9,8 @@
     "scheme": "polleye",
     "icon": "../../frontend/public/logos/polleye-icon.png",
     "splash": {
-      "backgroundColor": "#0d1d36",
+      "image": "../../frontend/public/logos/polleye-icon.png",
+      "backgroundColor": "#0f1d37",
       "resizeMode": "contain"
     },
     "ios": {
@@ -19,8 +20,8 @@
     "android": {
       "package": "ng.polleye.mobile",
       "adaptiveIcon": {
-        "foregroundImage": "../../frontend/public/logos/polleye-icon.png",
-        "backgroundColor": "#0d1d36"
+        "foregroundImage": "../../frontend/public/logos/polleye-adaptive-icon.png",
+        "backgroundColor": "#0f1d37"
       },
       "softwareKeyboardLayoutMode": "pan",
       "permissions": [
