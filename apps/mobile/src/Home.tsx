@@ -206,9 +206,9 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   return <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 20 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#127267" colors={["#127267"]} />}>
       <View style={s.hero}>
-        <Text style={s.heroEyebrow}>RIVERS STATE · ELECTION MONITORING</Text>
-        <Text style={s.heroTitle}>{beforeElection ? daysUntil + (daysUntil === 1 ? " day until Rivers votes" : " days until Rivers votes") : num(data?.submitted_polling_units ?? 0) + " of 6,866 units reported"}</Text>
-        <Text style={s.heroUnit}>{selectedUnit ? "You are covering " + selectedUnit.name + ", " + selectedUnit.ward : "You are covering a polling unit not selected"}</Text>
+        <Text style={s.heroEyebrow}>RIVERS STATE</Text>
+        <Text style={s.heroTitle}>{beforeElection ? <><Text style={s.heroDays}>{daysUntil + (daysUntil === 1 ? " Day" : " Days")}</Text>{"\nUntil Rivers Decide"}</> : num(data?.submitted_polling_units ?? 0) + " of 6,866 units reported"}</Text>
+        <Text style={s.heroUnit}>{selectedUnit ? <>You are covering <Text style={s.heroUnitBold}>{selectedUnit.name}, {selectedUnit.ward}</Text></> : "You are covering a polling unit not selected"}</Text>
         {demoData && <View style={s.demoPill}><Text style={s.demoText}>DEMO DATA</Text></View>}
       </View>
 
@@ -300,6 +300,8 @@ const s = StyleSheet.create({
   hero: { backgroundColor: "#132440", paddingHorizontal: 20, paddingTop: 8, paddingBottom: 38, gap: 8 },
   heroEyebrow: { color: "#B8C9D9", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: 1.1 },
   heroTitle: { color: "#FFFFFF", fontSize: 28, lineHeight: 34, fontFamily: "RobotoBold", fontWeight: "700", maxWidth: 330 },
+  heroDays: { color: "#25B7A2", fontFamily: "RobotoBold" },
+  heroUnitBold: { color: "#FFFFFF", fontFamily: "RobotoBold" },
   heroUnit: { color: "#E0E8F0", fontSize: 13, lineHeight: 19, fontFamily: "Roboto", marginTop: 2 },
   demoPill: { alignSelf: "flex-start", backgroundColor: "#F3DDAA", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5, marginTop: 3 },
   demoText: { color: "#614916", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: .6 },
