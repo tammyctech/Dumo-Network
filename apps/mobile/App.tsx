@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Image, Modal, Pressable, SafeAreaView, Scroll
 import * as ImagePicker from "expo-image-picker";
 import { Feather } from "@expo/vector-icons";
 import { WebView } from "react-native-webview";
+import * as Updates from "expo-updates";
 
 const API = process.env.EXPO_PUBLIC_API_URL || "https://dumo-network.vercel.app";
 type PartyTotal = { party: string; votes: number };
@@ -21,12 +22,30 @@ export default function App() {
   const [error,setError] = useState("");
   const [query,setQuery] = useState("");
   const [portalOpen,setPortalOpen] = useState(false);
+  const [updateAvailable,setUpdateAvailable] = useState(false);
+  const [updateBusy,setUpdateBusy] = useState(false);
   const load = useCallback(async () => {
     try { const response = await fetch(API+"/api/public/election-overview",{headers:{Accept:"application/json"}}); if(!response.ok) throw new Error("Live figures are temporarily unavailable."); const next = await response.json() as Overview; setData(next); setError(""); }
     catch(e){setError(e instanceof Error?e.message:"Could not connect to PollEye.");}
     finally{setLoading(false);}
   },[]);
   useEffect(()=>{void load();const timer=setInterval(()=>void load(),60000);return()=>clearInterval(timer);},[load]);
+  useEffect(()=>{
+    let active=true;
+    const check=async()=>{
+      if(!Updates.isEnabled)return;
+      try{const result=await Updates.checkForUpdateAsync();if(active&&result.isAvailable)setUpdateAvailable(true);}catch{}
+    };
+    void check();
+    const timer=setInterval(()=>void check(),6*60*60*1000);
+    return()=>{active=false;clearInterval(timer);};
+  },[]);
+  const installUpdate=async()=>{
+    setUpdateBusy(true);
+    try{await Updates.fetchUpdateAsync();await Updates.reloadAsync();}
+    catch{Alert.alert("Update unavailable","PollEye could not install the update right now. Please try again later.");}
+    finally{setUpdateBusy(false);}
+  };
   const parties = useMemo(()=>[...(data?.party_totals??[])].sort((a,b)=>b.votes-a.votes),[data]);
   const totalVotes = parties.reduce((sum,p)=>sum+p.votes,0);
   const lgas = useMemo(()=>[...(data?.lga_results??[])].filter(x=>x.lga.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.submitted_polling_units-a.submitted_polling_units),[data,query]);
@@ -53,6 +72,19 @@ export default function App() {
       <View style={s.nav}>{NAV.map(item=><Pressable key={item.key} onPress={()=>setTab(item.key)} style={s.navItem}><Feather name={item.icon} size={21} color={tab===item.key?"#147d72":"#8490a1"}/><Text style={[s.navLabel,tab===item.key&&s.navActive]}>{item.key}</Text></Pressable>)}</View>
       </>}
     </View>
+    <Modal visible={updateAvailable} transparent animationType="fade" onRequestClose={()=>setUpdateAvailable(false)}>
+      <View style={s.updateShade}>
+        <View style={s.updateCard}>
+          <View style={s.updateIcon}><Feather name="download-cloud" size={25} color="#147d72"/></View>
+          <Text style={s.updateTitle}>Update available</Text>
+          <Text style={s.updateCopy}>A newer version of PollEye is ready. Update now to get the latest improvements and fixes.</Text>
+          <Pressable disabled={updateBusy} onPress={()=>void installUpdate()} style={s.updatePrimary}>
+            {updateBusy?<ActivityIndicator color="#fff"/>:<Text style={s.updatePrimaryText}>Update now</Text>}
+          </Pressable>
+          <Pressable disabled={updateBusy} onPress={()=>setUpdateAvailable(false)} style={s.updateLater}><Text style={s.updateLaterText}>Later</Text></Pressable>
+        </View>
+      </View>
+    </Modal>
   </SafeAreaView>;
 }
 function Metric({label,value}:{label:string;value:string}){return <View style={s.metric}><Text style={s.metricValue}>{value}</Text><Text style={s.metricLabel}>{label}</Text></View>}
