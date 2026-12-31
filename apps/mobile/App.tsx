@@ -18,7 +18,7 @@ import { PARTY_COLORS } from "../../frontend/src/constants/partyColors";
 import { partyLogoUrls } from "./src/partyLogoUrls";
 
 const NativeText = Text as typeof Text & { defaultProps?: { style?: unknown } };
-NativeText.defaultProps = { ...NativeText.defaultProps, style: [{ fontFamily: "Roboto" }, NativeText.defaultProps?.style] };
+NativeText.defaultProps = { ...NativeText.defaultProps, style: [{ fontFamily: "RobotoBold", fontWeight: "700" }, NativeText.defaultProps?.style] };
 const NativeInput = TextInput as typeof TextInput & { defaultProps?: { style?: unknown } };
 NativeInput.defaultProps = { ...NativeInput.defaultProps, style: [{ fontFamily: "Roboto" }, NativeInput.defaultProps?.style] };
 
