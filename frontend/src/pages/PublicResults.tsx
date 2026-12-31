@@ -5,12 +5,12 @@ import BrandLogo from "../components/BrandLogo";
 import PublicMobileNav from "../components/PublicMobileNav";
 import { partyColor } from "../constants/partyColors";
 
-const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\\/$/, "") : "";
+const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "") : "";
 type PartyTotal = { party: string; votes: number };
 type LgaResult = { lga: string; total_polling_units: number; submitted_polling_units: number; coverage_percent: number | null; party_totals?: PartyTotal[] };
 type Overview = { election: { id: number; name: string; election_date: string } | null; total_polling_units: number; submitted_polling_units: number; submission_coverage_percent: number | null; party_totals: PartyTotal[]; lga_results: LgaResult[]; last_updated: string | null };
 const fmt = (value: number) => value.toLocaleString("en-NG");
-const slug = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slug = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export default function PublicResults() {
   const [data, setData] = useState<Overview | null>(null);
