@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
-type Props = { api: string; dark: boolean; token?: string | null; onSignOut: () => void };
+type Props = { api: string; dark: boolean; token?: string | null; onBack: () => void; onSignOut: () => void };
 type Agent = { id: number; full_name: string; email: string; phone_number?: string | null; role: string; is_active: boolean; must_change_password?: boolean };
 type Assignment = { election: { id: number; name: string; election_date: string }; polling_unit: { id: number; code: string; name: string; lga: string; ward: string; state?: string } };
 type AssignmentsResponse = { assignments?: Assignment[]; active_election?: { id: number; name: string; election_date: string } | null };
 
-export default function AgentProfile({ api, dark, token, onSignOut }: Props) {
+export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Props) {
   const [agent, setAgent] = useState<Agent | null>(null);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [activeElection, setActiveElection] = useState<AssignmentsResponse["active_election"]>(null);
@@ -67,6 +67,10 @@ export default function AgentProfile({ api, dark, token, onSignOut }: Props) {
 
   return <ScrollView style={{ flex: 1, backgroundColor: colors.page }} contentContainerStyle={s.page}>
     <View style={s.heading}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back to app" onPress={onBack} style={[s.backButton,{borderColor:colors.border,backgroundColor:colors.card}]}>
+        <Feather name="arrow-left" size={19} color={colors.text}/>
+        <Text style={[s.backText,{color:colors.text}]}>Back</Text>
+      </Pressable>
       <View style={[s.avatar, { backgroundColor: colors.soft }]}><Feather name="user" size={30} color="#008751" /></View>
       <Text style={[s.title, { color: colors.text }]}>Agent profile</Text>
       <Text style={[s.subtitle, { color: colors.muted }]}>Your PollEye account and assigned polling location.</Text>
@@ -108,6 +112,8 @@ export default function AgentProfile({ api, dark, token, onSignOut }: Props) {
 const s = StyleSheet.create({
   page: { padding: 16, paddingBottom: 36, gap: 14 },
   heading: { alignItems: "center", paddingVertical: 16 },
+  backButton: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 8 },
+  backText: { fontSize: 13, fontFamily: "RobotoBold" },
   avatar: { width: 66, height: 66, borderRadius: 23, alignItems: "center", justifyContent: "center", marginBottom: 12 },
   title: { fontSize: 24, fontFamily: "RobotoBold" },
   subtitle: { fontSize: 13, textAlign: "center", marginTop: 6, lineHeight: 19 },
