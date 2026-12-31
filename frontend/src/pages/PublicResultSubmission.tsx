@@ -5,6 +5,7 @@ import SubmissionSuccess, { type SubmittedResult } from "../components/Submissio
 import PublicPageHeader from "../components/PublicPageHeader";
 import SubmissionUnitFinder from "../components/SubmissionUnitFinder";
 import { PartyLogo } from "../constants/partyLogos";
+import PublicMobileNav from "../components/PublicMobileNav";
 
 const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "") : "";
 type Unit = { id:number; code:string; name:string; lga:string; ward:string };
@@ -112,7 +113,7 @@ export default function PublicResultSubmission() {
     catch(caught){setError(caught instanceof TypeError?`Could not reach the server. Check your internet connection and try again. (${caught.message})`:caught instanceof Error?caught.message:"Could not submit this sheet.")}finally{setSending(false)}
   }
 
-  return <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-950 sm:px-6"><div className="mx-auto max-w-5xl space-y-7">
+  return <main className="min-h-screen bg-slate-50 px-4 py-8 pb-28 text-slate-950 sm:px-6 md:pb-12"><div className="mx-auto max-w-5xl space-y-7">
     <header><PublicPageHeader className="mb-8"/><p className="mt-6 text-xs font-black uppercase tracking-[.18em] text-emerald-700">Community result reporting</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">{choosingUnit?"Find your polling unit":"Submit result sheet"}</h1><p className="mt-3 max-w-3xl leading-7 text-slate-600">{choosingUnit?"Find the polling unit whose result you want to report. No account is needed.":"Upload a photo of the result sheet, then enter the figures for each party manually. No account is needed."}</p></header>
     <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><AlertTriangle className="shrink-0" size={19}/><p>Enter the figures exactly as shown on the result sheet. Reports are public and marked unverified; they do not replace an assigned agent’s result or confirm an official result.</p></div>
     {error&&<p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}{message&&<p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">{message}</p>}
@@ -171,5 +172,5 @@ export default function PublicResultSubmission() {
     </form>}
     {!choosingUnit&&reports.length>0&&<section className="space-y-4"><div><h2 className="text-xl font-black">Other reports for this polling unit</h2><p className="text-sm text-slate-600">These public submissions are unverified. Similar figures show agreement between reports, not proof of accuracy.</p></div>{reports.map(report=>{const matching=reports.filter(other=>other.id!==report.id&&other.accredited_voters===report.accredited_voters&&other.valid_votes===report.valid_votes&&other.rejected_votes===report.rejected_votes&&Object.keys(report.party_results).every(party=>report.party_results[party]===other.party_results[party])).length;return <article key={report.id} className="rounded-2xl border bg-white p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black uppercase text-amber-900">Unverified public report</span><p className="mt-2 text-xs text-slate-500">{new Date(report.submitted_at).toLocaleString("en-NG")}{matching>0&&<strong className="ml-2 text-emerald-700">Matches {matching} other report{matching===1?"":"s"}</strong>}</p></div><a href={`${API}${report.source_url}`} target="_blank" rel="noreferrer" className="font-bold text-emerald-700 underline">View sheet</a></div><div className="mt-4 grid gap-2 text-sm sm:grid-cols-3"><p>Accredited: <strong>{report.accredited_voters.toLocaleString()}</strong></p><p>Valid: <strong>{report.valid_votes.toLocaleString()}</strong></p><p>Rejected: <strong>{report.rejected_votes.toLocaleString()}</strong></p></div><div className="mt-3 flex flex-wrap gap-2">{Object.entries(report.party_results).filter(([,votes])=>votes>0).map(([party,votes])=><span key={party} className="rounded-lg bg-slate-100 px-2 py-1 text-xs">{party}: {votes.toLocaleString()}</span>)}</div></article>})}</section>}
     {!loading&&!elections.length&&<p className="rounded-xl border bg-white p-5 text-sm text-slate-600">There is no active Rivers State election open for public result submissions.</p>}
-  </div></main>;
+  </div><PublicMobileNav/></main>;
 }
