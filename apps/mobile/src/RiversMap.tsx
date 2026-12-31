@@ -77,7 +77,7 @@ export default function RiversMap({ api, results, dark, onOpen }: { api: string;
         : !features ? <View style={s.center}><ActivityIndicator color="#147d72" /></View>
         : <WebView originWhitelist={["*"]} source={{ html }} scrollEnabled={false} onMessage={event => setSelected(event.nativeEvent.data)} style={{ flex: 1, backgroundColor: "transparent" }} />}
     </View>
-    <Text style={s.muted}>Colours show the leading party from reported results. Grey means no votes reported yet.</Text>
+    <Text style={s.muted}>Colours show the leading party from reported results. Grey means no reports.</Text>
     {selected ? <View style={[s.panel, dark && { backgroundColor: "#0b1220" }]}>
       <Text style={[s.name, dark && { color: "#edf3fa" }]}>{selected}</Text>
       <Text style={s.muted}>{(row?.submitted_polling_units ?? 0).toLocaleString("en-NG")} of {(row?.total_polling_units ?? 0).toLocaleString("en-NG")} units reported</Text>
