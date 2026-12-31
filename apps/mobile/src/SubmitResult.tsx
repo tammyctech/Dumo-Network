@@ -209,8 +209,8 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
         <T t={t} muted>Fit the whole sheet in the photo. Hold steady, in good light. Only take a photo when it is safe.</T>
         <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
           <Pressable accessibilityRole="button" onPress={() => void choosePhoto(true)} style={{ flex: 1, minHeight: 54, borderWidth: 1, borderColor: t.green, borderRadius: 12, backgroundColor: t.green, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, paddingHorizontal: 8 }}>
-            <Feather name="camera" size={19} color={t.green} />
-            <T t={t} bold color={t.text}>{photo ? "Take it again" : "Take a photo"}</T>
+            <Feather name="camera" size={19} color="#FFFFFF" />
+            <T t={t} bold color="#FFFFFF">{photo ? "Take it again" : "Take a photo"}</T>
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => void choosePhoto(false)} style={{ flex: 1, minHeight: 54, borderWidth: 1, borderColor: t.border, borderRadius: 12, backgroundColor: "transparent", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, paddingHorizontal: 8 }}>
             <Feather name="image" size={19} color={t.green} />
@@ -234,8 +234,16 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
         <Input t={t} label="Accredited Voters" keyboardType="number-pad" value={accredited} onChangeText={setAccredited} />
         <Input t={t} label="Valid Votes" keyboardType="number-pad" value={valid} onChangeText={setValid} />
         <Input t={t} label="Rejected Votes" keyboardType="number-pad" value={rejected} onChangeText={setRejected} />
-        <Button t={t} title="Next: Party results" onPress={() => { const invalid = figureError(); if (invalid) setError(invalid); else go(4); }} />
-        <Button t={t} title="Back to result sheet" onPress={() => go(2)} />
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 18 }}>
+          <Pressable accessibilityRole="button" onPress={() => go(2)} style={{ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 6 }}>
+            <Feather name="arrow-left" size={18} color={t.green} />
+            <T t={t} bold color={t.green}>Back</T>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => { const invalid = figureError(); if (invalid) setError(invalid); else go(4); }} style={{ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 6 }}>
+            <T t={t} bold color={t.green}>Next</T>
+            <Feather name="arrow-right" size={18} color={t.green} />
+          </Pressable>
+        </View>
       </>}
 
       {step === 4 && <>
