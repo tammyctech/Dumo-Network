@@ -107,7 +107,7 @@ const s = StyleSheet.create({
   card: { backgroundColor: "#fff", borderRadius: 20, padding: 22, borderWidth: 1, borderColor: "#e2e8f0" },
   cardDark: { backgroundColor: "#172235", borderColor: "#29384d" },
   eyebrow: { fontSize: 11, fontWeight: "700", letterSpacing: 1.5, color: "#728096" },
-  title: { marginTop: 8, fontSize: 26, fontWeight: "800", color: "#12233d" },
+  title: { marginTop: 8, fontSize: 26, fontFamily: "RobotoBold", fontWeight: "700", color: "#12233d" },
   copy: { marginTop: 6, fontSize: 13, lineHeight: 20, color: "#728096" },
   error: { marginTop: 14, padding: 12, borderRadius: 10, backgroundColor: "#fff1f2", borderWidth: 1, borderColor: "#fecdd3" },
   errorText: { color: "#9f1239", fontSize: 13 },
