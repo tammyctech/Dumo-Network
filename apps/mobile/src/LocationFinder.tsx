@@ -10,7 +10,7 @@ const POLLING_UNIT_KEY = "polleye.community.polling-unit.v1";
 type Nearby = Unit & { distance_m:number; latitude:number; longitude:number };
 type SearchResult = { units:Nearby[]; count:number; limited:boolean; accuracy_m:number; mapped_count:number; total_count:number };
 
-export default function LocationFinder({api,dark}:{api:string;dark:boolean}) {
+export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dark:boolean;onBack?:()=>void;onSaved?:(unit:Unit)=>void}) {
   const t=theme(dark);
   const [units,setUnits]=useState<Unit[]>([]);
   const [nearby,setNearby]=useState<SearchResult|null>(null);
@@ -59,6 +59,7 @@ export default function LocationFinder({api,dark}:{api:string;dark:boolean}) {
       if(stored!==value)throw new Error("The device did not confirm the saved polling unit. Please try again.");
       setSaved(u);
       setChanging(false);
+      onSaved?.(u);
     }catch(e){setError(e instanceof Error?e.message:"Could not save your polling unit on this device. Please try again.");}
     finally{setSaving(false);}
   };
@@ -67,6 +68,7 @@ export default function LocationFinder({api,dark}:{api:string;dark:boolean}) {
   </Pressable>;
 
   return <Screen t={t}>
+    {onBack&&<Pressable accessibilityRole="button" onPress={onBack} style={{flexDirection:"row",alignItems:"center",gap:7,paddingVertical:8,alignSelf:"flex-start"}}><AppIcon name="arrow-left" size={18} color={t.text}/><T t={t} bold>Back</T></Pressable>}
     <T t={t} size={11} bold color="#147d72">POLLING UNIT LOCATOR</T>
     <T t={t} size={28} bold>Find My Polling Unit</T>
     {saved&&!changing ? <Card t={t}>
