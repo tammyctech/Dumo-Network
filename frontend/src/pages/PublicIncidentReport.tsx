@@ -40,8 +40,8 @@ export default function PublicIncidentReport() {
     data.set("category", category);
     const files = data.getAll("files") as File[];
     if (!category) { setError("Choose an incident category."); setBusy(false); return; }
-    if (files.length < 1 || files.length > 3 || files.some(file => file.size > 100 * 1024 * 1024)) {
-      setError("Attach between 1 and 3 videos, no more than 100 MB each.");
+    if (files.length > 3 || files.some(file => file.size > 100 * 1024 * 1024)) {
+      setError("Attach no more than 3 videos, no more than 100 MB each.");
       setBusy(false);
       return;
     }
@@ -53,7 +53,7 @@ export default function PublicIncidentReport() {
       }
       form.reset();
       setSelectedLga(""); setSelectedWard(""); setSelectedUnit("");
-      setMessage("Thank you. Your incident report and video evidence were sent to the monitoring team.");
+      setMessage(files.length ? "Thank you. Your incident report and video evidence were sent to the monitoring team." : "Thank you. Your incident report was sent to the monitoring team.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not submit the incident report.");
     } finally {
@@ -86,7 +86,7 @@ export default function PublicIncidentReport() {
           <fieldset className="sm:col-span-2"><legend className="mb-3 text-sm font-bold">What type of incident are you reporting?</legend><div className="grid grid-cols-2 gap-3">{["Violence or intimidation","Vote buying","Missing or late materials","Equipment failure","Access restriction","Result-sheet problem","Other"].map(item=><button key={item} type="button" aria-pressed={category===item} onClick={()=>setCategory(item)} className={`min-h-16 rounded-2xl border px-3 py-3 text-sm font-bold transition ${category===item?"border-[#b42318] bg-rose-50 text-[#12233d] ring-1 ring-[#b42318]":"border-slate-200 bg-white text-slate-800 hover:border-slate-300"}`}>{item}</button>)}</div></fieldset>
           <label className="text-sm font-bold">Severity<select name="severity" defaultValue="medium" className="input mt-2"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
           <label className="text-sm font-bold sm:col-span-2">What happened?<textarea name="description" required minLength={5} maxLength={3000} rows={5} className="input mt-2" placeholder="Describe what happened, when it happened, and who may be at risk."/></label>
-          <label className="sm:col-span-2 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/60 p-5 text-sm font-bold"><span className="flex items-center gap-2"><UploadCloud className="text-sky-700"/> Video evidence</span><span className="mt-1 block text-xs font-normal text-slate-500">Attach 1–3 MP4, WebM, or MOV videos. Maximum 100 MB each.</span><input name="files" required type="file" multiple accept="video/mp4,video/webm,video/quicktime" className="mt-3 block w-full text-sm"/></label>
+          <label className="sm:col-span-2 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/60 p-5 text-sm font-bold"><span className="flex items-center gap-2"><UploadCloud className="text-sky-700"/> Optional video evidence</span><span className="mt-1 block text-xs font-normal text-slate-500">You can submit the report without a video. If available, attach up to 3 MP4, WebM, or MOV videos (100 MB each).</span><input name="files" type="file" multiple accept="video/mp4,video/webm,video/quicktime" className="mt-3 block w-full text-sm"/></label>
           <button disabled={busy} className="rounded-xl bg-sky-800 px-5 py-3.5 font-black text-white transition hover:bg-sky-900 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2">{busy ? "Submitting report…" : "Submit incident report"}</button>
         </form>
         <p className="mt-6 text-center text-xs text-slate-500">PollEye publishes unofficial monitoring information. Incident reports are handled separately from result submissions.</p>
