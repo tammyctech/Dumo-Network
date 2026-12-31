@@ -353,16 +353,18 @@ function NigeriaMap({data,resultsByLga,onSelect}:{data:MapData;resultsByLga:Map<
         result => result.leader?.votes && result.leader.party === party
       ).length,
     }))
-    .sort((a, b) => b.lgaCount - a.lgaCount || a.party.localeCompare(b.party));
+    .sort((a, b) => b.lgaCount - a.lgaCount || a.party.localeCompare(b.party))
+    .slice(0, 4);
 
   return (
     <div className="w-full">
       <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-slate-200 bg-white/95 px-4 py-4 shadow-sm">
         <span className="mr-1 text-[11px] font-black uppercase tracking-[.16em] text-slate-500">LGA leading party</span>
         {partyLegend.map(({ party, lgaCount }) => (
-          <span key={party} title={`${lgaCount} LGAs`} className="inline-flex items-center gap-2 text-sm font-bold text-slate-700">
+          <span key={party} title={`${lgaCount} LGAs currently led`} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-sm font-bold text-slate-700">
             <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-black/10" style={{ backgroundColor: partyColor(party) }} />
-            {party}
+            <PartyLogo party={party} className="h-6 w-6 shrink-0" />
+            <span>{party}</span>
           </span>
         ))}
         <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500">
