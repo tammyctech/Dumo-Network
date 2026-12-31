@@ -29,6 +29,9 @@
         "READ_MEDIA_IMAGES",
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "plugins": [
@@ -36,7 +39,8 @@
         "expo-image-picker",
         {
           "photosPermission": "PollEye needs access to your photos so you can attach an election result sheet or incident evidence.",
-          "cameraPermission": "PollEye needs camera access so you can capture a result sheet or incident evidence."
+          "cameraPermission": "PollEye needs camera access so you can capture a result sheet or incident evidence.",
+          "microphonePermission": false
         }
       ],
       [
