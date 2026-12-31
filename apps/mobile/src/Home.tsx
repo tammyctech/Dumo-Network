@@ -59,7 +59,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   const demoData = data?.demo === true || data?.is_demo === true || String(data?.data_mode ?? "").toLowerCase() === "demo";
 
   return <>
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 22 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#127267" colors={["#127267"]} />}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#127267" colors={["#127267"]} />}>
       <View style={s.hero}>
         <Text style={s.heroEyebrow}>RIVERS STATE · ELECTION MONITORING</Text>
         <Text style={s.heroTitle}>{beforeElection ? `${daysUntil} days until Rivers Decide` : `${num(data?.submitted_polling_units ?? 0)} of 6,866 units reported`}</Text>
@@ -129,19 +129,6 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       <View style={{ height: 12 }} />
     </ScrollView>
 
-    <View style={[s.actionBar, { backgroundColor: colors.surface, borderTopColor: colors.border }]}>
-      <View style={{ flex: 1 }}>
-        <Pressable accessibilityRole="button" accessibilityState={{ disabled: beforeElection }} disabled={beforeElection} onPress={onSubmit} style={[s.submitButton, beforeElection && s.disabledButton]}>
-          <Feather name="clipboard" size={19} color="#FFFFFF" />
-          <Text style={s.actionButtonText}>Submit result</Text>
-        </Pressable>
-        {beforeElection && <Text style={[s.opensNote, { color: colors.muted }]}>Opens 6 February</Text>}
-      </View>
-      <Pressable accessibilityRole="button" onPress={onReport} style={s.reportButton}>
-        <Feather name="flag" size={18} color="#FFFFFF" />
-        <Text style={s.actionButtonText}>Report</Text>
-      </Pressable>
-    </View>
   </>;
 }
 
@@ -183,10 +170,4 @@ const s = StyleSheet.create({
   reportParty: { fontSize: 12, fontFamily: "RobotoBold" },
   reportVotes: { fontSize: 11 },
   flagged: { fontSize: 10, color: "#B4303E", fontFamily: "RobotoBold" },
-  actionBar: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, borderTopWidth: 1 },
-  submitButton: { minHeight: 48, borderRadius: 13, backgroundColor: "#127267", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 14 },
-  disabledButton: { backgroundColor: "#839A9A" },
-  opensNote: { fontSize: 10, textAlign: "center", marginTop: 3, fontFamily: "RobotoBold" },
-  reportButton: { width: 112, minHeight: 48, borderRadius: 13, backgroundColor: "#B4303E", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  actionButtonText: { color: "#FFFFFF", fontSize: 13, fontFamily: "RobotoBold" },
 });
