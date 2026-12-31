@@ -4,15 +4,15 @@ import { partyLogoUrls } from "./partyLogoUrls";
 
 // The same colours the website uses, for both themes.
 export const theme = (dark: boolean) => ({
-  page: dark ? "#0b1220" : "#f8fafc",
+  page: dark ? "#0b1220" : "#ffffff",
   card: dark ? "#172235" : "#ffffff",
-  soft: dark ? "#0f1a2c" : "#f1f5f9",
-  border: dark ? "#29384d" : "#e2e8f0",
-  text: dark ? "#edf3fa" : "#0f172a",
-  muted: dark ? "#9fb0c8" : "#64748b",
+  soft: dark ? "#0f1a2c" : "#f5f5f5",
+  border: dark ? "#29384d" : "#e5e5e5",
+  text: dark ? "#edf3fa" : "#000000",
+  muted: dark ? "#9fb0c8" : "#555555",
   navy: "#12233d",
-  green: "#047857",
-  greenSoft: dark ? "#0f2f33" : "#ecfdf5",
+  green: dark ? "#25b7a2" : "#000000",
+  greenSoft: dark ? "#0f2f33" : "#f3f3f3",
   amber: dark ? "#332a17" : "#fffbeb",
   amberText: dark ? "#fcd34d" : "#92400e",
   red: dark ? "#35171f" : "#fef2f2",
@@ -38,7 +38,7 @@ export function Button({ t, title, onPress, outline, disabled, busy }: { t: Them
 export function Input({ t, label, ...props }: { t: Theme; label?: string } & React.ComponentProps<typeof TextInput>) {
   return <View style={{ marginTop: 12 }}>
     {label ? <T t={t} size={13} bold style={{ marginBottom: 6 }}>{label}</T> : null}
-    <TextInput placeholderTextColor="#8895a8" {...props} style={[s.input, { borderColor: t.border, color: t.text, backgroundColor: t.card }, props.style]} />
+    <TextInput placeholderTextColor={t.muted} {...props} style={[s.input, { borderColor: t.border, color: t.text, backgroundColor: t.card }, props.style]} />
   </View>;
 }
 export function Select({ t, label, value, options, onChange, disabled }: { t: Theme; label: string; value: string; options: { id: string; label: string }[]; onChange: (id: string) => void; disabled?: boolean }) {
