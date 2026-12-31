@@ -59,7 +59,7 @@ def list_community_members(
 ):
     """List active registered polling-unit agents in a Community room."""
     key = scope_key(db, scope, polling_unit_id)
-    conditions = ["u.role = 'agent'", "u.is_active = true", "pu.state = 'Rivers'"]
+    conditions = ["u.is_active = true", "pu.state = 'Rivers'"]
     params: dict[str, object] = {}
     if scope == "unit":
         conditions.append("pu.id = :unit_id")
