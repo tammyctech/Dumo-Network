@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { CheckCircle2, ShieldCheck, UploadCloud } from "lucide-react";
 import PublicPageHeader from "../components/PublicPageHeader";
+import PublicMobileNav from "../components/PublicMobileNav";
 
 const API_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "")
@@ -58,7 +59,7 @@ export default function PublicIncidentReport() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 pb-12 text-slate-900 sm:px-6 sm:py-12">
+    <main className="min-h-screen bg-slate-50 px-4 py-8 pb-28 text-slate-900 sm:px-6 sm:py-12 md:pb-12">
       <div className="mx-auto w-full max-w-4xl">
         <PublicPageHeader className="mb-8"/>
         <div className="mb-7">
@@ -87,6 +88,7 @@ export default function PublicIncidentReport() {
         </form>
         <p className="mt-6 text-center text-xs text-slate-500">PollEye publishes unofficial monitoring information. Incident reports are handled separately from result submissions.</p>
       </div>
+      <PublicMobileNav/>
     </main>
   );
 }
