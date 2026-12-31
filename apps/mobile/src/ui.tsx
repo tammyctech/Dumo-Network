@@ -81,8 +81,9 @@ export function Hero({ eyebrow, title, sub, stats }: { eyebrow: string; title: s
 export function PartyLogo({ party, size = 56 }: { party: string; size?: number }) {
   const [failed, setFailed] = useState("");
   const url = partyLogoUrls[party?.toUpperCase()];
+  const source = url === "asset://ndc-party-logo" ? require("../assets/ndc-party-logo.jpg") : { uri: url };
   return url && failed !== url
-    ? <Image source={{ uri: url }} onError={() => setFailed(url)} resizeMode="contain" style={{ width: size, height: size, borderRadius: 10, backgroundColor: "#fff" }} />
+    ? <Image source={source} onError={() => setFailed(url)} resizeMode="contain" style={{ width: size, height: size, borderRadius: 10, backgroundColor: "#fff" }} />
     : <View style={{ width: size, height: size, borderRadius: 10, backgroundColor: "#e2e8f0", alignItems: "center", justifyContent: "center" }}><Text style={{ fontWeight: "800", color: "#334155" }}>{party}</Text></View>;
 }
 
