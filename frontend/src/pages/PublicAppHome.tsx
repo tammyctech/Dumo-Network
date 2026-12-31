@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bell, ChartNoAxesColumn, Flag, Upload, ArrowRight, Clock3, ShieldCheck } from "lucide-react";
-import BrandLogo from "../components/BrandLogo";
 import PublicMobileNav from "../components/PublicMobileNav";
 import { partyColor } from "../constants/partyColors";
 
