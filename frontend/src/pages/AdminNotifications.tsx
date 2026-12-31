@@ -44,14 +44,28 @@ const audiences: { value: AudienceType; label: string; description: string; icon
 ];
 
 async function apiError(response: Response): Promise<string> {
-  try {
-    const data = await response.json();
-    if (typeof data.detail === "string") return data.detail;
-    if (Array.isArray(data.detail)) {
-      return data.detail.map((item: { msg?: string }) => item.msg).filter(Boolean).join("; ");
-    }
-  } catch { /* fallback below */ }
-  return `Request failed (${response.status})`;
+  const contentType = response.headers.get("content-type") || "unknown content type";
+  const body = await response.text();
+  if (contentType.includes("application/json")) {
+    try {
+      const data = JSON.parse(body);
+      if (typeof data.detail === "string") return data.detail;
+      if (Array.isArray(data.detail)) return data.detail.map((item: { msg?: string }) => item.msg).filter(Boolean).join("; ");
+      if (typeof data.message === "string") return data.message;
+    } catch { /* report response metadata below */ }
+  }
+  return "Request failed (" + response.status + "). Expected JSON but received " + contentType + ". Response begins: " + body.slice(0, 100).replace(/\\s+/g, " ");
+}
+
+async function readApiJson(response: Response, endpoint: string): Promise<any> {
+  const contentType = response.headers.get("content-type") || "unknown content type";
+  const body = await response.text();
+  if (!response.ok) throw new Error(endpoint + ": " + body.slice(0, 180).replace(/\\s+/g, " ") + " (HTTP " + response.status + ")");
+  if (!contentType.includes("application/json")) {
+    throw new Error(endpoint + " returned " + contentType + " instead of JSON (HTTP " + response.status + "). Check the Vercel API rewrite and backend deployment.");
+  }
+  try { return JSON.parse(body); }
+  catch { throw new Error(endpoint + " returned invalid JSON (HTTP " + response.status + ")."); }
 }
 
 export default function AdminNotifications() {
@@ -114,10 +128,8 @@ export default function AdminNotifications() {
         fetch(`${API_URL}/api/polling-units/`, { headers: headers() }),
         fetch(`${API_URL}/api/notifications/admin/history`, { headers: headers() }),
       ]);
-      if (!unitsResponse.ok) throw new Error(await apiError(unitsResponse));
-      if (!historyResponse.ok) throw new Error(await apiError(historyResponse));
-      const units = await unitsResponse.json();
-      const history = await historyResponse.json();
+      const units = await readApiJson(unitsResponse, "/api/polling-units/");
+      const history = await readApiJson(historyResponse, "/api/notifications/admin/history");
       setPollingUnits((Array.isArray(units) ? units : []).filter((unit: PollingUnitOption) => unit.id && unit.lga && unit.ward));
       setInAppHistory(history.notifications || []);
     } catch (caught) {
