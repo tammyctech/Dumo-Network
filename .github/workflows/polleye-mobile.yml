@@ -51,7 +51,7 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Build installable Android APK
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_apk }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_apk) || github.event_name == 'push' }}
         run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
