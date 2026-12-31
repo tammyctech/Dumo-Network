@@ -32,7 +32,6 @@ const colorFor = (name:string) => palette[[...name].reduce((a,c)=>a+c.charCodeAt
 
 export default function App() {
   const [fontsLoaded] = useFonts({ Inter: Inter_400Regular });
-  if (!fontsLoaded) return null;
   const [tab,setTab] = useState<Tab>("Home");
   const [previousTab,setPreviousTab] = useState<Tab>("Home");
   const navigateTab = (next:Tab) => { if(next!==tab)setPreviousTab(tab); setTab(next); };
@@ -96,6 +95,8 @@ export default function App() {
   const candidateRoster = data?.election?.name.toLowerCase().includes("president") ? PRESIDENTIAL_candidates : GOVERNORSHIP_candidates;
   const leadingCandidate = parties[0] ? candidateRoster.find(([,party])=>party===parties[0].party)?.[0] : undefined;
   const lgas = useMemo(()=>[...(data?.lga_results??[])].filter(x=>x.lga.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.submitted_polling_units-a.submitted_polling_units),[data,query]);
+
+  if (!fontsLoaded) return null;
 
   return <SafeAreaView style={[s.safe,darkMode&&s.darkSafe]}>{!workspace&&tab==="Home"&&!signingIn&&!place&&<><StatusBar barStyle="light-content" backgroundColor="#12233d"/><View style={[s.topbar,{backgroundColor:"#12233d",paddingTop:(StatusBar.currentHeight??20)+28,paddingBottom:22,minHeight:100+(StatusBar.currentHeight??20),borderBottomLeftRadius:28,borderBottomRightRadius:28}]}><Image source={require("../../frontend/public/logos/polleye-dark.png")} style={s.headerLogo} resizeMode="contain"/><View style={{flex:1}}/><Pressable accessibilityLabel={darkMode?"Switch to light mode":"Switch to dark mode"} onPress={()=>setDarkMode(v=>!v)} style={s.roundHeader}><Feather name={darkMode?"sun":"moon"} size={20} color="#ffffff"/></Pressable><Pressable accessibilityLabel="Notifications" onPress={()=>setNotificationsOpen(true)} style={s.roundHeader}><Feather name="bell" size={20} color="#ffffff"/>{updateAvailable&&<View style={s.notificationDot}/>}</Pressable></View></>}
     <View style={[s.body,darkMode&&s.darkBody]}>
