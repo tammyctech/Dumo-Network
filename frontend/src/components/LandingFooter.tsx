@@ -29,6 +29,7 @@ export default function LandingFooter() {
             <ul>
               <li><a href="/#methodology">How It Works</a></li>
               <li><a href={mapSource} target="_blank" rel="noreferrer">Map boundary source</a></li>
+              <li><Link to="/privacy">Privacy Policy</Link></li>
             </ul>
           </nav>
           <nav aria-labelledby="footer-involved">
