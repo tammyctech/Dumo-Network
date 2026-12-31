@@ -34,7 +34,7 @@ export function Card({ t, children }: { t: Theme; children: React.ReactNode }) {
   return <View style={[s.card, { backgroundColor: t.card, borderColor: t.border }]}>{children}</View>;
 }
 export function T({ t, children, size = 14, bold, muted, color, style }: { t: Theme; children: React.ReactNode; size?: number; bold?: boolean; muted?: boolean; color?: string; style?: object }) {
-  return <Text style={[{ fontFamily: bold ? "RobotoBold" : "Roboto", fontSize: size, lineHeight: Math.round(size * 1.4), fontWeight: bold ? "700" : "400", color: color ?? (muted ? t.muted : t.text) }, style]}>{children}</Text>;
+  return <Text style={[{ fontFamily: bold ? "RobotoBold" : "Roboto", fontSize: size, lineHeight: Math.round(size * 1.4), fontWeight: "normal", color: color ?? (muted ? t.muted : t.text) }, style]}>{children}</Text>;
 }
 export function Button({ t, title, onPress, outline, disabled, busy }: { t: Theme; title: string; onPress: () => void; outline?: boolean; disabled?: boolean; busy?: boolean }) {
   return <Pressable accessibilityRole="button" disabled={disabled || busy} onPress={onPress} style={[s.button, { backgroundColor: "#008751" }, (disabled || busy) && { opacity: 0.45 }]}>
