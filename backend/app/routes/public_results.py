@@ -23,7 +23,7 @@ def public_polling_unit_results(
 ):
     """Page through public vote figures without exposing agent or evidence records."""
     page_size = 25
-    verified_ranked = (
+    ranked_submissions = (
         select(
             ResultSubmission.id.label("submission_id"),
             func.row_number().over(
@@ -34,19 +34,17 @@ def public_polling_unit_results(
                 ),
             ).label("submission_rank"),
         )
-        .where(
-            ResultSubmission.election_id == election_id,
-            ResultSubmission.verification_status == "verified",
-        )
+        .where(ResultSubmission.election_id == election_id)
         .subquery()
     )
-    latest_verified_ids = select(verified_ranked.c.submission_id).where(
-        verified_ranked.c.submission_rank == 1
+    latest_submission_ids = select(ranked_submissions.c.submission_id).where(
+        ranked_submissions.c.submission_rank == 1
     )
     rows = db.execute(
         select(
             ResultSubmission.id, PollingUnit.code, PollingUnit.name, PollingUnit.ward,
             ResultSubmission.valid_votes, ResultSubmission.rejected_votes,
+            ResultSubmission.verification_status,
         )
         .select_from(ResultSubmission)
         .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
@@ -56,7 +54,7 @@ def public_polling_unit_results(
             Election.state == "Rivers",
             PollingUnit.state == "Rivers",
             PollingUnit.lga == lga,
-            ResultSubmission.id.in_(latest_verified_ids),
+            ResultSubmission.id.in_(latest_submission_ids),
         )
         .order_by(ResultSubmission.id)
         .offset(offset)
@@ -77,6 +75,7 @@ def public_polling_unit_results(
             {
                 "id": row.id, "code": row.code, "name": row.name, "ward": row.ward,
                 "valid_votes": row.valid_votes, "rejected_votes": row.rejected_votes,
+                "verification_status": row.verification_status,
                 "party_totals": totals[row.id],
             }
             for row in page
@@ -139,9 +138,9 @@ def public_election_overview(
             "updates": [],
         }
 
-    # Count only the newest verified submission for each polling unit.
-    # Pending, disputed, and correction-requested uploads remain outside public totals.
-    verified_ranked = (
+    # Count the newest submitted report for each polling unit, regardless of
+    # administrator review. Public figures are provisional and carry their status.
+    ranked_submissions = (
         select(
             ResultSubmission.id.label("submission_id"),
             func.row_number().over(
@@ -155,15 +154,15 @@ def public_election_overview(
                 ),
             ).label("submission_rank"),
         )
-        .where(ResultSubmission.verification_status == "verified")
+        .where(ResultSubmission.election_id == election.id)
         .subquery()
     )
-    latest_verified_ids = select(verified_ranked.c.submission_id).where(
-        verified_ranked.c.submission_rank == 1
+    latest_submission_ids = select(ranked_submissions.c.submission_id).where(
+        ranked_submissions.c.submission_rank == 1
     )
     submission_filter = (
         ResultSubmission.election_id == election.id,
-        ResultSubmission.id.in_(latest_verified_ids),
+        ResultSubmission.id.in_(latest_submission_ids),
         PollingUnit.state == "Rivers",
     )
 
@@ -274,6 +273,7 @@ def public_election_overview(
             ResultSubmission.id,
             ResultSubmission.submitted_at,
             ResultSubmission.is_flagged,
+            ResultSubmission.verification_status,
             PollingUnit,
         )
         .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
@@ -297,7 +297,7 @@ def public_election_overview(
             )
 
     updates = []
-    for submission_id, submitted_at, is_flagged, unit in recent_rows:
+    for submission_id, submitted_at, is_flagged, verification_status, unit in recent_rows:
         parties = recent_parties.get(submission_id, [])
         updates.append(
             {
@@ -309,6 +309,7 @@ def public_election_overview(
                 "polling_unit_code": unit.code,
                 "leading_party": parties[0] if parties else None,
                 "is_flagged": is_flagged,
+                "verification_status": verification_status,
             }
         )
 
@@ -353,7 +354,7 @@ def public_lga_geography(lga: str = Query(min_length=2, max_length=100), electio
     latest_by_unit = {}
     unit_ids = [unit.id for unit in units]
     if election is not None and unit_ids:
-        rows = db.execute(select(ResultSubmission, PollingUnit.id).join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id).where(ResultSubmission.election_id == election.id, ResultSubmission.verification_status == "verified", PollingUnit.id.in_(unit_ids)).order_by(ResultSubmission.submitted_at.desc(), ResultSubmission.id.desc())).all()
+        rows = db.execute(select(ResultSubmission, PollingUnit.id).join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id).where(ResultSubmission.election_id == election.id, PollingUnit.id.in_(unit_ids)).order_by(ResultSubmission.submitted_at.desc(), ResultSubmission.id.desc())).all()
         for submission, unit_id in rows:
             latest_by_unit.setdefault(unit_id, submission)
     party_totals = defaultdict(list)
@@ -367,6 +368,7 @@ def public_lga_geography(lga: str = Query(min_length=2, max_length=100), electio
         units_by_ward[unit.ward].append({
             "id": unit.id, "code": unit.code, "name": unit.name, "registered_voters": None,
             "result_status": "submitted" if submission else "awaiting",
+            "verification_status": submission.verification_status if submission else None,
             "submitted_at": submission.submitted_at.isoformat() if submission and submission.submitted_at else None,
             "accredited_voters": submission.accredited_voters if submission else None,
             "valid_votes": submission.valid_votes if submission else None,
