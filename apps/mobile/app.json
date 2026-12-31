@@ -38,7 +38,18 @@
       ]
     ],
     "extra": {
-      "apiUrl": "https://dumo-network.vercel.app"
+      "apiUrl": "https://dumo-network.vercel.app",
+      "eas": {
+        "projectId": "28505552-222c-4d1d-ae38-b13469021114"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/28505552-222c-4d1d-ae38-b13469021114",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     }
   }
 }
