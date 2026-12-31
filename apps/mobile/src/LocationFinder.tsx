@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { AppIcon } from "./ui";
@@ -6,6 +7,7 @@ import { currentPosition, locationAvailable } from "./location";
 import { Button, Card, Input, Notice, Screen, T, theme, type Theme } from "./ui";
 
 type Unit = { id:number; code:string; name:string; lga:string; ward:string };
+const POLLING_UNIT_KEY = "polleye.community.polling-unit.v1";
 type Nearby = Unit & { distance_m:number; latitude:number; longitude:number };
 type SearchResult = { units:Nearby[]; count:number; limited:boolean; accuracy_m:number; mapped_count:number; total_count:number };
 
@@ -39,15 +41,15 @@ export default function LocationFinder({api,dark}:{api:string;dark:boolean}) {
     }catch(e){setError(e instanceof Error?e.message:"Could not determine your location. Check GPS permissions and try again.");}
     finally{setBusy(false);}
   };
-  const save=(u:Unit)=>{setSelected(u);setSaved(u);};
+  const save=async(u:Unit)=>{setSelected(u);setSaved(u);setError("");try{await AsyncStorage.setItem(POLLING_UNIT_KEY,JSON.stringify(u));}catch{setError("Could not save your polling unit on this device. Please try again.");}};
   const row=(u:Unit,distance?:number)=><Pressable key={u.id} onPress={()=>save(u)} style={{padding:13,borderRadius:13,borderWidth:1,borderColor:selected?.id===u.id?t.green:t.border,backgroundColor:selected?.id===u.id?t.greenSoft:t.card,marginTop:8}}>
     <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}><View style={{flex:1}}><T t={t} bold>{u.name}</T><T t={t} size={12} muted>{u.code} · {u.ward} · {u.lga}</T></View>{distance!==undefined&&<T t={t} color={t.green} bold>{distance<1000?distance+" m":(distance/1000).toFixed(1)+" km"}</T>}</View>
   </Pressable>;
 
   return <Screen t={t}>
     <T t={t} size={11} bold color={t.green}>POLLING UNIT LOCATOR</T>
-    <T t={t} size={28} bold>Find a polling unit</T>
-    <T t={t} muted>Use your phone’s GPS to find mapped polling units within 500 metres, or search by unit, ward or LGA.</T>
+    <T t={t} size={28} bold>Find My Polling Unit</T>
+    <T t={t} muted>Choose and save your polling unit for use throughout PollEye. You can use GPS or search by unit, ward or LGA.</T>
     <Card t={t}>
       <View style={{flexDirection:"row",alignItems:"center",gap:10}}><AppIcon name="navigation" size={22} color={t.green}/><View style={{flex:1}}><T t={t} bold>Find units near me</T><T t={t} size={12} muted>Location is used to calculate nearby units.</T></View></View>
       <Button t={t} title="Use my current location" busy={busy} onPress={()=>void locate()}/>
