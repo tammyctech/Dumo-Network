@@ -65,7 +65,6 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
 
   if (place.wardId) {
     if (!ward) return <Screen t={t}>{back}<Notice t={t} tone="warn">This ward could not be found.</Notice></Screen>;
-    const registered = (u: Unit) => unitVoters(place.lga, ward.name, u.code) ?? -1;
     const units = ward.units.filter(u => `${u.name} ${u.code}`.toLowerCase().includes(search.toLowerCase()))
       .sort((a, b) => (b.submitted_at ? new Date(b.submitted_at).getTime() : 0) - (a.submitted_at ? new Date(a.submitted_at).getTime() : 0) || a.code.localeCompare(b.code));
     return <Screen t={t}>{back}
