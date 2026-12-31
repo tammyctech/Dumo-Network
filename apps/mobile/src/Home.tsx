@@ -55,7 +55,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
     return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:${pageBackground};font-family:sans-serif"><div style="width:128px;height:128px;border-radius:64px;background:conic-gradient(${slices});position:relative"><div style="position:absolute;inset:28px;border-radius:50%;background:${centreBackground};display:flex;flex-direction:column;align-items:center;justify-content:center;color:${centreText}"><b style="font-size:18px">${centre}</b><span style="font-size:11px;color:${centreMuted}">votes</span></div></div></body>`;
   }, [parties, total, light]);
 
-  return <ScrollView style={{ backgroundColor: dark ? "#0b1220" : "#ffffff" }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#147d72" colors={["#147d72"]} />} >
+  return <ScrollView style={{ backgroundColor: dark ? "#0b1220" : "#ffffff" }} contentContainerStyle={{ paddingBottom: 8 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#147d72" colors={["#147d72"]} />} >
     <View style={[s.header, { backgroundColor: colors.header, paddingTop: (StatusBar.currentHeight ?? 20) + 28 }]}>
       <View style={s.between}>
         <Image source={require("../../../frontend/public/logos/polleye-dark.png")} style={{ width: 150, height: 50 }} resizeMode="contain" />
@@ -66,7 +66,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
       </View>
     </View>
 
-    <View style={{ padding: 16, gap: 14 }}>
+    <View style={{ padding: 16, paddingBottom: 10, gap: 14 }}>
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: light ? 1 : 0 }]}>
         <View style={s.between}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><View style={s.live} /><Text style={[s.heading, { color: colors.text }]}>Live tally</Text></View>
@@ -163,7 +163,6 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
       </View>
 
       <View style={[s.card, { flexDirection: "row", gap: 10 }]}><Feather name="shield" size={18} color="#25b7a2" /><Text style={[s.muted, { flex: 1 }]}>Public results are unofficial and may change as reports are reviewed. Always refer to INEC for official declarations.</Text></View>
-      {data?.last_updated ? <Text style={s.disclaimer}>Updated {new Date(data.last_updated).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}</Text> : null}
     </View>
   </ScrollView>;
 }
