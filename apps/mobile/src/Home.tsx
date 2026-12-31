@@ -79,12 +79,6 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
 
   useEffect(() => {
     let active = true;
-    if (selectedScope === "state") {
-      setScopeUnits(null);
-      setScopeLoading(false);
-      setScopeError("");
-      return () => { active = false; };
-    }
     if (!selectedUnit?.id || !selectedUnit.lga) {
       setScopeUnits([]);
       setScopeLoading(false);
@@ -120,7 +114,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
     void loadScope();
     const timer = setInterval(() => void loadScope(), 60000);
     return () => { active = false; clearInterval(timer); };
-  }, [api, selectedScope, selectedUnit, data?.election?.id, scopeAttempt]);
+  }, [api, selectedUnit, data?.election?.id, scopeAttempt]);
 
   const colors = dark
     ? { bg: "#0B1220", surface: "#172235", border: "#29384D", text: "#EDF3FA", muted: "#AAB8CA", soft: "#26364D", track: "#26384F" }
@@ -158,22 +152,16 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   const tiedParties = topVotes > 0 ? positiveParties.filter(row => row.votes === topVotes) : [];
   const isTie = tiedParties.length > 1;
   const otherParties = positiveParties.filter(row => row.votes < topVotes);
-  const latestReports: ReportRow[] = useMemo(() => {
-    if (selectedScope === "state") return [...(data?.updates ?? [])].map(item => {
-      const ranked = [...(item.party_totals ?? (item.leading_party ? [item.leading_party] : []))].sort((a, b) => b.votes - a.votes);
+  // Latest reports always come from the user's own LGA, whichever tally tab is open.
+  const latestReports: ReportRow[] = useMemo(() => (scopeUnits ?? [])
+    .filter(unit => unit.result_status === "submitted" && unit.verification_status !== "rejected" && !!unit.submitted_at)
+    .map(unit => {
+      const ranked = [...unit.party_totals].sort((a, b) => b.votes - a.votes);
       const leading = ranked[0] && ranked.filter(row => row.votes === ranked[0].votes).length === 1 ? ranked[0] : null;
-      return { ...item, leading_party: leading };
-    }).sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()).slice(0, 3);
-    return relevantUnits
-      .filter(unit => unit.result_status === "submitted" && unit.verification_status !== "rejected" && !!unit.submitted_at)
-      .map(unit => {
-        const ranked = [...unit.party_totals].sort((a, b) => b.votes - a.votes);
-        const leading = ranked[0] && ranked.filter(row => row.votes === ranked[0].votes).length === 1 ? ranked[0] : null;
-        return { id: unit.id, submitted_at: unit.submitted_at as string, lga: selectedUnit?.lga ?? "", ward: unit.ward, polling_unit_name: unit.name, polling_unit_code: unit.code, leading_party: leading, is_flagged: false };
-      })
-      .sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime())
-      .slice(0, 3);
-  }, [data, relevantUnits, selectedScope, selectedUnit]);
+      return { id: unit.id, submitted_at: unit.submitted_at as string, lga: selectedUnit?.lga ?? "", ward: unit.ward, polling_unit_name: unit.name, polling_unit_code: unit.code, leading_party: leading, is_flagged: false };
+    })
+    .sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime())
+    .slice(0, 3), [scopeUnits, selectedUnit]);
 
   const electionDay = new Date(2027, 1, 6);
   electionDay.setHours(0, 0, 0, 0);
@@ -266,11 +254,12 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       <View style={s.section}>
         <View style={[s.reportsCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.sectionHead}>
-          <Text style={[s.sectionTitle, { color: colors.text }]}>Latest reports</Text>
+          <Text style={[s.sectionTitle, { color: colors.text }]}>{selectedUnit ? "Latest in " + selectedUnit.lga : "Latest reports"}</Text>
           <Pressable accessibilityRole="button" onPress={onResults} style={s.allResults}><Text style={s.linkText}>All results <Feather name="arrow-right" size={14} color="#127267" /></Text></Pressable>
         </View>
-        {tallyLoading && !latestReports.length ? <View style={s.stateRow}><ActivityIndicator color="#127267" /><Text style={[s.stateText, { color: colors.muted }]}>Loading latest reports…</Text></View>
-          : tallyError && !latestReports.length ? <Text style={[s.emptyText, { color: colors.muted }]}>Reports are unavailable while offline.</Text>
+        {!selectedUnit ? <Text style={[s.emptyText, { color: colors.muted }]}>Select your polling unit to see reports from your LGA.</Text>
+          : scopeUnits === null || (scopeLoading && !latestReports.length) ? <View style={s.stateRow}><ActivityIndicator color="#127267" /><Text style={[s.stateText, { color: colors.muted }]}>Loading latest reports…</Text></View>
+          : scopeError && !latestReports.length ? <Text style={[s.emptyText, { color: colors.muted }]}>Reports are unavailable while offline.</Text>
           : latestReports.length ? latestReports.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => onOpenLga(item.lga)} style={[s.reportRow, { borderColor: colors.border }]}>
             <View style={{ flex: 1, gap: 4 }}>
               <Text numberOfLines={1} style={[s.reportUnit, { color: colors.text }]}>{item.polling_unit_name || item.polling_unit_code || "Polling unit"}</Text>
@@ -283,7 +272,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
               {item.is_flagged ? <Text style={s.flagged}>Under review</Text> : null}
             </View>
           </Pressable>)
-          : <Text style={[s.emptyText, { color: colors.muted }]}>No reports have been submitted for this area yet.</Text>}
+          : <Text style={[s.emptyText, { color: colors.muted }]}>No reports have been submitted in your LGA yet.</Text>}
         </View>
       </View>
       <HomeTools api={api} dark={dark} colors={colors} electionId={data?.election?.id} unit={selectedUnit} candidates={candidateRoster} onLocate={onLocate}
