@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { AppIcon } from "./ui";
 import { WebView } from "react-native-webview";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../../../frontend/src/constants/electionCandidates";
@@ -114,17 +115,17 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           { title: "My LGA", sub: "Local government results", icon: "layers" as const },
           { title: "StateWide", sub: "Rivers State overview", icon: "globe" as const },
         ].map(item => <Pressable key={item.title} onPress={onResults} style={[s.scopeCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <View style={s.scopeIcon}><Feather name={item.icon} size={19} color={dark ? "#25b7a2" : "#000000"} /></View>
+          <View style={s.scopeIcon}><AppIcon name={item.icon} size={19} color={dark ? "#25b7a2" : "#000000"} /></View>
           <Text style={[s.scopeTitle, { color: colors.text }]}>{item.title}</Text>
           <Text style={[s.scopeSub, { color: colors.muted }]}>{item.sub}</Text>
         </Pressable>)}
       </View>
 
-      <Pressable onPress={onLocate} style={[s.locator, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}><View style={s.locatorIcon}><Feather name="navigation" size={20} color="#147d72" /></View><View style={{ flex: 1 }}><Text style={[s.scopeTitle, { color: colors.text }]}>Find a polling unit near me</Text><Text style={[s.scopeSub, { color: colors.muted }]}>Use GPS or search by LGA, ward and unit</Text></View><Feather name="chevron-right" color={dark ? "#25b7a2" : "#000000"} size={20}/></Pressable>
+      <Pressable onPress={onLocate} style={[s.locator, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}><View style={s.locatorIcon}><AppIcon name="navigation" size={20} color="#147d72" /></View><View style={{ flex: 1 }}><Text style={[s.scopeTitle, { color: colors.text }]}>Find a polling unit near me</Text><Text style={[s.scopeSub, { color: colors.muted }]}>Use GPS or search by LGA, ward and unit</Text></View><AppIcon name="chevron-right" color={dark ? "#25b7a2" : "#000000"} size={20}/></Pressable>
 
       <View style={{ flexDirection: "row", gap: 12 }}>
-        <Pressable onPress={onSubmit} style={[s.tile, { backgroundColor: "#147d72" }]}><Feather name="upload" size={26} color="#fff" /><Text style={s.tileText}>Submit result</Text></Pressable>
-        <Pressable onPress={onReport} style={[s.tile, { backgroundColor: "#147d72" }]}><Feather name="flag" size={26} color="#ffffff" /><Text style={s.tileText}>Report incident</Text></Pressable>
+        <Pressable onPress={onSubmit} style={[s.tile, { backgroundColor: "#147d72" }]}><AppIcon name="upload" size={26} color="#fff" /><Text style={s.tileText}>Submit result</Text></Pressable>
+        <Pressable onPress={onReport} style={[s.tile, { backgroundColor: "#147d72" }]}><AppIcon name="flag" size={26} color="#ffffff" /><Text style={s.tileText}>Report incident</Text></Pressable>
       </View>
 
       <Text style={s.disclaimer}>PollEye does not declare election winners; only INEC does. Figures shown here are unofficial monitoring submissions.</Text>
@@ -152,7 +153,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         <RiversMap api={api} results={data?.lga_results ?? []} dark={dark} onOpen={onOpenLga} />
       </View>
 
-      <View style={[s.card, { flexDirection: "row", gap: 10 }]}><Feather name="shield" size={18} color="#25b7a2" /><Text style={[s.muted, { flex: 1 }]}>Public results are unofficial and may change as reports are reviewed. Always refer to INEC for official declarations.</Text></View>
+      <View style={[s.card, { flexDirection: "row", gap: 10 }]}><AppIcon name="shield" size={18} color="#25b7a2" /><Text style={[s.muted, { flex: 1 }]}>Public results are unofficial and may change as reports are reviewed. Always refer to INEC for official declarations.</Text></View>
     </View>
   </ScrollView>;
 }

@@ -1,6 +1,12 @@
 import React, { useState } from "react";
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { partyLogoUrls } from "./partyLogoUrls";
+import { Feather } from "@expo/vector-icons";
+
+// App-wide icon treatment: teal glyphs with a subtle matching glow.
+export function AppIcon(props: React.ComponentProps<typeof Feather>) {
+  return <Feather {...props} color="#25b7a2" style={[props.style, { color: "#25b7a2", textShadowColor: "rgba(37,183,162,0.42)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 5, elevation: 2 }]} />;
+}
 
 // The same colours the website uses, for both themes.
 export const theme = (dark: boolean) => ({

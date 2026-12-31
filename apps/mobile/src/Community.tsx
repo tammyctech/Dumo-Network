@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, TextInput, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
+import { AppIcon } from "./ui";
 import { Button, Card, Input, Notice, Screen, T, theme } from "./ui";
 
 type Unit={id:number;code:string;name:string;lga:string;ward:string};
@@ -20,7 +21,7 @@ export default function Community({api,dark}:{api:string;dark:boolean}){
  const submit=async()=>{if(!draft.trim()||busy)return;if(scope!=="everyone"&&!selected){setShowPicker(true);return;}setBusy(true);setError("");try{const r=await fetch(api+"/api/community/posts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scope,polling_unit_id:selected?.id??null,device_id:device,display_name:alias.trim()||"PollEye Guest",body:draft.trim()})});if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.detail||"Your post could not be published.");}setDraft("");await load();}catch(e){setError(e instanceof Error?e.message:"Could not publish post.");}finally{setBusy(false);}};
  return <Screen t={t}>
   <T t={t} size={11} bold color={t.green}>POllEYE COMMUNITY</T><T t={t} size={28} bold>Community</T><T t={t} muted>Discuss local issues and share useful information with other app users. You can participate without signing in.</T>
-  <Card t={t}><View style={{flexDirection:"row",alignItems:"center",gap:10}}><Feather name="map-pin" size={20} color={t.green}/><View style={{flex:1}}><T t={t} bold>{selected?selected.name:"Choose your polling unit"}</T><T t={t} size={12} muted>{selected?selected.ward+" · "+selected.lga:"Select once to unlock your local spaces."}</T></View><Pressable onPress={()=>setShowPicker(v=>!v)}><T t={t} color={t.green} bold>{selected?"Change":"Choose"}</T></Pressable></View>
+  <Card t={t}><View style={{flexDirection:"row",alignItems:"center",gap:10}}><AppIcon name="map-pin" size={20} color={t.green}/><View style={{flex:1}}><T t={t} bold>{selected?selected.name:"Choose your polling unit"}</T><T t={t} size={12} muted>{selected?selected.ward+" · "+selected.lga:"Select once to unlock your local spaces."}</T></View><Pressable onPress={()=>setShowPicker(v=>!v)}><T t={t} color={t.green} bold>{selected?"Change":"Choose"}</T></Pressable></View>
   {showPicker&&<><Input t={t} value={search} onChangeText={setSearch} placeholder="Search unit, ward or LGA"/><View style={{maxHeight:220}}>{matches.map(u=><Pressable key={u.id} onPress={()=>void choose(u)} style={{paddingVertical:10,borderBottomWidth:1,borderColor:t.border}}><T t={t} bold>{u.name}</T><T t={t} size={11} muted>{u.code} · {u.ward} · {u.lga}</T></Pressable>)}</View>{!search.trim()&&<T t={t} size={12} muted>Enter a polling-unit name, code, ward or LGA to search.</T>}</>}
   </Card>
   <View style={{flexDirection:"row",flexWrap:"wrap",gap:7}}>{scopes.map(s=><Pressable key={s.key} onPress={()=>setScope(s.key)} style={{paddingHorizontal:13,paddingVertical:10,borderRadius:20,backgroundColor:scope===s.key?t.green:t.card,borderWidth:1,borderColor:scope===s.key?t.green:t.border}}><T t={t} size={12} bold color={scope===s.key?"#fff":t.text}>{s.label}</T></Pressable>)}</View>

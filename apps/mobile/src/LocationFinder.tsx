@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { AppIcon } from "./ui";
 import { currentPosition, locationAvailable } from "./location";
 import { Button, Card, Input, Notice, Screen, T, theme, type Theme } from "./ui";
 
@@ -48,7 +49,7 @@ export default function LocationFinder({api,dark}:{api:string;dark:boolean}) {
     <T t={t} size={28} bold>Find a polling unit</T>
     <T t={t} muted>Use your phone’s GPS to find mapped polling units within 500 metres, or search by unit, ward or LGA.</T>
     <Card t={t}>
-      <View style={{flexDirection:"row",alignItems:"center",gap:10}}><Feather name="navigation" size={22} color={t.green}/><View style={{flex:1}}><T t={t} bold>Find units near me</T><T t={t} size={12} muted>Location is used to calculate nearby units.</T></View></View>
+      <View style={{flexDirection:"row",alignItems:"center",gap:10}}><AppIcon name="navigation" size={22} color={t.green}/><View style={{flex:1}}><T t={t} bold>Find units near me</T><T t={t} size={12} muted>Location is used to calculate nearby units.</T></View></View>
       <Button t={t} title="Use my current location" busy={busy} onPress={()=>void locate()}/>
       {!locationAvailable()&&<Notice t={t} tone="warn">Native GPS requires the next APK rebuild. Manual search remains available in this version.</Notice>}
       {!!error&&<Notice t={t} tone="error">{error}</Notice>}

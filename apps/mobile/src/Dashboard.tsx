@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, BackHandler, Image, Modal, Pressable, ScrollView, StatusBar, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { AppIcon } from "./ui";
 import * as ImagePicker from "expo-image-picker";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
 import { findAnomalies, type Anomaly, type AnomalyGeo } from "../../../frontend/src/constants/anomalies";
@@ -52,11 +53,11 @@ export default function Dashboard({ api, dark, updateAvailable, onTheme, onNotif
   // The dashboard has its own header, like the website's: menu, logo, theme and notifications.
   const header = <View style={{ backgroundColor: t.card, borderBottomWidth: 1, borderColor: t.border, paddingTop: (StatusBar.currentHeight ?? 20) + 10, paddingHorizontal: 14, paddingBottom: 10 }}>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-      <Pressable accessibilityLabel="Menu" onPress={() => setMenu(true)} style={icon}><Feather name="menu" size={22} color={t.text} /></Pressable>
+      <Pressable accessibilityLabel="Menu" onPress={() => setMenu(true)} style={icon}><AppIcon name="menu" size={22} color={t.text} /></Pressable>
       <Image source={dark ? require("../../../frontend/public/logos/polleye-dark.png") : require("../../../frontend/public/logos/polleye-primary.png")} resizeMode="contain" style={{ width: 130, height: 44 }} />
       <View style={{ flex: 1 }} />
-      <Pressable accessibilityLabel={dark ? "Switch to light mode" : "Switch to dark mode"} onPress={onTheme} style={icon}><Feather name={dark ? "sun" : "moon"} size={19} color={t.text} /></Pressable>
-      <Pressable accessibilityLabel="Notifications" onPress={onNotifications} style={icon}><Feather name="bell" size={19} color={t.text} />{updateAvailable && <View style={{ position: "absolute", top: 9, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: "#f4b740" }} />}</Pressable>
+      <Pressable accessibilityLabel={dark ? "Switch to light mode" : "Switch to dark mode"} onPress={onTheme} style={icon}><AppIcon name={dark ? "sun" : "moon"} size={19} color={t.text} /></Pressable>
+      <Pressable accessibilityLabel="Notifications" onPress={onNotifications} style={icon}><AppIcon name="bell" size={19} color={t.text} />{updateAvailable && <View style={{ position: "absolute", top: 9, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: "#f4b740" }} />}</Pressable>
     </View>
     <View style={{ marginTop: 10 }}><T t={t} size={18} bold>{current.label}</T><T t={t} size={12} muted>{user ? `${user.full_name} · ${user.role}` : "PollEye"}</T></View>
   </View>;
@@ -82,7 +83,7 @@ export default function Dashboard({ api, dark, updateAvailable, onTheme, onNotif
       {section === "account" && <Account ctx={ctx} onSaved={loadUser} />}
     </View>
     <View style={{ flexDirection: "row", backgroundColor: t.card, borderTopWidth: 1, borderColor: t.border, paddingVertical: 8 }}>
-      {tabs.map(key => { const item = SECTIONS.find(s => s.key === key)!; const color = section === key ? t.green : t.muted; return <Pressable key={key} onPress={() => setSection(key)} style={{ flex: 1, alignItems: "center", minHeight: 44, justifyContent: "center" }}><Feather name={item.icon} size={20} color={color} /><T t={t} size={11} color={color}>{key === "submit" ? "Submit" : item.label}</T></Pressable>; })}
+      {tabs.map(key => { const item = SECTIONS.find(s => s.key === key)!; const color = section === key ? t.green : t.muted; return <Pressable key={key} onPress={() => setSection(key)} style={{ flex: 1, alignItems: "center", minHeight: 44, justifyContent: "center" }}><AppIcon name={item.icon} size={20} color={color} /><T t={t} size={11} color={color}>{key === "submit" ? "Submit" : item.label}</T></Pressable>; })}
     </View>
     <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
       <Pressable style={{ flex: 1, flexDirection: "row", backgroundColor: "rgba(0,0,0,.45)" }} onPress={() => setMenu(false)}>
@@ -100,7 +101,7 @@ export default function Dashboard({ api, dark, updateAvailable, onTheme, onNotif
 }
 
 function MenuRow({ t, icon, label, active, onPress }: { t: Theme; icon: keyof typeof Feather.glyphMap; label: string; active?: boolean; onPress: () => void }) {
-  return <Pressable onPress={onPress} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 46, paddingHorizontal: 12, borderRadius: 12, backgroundColor: active ? t.greenSoft : "transparent" }}><Feather name={icon} size={18} color={active ? t.green : t.muted} /><T t={t} bold={active}>{label}</T></Pressable>;
+  return <Pressable onPress={onPress} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 46, paddingHorizontal: 12, borderRadius: 12, backgroundColor: active ? t.greenSoft : "transparent" }}><AppIcon name={icon} size={18} color={active ? t.green : t.muted} /><T t={t} bold={active}>{label}</T></Pressable>;
 }
 
 // Loads one thing and reloads it on demand.
