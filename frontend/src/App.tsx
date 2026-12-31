@@ -27,6 +27,7 @@ const ActivateAgent = lazy(() => import("./pages/ActivateAgent"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const LiveResults = lazy(() => import("./pages/LiveResults"));
 const PublicAppHome = lazy(() => import("./pages/PublicAppHome"));
+const PublicResults = lazy(() => import("./pages/PublicResults"));
 import LgaResults from "./pages/LgaResults";
 import WardResults from "./pages/WardResults";
 import PollingUnitResults from "./pages/PollingUnitResults";
@@ -128,6 +129,7 @@ export default function App() {
             element={<LandingPage />}
           />
           <Route path="/public-app" element={<PublicAppHome />} />
+          <Route path="/public-results" element={<PublicResults />} />
 
           <Route
             path="/login"
