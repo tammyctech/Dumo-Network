@@ -134,7 +134,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
 
       <View style={{ flexDirection: "row", gap: 12 }}>
         <Pressable onPress={onSubmit} style={[s.tile, { backgroundColor: "#147d72" }]}><Feather name="upload" size={26} color="#fff" /><Text style={s.tileText}>Submit result</Text></Pressable>
-        <Pressable onPress={onReport} style={[s.tile, { backgroundColor: "#12233d" }]}><Feather name="flag" size={26} color="#e5484d" /><Text style={s.tileText}>Report incident</Text></Pressable>
+        <Pressable onPress={onReport} style={[s.tile, { backgroundColor: "#147d72" }]}><Feather name="flag" size={26} color="#ffffff" /><Text style={s.tileText}>Report incident</Text></Pressable>
       </View>
 
       <Text style={s.disclaimer}>PollEye does not declare election winners; only INEC does. Figures shown here are unofficial monitoring submissions.</Text>
