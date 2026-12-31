@@ -97,6 +97,27 @@ export default function App() {
     const back = BackHandler.addEventListener("hardwareBackPress",()=>{closeAccount();return true;});
     return ()=>back.remove();
   },[signingIn]);
+  // Register app users for Community membership from their saved polling-unit selection,
+  // including agents whose assigned unit is saved during sign-in.
+  useEffect(()=>{
+    let active=true;
+    const register=async()=>{
+      try{
+        let device=await AsyncStorage.getItem("polleye.community.device-id.v1");
+        if(!device){device="guest-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);await AsyncStorage.setItem("polleye.community.device-id.v1",device);}
+        const raw=await AsyncStorage.getItem("polleye.community.polling-unit.v1");
+        let unitId:number|undefined;
+        try{const unit=raw?JSON.parse(raw):null;if(unit&&Number.isFinite(Number(unit.id)))unitId=Number(unit.id);}catch{}
+        if(!active)return;
+        const params=new URLSearchParams({device_id:device,...(unitId?{polling_unit_id:String(unitId)}:{})});
+        await fetch(API+"/api/community/presence?"+params.toString(),{method:"POST"});
+      }catch{/* Membership refresh retries on the next interval. */}
+    };
+    void register();
+    const timer=setInterval(()=>void register(),30000);
+    const subscription=AppState.addEventListener("change",state=>{if(state==="active")void register();});
+    return()=>{active=false;clearInterval(timer);subscription.remove();};
+  },[]);
   const [updateAvailable,setUpdateAvailable] = useState(false);
   const [updateBusy,setUpdateBusy] = useState(false);
   const load = useCallback(async () => {
