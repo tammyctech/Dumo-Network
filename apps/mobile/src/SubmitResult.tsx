@@ -125,7 +125,7 @@ export default function SubmitResult({ api, dark }: { api: string; dark: boolean
     <Card t={t}><T t={t} size={48} color={t.green} style={{ textAlign: "center" }}>✓</T><T t={t} size={22} bold style={{ textAlign: "center" }}>Result submitted successfully</T><T t={t} muted style={{ textAlign: "center" }}>{done.reference ? `Submission #${done.reference}. ` : ""}It is unofficial until verified.</T></Card>
     <Card t={t}>
       <T t={t} size={17} bold>{done.unit.name}</T><T t={t} muted>{unitLine(done.unit)}</T>
-      <Button t={t} outline title={viewing ? "Hide uploaded result" : "View uploaded result"} onPress={() => setViewing(v => !v)} />
+      <Button t={t} title={viewing ? "Hide uploaded result" : "View uploaded result"} onPress={() => setViewing(v => !v)} />
       {viewing && <View style={{ marginTop: 12, gap: 6 }}>
         <T t={t}>Accredited: {num(Number(done.accredited))} · Valid: {num(Number(done.valid))} · Rejected: {num(Number(done.rejected))}</T>
         {Object.entries(done.votes).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([party, v]) => <View key={party} style={{ flexDirection: "row", justifyContent: "space-between" }}><T t={t} bold>{party}</T><T t={t}>{num(v)}</T></View>)}
@@ -156,7 +156,7 @@ export default function SubmitResult({ api, dark }: { api: string; dark: boolean
         {nearby && <View style={{ marginTop: 12, gap: 8 }}><T t={t} bold>Nearby polling units ({nearby.length})</T>{nearby.length ? nearby.slice(0, 30).map(pick) : <T t={t} muted>No mapped polling units within 500 m. Search manually.</T>}</View>}
         <Input t={t} label="Or find your unit manually" value={query} onChangeText={setQuery} placeholder="Unit name, code, ward or LGA" />
         {!!query.trim() && <View style={{ marginTop: 8, gap: 8 }}>{matches.length ? matches.map(pick) : <T t={t} muted>No matching polling unit found.</T>}</View>}
-        <Button t={t} outline title={manual ? "Hide LGA and ward lists" : "Choose by LGA and ward instead"} onPress={() => setManual(v => !v)} />
+        <Button t={t} title={manual ? "Hide LGA and ward lists" : "Choose by LGA and ward instead"} onPress={() => setManual(v => !v)} />
         {manual && <>
           <Select t={t} label="Local government" value={lga} options={lgas.map(x => ({ id: x, label: x }))} onChange={v => { setLga(v); setWard(""); setUnit(null); }} />
           <Select t={t} label="Ward" disabled={!lga} value={ward} options={wards.map(x => ({ id: x, label: x }))} onChange={v => { setWard(v); setUnit(null); }} />
@@ -188,11 +188,11 @@ export default function SubmitResult({ api, dark }: { api: string; dark: boolean
 
       {step === 2 && <>
         <T t={t} muted>Fit the whole sheet in the photo. Hold steady, in good light. Only take a photo when it is safe.</T>
-        <Button t={t} outline title={photo ? "Take it again" : "Take a photo"} onPress={() => void choosePhoto(true)} />
-        <Button t={t} outline title={photo ? "Choose another photo" : "Choose from gallery"} onPress={() => void choosePhoto(false)} />
+        <Button t={t} title={photo ? "Take it again" : "Take a photo"} onPress={() => void choosePhoto(true)} />
+        <Button t={t} title={photo ? "Choose another photo" : "Choose from gallery"} onPress={() => void choosePhoto(false)} />
         {photo && <Image source={{ uri: photo.uri }} resizeMode="contain" style={{ height: 360, marginTop: 12, borderRadius: 12, backgroundColor: "#06101f" }} />}
         <Button t={t} title="Next: Voter figures" disabled={!photo} onPress={() => go(3)} />
-        <Button t={t} outline title="Back" onPress={() => go(1)} />
+        <Button t={t} title="Back" onPress={() => go(1)} />
       </>}
 
       {step === 3 && <>
@@ -200,7 +200,7 @@ export default function SubmitResult({ api, dark }: { api: string; dark: boolean
         <Input t={t} label="Valid Votes" keyboardType="number-pad" value={valid} onChangeText={setValid} />
         <Input t={t} label="Rejected Votes" keyboardType="number-pad" value={rejected} onChangeText={setRejected} />
         <Button t={t} title="Next: Party results" onPress={() => { const invalid = figureError(); if (invalid) setError(invalid); else go(4); }} />
-        <Button t={t} outline title="Back to result sheet" onPress={() => go(2)} />
+        <Button t={t} title="Back to result sheet" onPress={() => go(2)} />
       </>}
 
       {step === 4 && <>
@@ -211,13 +211,13 @@ export default function SubmitResult({ api, dark }: { api: string; dark: boolean
           </View>
           <Input t={t} label="Number of votes" keyboardType="number-pad" placeholder="Leave empty to record 0" value={votes[party.acronym] ?? ""} onChangeText={value => setVotes(v => ({ ...v, [party.acronym]: value }))} onSubmitEditing={nextParty} />
           <View style={{ flexDirection: "row", gap: 10 }}>
-            <View style={{ flex: 1 }}><Button t={t} outline title="Previous" disabled={index === 0} onPress={() => setIndex(i => i - 1)} /></View>
+            <View style={{ flex: 1 }}><Button t={t} title="Previous" disabled={index === 0} onPress={() => setIndex(i => i - 1)} /></View>
             <View style={{ flex: 1 }}><Button t={t} title={index === parties.length - 1 ? "Finish" : "Next"} onPress={nextParty} /></View>
           </View>
         </View> : <Notice t={t} tone="warn">The party list is not available.</Notice>}
         <Notice t={t} tone={sum === Number(valid) ? "ok" : "warn"}>Total party votes {num(sum)} · Valid votes {num(Number(valid || 0))}. Party votes {sum === Number(valid) ? "match" : "do not match"} valid votes.</Notice>
         <Button t={t} title="Save result sheet and figures" busy={busy} disabled={sum !== Number(valid) || !elections.length} onPress={() => void submit()} />
-        <Button t={t} outline title="Back to voter figures" onPress={() => go(3)} />
+        <Button t={t} title="Back to voter figures" onPress={() => go(3)} />
       </>}
     </Card>
   </Screen>;
