@@ -34,7 +34,9 @@ const submittedAgo = (value: string) => {
 };
 
 // The same home screen as the website's /public-app page.
-export default function Home({ api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate, onScope }: Props) {\n  const [selectedUnit, setSelectedUnit] = useState<{id:number;code:string;name:string;lga:string;ward:string}|null>(null);\n  useEffect(() => { let active = true; AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw => { if (active && raw) { try { setSelectedUnit(JSON.parse(raw)); } catch {} } }).catch(() => {}); return () => { active = false; }; }, []);
+export default function Home({ api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate, onScope }: Props) {
+  const [selectedUnit, setSelectedUnit] = useState<{id:number;code:string;name:string;lga:string;ward:string}|null>(null);
+  useEffect(() => { let active = true; AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw => { if (active && raw) { try { setSelectedUnit(JSON.parse(raw)); } catch {} } }).catch(() => {}); return () => { active = false; }; }, []);
   const parties = useMemo(() => [...(data?.party_totals ?? [])].sort((a, b) => b.votes - a.votes), [data]);
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
