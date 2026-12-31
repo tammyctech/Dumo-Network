@@ -253,14 +253,22 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
             <View style={{ flex: 1 }}><T t={t} size={11} bold muted>PARTY {index + 1} OF {parties.length}</T><T t={t} size={28} bold>{party.acronym}</T><T t={t} size={12}>{party.name}</T></View>
           </View>
           <Input t={t} label="Number of votes" keyboardType="number-pad" placeholder="Leave empty to record 0" value={votes[party.acronym] ?? ""} onChangeText={value => setVotes(v => ({ ...v, [party.acronym]: value }))} onSubmitEditing={nextParty} />
-          <View style={{ flexDirection: "row", gap: 10 }}>
-            <View style={{ flex: 1 }}><Button t={t} title="Previous" disabled={index === 0} onPress={() => setIndex(i => i - 1)} /></View>
-            <View style={{ flex: 1 }}><Button t={t} title={index === parties.length - 1 ? "Finish" : "Next"} onPress={nextParty} /></View>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 18 }}>
+            <Pressable accessibilityRole="button" disabled={index === 0} onPress={() => setIndex(i => i - 1)} style={{ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 6, opacity: index === 0 ? 0.4 : 1 }}>
+              <Feather name="arrow-left" size={18} color={t.green} />
+              <T t={t} bold color={t.green}>Back</T>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={nextParty} style={{ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 6 }}>
+              <T t={t} bold color={t.green}>{index === parties.length - 1 ? "Finish" : "Next"}</T>
+              <Feather name="arrow-right" size={18} color={t.green} />
+            </Pressable>
           </View>
         </View> : <Notice t={t} tone="warn">The party list is not available.</Notice>}
         <Notice t={t} tone={sum === Number(valid) ? "ok" : "warn"}>Total party votes {num(sum)} · Valid votes {num(Number(valid || 0))}. Party votes {sum === Number(valid) ? "match" : "do not match"} valid votes.</Notice>
-        <Button t={t} title="Save result sheet and figures" busy={busy} disabled={sum !== Number(valid) || !elections.length} onPress={() => void submit()} />
-        <Button t={t} title="Back to voter figures" onPress={() => go(3)} />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 }}>
+          <View style={{ flex: 1 }}><Button t={t} title="Back to Voter Figures" onPress={() => go(3)} /></View>
+          <View style={{ flex: 1 }}><Button t={t} title="Submit Result" busy={busy} disabled={sum !== Number(valid) || !elections.length} onPress={() => void submit()} /></View>
+        </View>
       </>}
     </Card>
   </Screen>;
