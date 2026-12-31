@@ -38,7 +38,7 @@ export function T({ t, children, size = 14, bold, muted, color, style }: { t: Th
 }
 export function Button({ t, title, onPress, outline, disabled, busy }: { t: Theme; title: string; onPress: () => void; outline?: boolean; disabled?: boolean; busy?: boolean }) {
   return <Pressable accessibilityRole="button" disabled={disabled || busy} onPress={onPress} style={[s.button, { backgroundColor: "#008751" }, (disabled || busy) && { opacity: 0.45 }]}>
-    {busy ? <ActivityIndicator color="#ffffff" /> : <Text style={{ fontWeight: "700", color: "#ffffff", textAlign: "center" }}>{title}</Text>}
+    {busy ? <ActivityIndicator color="#ffffff" /> : <Text style={{ fontFamily: "RobotoBold", fontWeight: "700", color: "#ffffff", textAlign: "center" }}>{title}</Text>}
   </Pressable>;
 }
 export function Input({ t, label, ...props }: { t: Theme; label?: string } & React.ComponentProps<typeof TextInput>) {
@@ -83,7 +83,7 @@ export function PartyLogo({ party, size = 56 }: { party: string; size?: number }
   const url = partyLogoUrls[party?.toUpperCase()];
   return url && failed !== url
     ? <Image source={{ uri: url }} onError={() => setFailed(url)} resizeMode="contain" style={{ width: size, height: size, borderRadius: 10, backgroundColor: "#fff" }} />
-    : <View style={{ width: size, height: size, borderRadius: 10, backgroundColor: "#e2e8f0", alignItems: "center", justifyContent: "center" }}><Text style={{ fontWeight: "800", color: "#334155" }}>{party}</Text></View>;
+    : <View style={{ width: size, height: size, borderRadius: 10, backgroundColor: "#e2e8f0", alignItems: "center", justifyContent: "center" }}><Text style={{ fontFamily: "RobotoBold", fontWeight: "800", color: "#334155" }}>{party}</Text></View>;
 }
 
 const s = StyleSheet.create({
@@ -96,10 +96,10 @@ const s = StyleSheet.create({
   option: { minHeight: 48, justifyContent: "center", borderBottomWidth: 1 },
   notice: { borderRadius: 14, padding: 14, marginTop: 4 },
   hero: { backgroundColor: "#12233d", borderRadius: 24, padding: 22 },
-  eyebrow: { color: "#5eead4", fontSize: 11, fontWeight: "800", letterSpacing: 1.4 },
-  heroTitle: { color: "#fff", fontSize: 30, fontWeight: "900", marginTop: 8 },
+  eyebrow: { color: "#5eead4", fontSize: 11, fontFamily: "RobotoBold", fontWeight: "800", letterSpacing: 1.4 },
+  heroTitle: { color: "#fff", fontSize: 30, fontFamily: "RobotoBold", fontWeight: "900", marginTop: 8 },
   heroSub: { color: "#cbd5e1", fontSize: 12, marginTop: 4 },
   stats: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 16 },
   stat: { flexGrow: 1, flexBasis: "45%", borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,.12)", backgroundColor: "rgba(255,255,255,.06)", padding: 12 },
-  statValue: { color: "#fff", fontSize: 22, fontWeight: "900" },
+  statValue: { color: "#fff", fontSize: 22, fontFamily: "RobotoBold", fontWeight: "900" },
 });
