@@ -74,7 +74,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         </View>
         <RiversMap api={api} results={data?.lga_results ?? []} dark={dark} onOpen={onOpenLga} />
         <View style={s.legend}>
-          {parties.slice(0, 4).map(p => <View key={p.party} style={s.legendItem}><View style={[s.legendDot, { backgroundColor: partyColor(p.party) }]} /><Text style={[s.legendText, { color: colors.muted }]}>{partyLabel(p.party)}</Text></View>)}
+          {parties.map(p => <View key={p.party} style={s.legendItem}><View style={[s.legendDot, { backgroundColor: partyColor(p.party) }]} /><Text style={[s.legendText, { color: colors.muted }]}>{partyLabel(p.party)}</Text></View>)}
           <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: "#AEB7C2" }]} /><Text style={[s.legendText, { color: colors.muted }]}>No reports</Text></View>
         </View>
       </View>
