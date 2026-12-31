@@ -85,9 +85,10 @@ export default function App() {
   // Already signed in goes straight to the dashboard; otherwise show the app's sign-in screen.
   const openAccount = async () => {
     try {
-      let response = await fetch(API+"/api/auth/me",{credentials:"include"});
-      if(response.status===401){const renewed=await fetch(API+"/api/auth/refresh",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"}});if(renewed.ok)response=await fetch(API+"/api/auth/me",{credentials:"include"});}
-      if(response.ok){openWorkspace();return;}
+      const renewed = await fetch(API+"/api/auth/refresh",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"}});
+      if(renewed.ok){const session=await renewed.json();await openWorkspace(session);return;}
+      const response = await fetch(API+"/api/auth/me",{credentials:"include"});
+      if(response.ok){setSigningIn(true);return;}
     } catch {}
     setWorkspace(false); setSigningIn(true);
   };
