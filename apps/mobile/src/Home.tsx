@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { AppIcon } from "./ui";
@@ -32,7 +33,7 @@ const submittedAgo = (value: string) => {
 };
 
 // The same home screen as the website's /public-app page.
-export default function Home({ api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate }: Props) {
+export default function Home({ api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate, onScope }: Props) {\n  const [selectedUnit, setSelectedUnit] = useState<{id:number;code:string;name:string;lga:string;ward:string}|null>(null);\n  useEffect(() => { let active = true; AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw => { if (active && raw) { try { setSelectedUnit(JSON.parse(raw)); } catch {} } }).catch(() => {}); return () => { active = false; }; }, []);
   const parties = useMemo(() => [...(data?.party_totals ?? [])].sort((a, b) => b.votes - a.votes), [data]);
   const total = parties.reduce((sum, p) => sum + p.votes, 0);
   const coverage = data?.submission_coverage_percent ?? 0;
@@ -114,7 +115,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           { title: "My Ward", sub: "Ward-wide results", icon: "map" as const },
           { title: "My LGA", sub: "Local government results", icon: "layers" as const },
           { title: "StateWide", sub: "Rivers State overview", icon: "globe" as const },
-        ].map(item => <Pressable key={item.title} onPress={onResults} style={[s.scopeCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        ].map(item => <Pressable key={item.title} onPress={() => item.scope === "state" ? onScope("state") : selectedUnit ? onScope(item.scope) : onLocate()} style={[s.scopeCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <View style={s.scopeIcon}><AppIcon name={item.icon} size={19} color={dark ? "#25b7a2" : "#000000"} /></View>
           <Text style={[s.scopeTitle, { color: colors.text }]}>{item.title}</Text>
           <Text style={[s.scopeSub, { color: colors.muted }]}>{item.sub}</Text>
