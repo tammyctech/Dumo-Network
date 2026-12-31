@@ -214,10 +214,10 @@ const [electionsData, unitsData, agentsData] = await Promise.all([
 
         ]);
 
-        if (electionsData.state !== "Rivers" || unitsData.state !== "Rivers") {
-
+        // The elections endpoint already filters records to Rivers State and
+        // does not return a top-level state field. Validate the polling-unit response.
+        if (unitsData.state !== "Rivers") {
           throw new Error("Only Rivers State election records are supported.");
-
         }
 
         if (controller.signal.aborted) return;
