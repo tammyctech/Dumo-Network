@@ -246,6 +246,15 @@ def public_election_overview(
     ).all()
     wards_by_lga = dict(lga_ward_rows)
 
+    lga_latest_submission_rows = db.execute(
+        select(PollingUnit.lga, func.max(ResultSubmission.submitted_at))
+        .join(ResultSubmission, ResultSubmission.polling_unit_id == PollingUnit.id)
+        .where(*submission_filter)
+        .group_by(PollingUnit.lga)
+    ).all()
+
+    latest_submission_by_lga = dict(lga_latest_submission_rows)
+
     lga_submission_rows = db.execute(
         select(
             PollingUnit.lga,
@@ -300,6 +309,7 @@ def public_election_overview(
                 "total_polling_units": total_units,
                 "submitted_polling_units": submitted_units,
                 "coverage_percent": coverage,
+                "latest_submission_at": latest_submission_by_lga.get(lga).isoformat() if latest_submission_by_lga.get(lga) else None,
                 "leader": leader,
                 "leader_percentage": leader_percentage,
                 "total_valid_votes": total_valid_votes,
