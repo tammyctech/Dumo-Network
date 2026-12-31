@@ -178,24 +178,20 @@ def submit_election_result(
                 detail="You are not assigned to this polling unit.",
             )
 
-    # 7. Prevent duplicate first submissions.
+    # 7. Keep subsequent uploads as separate reviewable versions.
+    # The public tally uses only the newest verified version per polling unit.
     existing_submission = db.scalar(
-        select(ResultSubmission.id).where(
+        select(ResultSubmission)
+        .where(
             ResultSubmission.election_id == payload.election_id,
             ResultSubmission.polling_unit_id == payload.polling_unit_id,
         )
+        .order_by(ResultSubmission.version.desc(), ResultSubmission.id.desc())
+        .limit(1)
     )
 
-    if existing_submission is not None:
-        raise HTTPException(
-            status_code=409,
-            detail=(
-                "A result has already been submitted for this "
-                "polling unit and election."
-            ),
-        )
-
-    # 8. Save the result.
+    # 8. Save first submissions for review; any later upload is held under review
+    # so a correction or conflicting upload cannot silently change public totals.
     submission = ResultSubmission(
         election_id=payload.election_id,
         polling_unit_id=payload.polling_unit_id,
@@ -203,7 +199,8 @@ def submit_election_result(
         accredited_voters=payload.accredited_voters,
         valid_votes=payload.valid_votes,
         rejected_votes=payload.rejected_votes,
-        version=1,
+        version=(existing_submission.version + 1) if existing_submission else 1,
+        verification_status="under_review" if existing_submission else "submitted",
         is_flagged=False,
     )
 
@@ -263,7 +260,7 @@ def submit_election_result(
     )
 
     return ResultSubmissionResponse(
-        message="Unofficial result submitted successfully.",
+        message=("A later upload has been held for review before it can replace public figures." if existing_submission else "Unofficial result submitted successfully and is awaiting verification."),
         submission_id=submission.id,
         election_id=submission.election_id,
         polling_unit_id=submission.polling_unit_id,
