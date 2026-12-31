@@ -89,10 +89,10 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           : !topParties.length ? <Text style={[s.emptyText, { color: colors.muted }]}>No party votes have been reported yet.</Text>
           : <>
             <View style={[s.stackedTrack, { backgroundColor: colors.track }]}>
-              {topParties.map(p => <View key={p.party} style={{ width: `${p.votes / totalVotes * 100}%`, height: 12, backgroundColor: partyColor(p.party) }} />)}
+              {parties.map(p => <View key={p.party} style={{ width: `${p.votes / totalVotes * 100}%`, height: 12, backgroundColor: partyColor(p.party) }} />)}
             </View>
             <View style={s.partyList}>
-              {topParties.map(p => <View key={p.party} style={s.partyLine}>
+              {parties.map(p => <View key={p.party} style={s.partyLine}>
                 <View style={[s.legendDot, { backgroundColor: partyColor(p.party) }]} />
                 <Text numberOfLines={1} style={[s.partyName, { color: colors.text }]}>{partyLabel(p.party)}</Text>
                 <Text style={[s.partyShare, { color: colors.muted }]}>{(p.votes / totalVotes * 100).toFixed(1)}%</Text>
