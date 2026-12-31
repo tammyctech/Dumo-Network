@@ -202,7 +202,7 @@ def submit_election_result(
         valid_votes=payload.valid_votes,
         rejected_votes=payload.rejected_votes,
         version=(existing_submission.version + 1) if existing_submission else 1,
-        verification_status="submitted",
+        verification_status="under_review" if existing_submission else "submitted",
         is_flagged=False,
     )
 
