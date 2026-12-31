@@ -213,8 +213,8 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       </View>
 
       <View style={[s.mapPanel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <View style={s.sectionHead}>
-          <Text style={[s.sectionTitle, { color: colors.text }]}>Rivers State map</Text>
+        <View style={[s.sectionHead, s.mapHead]}>
+          <Text style={[s.sectionTitle, { color: colors.text }]}>Rivers State Map</Text>
           <Text style={[s.sectionMeta, { color: colors.muted }]}>Tap an LGA</Text>
         </View>
         <RiversMap api={api} results={data?.lga_results ?? []} dark={dark} onOpen={onOpenLga} />
@@ -305,8 +305,9 @@ const s = StyleSheet.create({
   heroUnit: { color: "#E0E8F0", fontSize: 13, lineHeight: 19, fontFamily: "Roboto", marginTop: 2 },
   demoPill: { alignSelf: "flex-start", backgroundColor: "#F3DDAA", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5, marginTop: 3 },
   demoText: { color: "#614916", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: .6 },
-  mapPanel: { marginTop: -22, marginHorizontal: 12, borderRadius: 18, borderWidth: 1, padding: 12, elevation: 5, shadowColor: "#132440", shadowOpacity: .12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
+  mapPanel: { marginTop: -22, marginHorizontal: 22, borderRadius: 18, borderWidth: 1, padding: 12, elevation: 5, shadowColor: "#132440", shadowOpacity: .12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
   section: { paddingHorizontal: 16, paddingTop: 22, paddingBottom: 5 },
+  mapHead: { paddingLeft: 8 },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   sectionTitle: { fontSize: 19, lineHeight: 25, fontFamily: "RobotoBold", fontWeight: "700", color: "#132440" },
   sectionMeta: { fontSize: 11, fontFamily: "Roboto" },
