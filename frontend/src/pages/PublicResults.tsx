@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChartNoAxesColumn, MapPin, ShieldCheck } from "lucide-react";
-import BrandLogo from "../components/BrandLogo";
 import PublicMobileNav from "../components/PublicMobileNav";
 import { partyColor } from "../constants/partyColors";
 
@@ -37,7 +36,7 @@ export default function PublicResults() {
   const lgas = useMemo(() => [...(data?.lga_results ?? [])].filter(item => item.lga.toLowerCase().includes(query.toLowerCase())).sort((a, b) => b.submitted_polling_units - a.submitted_polling_units), [data, query]);
   const totalVotes = parties.reduce((sum, item) => sum + item.votes, 0);
   return <div className="min-h-screen bg-[#f2f4f8] pb-24 text-[#12233d] md:pb-0">
-    <header className="bg-[#0d1d36] px-5 py-5 text-white shadow-sm"><div className="mx-auto flex max-w-5xl items-center justify-between gap-3"><Link to="/public-app" aria-label="PollEye home"><BrandLogo alt="PollEye" className="h-9 w-auto max-w-[min(58vw,190px)] object-contain object-left"/></Link><span className="text-xs font-semibold text-slate-300">PUBLIC RESULTS</span></div></header>
+    <header className="bg-[#0d1d36] px-5 py-5 text-white shadow-sm"><div className="mx-auto flex max-w-5xl items-center justify-between gap-3"><Link to="/public-app" aria-label="PollEye home"><img src="/logos/polleye-dark.svg" alt="PollEye" className="h-9 w-auto max-w-[min(58vw,190px)] object-contain object-left"/></Link><span className="text-xs font-semibold text-slate-300">PUBLIC RESULTS</span></div></header>
     <main className="mx-auto max-w-5xl space-y-4 px-4 py-5 sm:px-6 sm:py-7">
       <section className="rounded-3xl bg-white p-5 shadow-sm sm:p-7"><p className="text-xs font-black uppercase tracking-widest text-[#147d72]">Live monitoring overview</p><h1 className="mt-2 text-2xl font-black sm:text-3xl">{data?.election?.name || "Rivers State election results"}</h1><p className="mt-2 text-sm text-slate-500">Public submissions are unofficial monitoring figures. They are not an official declaration.</p>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3"><Metric label="Votes reported" value={fmt(totalVotes)}/><Metric label="Units reported" value={fmt(data?.submitted_polling_units ?? 0)}/><Metric label="Reporting coverage" value={`${(data?.submission_coverage_percent ?? 0).toFixed(1)}%`}/></div>
