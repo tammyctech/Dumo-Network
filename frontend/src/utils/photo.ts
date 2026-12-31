@@ -17,9 +17,9 @@ async function shrinkPhoto(image:File):Promise<File> {
   } catch { return image; }
 }
 
-// Copy the photo into memory first: some Android gallery files can no longer be
-// read at upload time, which the browser reports as a network failure.
+// Wrap the original Blob without creating a second full-size ArrayBuffer.
+ // This keeps large phone photos from needlessly doubling their in-memory footprint.
 export async function preparePhoto(image:File):Promise<File> {
-  const copy = new File([await image.arrayBuffer()], image.name, { type: image.type });
+  const copy = new File([image], image.name, { type: image.type, lastModified: image.lastModified });
   return shrinkPhoto(copy);
 }
