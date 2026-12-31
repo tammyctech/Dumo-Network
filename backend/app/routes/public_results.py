@@ -23,6 +23,26 @@ def public_polling_unit_results(
 ):
     """Page through public vote figures without exposing agent or evidence records."""
     page_size = 25
+    verified_ranked = (
+        select(
+            ResultSubmission.id.label("submission_id"),
+            func.row_number().over(
+                partition_by=ResultSubmission.polling_unit_id,
+                order_by=(
+                    ResultSubmission.submitted_at.desc(),
+                    ResultSubmission.id.desc(),
+                ),
+            ).label("submission_rank"),
+        )
+        .where(
+            ResultSubmission.election_id == election_id,
+            ResultSubmission.verification_status == "verified",
+        )
+        .subquery()
+    )
+    latest_verified_ids = select(verified_ranked.c.submission_id).where(
+        verified_ranked.c.submission_rank == 1
+    )
     rows = db.execute(
         select(
             ResultSubmission.id, PollingUnit.code, PollingUnit.name, PollingUnit.ward,
@@ -36,7 +56,7 @@ def public_polling_unit_results(
             Election.state == "Rivers",
             PollingUnit.state == "Rivers",
             PollingUnit.lga == lga,
-            ResultSubmission.verification_status == "verified",
+            ResultSubmission.id.in_(latest_verified_ids),
         )
         .order_by(ResultSubmission.id)
         .offset(offset)
