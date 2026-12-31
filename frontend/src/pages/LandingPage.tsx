@@ -8,6 +8,7 @@ import {
   BarChart3,
   UploadCloud,
   Info,
+  House,
   LogIn,
   Map as MapIcon,
   MapPin,
@@ -536,6 +537,7 @@ export default function LandingPage() {
           </Link>
 
           <nav className="hidden items-center gap-7 md:flex">
+            <Link to="/public-app" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-[#147d72] hover:text-[#147d72]"><House size={16}/> App Home</Link>
             <Link to="/live-results" className="inline-flex items-center gap-2 rounded-xl border border-sky-950/20 bg-white px-3.5 py-2 text-sm font-bold text-sky-950 shadow-sm transition hover:border-sky-950 hover:text-sky-950">
               <span className="relative flex h-2.5 w-2.5" aria-hidden="true"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25B7A2] opacity-75"/><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#25B7A2]"/></span>
               Live Results
@@ -569,6 +571,7 @@ export default function LandingPage() {
               <button type="button" aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-close"><X size={18} /></button>
             </div>
             <div className="landing-side-nav-links">
+              <Link to="/public-app" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link"><span className="landing-side-nav-icon"><House size={19}/></span><span><strong>PollEye App Home</strong><small>Open the mobile-first public dashboard</small></span><ArrowRight size={16} className="landing-side-nav-arrow"/></Link>
               <Link to="/live-results" onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link landing-side-nav-live">
                 <span className="landing-side-nav-icon"><Radio size={19} /></span>
                 <span><strong>Live Results</strong><small>Follow reported election figures</small></span>
