@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, BackHandler, Image, Pressable, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { currentPosition, locationAvailable } from "./location";
 import { Button, Card, Input, Notice, PartyLogo, Screen, Select, T, num, theme, type Theme } from "./ui";
@@ -206,11 +207,27 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
 
       {step === 2 && <>
         <T t={t} muted>Fit the whole sheet in the photo. Hold steady, in good light. Only take a photo when it is safe.</T>
-        <Button t={t} title={photo ? "Take it again" : "Take a photo"} onPress={() => void choosePhoto(true)} />
-        <Button t={t} title={photo ? "Choose another photo" : "Choose from gallery"} onPress={() => void choosePhoto(false)} />
+        <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
+          <Pressable accessibilityRole="button" onPress={() => void choosePhoto(true)} style={{ flex: 1, minHeight: 54, borderWidth: 1, borderColor: t.border, borderRadius: 12, backgroundColor: "transparent", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, paddingHorizontal: 8 }}>
+            <Feather name="camera" size={19} color={t.green} />
+            <T t={t} bold color={t.text}>{photo ? "Take it again" : "Take a photo"}</T>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => void choosePhoto(false)} style={{ flex: 1, minHeight: 54, borderWidth: 1, borderColor: t.border, borderRadius: 12, backgroundColor: "transparent", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, paddingHorizontal: 8 }}>
+            <Feather name="image" size={19} color={t.green} />
+            <T t={t} bold color={t.text}>{photo ? "Choose another" : "Choose gallery"}</T>
+          </Pressable>
+        </View>
         {photo && <Image source={{ uri: photo.uri }} resizeMode="contain" style={{ height: 360, marginTop: 12, borderRadius: 12, backgroundColor: "#06101f" }} />}
-        <Button t={t} title="Next: Voter figures" disabled={!photo} onPress={() => go(3)} />
-        <Button t={t} title="Back" onPress={() => go(1)} />
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 18 }}>
+          <Pressable accessibilityRole="button" onPress={() => go(1)} style={{ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 6 }}>
+            <Feather name="arrow-left" size={18} color={t.green} />
+            <T t={t} bold color={t.green}>Back</T>
+          </Pressable>
+          <Pressable accessibilityRole="button" disabled={!photo} onPress={() => go(3)} style={{ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 6, opacity: photo ? 1 : 0.4 }}>
+            <T t={t} bold color={t.green}>Next</T>
+            <Feather name="arrow-right" size={18} color={t.green} />
+          </Pressable>
+        </View>
       </>}
 
       {step === 3 && <>
