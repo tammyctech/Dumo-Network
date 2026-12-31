@@ -1,0 +1,99 @@
+import React, { useState } from "react";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+
+type Props = { api: string; dark: boolean; onSignedIn: () => void; onForgot: () => void };
+
+async function problem(response: Response, fallback: string) {
+  try {
+    const body = await response.json();
+    if (typeof body.detail === "string") return body.detail;
+  } catch { /* keep the safe default */ }
+  return fallback;
+}
+
+// Signs in against the same API as the website. The session cookie it returns is
+// shared with the in-app dashboard, so no second sign-in is needed there.
+export default function SignIn({ api, dark, onSignedIn, onForgot }: Props) {
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [challenge, setChallenge] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const submit = async () => {
+    if (busy) return;
+    if (challenge ? !code.trim() : !identifier.trim() || !password) {
+      setError(challenge ? "Enter your verification code." : "Enter your email or phone number and your password.");
+      return;
+    }
+    setBusy(true); setError("");
+    try {
+      if (challenge) {
+        const response = await fetch(api + "/api/auth/mfa/verify", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ challenge_token: challenge, code: code.trim() }) });
+        if (!response.ok) throw new Error(await problem(response, "Invalid authenticator or recovery code."));
+      } else {
+        const body = `username=${encodeURIComponent(identifier.trim())}&password=${encodeURIComponent(password)}`;
+        const response = await fetch(api + "/api/auth/login", { method: "POST", credentials: "include", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+        if (!response.ok) throw new Error(await problem(response, "Invalid email/phone number or password."));
+        const data = await response.json();
+        if (data.mfa_required && data.challenge_token) { setChallenge(data.challenge_token); return; }
+      }
+      setPassword("");
+      onSignedIn();
+    } catch (caught) {
+      setError(caught instanceof TypeError ? "Could not reach PollEye. Check your internet connection." : caught instanceof Error ? caught.message : "Unable to sign in.");
+    } finally { setBusy(false); }
+  };
+
+  const text = dark ? { color: "#edf3fa" } : null;
+  const input = [s.input, dark && s.inputDark];
+  return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
+      <View style={[s.card, dark && s.cardDark]}>
+        <Text style={s.eyebrow}>AUTHORISED ACCESS</Text>
+        <Text style={[s.title, text]}>Sign in to PollEye</Text>
+        <Text style={s.copy}>Enter your account details to access the monitoring workspace.</Text>
+        {error ? <View style={s.error}><Text style={s.errorText}>{error}</Text></View> : null}
+        {challenge ? <>
+          <Text style={[s.label, text]}>Verification code</Text>
+          <TextInput value={code} onChangeText={setCode} autoFocus autoCapitalize="none" style={input} placeholder="Authenticator or recovery code" placeholderTextColor="#8895a8" onSubmitEditing={() => void submit()} />
+        </> : <>
+          <Text style={[s.label, text]}>Email address or phone number</Text>
+          <TextInput value={identifier} onChangeText={setIdentifier} autoCapitalize="none" autoCorrect={false} autoComplete="username" style={input} placeholder="Enter your email or phone number" placeholderTextColor="#8895a8" />
+          <Text style={[s.label, text]}>Password</Text>
+          <View>
+            <TextInput value={password} onChangeText={setPassword} secureTextEntry={!show} autoCapitalize="none" autoComplete="password" style={input} placeholder="Enter your password" placeholderTextColor="#8895a8" onSubmitEditing={() => void submit()} />
+            <Pressable accessibilityLabel={show ? "Hide password" : "Show password"} onPress={() => setShow(v => !v)} style={s.show}><Text style={s.link}>{show ? "Hide" : "Show"}</Text></Pressable>
+          </View>
+        </>}
+        <Pressable disabled={busy} onPress={() => void submit()} style={[s.button, busy && { opacity: 0.6 }]}>
+          {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.buttonText}>{challenge ? "Verify" : "Sign in"}</Text>}
+        </Pressable>
+        <Pressable onPress={challenge ? () => { setChallenge(""); setCode(""); setError(""); } : onForgot} style={s.secondary}>
+          <Text style={s.link}>{challenge ? "Back to sign in" : "Forgot password?"}</Text>
+        </Pressable>
+      </View>
+    </ScrollView>
+  </KeyboardAvoidingView>;
+}
+
+const s = StyleSheet.create({
+  page: { flexGrow: 1, justifyContent: "center", padding: 18 },
+  card: { backgroundColor: "#fff", borderRadius: 20, padding: 22, borderWidth: 1, borderColor: "#e2e8f0" },
+  cardDark: { backgroundColor: "#172235", borderColor: "#29384d" },
+  eyebrow: { fontSize: 11, fontWeight: "700", letterSpacing: 1.5, color: "#728096" },
+  title: { marginTop: 8, fontSize: 26, fontWeight: "800", color: "#12233d" },
+  copy: { marginTop: 6, fontSize: 13, lineHeight: 20, color: "#728096" },
+  error: { marginTop: 14, padding: 12, borderRadius: 10, backgroundColor: "#fff1f2", borderWidth: 1, borderColor: "#fecdd3" },
+  errorText: { color: "#9f1239", fontSize: 13 },
+  label: { marginTop: 16, marginBottom: 6, fontSize: 13, fontWeight: "700", color: "#334155" },
+  input: { height: 50, borderWidth: 1, borderColor: "#cbd5e1", borderRadius: 10, paddingHorizontal: 14, color: "#12233d", backgroundColor: "#fff" },
+  inputDark: { backgroundColor: "#0b1220", borderColor: "#29384d", color: "#edf3fa" },
+  show: { position: "absolute", right: 0, top: 0, height: 50, paddingHorizontal: 14, justifyContent: "center" },
+  button: { marginTop: 22, height: 50, borderRadius: 10, backgroundColor: "#147d72", alignItems: "center", justifyContent: "center" },
+  buttonText: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  secondary: { marginTop: 8, height: 44, alignItems: "center", justifyContent: "center" },
+  link: { color: "#147d72", fontWeight: "700" },
+});
