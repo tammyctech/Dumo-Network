@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bell, ChartNoAxesColumn, Flag, Upload, ArrowRight, Clock3, ShieldCheck } from "lucide-react";
 import PublicMobileNav from "../components/PublicMobileNav";
-import BrandLogo from "../components/BrandLogo";
 import { partyColor } from "../constants/partyColors";
 
 const API = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "") : "";
@@ -62,7 +61,7 @@ export default function PublicAppHome() {
     <header className="rounded-b-[2rem] bg-[#0d1d36] px-5 pb-7 pt-7 text-white shadow-sm">
       <div className="mx-auto max-w-5xl">
         <div className="flex items-center justify-between">
-          <Link to="/public-app" aria-label="PollEye home" className="inline-flex min-w-0 items-center"><BrandLogo alt="PollEye" className="h-10 w-auto max-w-[min(58vw,190px)] object-contain object-left" /></Link>
+          <Link to="/public-app" aria-label="PollEye home" className="inline-flex min-w-0 items-center"><img src="/logos/polleye-dark.svg" alt="PollEye" className="h-10 w-auto max-w-[min(58vw,190px)] object-contain object-left" /></Link>
           <div aria-hidden="true" className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/5 text-white"><Bell size={21}/></div>
         </div>
         <div className="mt-8 flex items-end justify-between gap-4">
