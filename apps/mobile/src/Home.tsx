@@ -38,7 +38,7 @@ export default function Home({ api, dark, data, loading, error, hasNotice, onRet
   }, [parties, total]);
 
   return <ScrollView style={{ backgroundColor: dark ? "#0b1220" : "#ffffff" }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-    <View style={[s.header, { backgroundColor: colors.header, paddingTop: (StatusBar.currentHeight ?? 20) + 16 }]}>
+    <View style={[s.header, { backgroundColor: colors.header, paddingTop: (StatusBar.currentHeight ?? 20) + 28 }]}>
       <View style={s.between}>
         <Image source={require("../../../frontend/public/logos/polleye-dark.png")} style={{ width: 150, height: 50 }} resizeMode="contain" />
         <View style={{ flexDirection: "row", gap: 10 }}>
