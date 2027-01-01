@@ -1,11 +1,12 @@
 from collections import defaultdict
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Election, IrevPortalPublication, IrevPortalSource, PartyResult, PollingUnit, ResultSubmission, Ward
+from ..models import Election, IrevPortalPublication, IrevPortalSource, PartyResult, PollingUnit, ResultEvidence, ResultSubmission, Ward
 
 
 router = APIRouter(
@@ -418,6 +419,7 @@ def public_lga_geography(lga: str = Query(min_length=2, max_length=100), electio
         units_by_ward[unit.ward].append({
             "id": unit.id, "code": unit.code, "name": unit.name, "registered_voters": None,
             "result_status": "submitted" if submission else "awaiting",
+            "submission_id": submission.id if submission else None,
             "verification_status": submission.verification_status if submission else None,
             "submitted_at": submission.submitted_at.isoformat() if submission and submission.submitted_at else None,
             "accredited_voters": submission.accredited_voters if submission else None,
@@ -442,6 +444,26 @@ def public_lga_geography(lga: str = Query(min_length=2, max_length=100), electio
         "registered_voters_source_status": "not_available_per_lga_ward_or_polling_unit",
         "wards": ward_rows,
     }
+
+
+@router.get("/result-evidence/{evidence_id}/sheet")
+def public_result_evidence_sheet(evidence_id: int, db: Session = Depends(get_db)):
+    """Serve the submitted polling-unit result sheet without exposing agent details."""
+    row = db.execute(
+        select(ResultEvidence.image_data, ResultEvidence.file_path)
+        .join(ResultSubmission, ResultSubmission.id == ResultEvidence.submission_id)
+        .join(Election, Election.id == ResultSubmission.election_id)
+        .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
+        .where(
+            ResultEvidence.id == evidence_id,
+            Election.state.ilike("rivers"),
+            PollingUnit.state.ilike("rivers"),
+        )
+    ).first()
+    if row is None or not row.image_data:
+        raise HTTPException(404, "Submitted result sheet is unavailable.")
+    media_type = "image/png" if row.file_path.lower().endswith(".png") else "image/jpeg"
+    return Response(content=row.image_data, media_type=media_type)
 
 
 @router.get("/irev-publications")
