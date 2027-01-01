@@ -5,7 +5,7 @@ import { Text } from "./text";
 import type { Alert } from "./Alerts";
 import type { ServiceStatus } from "./StatusDot";
 
-export const INEC_KINDS = ["inec_down", "inec_up", "inec_news"];
+export const INEC_KINDS = ["inec_down", "inec_up", "inec_news", "inec_slow"];
 const INEC_SITE = "https://www.inecnigeria.org/";
 
 type Service = { key: string; name: string; status: ServiceStatus; response_ms?: number | null };
@@ -33,11 +33,13 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
 
   if (!alert) return null;
   const down = alert.kind === "inec_down";
+  const slow = alert.kind === "inec_slow";
   // The server words these "... is down" and "... is back", so a later "back" alert closes a "down" one.
   const fixed = down ? alerts.find(item => item.kind === "inec_up" && item.created_at > alert.created_at
     && item.title === alert.title.replace(/ is down$/, " is back")) : undefined;
   const meaning = news ? null : down
     ? "Results or news from this service may not open for now. Wait a while and try again. We will tell you when it is back."
+    : slow ? "Pages from this service may take longer to open. Give them time before trying again."
     : "The service is loading again. You can try it now.";
   const link = alert.url.startsWith(INEC_SITE) ? alert.url : "";
 
@@ -45,7 +47,7 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
   const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E6EBEF" };
   const ink = { color: dark ? "#edf3fa" : "#132440" };
   const muted = { color: dark ? "#aab8ca" : "#5B6B73" };
-  const pill = news ? ["INEC NEWS", "#0F766E"] : down ? ["DOWN", "#B42318"] : ["BACK", "#0F766E"];
+  const pill = news ? ["INEC NEWS", "#0F766E"] : down ? ["DOWN", "#B42318"] : slow ? ["SLOW", "#A16207"] : ["BACK", "#0F766E"];
 
   const share = () => {
     Share.share({ message: [alert.title, news ? "" : alert.body, link, "Shared from PollEye. PollEye is not INEC."].filter(Boolean).join("\n") }).catch(() => {});
