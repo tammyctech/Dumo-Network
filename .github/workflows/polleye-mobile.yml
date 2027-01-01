@@ -13,6 +13,8 @@ on:
 jobs:
   publish-update:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: apps/mobile
@@ -49,9 +51,19 @@ jobs:
 
       - name: Build installable Android APK
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_apk }}
-        run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait
+        run: |
+          npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait --json > build.json
+          url=$(node -p "require('./build.json')[0].artifacts.buildUrl")
+          curl --fail --location --output polleye.apk "$url"
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      # A release gives the website one download address that does not expire.
+      - name: Publish APK download
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_apk }}
+        run: gh release create "apk-${GITHUB_RUN_NUMBER}" polleye.apk --title "PollEye for Android" --notes "PollEye Android app." --target "$GITHUB_SHA" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Publish compatible in-app update
         run: npx --yes eas-cli@latest update --channel preview --message "PollEye app update" --non-interactive
