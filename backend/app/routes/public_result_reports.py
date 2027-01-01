@@ -7,11 +7,11 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, Response
 from PIL import Image, ImageOps
-from sqlalchemy import select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Election, PollingUnit, PublicResultReport, ResultSubmission
+from ..models import Election, PollingUnit, PublicResultReport, ResultSubmission, Ward
 from ..political_parties import REGISTERED_PARTY_ACRONYMS, REGISTERED_POLITICAL_PARTIES
 from .irev_comparisons import _read_image
 
@@ -38,14 +38,36 @@ def public_options(db: Session = Depends(get_db)):
         .order_by(Election.election_date.desc(), Election.id.desc())
     ).all()
     units = db.execute(
-        select(PollingUnit.id, PollingUnit.code, PollingUnit.name, PollingUnit.lga, PollingUnit.ward)
+        select(
+            PollingUnit.id,
+            PollingUnit.code,
+            PollingUnit.name,
+            PollingUnit.lga,
+            PollingUnit.ward,
+            Ward.ward_number,
+        )
+        .outerjoin(
+            Ward,
+            and_(
+                func.lower(func.trim(Ward.state)) == func.lower(func.trim(PollingUnit.state)),
+                func.lower(func.trim(Ward.lga)) == func.lower(func.trim(PollingUnit.lga)),
+                func.lower(func.trim(Ward.name)) == func.lower(func.trim(PollingUnit.ward)),
+            ),
+        )
         .where(PollingUnit.state.ilike("rivers"))
-        .order_by(PollingUnit.lga, PollingUnit.ward, PollingUnit.code)
+        .order_by(PollingUnit.lga, Ward.ward_number, PollingUnit.ward, PollingUnit.code)
     ).all()
     return {
         "elections": [{"id": election.id, "name": election.name} for election in elections],
         "polling_units": [
-            {"id": row.id, "code": row.code, "name": row.name, "lga": row.lga, "ward": row.ward}
+            {
+                "id": row.id,
+                "code": row.code,
+                "name": row.name,
+                "lga": row.lga,
+                "ward": row.ward,
+                "ward_number": row.ward_number,
+            }
             for row in units
         ],
         "parties": [{"acronym": acronym, "name": name} for acronym, name in REGISTERED_POLITICAL_PARTIES],
