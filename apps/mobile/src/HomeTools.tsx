@@ -74,24 +74,33 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
   };
   const share = (message: string) => { Share.share({ message }).catch(() => {}); };
 
+  const readyCount = CHECKS.filter(item => done.includes(item)).length;
   const title = TILES.find(tile => tile.key === open)?.title;
   const body = { color: colors.text };
   const soft = { color: colors.muted };
   const row = [s.row, { borderColor: colors.border }];
 
   return <View style={s.wrap}>
-    <Text style={[s.heading, soft]}>BEFORE AND ON ELECTION DAY</Text>
     <View style={s.grid}>
-      {TILES.map(tile => {
-        const danger = tile.key === "safety";
-        return <Pressable key={tile.key} accessibilityRole="button" onPress={() => tile.key === "share" ? share(shareText) : setOpen(tile.key)} style={({ pressed }) => [s.tile, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.7 }]}>
-          <View style={[s.icon, { backgroundColor: danger ? (dark ? "#3a1f26" : "#FDECEC") : (dark ? "#183d35" : "#E6F4EC") }]}>
-            <Feather name={tile.icon} size={21} color={danger ? "#C0353F" : "#25B7A2"} />
-          </View>
-          <Text style={[s.tileTitle, body]}>{tile.title}</Text>
-          <Text style={[s.tileSub, soft]}>{tile.sub}</Text>
+      {(["ready", "safety"] as const).map(key => {
+        const ready = key === "ready";
+        return <Pressable key={key} accessibilityRole="button" onPress={() => setOpen(key)} style={({ pressed }) => [s.tile, { backgroundColor: ready ? "#0F766E" : "#B42318" }, pressed && { opacity: 0.8 }]}>
+          <Feather name={ready ? "check-circle" : "phone"} size={20} color="#FFFFFF" />
+          <Text style={s.tileTitle}>{ready ? "Am I ready?" : "Safety"}</Text>
+          <Text style={s.tileSub}>{ready ? readyCount + " of " + CHECKS.length + " \u00b7 " + (readyCount === CHECKS.length ? "Complete" : "Not complete") : "Call 112 and family"}</Text>
         </Pressable>;
       })}
+    </View>
+    <View style={[s.list, { backgroundColor: colors.surface }]}>
+      {TILES.filter(tile => tile.key !== "ready" && tile.key !== "safety").map((tile, index) =>
+        <Pressable key={tile.key} accessibilityRole="button" onPress={() => tile.key === "share" ? share(shareText) : setOpen(tile.key as Tool)} style={({ pressed }) => [s.item, index > 0 && { borderTopWidth: 1, borderTopColor: colors.border }, pressed && { opacity: 0.7 }]}>
+          <Feather name={tile.icon} size={20} color={dark ? "#25B7A2" : "#0F766E"} />
+          <View style={{ flex: 1 }}>
+            <Text style={[s.itemTitle, { color: dark ? colors.text : "#0B1F2A" }]}>{tile.title}</Text>
+            <Text style={[s.itemSub, soft]}>{tile.sub}</Text>
+          </View>
+          <Feather name="chevron-right" size={22} color={colors.muted} />
+        </Pressable>)}
     </View>
 
     <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
@@ -149,12 +158,14 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
 
 const s = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 8 },
-  heading: { fontSize: 12, fontFamily: "RobotoBold", letterSpacing: 0.8, marginBottom: 12 },
-  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
-  tile: { width: "48%", borderWidth: 1, borderRadius: 18, padding: 14 },
-  icon: { width: 44, height: 44, borderRadius: 13, alignItems: "center", justifyContent: "center", marginBottom: 12 },
-  tileTitle: { fontSize: 15, fontFamily: "RobotoBold" },
-  tileSub: { fontSize: 12, marginTop: 5 },
+  grid: { flexDirection: "row", gap: 10, marginBottom: 12 },
+  tile: { flex: 1, minHeight: 96, borderRadius: 20, padding: 14 },
+  tileTitle: { color: "#FFFFFF", fontSize: 17, fontFamily: "RobotoBold", marginTop: 10 },
+  tileSub: { color: "#FFFFFF", fontSize: 12, fontFamily: "Roboto", marginTop: 4 },
+  list: { borderRadius: 24, overflow: "hidden" },
+  item: { minHeight: 120, flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 18 },
+  itemTitle: { fontSize: 16, fontFamily: "RobotoBold" },
+  itemSub: { fontSize: 12, fontFamily: "Roboto", marginTop: 2 },
   shade: { flex: 1, backgroundColor: "rgba(0,0,0,.55)", justifyContent: "flex-end" },
   sheet: { maxHeight: "82%", borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 18 },
   sheetHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 12 },
