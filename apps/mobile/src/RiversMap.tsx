@@ -83,7 +83,7 @@ export default function RiversMap({ api, results, dark, onOpen }: { api: string;
     <View style={s.frame}>
       {failed ? <Pressable onPress={() => void load()} style={s.center}><Text style={s.muted}>The map could not load. Tap to try again.</Text></Pressable>
         : !features ? <View style={s.center}><ActivityIndicator color="#147d72" /></View>
-        : <WebView originWhitelist={["*"]} source={{ html }} scrollEnabled={false} onMessage={event => setSelected(event.nativeEvent.data)} style={{ flex: 1, backgroundColor: "transparent" }} />}
+        : <WebView originWhitelist={["*"]} source={{ html }} scrollEnabled={false} onMessage={event => { const lga = event.nativeEvent.data; setSelected(lga); onOpen(lga); }} style={{ flex: 1, backgroundColor: "transparent" }} />}
     </View>
     {selected ? <View style={[s.panel, dark && { backgroundColor: "#0b1220" }]}>
       <Text style={[s.name, dark && { color: "#edf3fa" }]}>{selected}</Text>
