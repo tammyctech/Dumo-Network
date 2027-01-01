@@ -53,7 +53,7 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
 
   if (place.unitId) return <Screen t={t}>
     {!unit || !ward ? <Notice t={t} tone="warn">This polling unit could not be found in the current ward register.</Notice> : <>
-      <Summary t={t} eyebrow="Polling Unit" title={unit.name} sub={unit.code} reported={unit.result_status === "submitted" ? 1 : 0} total={1} />
+      <Summary t={t} eyebrow="Polling Unit" title={unit.name} sub={unit.code} reported={unit.result_status === "submitted" ? 1 : 0} total={1} votes={unit.party_totals.reduce((sum, p) => sum + p.votes, 0)} />
       {unit.result_status === "submitted" ? <>
         <ResultCard t={t} parties={unit.party_totals} registered={unitVoters(place.lga, ward.name, unit.code)} accredited={unit.accredited_voters ?? undefined} rejected={unit.rejected_votes ?? undefined} />
         <Evidence t={t} api={api} electionId={electionId} unitId={unit.id} />
@@ -88,7 +88,7 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
 }
 
 // Title block with the key figures, on a plain bordered card.
-function Summary({ t, eyebrow, title, sub, reported, total, registered }: { t: Theme; eyebrow: string; title: string; sub?: string; reported: number; total: number; registered?: number }) {
+function Summary({ t, eyebrow, title, sub, reported, total, registered, votes }: { t: Theme; eyebrow: string; title: string; sub?: string; reported: number; total: number; registered?: number; votes?: number }) {
   return <View style={{ gap: 12 }}>
     <View>
       <T t={t} size={11} bold color={t.green}>{eyebrow.toUpperCase()}</T>
@@ -96,13 +96,21 @@ function Summary({ t, eyebrow, title, sub, reported, total, registered }: { t: T
       {sub ? <T t={t} size={12} muted style={{ marginTop: 3 }}>{sub}</T> : null}
     </View>
     <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: 16, backgroundColor: t.card, padding: 14, gap: 10 }}>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", gap: 6 }}>
-        <T t={t} size={24} bold>{num(reported)}</T>
-        <T t={t} size={13} muted>of</T>
-        <T t={t} size={16} bold>{num(total)}</T>
-        <T t={t} size={13} muted>{total === 1 ? "polling unit reported" : "polling units reported"}</T>
-      </View>
-      <View style={{ height: 6, borderRadius: 6, backgroundColor: t.soft, overflow: "hidden" }}><View style={{ height: 6, width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: t.green }} /></View>
+      {votes !== undefined ? <>
+        <T t={t} size={18} bold color={reported ? t.green : undefined}>{reported ? "Result Submitted" : "Result Not Submitted"}</T>
+        {reported ? <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
+          <T t={t} size={13} muted>Total Votes</T>
+          <T t={t} size={24} bold>{num(votes)}</T>
+        </View> : null}
+      </> : <>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", gap: 6 }}>
+          <T t={t} size={24} bold>{num(reported)}</T>
+          <T t={t} size={13} muted>of</T>
+          <T t={t} size={16} bold>{num(total)}</T>
+          <T t={t} size={13} muted>{total === 1 ? "polling unit reported" : "polling units reported"}</T>
+        </View>
+        <View style={{ height: 6, borderRadius: 6, backgroundColor: t.soft, overflow: "hidden" }}><View style={{ height: 6, width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: "#5CC8BB" }} /></View>
+      </>}
       {registered === undefined ? null : <T t={t} size={12} muted>Registered voters: {formatVoters(registered)}</T>}
     </View>
   </View>;
