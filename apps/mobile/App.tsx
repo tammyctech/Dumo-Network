@@ -363,10 +363,11 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
    </>:<View style={{gap:12}}>
    <Text style={{fontFamily:"RobotoBold",fontSize:16,color:ink}}>Reporting overview</Text>
    <Text style={{fontFamily:"Roboto",fontSize:12,lineHeight:18,color:muted}}>This view summarises report coverage and data completeness. It does not predict outcomes or rank areas by candidate advantage.</Text>
-   <View style={{flexDirection:"row",gap:9}}>
+   {scope!=="unit"?   <View style={{flexDirection:"row",gap:9}}>
     <View style={{flex:1,backgroundColor:card,borderWidth:1,borderColor:line,borderRadius:14,padding:13}}><Text style={smallLabel}>{scope==="state"?"Units reported":scope==="lga"?"Units reported":"Units reported"}</Text><Text style={{fontFamily:"RobotoBold",fontSize:22,color:ink}}>{fmt(reported)}</Text></View>
     <View style={{flex:1,backgroundColor:card,borderWidth:1,borderColor:line,borderRadius:14,padding:13}}><Text style={smallLabel}>Coverage</Text><Text style={{fontFamily:"RobotoBold",fontSize:22,color:ink}}>{coverage.toFixed(1)}%</Text></View>
    </View>
+   :null}
    {scope==="unit"?<View style={{gap:12}}>
     <View style={{backgroundColor:card,borderWidth:1,borderColor:line,borderRadius:14,padding:14,gap:10}}>
      <Text style={title}>Party votes</Text>
