@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import os
 
 from fastapi import FastAPI, Depends
@@ -16,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from .database import SessionLocal
 from .models import PollingUnit
+from .services import irev_status
 from .services.rate_limit import TokenBucketMiddleware
 from .services.security_headers import SecurityHeadersMiddleware
 
@@ -139,6 +141,33 @@ async def stop_irev_monitor_scheduler() -> None:
     task = getattr(app.state, "irev_monitor_task", None)
     if task:
         task.cancel()
+
+
+async def _irev_status_scheduler() -> None:
+    while True:
+        await asyncio.sleep(irev_status.CHECK_SECONDS)
+        try:
+            if irev_status.enabled():
+                await asyncio.to_thread(irev_status.monitor.check)
+        except Exception:
+            logging.getLogger(__name__).warning("IReV status check failed", exc_info=True)
+
+
+@app.on_event("startup")
+async def start_irev_status_scheduler() -> None:
+    app.state.irev_status_task = asyncio.create_task(_irev_status_scheduler())
+
+
+@app.on_event("shutdown")
+async def stop_irev_status_scheduler() -> None:
+    task = getattr(app.state, "irev_status_task", None)
+    if task:
+        task.cancel()
+
+
+@app.get("/api/public/irev-status")
+def public_irev_status():
+    return irev_status.monitor.summary()
 
 
 # =====================================================
