@@ -10,8 +10,10 @@ from sqlalchemy.orm import Session
 from app.models import NotificationEvent
 from app.services import irev_status
 
+SERVICE = (("irev", "Results portal (IReV)", "https://example.test/", True, False),)
 
-class IrevStatusTests(unittest.TestCase):
+
+class InecStatusTests(unittest.TestCase):
     def setUp(self):
         engine = create_engine("sqlite://")
         NotificationEvent.__table__.create(engine)
@@ -25,15 +27,17 @@ class IrevStatusTests(unittest.TestCase):
             return list(db.scalars(select(NotificationEvent.title).order_by(NotificationEvent.id)))
 
     def test_alerts_once_when_down_and_once_when_back(self):
-        monitor = irev_status.IrevStatus()
-        titles = self.run_checks(monitor, True, True, False, False)
-        self.assertEqual(titles, [])
+        monitor = irev_status.Monitor(SERVICE)
+        self.assertEqual(self.run_checks(monitor, True, True, False, False), [])
+        self.assertEqual(monitor.summary()["services"][0]["status"], "down")
         titles = self.run_checks(monitor, False, False, True, True, True)
-        self.assertEqual(titles, [irev_status.DOWN_TITLE, irev_status.UP_TITLE])
+        name = SERVICE[0][1]
+        self.assertEqual(titles, [irev_status.down_title(name), irev_status.up_title(name)])
 
-    def test_never_reached_or_refused_sends_nothing(self):
-        monitor = irev_status.IrevStatus()
+    def test_never_reached_or_refused_is_unknown_and_silent(self):
+        monitor = irev_status.Monitor(SERVICE)
         self.assertEqual(self.run_checks(monitor, False, False, False, None, None), [])
+        self.assertEqual(monitor.summary()["services"][0]["status"], "unknown")
 
 
 if __name__ == "__main__":

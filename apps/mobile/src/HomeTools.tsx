@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Text } from "./text";
+import InecStatus from "./InecStatus";
 
 type Colors = { bg: string; surface: string; border: string; text: string; muted: string; soft: string };
 type Props = {
@@ -11,7 +12,7 @@ type Props = {
   candidates: readonly (readonly [string, string, string])[];
   onLocate: () => void;
 };
-type Tool = "ready" | "ballot" | "rights" | "safety" | "help";
+type Tool = "ready" | "ballot" | "rights" | "safety" | "help" | "status";
 
 const READY_KEY = "polleye.ready-checklist.v1";
 const CHECKS = [
@@ -37,6 +38,7 @@ const TILES = [
   { key: "safety", icon: "phone", title: "Safety", sub: "112 and family" },
   { key: "help", icon: "map-pin", title: "Help nearby", sub: "Units with no result" },
   { key: "share", icon: "share", title: "Share result", sub: "For WhatsApp status" },
+  { key: "status", icon: "activity", title: "INEC Status", sub: "Is INEC working?" },
 ] as const;
 
 export default function HomeTools({ api, dark, colors, electionId, shareText, unit, candidates, onLocate }: Props) {
@@ -84,7 +86,7 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
     <View style={s.grid}>
       {TILES.map(tile => {
         const danger = tile.key === "safety";
-        return <Pressable key={tile.key} accessibilityRole="button" onPress={() => tile.key === "share" ? share(shareText) : setOpen(tile.key)} style={({ pressed }) => [s.tile, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.7 }]}>
+        return <Pressable key={tile.key} accessibilityRole="button" onPress={() => tile.key === "share" ? share(shareText) : setOpen(tile.key)} style={({ pressed }) => [s.tile, tile.key === "status" && { width: "100%" }, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.7 }]}>
           <View style={[s.icon, { backgroundColor: danger ? (dark ? "#3a1f26" : "#FDECEC") : (dark ? "#183d35" : "#E6F4EC") }]}>
             <Feather name={tile.icon} size={21} color={danger ? "#C0353F" : "#127267"} />
           </View>
@@ -94,7 +96,9 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
       })}
     </View>
 
-    <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
+    <InecStatus api={api} dark={dark} visible={open === "status"} onClose={() => setOpen(null)} />
+
+    <Modal visible={!!open && open !== "status"} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
       <View style={s.shade}>
         <View style={[s.sheet, { backgroundColor: colors.surface }]}>
           <View style={s.sheetHead}>

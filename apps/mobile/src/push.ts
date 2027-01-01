@@ -1,5 +1,8 @@
 import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo-modules-core";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+export const INEC_ALERTS_KEY = "polleye.inec-alerts.v1";
 
 const PROJECT_ID = "a3d9c38f-6bd2-4fc5-8135-67abb2c9fa9a";
 
@@ -14,10 +17,12 @@ let registered = "";
 let busy = false;
 
 export async function registerForPush(api: string, deviceId: string, pollingUnitId?: number) {
-  const key = deviceId + ":" + (pollingUnitId ?? "");
-  if (busy || registered === key) return;
+  if (busy) return;
   busy = true;
   try {
+    const inecAlerts = (await AsyncStorage.getItem(INEC_ALERTS_KEY)) !== "off";
+    const key = deviceId + ":" + (pollingUnitId ?? "") + ":" + inecAlerts;
+    if (registered === key) return;
     const Notifications = load();
     if (!Notifications) return;
     Notifications.setNotificationHandler({
@@ -34,7 +39,7 @@ export async function registerForPush(api: string, deviceId: string, pollingUnit
     const response = await fetch(api + "/api/notifications/devices", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ device_id: deviceId, token, polling_unit_id: pollingUnitId ?? null }),
+      body: JSON.stringify({ device_id: deviceId, token, polling_unit_id: pollingUnitId ?? null, inec_alerts: inecAlerts }),
     });
     if (response.ok) registered = key;
   } catch {

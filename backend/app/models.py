@@ -1004,6 +1004,7 @@ class PushDevice(Base):
     unit_key: Mapped[str] = mapped_column(String(150), nullable=False, default="")
     ward_key: Mapped[str] = mapped_column(String(150), nullable=False, default="")
     lga_key: Mapped[str] = mapped_column(String(150), nullable=False, default="")
+    inec_alerts: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )

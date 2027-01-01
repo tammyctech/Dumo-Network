@@ -112,6 +112,7 @@ class PushRegistration(BaseModel):
     device_id: str = Field(min_length=8, max_length=80)
     token: str = Field(max_length=200, pattern=r"^Expo(nent)?PushToken\[.+\]$")
     polling_unit_id: int | None = None
+    inec_alerts: bool = True
 
 
 @router.post("/devices")
@@ -124,6 +125,7 @@ def register_push_device(payload: PushRegistration, db: Session = Depends(get_db
     db.add(PushDevice(
         device_id=payload.device_id, token=payload.token,
         unit_key=keys.get("unit", ""), ward_key=keys.get("ward", ""), lga_key=keys.get("lga", ""),
+        inec_alerts=payload.inec_alerts,
     ))
     db.commit()
     return {"status": "registered"}

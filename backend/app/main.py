@@ -144,13 +144,14 @@ async def stop_irev_monitor_scheduler() -> None:
 
 
 async def _irev_status_scheduler() -> None:
+    await asyncio.sleep(irev_status.FIRST_CHECK_SECONDS)
     while True:
-        await asyncio.sleep(irev_status.CHECK_SECONDS)
         try:
             if irev_status.enabled():
                 await asyncio.to_thread(irev_status.monitor.check)
         except Exception:
-            logging.getLogger(__name__).warning("IReV status check failed", exc_info=True)
+            logging.getLogger(__name__).warning("INEC status check failed", exc_info=True)
+        await asyncio.sleep(irev_status.CHECK_SECONDS)
 
 
 @app.on_event("startup")
@@ -165,8 +166,8 @@ async def stop_irev_status_scheduler() -> None:
         task.cancel()
 
 
-@app.get("/api/public/irev-status")
-def public_irev_status():
+@app.get("/api/public/inec-status")
+def public_inec_status():
     return irev_status.monitor.summary()
 
 
