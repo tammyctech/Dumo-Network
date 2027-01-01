@@ -21,7 +21,7 @@ function InecDot({ api }: { api: string }) {
       .then(data => { if (active && data?.services) setStatus(overallStatus(data.services.map((item: { status: ServiceStatus }) => item.status))); })
       .catch(() => { if (active) setStatus("unknown"); });
     load();
-    const timer = setInterval(load, 60000);
+    const timer = setInterval(load, 10000);
     return () => { active = false; clearInterval(timer); };
   }, [api]);
   return <View style={{ width: 24, height: 24, alignItems: "center", justifyContent: "center" }}><StatusDot status={status} size={16} /></View>;

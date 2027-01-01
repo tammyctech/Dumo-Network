@@ -15,6 +15,10 @@ SERVICE = (("irev", "Results portal (IReV)", "https://example.test/", True, Fals
 
 class InecStatusTests(unittest.TestCase):
     def setUp(self):
+        for name, value in (("FAILURES_FOR_DOWN", 3), ("SUCCESSES_FOR_UP", 2)):
+            patcher = patch.object(irev_status, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
         engine = create_engine("sqlite://")
         NotificationEvent.__table__.create(engine)
         self.sessions = lambda: Session(engine)

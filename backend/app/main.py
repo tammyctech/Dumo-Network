@@ -145,11 +145,15 @@ async def stop_irev_monitor_scheduler() -> None:
 
 async def _irev_status_scheduler() -> None:
     await asyncio.sleep(irev_status.FIRST_CHECK_SECONDS)
+    news_due = 0.0
     while True:
         try:
             if irev_status.enabled():
                 await asyncio.to_thread(irev_status.monitor.check)
-                await asyncio.to_thread(inec_news.watcher.check)
+                # News changes rarely, so the full page is read only every 5 minutes.
+                if asyncio.get_running_loop().time() >= news_due:
+                    news_due = asyncio.get_running_loop().time() + 300
+                    await asyncio.to_thread(inec_news.watcher.check)
         except Exception:
             logging.getLogger(__name__).warning("INEC status check failed", exc_info=True)
         await asyncio.sleep(irev_status.CHECK_SECONDS)

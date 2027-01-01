@@ -18,12 +18,14 @@ from ..routes.notifications import create_notification_event
 
 logger = logging.getLogger(__name__)
 
-CHECK_SECONDS = 300
+CHECK_SECONDS = 10
 FIRST_CHECK_SECONDS = 20
-FAILURES_FOR_DOWN = 3
-SUCCESSES_FOR_UP = 2
+# Alerts wait about 3 minutes of failures and 1 minute of recovery, so a brief
+# wobble does not buzz every phone.
+FAILURES_FOR_DOWN = 18
+SUCCESSES_FOR_UP = 6
 # A page that loads, but takes longer than this, is shown as slow.
-SLOW_SECONDS = 8
+SLOW_SECONDS = 5
 
 # (key, name, address, send alerts, is an API whose root may answer 404)
 SERVICES = (
@@ -65,6 +67,7 @@ class ServiceState:
         self.ever_reached = False
         self.result: bool | None = None
         self.slow = False
+        self.response_ms: int | None = None
 
     def record(self, result: bool | None) -> None:
         self.result = result
@@ -103,12 +106,14 @@ class Monitor:
             state = self.states[key]
             state.record(result)
             state.slow = seconds > SLOW_SECONDS
+            state.response_ms = round(seconds * 1000) if result else None
             if alerts:
                 self._alert(session_factory, name, state)
 
     def _alert(self, session_factory, name: str, state: ServiceState) -> None:
-        going_down = state.ever_reached and state.failures >= FAILURES_FOR_DOWN
-        coming_up = state.successes >= SUCCESSES_FOR_UP
+        # Only the check that crosses a threshold looks in the database.
+        going_down = state.ever_reached and state.failures == FAILURES_FOR_DOWN
+        coming_up = state.successes == SUCCESSES_FOR_UP
         if not (going_down or coming_up):
             return
         down, up = down_title(name), up_title(name)
@@ -142,7 +147,8 @@ class Monitor:
         return {
             "checked_at": self.checked_at.isoformat() if self.checked_at else None,
             "services": [
-                {"key": key, "name": name, "status": self.states[key].status}
+                {"key": key, "name": name, "status": self.states[key].status,
+                 "response_ms": self.states[key].response_ms}
                 for key, name, *_ in self.services
             ],
         }

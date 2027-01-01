@@ -6,9 +6,20 @@ import { Text } from "./text";
 import { INEC_ALERTS_KEY } from "./push";
 import StatusDot, { overallStatus, STATUS_COLORS, type ServiceStatus } from "./StatusDot";
 
-type Service = { key: string; name: string; status: ServiceStatus };
+type Service = { key: string; name: string; status: ServiceStatus; response_ms?: number | null };
 type Status = { checked_at: string | null; services: Service[] };
 type Props = { api: string; dark: boolean; visible: boolean; onClose: () => void; onAlerts: () => void };
+
+// Four bars like phone signal: fewer as the site takes longer to answer.
+const meter = ({ status, response_ms }: Service): [number, string] => {
+  if (status === "down") return [0, STATUS_COLORS.down];
+  if (status === "unknown") return [0, STATUS_COLORS.unknown];
+  const seconds = (response_ms ?? 0) / 1000;
+  if (seconds < 2) return [4, STATUS_COLORS.working];
+  if (seconds < 5) return [3, STATUS_COLORS.working];
+  if (seconds < 8) return [2, STATUS_COLORS.slow];
+  return [1, STATUS_COLORS.down];
+};
 
 const LABELS: Record<ServiceStatus, string> = { working: "Working", slow: "Slow", down: "Not responding", unknown: "Could not check" };
 
@@ -29,7 +40,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
       .then(next => { if (active) { setStatus(next); setFailed(false); } })
       .catch(() => { if (active) setFailed(true); });
     load();
-    const timer = setInterval(load, 30000);
+    const timer = setInterval(load, 10000);
     return () => { active = false; clearInterval(timer); };
   }, [api, visible]);
 
@@ -65,7 +76,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
           <View style={s.dot}><StatusDot status={overall} size={16} /></View>
           <View style={{ flex: 1 }}>
             <Text style={[s.title, ink]}>{failed && !status ? "Status unavailable" : headline}</Text>
-            <Text style={[s.sub, muted]}>{status?.checked_at ? "Checked " + new Date(status.checked_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : failed ? "Check your connection" : "First check in progress"}</Text>
+            <Text style={[s.sub, muted]}>{status?.checked_at ? "Checked " + new Date(status.checked_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : failed ? "Check your connection" : "First check in progress"}</Text>
           </View>
         </View>
 
@@ -82,8 +93,13 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
           : <View style={[s.card, card, { paddingVertical: 2 }]}>
             {services.map((item, index) => <View key={item.key} style={[s.service, index > 0 && { borderTopWidth: 1, borderTopColor: card.borderColor }]}>
               <View style={s.dot}><StatusDot status={item.status} size={13} /></View>
-              <Text style={[s.name, ink, { flex: 1 }]}>{item.name}</Text>
-              <Text style={[s.state, { color: item.status === "unknown" ? muted.color : STATUS_COLORS[item.status] }]}>{LABELS[item.status]}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={[s.name, ink]}>{item.name}</Text>
+                <Text style={[s.state, { color: item.status === "unknown" ? muted.color : meter(item)[1] }]}>{LABELS[item.status]}{item.response_ms != null ? " · " + (item.response_ms / 1000).toFixed(1) + " s" : ""}</Text>
+              </View>
+              <View accessibilityLabel={meter(item)[0] + " of 4 bars"} style={s.bars}>
+                {[1, 2, 3, 4].map(bar => <View key={bar} style={{ width: 5, height: 5 + bar * 4, borderRadius: 2, backgroundColor: bar <= meter(item)[0] ? meter(item)[1] : item.status === "down" ? "#F2B8B5" : card.borderColor }} />)}
+              </View>
             </View>)}
           </View>}
         <Pressable accessibilityRole="button" onPress={onAlerts} style={[s.card, s.row, card]}>
@@ -94,7 +110,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
           </View>
           <Feather name="chevron-right" size={22} color={muted.color} />
         </Pressable>
-        <Text style={[s.sub, muted, { textAlign: "center" }]}>Checked from PollEye's server every 5 minutes. PollEye is not run by INEC.</Text>
+        <Text style={[s.sub, muted, { textAlign: "center" }]}>Checked from PollEye's server every 10 seconds. PollEye is not run by INEC.</Text>
       </ScrollView>
     </View>
   </Modal>;
@@ -109,7 +125,8 @@ const s = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 14 },
   dot: { width: 40, alignItems: "center", justifyContent: "center" },
-  state: { fontSize: 12, fontFamily: "RobotoBold" },
+  state: { fontSize: 12, fontFamily: "RobotoBold", marginTop: 2 },
+  bars: { flexDirection: "row", alignItems: "flex-end", gap: 3 },
   bell: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   title: { fontSize: 16, fontFamily: "RobotoBold" },
   name: { fontSize: 14, fontFamily: "RobotoBold" },
