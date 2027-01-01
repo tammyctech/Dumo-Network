@@ -48,7 +48,7 @@ type Props = {
   api: string; dark: boolean; data: Overview | null; loading: boolean; error: string;
   onRetry: () => void; refreshing: boolean; onRefresh: () => void;
   onSubmit: () => void; onReport: () => void; onResults: () => void;
-  onOpenLga: (lga: string) => void; onLocate: () => void;
+  onOpenLga: (lga: string) => void; onLocate: () => void; onAlerts: () => void;
 };
 type SavedUnit = { id: number; code: string; name: string; lga: string; ward: string };
 type ReportRow = { id: number; submitted_at: string; lga: string; ward: string; polling_unit_name: string; polling_unit_code: string; leading_party: Party | null; is_flagged: boolean };
@@ -85,7 +85,7 @@ function PartyEmblem({ party, dark, size = 34 }: { party: string; dark: boolean;
   return <View style={{ width: size, height: size, borderRadius: 9, borderWidth: 1, borderColor: dark ? "#40516a" : "#E3E8ED", backgroundColor: dark ? "#26364D" : "#F2F5F7", alignItems: "center", justifyContent: "center" }}><Text style={{ color: dark ? "#EDF3FA" : "#132440", fontSize: 10, fontFamily: "RobotoBold" }}>{code}</Text></View>;
 }
 
-export default function Home({ api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate, header }: Props) {
+export default function Home({ api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate, onAlerts, header }: Props) {
   const [selectedUnit, setSelectedUnit] = useState<SavedUnit | null>(null);
   const [selectedScope, setSelectedScope] = useState<Scope>("unit");
   const [scopeUnits, setScopeUnits] = useState<Unit[] | null>(null);
@@ -299,7 +299,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           <Feather name="chevron-right" size={22} color="#FFFFFF" />
         </Pressable>
       </View>
-      <InecStatus api={api} dark={dark} visible={inecOpen} onClose={() => setInecOpen(false)} />
+      <InecStatus api={api} dark={dark} visible={inecOpen} onClose={() => setInecOpen(false)} onAlerts={() => { setInecOpen(false); onAlerts(); }} />
       <View style={s.section}>
         <View style={[s.reportsCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.sectionHead}>

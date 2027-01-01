@@ -7,12 +7,12 @@ import { INEC_ALERTS_KEY } from "./push";
 
 type Service = { key: string; name: string; status: "working" | "down" | "unknown" };
 type Status = { checked_at: string | null; services: Service[] };
-type Props = { api: string; dark: boolean; visible: boolean; onClose: () => void };
+type Props = { api: string; dark: boolean; visible: boolean; onClose: () => void; onAlerts: () => void };
 
 const COLORS = { working: "#0F8A5F", down: "#C62828", unknown: "#8A94A6" };
 const LABELS = { working: "Working", down: "Not responding", unknown: "Could not check" };
 
-export default function InecStatus({ api, dark, visible, onClose }: Props) {
+export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Props) {
   const [status, setStatus] = useState<Status | null>(null);
   const [failed, setFailed] = useState(false);
   const [alertMe, setAlertMe] = useState(true);
@@ -87,6 +87,14 @@ export default function InecStatus({ api, dark, visible, onClose }: Props) {
               </View>
             </View>)}
           </View>}
+        <Pressable accessibilityRole="button" onPress={onAlerts} style={[s.card, s.row, card]}>
+          <View style={[s.bell, { backgroundColor: dark ? "#183d35" : "#E6F4EC" }]}><Feather name="bell" size={22} color="#127267" /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={[s.name, ink]}>Recent alerts</Text>
+            <Text style={[s.sub, muted]}>Read every alert again</Text>
+          </View>
+          <Feather name="chevron-right" size={22} color={muted.color} />
+        </Pressable>
         <Text style={[s.sub, muted, { textAlign: "center" }]}>Checked from PollEye's server every 5 minutes. PollEye is not run by INEC.</Text>
       </ScrollView>
     </View>
