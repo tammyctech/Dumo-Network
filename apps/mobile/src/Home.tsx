@@ -100,8 +100,15 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   useEffect(() => {
     let active = true;
     AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw => {
-      if (active && raw) try { setSelectedUnit(JSON.parse(raw)); } catch {}
-    }).catch(() => {});
+      if (!active) return;
+      if (raw) {
+        try {
+          const unit = JSON.parse(raw) as SavedUnit;
+          if (unit?.id) { setSelectedUnit(unit); setSelectedScope("unit"); return; }
+        } catch {}
+      }
+      setSelectedScope("state");
+    }).catch(() => { if (active) setSelectedScope("state"); });
     return () => { active = false; };
   }, []);
 
