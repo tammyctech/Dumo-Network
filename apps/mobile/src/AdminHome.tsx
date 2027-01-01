@@ -54,7 +54,10 @@ export default function AdminHome({ api, token, dark, onBack, onSignOut }: Props
   const request = useCallback(async (path: string, init: RequestInit = {}) => {
     const response = await fetch(api + path, { ...init, headers: { Authorization: "Bearer " + key.current, "Content-Type": "application/json", Accept: "application/json" } });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed. Please try again.");
+    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail
+      // Form errors arrive as a list: name the field and what is wrong with it.
+      : Array.isArray(data.detail) && data.detail[0] ? String(data.detail[0].loc?.slice(-1)[0] ?? "Field") + ": " + data.detail[0].msg
+      : "Request failed. Please try again.");
     return data;
   }, [api]);
 
@@ -205,7 +208,8 @@ export default function AdminHome({ api, token, dark, onBack, onSignOut }: Props
           {channel === "push" ? <><Text style={[s.label, { color: colors.ink }]}>Title</Text><TextInput value={title} onChangeText={setTitle} style={field} placeholder="Notification title" placeholderTextColor="#8793a3" /></> : null}
           {channel === "email" ? <><Text style={[s.label, { color: colors.ink }]}>Subject</Text><TextInput value={subject} onChangeText={setSubject} style={field} placeholder="Email subject" placeholderTextColor="#8793a3" /></> : null}
           <Text style={[s.label, { color: colors.ink }]}>Message</Text>
-          <TextInput value={body} onChangeText={setBody} multiline style={[field, s.multiline]} placeholder="Write your message" placeholderTextColor="#8793a3" />
+          <TextInput value={body} onChangeText={setBody} multiline maxLength={channel === "push" ? 2000 : undefined} style={[field, s.multiline]} placeholder="Write your message" placeholderTextColor="#8793a3" />
+          {channel === "push" ? <Text style={{ color: colors.muted, fontSize: 12, textAlign: "right", marginTop: 6 }}>{body.length}/2000</Text> : null}
           <Pressable accessibilityRole="button" disabled={busy || !ready} onPress={send} style={[s.send, (busy || !ready) && { opacity: 0.5 }]}>
             {busy ? <ActivityIndicator color="#FFFFFF" /> : <><Feather name="send" size={16} color="#FFFFFF" /><Text style={s.sendText}>{channel === "push" ? "Publish Notification" : channel === "sms" ? "Send SMS" : "Send Email"}</Text></>}
           </Pressable>

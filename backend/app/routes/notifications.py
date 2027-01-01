@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api/notifications", tags=["In-app notifications"])
 
 class NotificationCreate(BaseModel):
     title: str = Field(min_length=2, max_length=120)
-    body: str = Field(min_length=2, max_length=500)
+    body: str = Field(min_length=2, max_length=2000)
     kind: str = Field(default="announcement", max_length=40)
     url: str = Field(default="", max_length=500)
     scope: str = Field(default="everyone", pattern="^(everyone|lga|ward|unit)$")
@@ -38,7 +38,7 @@ def create_notification_event(
         VALUES (:title, :body, :kind, :url, :scope, :scope_key, :created_by, :created_at)
         RETURNING id
     """), {
-        "title": title[:120], "body": body[:500], "kind": kind[:40],
+        "title": title[:120], "body": body[:2000], "kind": kind[:40],
         "url": url[:500], "scope": scope, "scope_key": scope_key,
         "created_by": created_by, "created_at": datetime.now(timezone.utc),
     })

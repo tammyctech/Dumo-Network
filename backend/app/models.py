@@ -964,7 +964,7 @@ class NotificationEvent(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     title: Mapped[str] = mapped_column(String(120), nullable=False)
-    body: Mapped[str] = mapped_column(String(500), nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
     kind: Mapped[str] = mapped_column(String(40), nullable=False)
     url: Mapped[str] = mapped_column(String(500), nullable=False, default="")
     scope: Mapped[str] = mapped_column(String(20), nullable=False, default="everyone")

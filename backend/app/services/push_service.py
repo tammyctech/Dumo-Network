@@ -26,7 +26,7 @@ def queue_push(db: Session, *, title: str, body: str, kind: str, scope: str, sco
                exclude_device: str = "") -> None:
     """Hold a push until the surrounding transaction commits."""
     db.info.setdefault("pending_pushes", []).append(
-        {"title": title[:120], "body": body[:500], "kind": kind, "scope": scope, "scope_key": scope_key,
+        {"title": title[:120], "body": body[:2000], "kind": kind, "scope": scope, "scope_key": scope_key,
          "url": url[:500], "exclude_device": exclude_device, "created_at": datetime.now(timezone.utc).isoformat()}
     )
 
@@ -60,11 +60,15 @@ def deliver(bind, message: dict, check_receipts: bool = False) -> dict:
             expired: list[str] = []
             ticket_ids: list[str] = []
             report["phones"] = len(tokens)
+            # Phones limit a push to about 4 KB, so long messages are cut here; the app keeps the full text.
+            text = message["body"] if len(message["body"]) <= 900 else message["body"][:900].rstrip() + "…"
+            data = {key: message.get(key, "") for key in ("kind", "title", "url", "created_at")}
+            data["body"] = text if str(message["kind"]).startswith("inec") else ""
             for start in range(0, len(tokens), 100):
                 batch = tokens[start:start + 100]
                 response = httpx.post(EXPO_PUSH_URL, timeout=20, json=[
-                    {"to": token, "title": f'{SYMBOLS.get(message["kind"], "📢")} {message["title"]}', "body": message["body"], "sound": "default",
-                     "channelId": "default", "data": {key: message.get(key, "") for key in ("kind", "title", "body", "url", "created_at")}}
+                    {"to": token, "title": f'{SYMBOLS.get(message["kind"], "📢")} {message["title"]}', "body": text, "sound": "default",
+                     "channelId": "default", "data": data}
                     for token in batch
                 ])
                 response.raise_for_status()
