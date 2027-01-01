@@ -11,7 +11,23 @@ import { partyLogoUrls } from "./partyLogoUrls";
 import CandidateDetail from "./CandidateDetail";
 import InecStatus from "./InecStatus";
 
-function BlinkingDot() {
+// Green when every INEC service loads, red when one is down, grey when unsure.
+function BlinkingDot({ api }: { api: string }) {
+  const [color, setColor] = useState("#8A94A6");
+  useEffect(() => {
+    let active = true;
+    const load = () => fetch(api + "/api/public/inec-status")
+      .then(response => (response.ok ? response.json() : null))
+      .then(data => {
+        if (!active || !data?.services) return;
+        const states: string[] = data.services.map((item: { status: string }) => item.status);
+        setColor(states.includes("down") ? "#D32F2F" : states.length && states.every(state => state === "working") ? "#0F9D58" : "#8A94A6");
+      })
+      .catch(() => { if (active) setColor("#8A94A6"); });
+    load();
+    const timer = setInterval(load, 60000);
+    return () => { active = false; clearInterval(timer); };
+  }, [api]);
   const opacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     const blink = Animated.loop(Animated.sequence([
@@ -22,7 +38,7 @@ function BlinkingDot() {
     return () => blink.stop();
   }, [opacity]);
   return <View style={{ width: 24, height: 24, alignItems: "center", justifyContent: "center" }}>
-    <Animated.View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: "#FF4D4F", opacity }} />
+    <Animated.View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: color, opacity }} />
   </View>;
 }
 
@@ -290,13 +306,13 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       </View>
 
       <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="INEC Status" onPress={() => setInecOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: "#0F766E", borderColor: "#0F766E" }, pressed && { opacity: 0.8 }]}>
-          <BlinkingDot />
+        <Pressable accessibilityRole="button" accessibilityLabel="INEC Status" onPress={() => setInecOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}>
+          <BlinkingDot api={api} />
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 15, fontFamily: "RobotoBold", color: "#FFFFFF" }}>INEC Status</Text>
-            <Text style={{ fontSize: 12, color: "#FFFFFF" }}>Is INEC working?</Text>
+            <Text style={{ fontSize: 15, fontFamily: "RobotoBold", color: colors.text }}>INEC Status</Text>
+            <Text style={{ fontSize: 12, color: colors.muted }}>Is INEC working?</Text>
           </View>
-          <Feather name="chevron-right" size={22} color="#FFFFFF" />
+          <Feather name="chevron-right" size={22} color={colors.muted} />
         </Pressable>
       </View>
       <InecStatus api={api} dark={dark} visible={inecOpen} onClose={() => setInecOpen(false)} onAlerts={() => { setInecOpen(false); onAlerts(); }} />
