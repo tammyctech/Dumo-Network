@@ -1,9 +1,12 @@
-import React from "react";
-import { Modal, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Alert as Confirm, Modal, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Text } from "./text";
 
 export type Alert = { id: number; title: string; body: string; kind: string; url: string; created_at: string };
+const CLEARED_KEY = "polleye.alerts.cleared-up-to.v1";
+
 type Props = {
   visible: boolean; dark: boolean; alerts: Alert[]; updateAvailable: boolean;
   onClose: () => void; onOpen: (alert: Alert) => void;
@@ -35,6 +38,20 @@ export default function Alerts({ visible, dark, alerts, updateAvailable, onClose
   const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E3E9E6" };
   const ink = { color: dark ? "#edf3fa" : "#0f1d19" };
   const muted = { color: dark ? "#aab8ca" : "#55625d" };
+  // Clearing hides alerts on this phone only; newer ones still appear.
+  const [clearedUpTo, setClearedUpTo] = useState(0);
+  useEffect(() => {
+    AsyncStorage.getItem(CLEARED_KEY).then(value => setClearedUpTo(Number(value) || 0)).catch(() => {});
+  }, []);
+  const shown = alerts.filter(alert => alert.id > clearedUpTo);
+  const clearAll = () => Confirm.alert("Clear All Alerts?", "This removes the current alerts from this phone.", [
+    { text: "Cancel", style: "cancel" },
+    { text: "Clear All", style: "destructive", onPress: () => {
+      const newest = Math.max(clearedUpTo, ...shown.map(alert => alert.id));
+      setClearedUpTo(newest);
+      AsyncStorage.setItem(CLEARED_KEY, String(newest)).catch(() => {});
+    } },
+  ]);
 
   return <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
     <View style={[s.page, { backgroundColor: page }]}>
@@ -44,13 +61,16 @@ export default function Alerts({ visible, dark, alerts, updateAvailable, onClose
           <Feather name="chevron-left" size={24} color={dark ? ink.color : "#FFFFFF"} />
         </Pressable>
         <Text style={[s.heading, ink, !dark && { color: "#FFFFFF" }]}>Recent Alerts</Text>
+        {shown.length > 0 && <Pressable accessibilityRole="button" onPress={clearAll} hitSlop={8} style={s.clear}>
+          <Text style={[s.clearText, { color: dark ? ink.color : "#FFFFFF" }]}>Clear All</Text>
+        </Pressable>}
       </View>
       <ScrollView contentContainerStyle={s.list}>
         {updateAvailable && <View style={[s.card, card]}>
           <Text style={[s.title, ink]}>PollEye Update Available</Text>
           <Text style={[s.body, muted]}>A new version is ready to install.</Text>
         </View>}
-        {alerts.map(alert => {
+        {shown.map(alert => {
           const tone = TONES[alert.kind] ?? TONES.announcement;
           return <Pressable key={alert.id} accessibilityRole="button" onPress={() => onOpen(alert)} style={({ pressed }) => [s.card, card, pressed && { opacity: 0.7 }]}>
             <View style={[s.pill, { backgroundColor: dark ? tone[4] : tone[2] }]}>
@@ -60,7 +80,7 @@ export default function Alerts({ visible, dark, alerts, updateAvailable, onClose
             <Text style={[s.body, muted]}>{alert.body}</Text>
           </Pressable>;
         })}
-        {!alerts.length && !updateAvailable && <View style={s.empty}>
+        {!shown.length && !updateAvailable && <View style={s.empty}>
           <Feather name="bell-off" size={28} color={muted.color} />
           <Text style={[s.title, ink]}>No alerts yet</Text>
           <Text style={[s.body, muted]}>New alerts will appear here.</Text>
@@ -74,7 +94,9 @@ const s = StyleSheet.create({
   page: { flex: 1 },
   head: { paddingTop: (StatusBar.currentHeight ?? 20) + 8, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
   back: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  heading: { fontSize: 19, fontFamily: "RobotoBold" },
+  heading: { flex: 1, fontSize: 19, fontFamily: "RobotoBold" },
+  clear: { minHeight: 42, justifyContent: "center" },
+  clearText: { fontSize: 13, fontFamily: "RobotoBold" },
   list: { paddingHorizontal: 16, paddingBottom: 32, gap: 12 },
   card: { borderWidth: 1, borderRadius: 18, padding: 15, gap: 8 },
   pill: { alignSelf: "flex-start", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
