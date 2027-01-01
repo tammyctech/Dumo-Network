@@ -312,18 +312,21 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
   <View style={{flexDirection:"row",borderBottomWidth:1,borderBottomColor:line}}>
    {([{key:"results",label:"Results"},{key:"analysis",label:"Analysis"}] as const).map(item=><Pressable key={item.key} accessibilityRole="tab" accessibilityState={{selected:view===item.key}} onPress={()=>setView(item.key)} style={{flex:1,minHeight:42,alignItems:"center",justifyContent:"center",borderBottomWidth:3,borderBottomColor:view===item.key?"#127267":"transparent"}}><Text style={{fontFamily:"RobotoBold",fontSize:13,color:view===item.key?"#127267":muted}}>{item.label}</Text></Pressable>)}
   </View>
-  {view==="analysis"&&scope!=="state"&&scope!=="unit"?null:scope==="unit"&&view==="analysis"?<View style={{backgroundColor:card,borderRadius:13,borderWidth:1,borderColor:line,paddingHorizontal:14,paddingVertical:12,gap:5}}>
-   <Text style={{fontFamily:"RobotoBold",fontSize:11,color:muted}}>STATUS</Text>
-   <Text style={{fontFamily:"RobotoBold",fontSize:17,color:"#127267"}}>{selectedUnit?.result_status==="submitted"?"Submitted":"Awaiting submission"}</Text>
-  </View>:<View style={{backgroundColor:card,borderRadius:13,borderWidth:1,borderColor:line,paddingHorizontal:14,paddingVertical:12,gap:5}}>
-   <Text style={{fontFamily:"RobotoBold",fontSize:11,color:muted}}>POLLING UNIT REPORTING · {scopeTitle.toUpperCase()}</Text>
-   <View style={{flexDirection:"row",alignItems:"baseline",gap:5,flexWrap:"wrap"}}>
-    <Text style={{fontFamily:"RobotoBold",fontSize:21,color:ink,fontVariant:["tabular-nums"]}}>{fmt(reported)}</Text>
-    <Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>of {fmt(total)} polling units reported</Text>
+  {view==="analysis"&&(scope==="lga"||scope==="ward")?null:<>
+   {scope==="unit"&&view==="analysis"?<View style={{backgroundColor:card,borderRadius:13,borderWidth:1,borderColor:line,paddingHorizontal:14,paddingVertical:12,gap:5}}>
+    <Text style={{fontFamily:"RobotoBold",fontSize:11,color:muted}}>STATUS</Text>
+    <Text style={{fontFamily:"RobotoBold",fontSize:17,color:"#127267"}}>{selectedUnit?.result_status==="submitted"?"Submitted":"Awaiting submission"}</Text>
+   </View>:null}
+   <View style={{backgroundColor:card,borderRadius:13,borderWidth:1,borderColor:line,paddingHorizontal:14,paddingVertical:12,gap:5}}>
+    <Text style={{fontFamily:"RobotoBold",fontSize:11,color:muted}}>POLLING UNIT REPORTING · {scopeTitle.toUpperCase()}</Text>
+    <View style={{flexDirection:"row",alignItems:"baseline",gap:5,flexWrap:"wrap"}}>
+     <Text style={{fontFamily:"RobotoBold",fontSize:21,color:ink,fontVariant:["tabular-nums"]}}>{fmt(reported)}</Text>
+     <Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>of {fmt(total)} polling units reported</Text>
+    </View>
+    <View style={{height:6,backgroundColor:line,borderRadius:6,overflow:"hidden"}}><View style={{height:6,width:(coverage+"%") as `${number}%`,backgroundColor:"#127267",borderRadius:6}}/></View>
+    <Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{coverage.toFixed(1)}% reporting coverage</Text>
    </View>
-   <View style={{height:6,backgroundColor:line,borderRadius:6,overflow:"hidden"}}><View style={{height:6,width:(coverage+"%") as `${number}%`,backgroundColor:"#127267",borderRadius:6}}/></View>
-   <Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{coverage.toFixed(1)}% reporting coverage</Text>
-  </View>}
+  </>}
   {loading&&!data?<View style={{minHeight:150,alignItems:"center",justifyContent:"center",gap:10}}><ActivityIndicator color="#127267"/><Text style={{fontFamily:"RobotoBold",fontSize:13,color:muted}}>Loading provisional results…</Text></View>:error&&!data?<View style={{backgroundColor:card,borderRadius:14,borderWidth:1,borderColor:line,padding:16,gap:10}}><Text style={{fontFamily:"RobotoBold",fontSize:14,color:ink}}>Results are offline</Text><Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>{error}</Text><Pressable onPress={onRetry} style={{minHeight:46,backgroundColor:"#127267",borderRadius:11,alignItems:"center",justifyContent:"center"}}><Text style={{fontFamily:"RobotoBold",color:"#ffffff"}}>Retry</Text></Pressable></View>:view==="results"?<>
    <View style={{backgroundColor:card,borderRadius:16,borderWidth:1,borderColor:line,padding:14,gap:12}}>
     <Text style={title}>Party results</Text>
