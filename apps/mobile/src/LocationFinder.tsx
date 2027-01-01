@@ -69,9 +69,18 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
     }catch(e){setError(e instanceof Error?e.message:"Could not save your polling unit on this device. Please try again.");}
     finally{setSaving(false);}
   };
-  const row=(u:Unit,distance?:number)=><Pressable key={u.id} disabled={saving} onPress={()=>setDraftUnit(u)} style={{padding:13,borderRadius:13,borderWidth:1,borderColor:selected?.id===u.id?t.green:t.border,backgroundColor:selected?.id===u.id?t.greenSoft:t.card,marginTop:8,opacity:saving?.65:1}}>
-    <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}><View style={{flex:1}}><T t={t} bold>{u.name}</T><T t={t} size={12} muted>{u.code} · {u.ward} · {u.lga}</T></View>{distance!==undefined&&<T t={t} color={t.green} bold>{distance<1000?distance+" m":(distance/1000).toFixed(1)+" km"}</T>}</View>
-  </Pressable>;
+  const row=(u:Unit,distance?:number)=>{
+    const isDraft=draftUnit?.id===u.id;
+    return <Pressable key={u.id} disabled={saving} onPress={()=>setDraftUnit(u)} accessibilityRole="button" accessibilityState={{selected:isDraft}} accessibilityLabel={u.name+", "+u.code+(isDraft?", selected":"") } style={{padding:13,borderRadius:13,borderWidth:isDraft?2:1,borderColor:isDraft?t.green:t.border,backgroundColor:isDraft?t.greenSoft:t.card,marginTop:8,opacity:saving?0.65:1}}>
+      <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}>
+        <View style={{flex:1}}><T t={t} bold>{u.name}</T><T t={t} size={12} muted>{u.code} · {u.ward} · {u.lga}</T></View>
+        <View style={{alignItems:"flex-end",gap:4}}>
+          {distance!==undefined&&<T t={t} color={t.green} bold>{distance<1000?distance+" m":(distance/1000).toFixed(1)+" km"}</T>}
+          {isDraft?<View style={{flexDirection:"row",alignItems:"center",gap:4}}><AppIcon name="check-circle" size={16} color="#0F766E"/><T t={t} size={12} bold color="#0F766E">Selected</T></View>:<T t={t} size={11} muted>Tap to select</T>}
+        </View>
+      </View>
+    </Pressable>;
+  };
 
   return <Screen t={t}>
     {onBack&&<Pressable accessibilityRole="button" onPress={onBack} style={{flexDirection:"row",alignItems:"center",gap:7,paddingVertical:8,alignSelf:"flex-start"}}><AppIcon name="arrow-left" size={18} color={t.text}/><T t={t} bold>Back</T></Pressable>}
