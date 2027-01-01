@@ -11,7 +11,7 @@ import { partyLogoUrls } from "./partyLogoUrls";
 import CandidateDetail from "./CandidateDetail";
 import InecStatus from "./InecStatus";
 
-function BlinkingDot({ dark }: { dark: boolean }) {
+function BlinkingDot() {
   const opacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     const blink = Animated.loop(Animated.sequence([
@@ -21,7 +21,7 @@ function BlinkingDot({ dark }: { dark: boolean }) {
     blink.start();
     return () => blink.stop();
   }, [opacity]);
-  return <View style={{ width: 46, height: 46, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: dark ? "#3a1f26" : "#FDECEC" }}>
+  return <View style={{ width: 46, height: 46, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" }}>
     <Animated.View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: "#C62828", opacity }} />
   </View>;
 }
@@ -290,13 +290,13 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       </View>
 
       <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="INEC Status" onPress={() => setInecOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 14, borderWidth: 1, borderRadius: 18, padding: 14, backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.7 }]}>
-          <BlinkingDot dark={dark} />
+        <Pressable accessibilityRole="button" accessibilityLabel="INEC Status" onPress={() => setInecOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 14, borderWidth: 1, borderRadius: 18, padding: 14, backgroundColor: "#127267", borderColor: "#127267" }, pressed && { opacity: 0.8 }]}>
+          <BlinkingDot />
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 15, fontFamily: "RobotoBold", color: colors.text }}>INEC Status</Text>
-            <Text style={{ fontSize: 12, marginTop: 3, color: colors.muted }}>Is INEC working?</Text>
+            <Text style={{ fontSize: 15, fontFamily: "RobotoBold", color: "#FFFFFF" }}>INEC Status</Text>
+            <Text style={{ fontSize: 12, marginTop: 3, color: "#FFFFFF" }}>Is INEC working?</Text>
           </View>
-          <Feather name="chevron-right" size={22} color={colors.muted} />
+          <Feather name="chevron-right" size={22} color="#FFFFFF" />
         </Pressable>
       </View>
       <InecStatus api={api} dark={dark} visible={inecOpen} onClose={() => setInecOpen(false)} />
