@@ -83,13 +83,13 @@ export default function RiversMap({ api, results, dark, onOpen }: { api: string;
     <View style={s.frame}>
       {failed ? <Pressable onPress={() => void load()} style={s.center}><Text style={s.muted}>The map could not load. Tap to try again.</Text></Pressable>
         : !features ? <View style={s.center}><ActivityIndicator color="#147d72" /></View>
-        : <WebView originWhitelist={["*"]} source={{ html }} scrollEnabled={false} onMessage={event => { const lga = event.nativeEvent.data; setSelected(lga); onOpen(lga); }} style={{ flex: 1, backgroundColor: "transparent" }} />}
+        : <WebView originWhitelist={["*"]} source={{ html }} scrollEnabled={false} onMessage={event => { setSelected(event.nativeEvent.data); }} style={{ flex: 1, backgroundColor: "transparent" }} />}
     </View>
     {selected ? <View style={[s.panel, dark && { backgroundColor: "#0b1220" }]}>
       <Text style={[s.name, dark && { color: "#edf3fa" }]}>{selected}</Text>
       <Text style={s.muted}>{(row?.submitted_polling_units ?? 0).toLocaleString("en-NG")} of {(row?.total_polling_units ?? 0).toLocaleString("en-NG")} units reported</Text>
-      <Text style={s.muted}>{top ? `${top.party.trim().toUpperCase() === "A" ? "Accord" : top.party} leads with ${top.votes.toLocaleString("en-NG")} votes (unofficial)` : hasTie(row) ? "Tied standings — no leader shown" : "No votes reported yet"}</Text>
-      <Pressable onPress={() => onOpen(selected)} style={s.button}><Text style={s.buttonText}>Open wards and polling units</Text></Pressable>
+      <Text style={s.muted}>Reporting coverage: {row?.coverage_percent == null ? "Not available" : `${Number(row.coverage_percent).toFixed(1)}%`}</Text>
+      <Pressable onPress={() => onOpen(selected)} style={s.button}><Text style={s.buttonText}>View Election Results</Text></Pressable>
     </View> : <Text style={[s.muted, { textAlign: "center" }]}>Tap a local government for details</Text>}
   </View>;
 }
