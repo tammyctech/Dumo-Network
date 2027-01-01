@@ -26,7 +26,11 @@ export async function registerForPush(api: string, deviceId: string, pollingUnit
 async function register(api: string, deviceId: string, pollingUnitId?: number): Promise<boolean> {
   try {
     const inecAlerts = (await AsyncStorage.getItem(INEC_ALERTS_KEY)) !== "off";
-    const key = deviceId + ":" + (pollingUnitId ?? "") + ":" + inecAlerts;
+    const chat = { enabled: true, unit: "all", ward: "all", everyone: "all", quiet: true,
+      ...JSON.parse((await AsyncStorage.getItem("polleye.community.chat-notifications.v1")) || "{}") };
+    // The ward choice covers the LGA room too. "Replies only" sends no room messages.
+    const chatRooms = !chat.enabled ? "" : [chat.everyone === "all" && "everyone", chat.ward === "all" && "lga,ward", chat.unit === "all" && "unit"].filter(Boolean).join(",");
+    const key = [deviceId, pollingUnitId ?? "", inecAlerts, chatRooms, chat.quiet].join(":");
     if (registered === key) return true;
     const Notifications = load();
     if (!Notifications) return false;
@@ -44,7 +48,7 @@ async function register(api: string, deviceId: string, pollingUnitId?: number): 
     const response = await fetch(api + "/api/notifications/devices", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ device_id: deviceId, token, polling_unit_id: pollingUnitId ?? null, inec_alerts: inecAlerts }),
+      body: JSON.stringify({ device_id: deviceId, token, polling_unit_id: pollingUnitId ?? null, inec_alerts: inecAlerts, chat_rooms: chatRooms, chat_quiet: chat.quiet }),
     });
     if (response.ok) registered = key;
     return response.ok;

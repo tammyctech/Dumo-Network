@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import text
@@ -43,11 +43,16 @@ def create_post(payload:NewPost,db:Session=Depends(get_db)):
       VALUES (:scope,:key,:device,:name,:body,:created,false) RETURNING id"""),
       {"scope":payload.scope,"key":key,"device":payload.device_id,"name":payload.display_name.strip() or "PollEye Guest","body":payload.body.strip(),"created":datetime.now(timezone.utc)})
     post_id = result.scalar_one()
+    # At most one phone notification a minute per room, so a busy chat does not flood phones.
+    recent_alerts=db.execute(text("""SELECT count(*) FROM notification_events
+      WHERE kind='community' AND scope=:scope AND scope_key=:key AND created_at > :since"""),
+      {"scope":payload.scope,"key":key,"since":datetime.now(timezone.utc)-timedelta(seconds=60)}).scalar() or 0
+    room={"everyone":"Everyone","lga":"your LGA","ward":"your ward","unit":"your polling unit"}[payload.scope]
     create_notification_event(
-        db, title="New Community activity",
-        body=f"A new message was posted in the {payload.scope} community.",
+        db, title=f"New message in {room}",
+        body="Tap to read it in Community.",
         kind="community", scope=payload.scope, scope_key=key,
-        url="/community",
+        url="/community", push=not recent_alerts, exclude_device=payload.device_id,
     )
     db.commit()
     return {"id":post_id,"status":"published"}

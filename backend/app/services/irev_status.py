@@ -75,6 +75,7 @@ class ServiceState:
         self.result: bool | None = None
         self.slow = False
         self.slow_checks = 0
+        self.healthy_checks = 0
         self.response_ms: int | None = None
 
     def record(self, result: bool | None) -> None:
@@ -116,6 +117,8 @@ class Monitor:
             state.slow = seconds > SLOW_SECONDS
             state.response_ms = round(seconds * 1000) if result else None
             state.slow_checks = state.slow_checks + 1 if result and state.slow else 0
+            # "Back" means loading at normal speed again, not merely answering.
+            state.healthy_checks = state.healthy_checks + 1 if result and not state.slow else 0
             if alerts:
                 self._alert(session_factory, name, state)
                 self._slow_alert(session_factory, name, state)
@@ -123,7 +126,7 @@ class Monitor:
     def _alert(self, session_factory, name: str, state: ServiceState) -> None:
         # Only the check that crosses a threshold looks in the database.
         going_down = state.ever_reached and state.failures == FAILURES_FOR_DOWN
-        coming_up = state.successes == SUCCESSES_FOR_UP
+        coming_up = state.healthy_checks == SUCCESSES_FOR_UP
         if not (going_down or coming_up):
             return
         down, up = down_title(name), up_title(name)
@@ -147,7 +150,7 @@ class Monitor:
                 seconds = (datetime.now(timezone.utc) - since).total_seconds() + (FAILURES_FOR_DOWN - 1) * CHECK_SECONDS
                 create_notification_event(
                     db, title=up, kind="inec_up",
-                    body=f"It is loading again. The problem lasted about {round(seconds / 60)} minutes.",
+                    body=f"It is fully working again. The problem lasted about {round(seconds / 60)} minutes.",
                 )
             else:
                 return

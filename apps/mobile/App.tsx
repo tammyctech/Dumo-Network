@@ -218,7 +218,7 @@ export default function App() {
   },[refreshInAppNotifications]);
   const [alertDetail,setAlertDetail]=useState<InAppAlert|null>(null);
   // INEC pushes open their own screen; anything else opens the list.
-  useEffect(()=>onPushTap(data=>{if(data.title&&INEC_KINDS.includes(data.kind??""))setAlertDetail({id:0,kind:data.kind!,title:data.title,body:data.body??"",url:data.url??"",created_at:data.created_at??new Date().toISOString()});else setNotificationsOpen(true);}),[]);
+  useEffect(()=>onPushTap(data=>{if(data.kind==="community"){setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab("Community");}else if(data.title&&INEC_KINDS.includes(data.kind??""))setAlertDetail({id:0,kind:data.kind!,title:data.title,body:data.body??"",url:data.url??"",created_at:data.created_at??new Date().toISOString()});else setNotificationsOpen(true);}),[]);
   const markNotificationsRead=async()=>{
     const unread=inAppNotifications.filter(item=>!item.is_read).map(item=>item.id);
     if(!unread.length)return;

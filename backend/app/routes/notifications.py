@@ -31,6 +31,7 @@ def create_notification_event(
     db: Session, *, title: str, body: str, kind: str,
     scope: str = "everyone", scope_key: str = "everyone",
     url: str = "", created_by: int | None = None,
+    push: bool = True, exclude_device: str = "",
 ) -> int:
     result = db.execute(text("""
         INSERT INTO notification_events (title, body, kind, url, scope, scope_key, created_by, created_at)
@@ -41,7 +42,9 @@ def create_notification_event(
         "url": url[:500], "scope": scope, "scope_key": scope_key,
         "created_by": created_by, "created_at": datetime.now(timezone.utc),
     })
-    queue_push(db, title=title, body=body, kind=kind, scope=scope, scope_key=scope_key, url=url)
+    if push:
+        queue_push(db, title=title, body=body, kind=kind, scope=scope, scope_key=scope_key,
+                   url=url, exclude_device=exclude_device)
     return int(result.scalar_one())
 
 
@@ -113,6 +116,8 @@ class PushRegistration(BaseModel):
     token: str = Field(max_length=200, pattern=r"^Expo(nent)?PushToken\[.+\]$")
     polling_unit_id: int | None = None
     inec_alerts: bool = True
+    chat_rooms: str = Field(default="everyone,lga,ward,unit", max_length=40)
+    chat_quiet: bool = True
 
 
 @router.post("/devices")
@@ -126,6 +131,7 @@ def register_push_device(payload: PushRegistration, db: Session = Depends(get_db
         device_id=payload.device_id, token=payload.token,
         unit_key=keys.get("unit", ""), ward_key=keys.get("ward", ""), lga_key=keys.get("lga", ""),
         inec_alerts=payload.inec_alerts,
+        chat_rooms=payload.chat_rooms, chat_quiet=payload.chat_quiet,
     ))
     db.commit()
     return {"status": "registered"}

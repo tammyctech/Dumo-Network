@@ -12,23 +12,20 @@ from ..models import PushDevice
 logger = logging.getLogger(__name__)
 
 EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
-# Chat messages stay in the bell list only; pushing each one would flood phones.
-SILENT_KINDS = {"community"}
 # Symbol shown before the heading on the phone, by kind of alert.
 SYMBOLS = {
     "announcement": "📢", "result": "🗳️", "inec": "📅", "court": "⚖️",
     "urgent": "🟡", "security": "🔴", "incident": "🔴", "resolved": "🟢",
-    "inec_down": "🔴", "inec_up": "🟢", "inec_slow": "🟡", "inec_news": "📰",
+    "inec_down": "🔴", "inec_up": "🟢", "inec_slow": "🟡", "inec_news": "📰", "community": "💬",
 }
 
 
-def queue_push(db: Session, *, title: str, body: str, kind: str, scope: str, scope_key: str, url: str = "") -> None:
+def queue_push(db: Session, *, title: str, body: str, kind: str, scope: str, scope_key: str, url: str = "",
+               exclude_device: str = "") -> None:
     """Hold a push until the surrounding transaction commits."""
-    if kind in SILENT_KINDS:
-        return
     db.info.setdefault("pending_pushes", []).append(
         {"title": title[:120], "body": body[:500], "kind": kind, "scope": scope, "scope_key": scope_key,
-         "url": url[:500], "created_at": datetime.now(timezone.utc).isoformat()}
+         "url": url[:500], "exclude_device": exclude_device, "created_at": datetime.now(timezone.utc).isoformat()}
     )
 
 
@@ -43,6 +40,13 @@ def deliver(bind, message: dict) -> None:
                 return
             if message["kind"] in ("inec_down", "inec_up", "inec_news", "inec_slow"):
                 query = query.where(PushDevice.inec_alerts.is_(True))
+            if message["kind"] == "community":
+                query = query.where(PushDevice.chat_rooms.contains(message["scope"]),
+                                    PushDevice.device_id != message.get("exclude_device", ""))
+                # Quiet at night is 10 pm to 6 am in Nigeria (UTC+1).
+                hour = (datetime.now(timezone.utc).hour + 1) % 24
+                if hour >= 22 or hour < 6:
+                    query = query.where(PushDevice.chat_quiet.is_(False))
             tokens = list(db.scalars(query))
             expired: list[str] = []
             for start in range(0, len(tokens), 100):
