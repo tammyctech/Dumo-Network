@@ -4,6 +4,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from ..database import get_db
+from ..models import User
+from ..security import require_admin
 from .notifications import create_notification_event
 
 router=APIRouter(prefix="/api/community",tags=["Community"])
@@ -160,3 +162,29 @@ def update_presence(device_id:str=Query(...,min_length=8,max_length=80),polling_
         # opened Community yet, without pretending we can deduplicate identities.
         stats[room_scope]={"members":max(int(row["members"] or 0), int(assigned_count)),"online":int(row["online"] or 0)}
     return {"rooms":stats,"updated_at":now.isoformat()}
+
+
+@router.get("/admin/presence")
+def admin_polling_unit_presence(_: User = Depends(require_admin), db: Session = Depends(get_db)):
+    """Anonymous installation activity grouped by selected Rivers polling unit."""
+    rows = db.execute(text("""
+      SELECT pu.id AS polling_unit_id, pu.name AS polling_unit_name,
+             pu.code AS polling_unit_code, pu.lga, pu.ward,
+             COUNT(DISTINCT p.device_id) FILTER (
+               WHERE p.last_seen_at > now() - interval '2 minutes'
+             ) AS active_devices,
+             MAX(p.last_seen_at) AS last_seen_at
+      FROM community_room_presence p
+      JOIN polling_units pu
+        ON p.scope='unit' AND p.scope_key=CAST(pu.id AS VARCHAR)
+      WHERE lower(pu.state)='rivers'
+        AND p.last_seen_at > now() - interval '30 days'
+      GROUP BY pu.id, pu.name, pu.code, pu.lga, pu.ward
+      ORDER BY MAX(p.last_seen_at) DESC
+      LIMIT 100
+    """)).mappings().all()
+    return {"activity": [
+      {**dict(row), "active_devices": int(row["active_devices"] or 0),
+       "last_seen_at": row["last_seen_at"].isoformat() if row["last_seen_at"] else None}
+      for row in rows
+    ]}
