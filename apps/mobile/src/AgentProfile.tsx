@@ -17,7 +17,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Pr
   const [signingOut, setSigningOut] = useState(false);
   const colors = dark
     ? { page: "#0b1220", card: "#172235", border: "#29384d", text: "#edf3fa", muted: "#aab8ca", soft: "#1c3b32" }
-    : { page: "#F5F6F7", card: "#ffffff", border: "#dce8df", text: "#11201A", muted: "#5F6B66", soft: "#e7f5ec" };
+    : { page: "#F5F6F7", card: "#ffffff", border: "#dce8df", text: "#132440", muted: "#5F6B66", soft: "#e7f5ec" };
   const headers = token ? { Authorization: "Bearer " + token } : undefined;
 
   const load = useCallback(async () => {
@@ -67,14 +67,14 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Pr
   );
 
   return <ScrollView style={{ flex: 1, backgroundColor: colors.page }} contentContainerStyle={s.page}>
-    <View style={s.heading}>
+    <View style={[s.heading, !dark && s.headingNavy]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Back to App" onPress={onBack} style={[s.backButton,{borderColor:colors.border,backgroundColor:colors.card}]}>
         <Feather name="arrow-left" size={19} color={colors.text}/>
         <Text style={[s.backText,{color:colors.text}]}>Back</Text>
       </Pressable>
       <View style={[s.avatar, { backgroundColor: colors.soft }]}><Feather name="user" size={30} color="#0F766E" /></View>
-      <Text style={[s.title, { color: colors.text }]}>Agent Profile</Text>
-      <Text style={[s.subtitle, { color: colors.muted }]}>Your PollEye account and assigned polling location.</Text>
+      <Text style={[s.title, { color: dark ? colors.text : "#FFFFFF" }]}>Agent Profile</Text>
+      <Text style={[s.subtitle, { color: dark ? colors.muted : "#C9D5E3" }]}>Your PollEye account and assigned polling location.</Text>
     </View>
     {loading ? <View style={s.loading}><ActivityIndicator size="large" color="#0F766E" /><Text style={{ color: colors.muted, marginTop: 10 }}>Loading your agent details…</Text></View> : error ? <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.border }]}><Text style={[s.error, { color: dark ? "#fca5a5" : "#b42318" }]}>{error}</Text><Pressable onPress={() => void load()} style={s.retry}><Feather name="refresh-cw" size={16} color="#0F766E"/><Text style={s.retryText}>Try Again</Text></Pressable></View> : <>
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -113,6 +113,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Pr
 const s = StyleSheet.create({
   page: { padding: 16, paddingBottom: 36, gap: 14 },
   heading: { alignItems: "center", paddingVertical: 16 },
+  headingNavy: { backgroundColor: "#132440", borderRadius: 20, paddingHorizontal: 16 },
   backButton: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 8 },
   backText: { fontSize: 13, fontFamily: "RobotoBold" },
   avatar: { width: 66, height: 66, borderRadius: 23, alignItems: "center", justifyContent: "center", marginBottom: 12 },

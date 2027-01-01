@@ -52,12 +52,12 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
 
   return <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
     <View style={[s.page, { backgroundColor: page }]}>
-      <StatusBar barStyle={dark ? "light-content" : "dark-content"} />
-      <View style={s.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} style={[s.back, card]}>
-          <Feather name="chevron-left" size={24} color={ink.color} />
+      <StatusBar barStyle="light-content" />
+      <View style={[s.head, { backgroundColor: dark ? page : "#132440" }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} style={[s.back, card, !dark && { backgroundColor: "#132440", borderColor: "#33476b" }]}>
+          <Feather name="chevron-left" size={24} color={dark ? ink.color : "#FFFFFF"} />
         </Pressable>
-        <Text style={[s.heading, ink]}>INEC Status</Text>
+        <Text style={[s.heading, ink, !dark && { color: "#FFFFFF" }]}>INEC Status</Text>
       </View>
       <ScrollView contentContainerStyle={s.list}>
         <View style={[s.card, s.row, banner]}>

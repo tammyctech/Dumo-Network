@@ -99,7 +99,7 @@ const s = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   muted: { fontSize: 12, color: "#728096", lineHeight: 18 },
   panel: { marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "#f2f6f8" },
-  name: { fontSize: 16, fontWeight: "800", color: "#12233d" },
+  name: { fontSize: 16, fontWeight: "800", color: "#132440" },
   button: { marginTop: 10, minHeight: 44, borderRadius: 12, backgroundColor: "#0F766E", alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#fff", fontWeight: "700" },
 });

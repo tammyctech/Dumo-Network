@@ -37,12 +37,12 @@ export default function Alerts({ visible, dark, alerts, updateAvailable, onClose
 
   return <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
     <View style={[s.page, { backgroundColor: page }]}>
-      <StatusBar barStyle={dark ? "light-content" : "dark-content"} />
-      <View style={s.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} style={[s.back, card]}>
-          <Feather name="chevron-left" size={24} color={ink.color} />
+      <StatusBar barStyle="light-content" />
+      <View style={[s.head, { backgroundColor: dark ? page : "#132440" }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} style={[s.back, card, !dark && { backgroundColor: "#132440", borderColor: "#33476b" }]}>
+          <Feather name="chevron-left" size={24} color={dark ? ink.color : "#FFFFFF"} />
         </Pressable>
-        <Text style={[s.heading, ink]}>Recent Alerts</Text>
+        <Text style={[s.heading, ink, !dark && { color: "#FFFFFF" }]}>Recent Alerts</Text>
       </View>
       <ScrollView contentContainerStyle={s.list}>
         {updateAvailable && <View style={[s.card, card]}>
@@ -70,8 +70,8 @@ export default function Alerts({ visible, dark, alerts, updateAvailable, onClose
 }
 
 const s = StyleSheet.create({
-  page: { flex: 1, paddingTop: (StatusBar.currentHeight ?? 20) + 8 },
-  head: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
+  page: { flex: 1 },
+  head: { paddingTop: (StatusBar.currentHeight ?? 20) + 8, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
   back: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   heading: { fontSize: 19, fontFamily: "RobotoBold" },
   list: { paddingHorizontal: 16, paddingBottom: 32, gap: 12 },

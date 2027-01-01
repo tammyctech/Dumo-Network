@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Text } from "./text";
+import { partyLogoUrls } from "./partyLogoUrls";
 
 type Colors = { bg: string; surface: string; border: string; text: string; muted: string; soft: string };
 type Props = {
@@ -96,7 +97,7 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
         <Pressable key={tile.key} accessibilityRole="button" onPress={() => tile.key === "share" ? share(shareText) : setOpen(tile.key as Tool)} style={({ pressed }) => [s.item, index > 0 && { borderTopWidth: 1, borderTopColor: colors.border }, pressed && { opacity: 0.7 }]}>
           <Feather name={tile.icon} size={20} color={dark ? "#25B7A2" : "#0F766E"} />
           <View style={{ flex: 1 }}>
-            <Text style={[s.itemTitle, { color: dark ? colors.text : "#0B1F2A" }]}>{tile.title}</Text>
+            <Text style={[s.itemTitle, { color: dark ? colors.text : "#132440" }]}>{tile.title}</Text>
             <Text style={[s.itemSub, soft]}>{tile.sub}</Text>
           </View>
           <Feather name="chevron-right" size={22} color={colors.muted} />
@@ -118,9 +119,13 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
                 <Text style={[s.rowText, body]}>{item}</Text>
               </Pressable>)}
             </>}
-            {open === "ballot" && candidates.map(([name, party]) => <View key={party} style={row}>
-              <Text style={[s.party, body]}>{party === "A" ? "Accord" : party}</Text>
-              <Text style={[s.rowText, soft]}>{name}</Text>
+            {open === "ballot" && candidates.map(([name, party, mate]) => <View key={party} style={[s.block, { borderColor: colors.border }]}>
+              <View style={s.partyHead}>
+                {partyLogoUrls[party] ? <Image source={{ uri: partyLogoUrls[party] }} resizeMode="contain" style={s.logo} /> : null}
+                <Text style={[s.party, body]}>{party === "A" ? "Accord" : party}</Text>
+              </View>
+              <Text style={[s.candidate, body]}>{name}</Text>
+              <Text style={[s.blockText, soft]}>Running Mate: {mate}</Text>
             </View>)}
             {open === "rights" && <>
               {RIGHTS.map(([head, text]) => <View key={head} style={[s.block, { borderColor: colors.border }]}>
@@ -173,7 +178,10 @@ const s = StyleSheet.create({
   sheetBody: { paddingHorizontal: 20, paddingBottom: 30, gap: 10 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 12, padding: 13 },
   rowText: { flex: 1, fontSize: 13, lineHeight: 19 },
-  party: { width: 64, fontSize: 13, fontFamily: "RobotoBold" },
+  partyHead: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 8 },
+  logo: { width: 34, height: 34, borderRadius: 8, backgroundColor: "#FFFFFF" },
+  party: { fontSize: 13, fontFamily: "RobotoBold" },
+  candidate: { fontSize: 15, fontFamily: "RobotoBold" },
   block: { borderWidth: 1, borderRadius: 12, padding: 13 },
   blockTitle: { fontSize: 14, fontFamily: "RobotoBold" },
   blockText: { fontSize: 13, lineHeight: 19, marginTop: 4 },
