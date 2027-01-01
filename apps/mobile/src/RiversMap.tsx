@@ -82,7 +82,7 @@ export default function RiversMap({ api, results, dark, onOpen }: { api: string;
   return <View>
     <View style={s.frame}>
       {failed ? <Pressable onPress={() => void load()} style={s.center}><Text style={s.muted}>The map could not load. Tap to try again.</Text></Pressable>
-        : !features ? <View style={s.center}><ActivityIndicator color="#147d72" /></View>
+        : !features ? <View style={s.center}><ActivityIndicator color="#0F766E" /></View>
         : <WebView originWhitelist={["*"]} source={{ html }} scrollEnabled={false} onMessage={event => { setSelected(event.nativeEvent.data); }} style={{ flex: 1, backgroundColor: "transparent" }} />}
     </View>
     {selected ? <View style={[s.panel, dark && { backgroundColor: "#0b1220" }]}>
@@ -100,6 +100,6 @@ const s = StyleSheet.create({
   muted: { fontSize: 12, color: "#728096", lineHeight: 18 },
   panel: { marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "#f2f6f8" },
   name: { fontSize: 16, fontWeight: "800", color: "#12233d" },
-  button: { marginTop: 10, minHeight: 44, borderRadius: 12, backgroundColor: "#147d72", alignItems: "center", justifyContent: "center" },
+  button: { marginTop: 10, minHeight: 44, borderRadius: 12, backgroundColor: "#0F766E", alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#fff", fontWeight: "700" },
 });

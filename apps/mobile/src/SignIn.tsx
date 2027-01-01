@@ -116,8 +116,8 @@ const s = StyleSheet.create({
   input: { height: 50, borderWidth: 1, borderColor: "#cbd5e1", borderRadius: 10, paddingHorizontal: 14, color: "#12233d", backgroundColor: "#fff" },
   inputDark: { backgroundColor: "#0b1220", borderColor: "#29384d", color: "#edf3fa" },
   show: { position: "absolute", right: 0, top: 0, height: 50, paddingHorizontal: 14, justifyContent: "center" },
-  button: { marginTop: 22, height: 50, borderRadius: 10, backgroundColor: "#147d72", alignItems: "center", justifyContent: "center" },
+  button: { marginTop: 22, height: 50, borderRadius: 10, backgroundColor: "#0F766E", alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#fff", fontWeight: "800", fontSize: 15 },
   secondary: { marginTop: 8, height: 44, alignItems: "center", justifyContent: "center" },
-  link: { color: "#147d72", fontWeight: "700" },
+  link: { color: "#0F766E", fontWeight: "700" },
 });

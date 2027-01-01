@@ -6,7 +6,7 @@ import { Feather } from "@expo/vector-icons";
 
 // App-wide icon treatment: teal glyphs with a subtle matching glow.
 export function AppIcon(props: React.ComponentProps<typeof Feather>) {
-  return <Feather {...props} color="#008751" style={[props.style, { color: "#008751", textShadowColor: "rgba(20,125,114,0.28)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3, elevation: 1 }]} />;
+  return <Feather {...props} color="#0F766E" style={[props.style, { color: "#0F766E", textShadowColor: "rgba(20,125,114,0.28)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3, elevation: 1 }]} />;
 }
 
 // The same colours the website uses, for both themes.
@@ -18,7 +18,7 @@ export const theme = (dark: boolean) => ({
   text: dark ? "#edf3fa" : "#000000",
   muted: dark ? "#9fb0c8" : "#555555",
   navy: "#12233d",
-  green: dark ? "#25b7a2" : "#008751",
+  green: dark ? "#25b7a2" : "#0F766E",
   greenSoft: dark ? "#0f2f33" : "#E6F4EC",
   amber: dark ? "#332a17" : "#fffbeb",
   amberText: dark ? "#fcd34d" : "#92400e",
@@ -38,7 +38,7 @@ export function T({ t, children, size = 14, bold, muted, color, style }: { t: Th
   return <Text style={[{ fontFamily: bold ? "RobotoBold" : "Roboto", fontSize: size, lineHeight: Math.round(size * 1.4), fontWeight: bold ? "700" : "400", color: color ?? (muted ? t.muted : t.text) }, style]}>{children}</Text>;
 }
 export function Button({ t, title, onPress, outline, disabled, busy }: { t: Theme; title: string; onPress: () => void; outline?: boolean; disabled?: boolean; busy?: boolean }) {
-  return <Pressable accessibilityRole="button" disabled={disabled || busy} onPress={onPress} style={[s.button, { backgroundColor: "#008751" }, (disabled || busy) && { opacity: 0.45 }]}>
+  return <Pressable accessibilityRole="button" disabled={disabled || busy} onPress={onPress} style={[s.button, { backgroundColor: "#0F766E" }, (disabled || busy) && { opacity: 0.45 }]}>
     {busy ? <ActivityIndicator color="#ffffff" /> : <Text style={{ fontFamily: "RobotoBold", fontWeight: "700", color: "#ffffff", textAlign: "center" }}>{title}</Text>}
   </Pressable>;
 }
@@ -90,7 +90,7 @@ export function PartyLogo({ party, size = 56 }: { party: string; size?: number }
 const s = StyleSheet.create({
   screen: { padding: 18, paddingTop: 24, gap: 16, paddingBottom: 36, backgroundColor: "#F5F6F7" },
   card: { borderRadius: 20, borderWidth: 1, padding: 18, shadowColor: "#12233d", shadowOpacity: 0.045, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 1 },
-  button: { minHeight: 52, borderRadius: 14, paddingHorizontal: 18, alignItems: "center", justifyContent: "center", marginTop: 14, shadowColor: "#008751", shadowOpacity: 0.14, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  button: { minHeight: 52, borderRadius: 14, paddingHorizontal: 18, alignItems: "center", justifyContent: "center", marginTop: 14, shadowColor: "#0F766E", shadowOpacity: 0.14, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   input: { minHeight: 50, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, fontSize: 15 },
   shade: { flex: 1, backgroundColor: "rgba(0,0,0,.55)", justifyContent: "flex-end" },
   sheet: { maxHeight: "70%", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20 },

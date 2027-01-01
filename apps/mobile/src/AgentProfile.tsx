@@ -58,7 +58,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Pr
 
   const Info = ({ icon, label, value }: { icon: keyof typeof Feather.glyphMap; label: string; value: string }) => (
     <View style={[s.infoRow, { borderBottomColor: colors.border }]}>
-      <View style={[s.infoIcon, { backgroundColor: colors.soft }]}><Feather name={icon} size={17} color="#008751" /></View>
+      <View style={[s.infoIcon, { backgroundColor: colors.soft }]}><Feather name={icon} size={17} color="#0F766E" /></View>
       <View style={{ flex: 1 }}>
         <Text style={[s.label, { color: colors.muted }]}>{label}</Text>
         <Text style={[s.value, { color: colors.text }]}>{value || "Not provided"}</Text>
@@ -72,11 +72,11 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Pr
         <Feather name="arrow-left" size={19} color={colors.text}/>
         <Text style={[s.backText,{color:colors.text}]}>Back</Text>
       </Pressable>
-      <View style={[s.avatar, { backgroundColor: colors.soft }]}><Feather name="user" size={30} color="#008751" /></View>
+      <View style={[s.avatar, { backgroundColor: colors.soft }]}><Feather name="user" size={30} color="#0F766E" /></View>
       <Text style={[s.title, { color: colors.text }]}>Agent Profile</Text>
       <Text style={[s.subtitle, { color: colors.muted }]}>Your PollEye account and assigned polling location.</Text>
     </View>
-    {loading ? <View style={s.loading}><ActivityIndicator size="large" color="#008751" /><Text style={{ color: colors.muted, marginTop: 10 }}>Loading your agent details…</Text></View> : error ? <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.border }]}><Text style={[s.error, { color: dark ? "#fca5a5" : "#b42318" }]}>{error}</Text><Pressable onPress={() => void load()} style={s.retry}><Feather name="refresh-cw" size={16} color="#008751"/><Text style={s.retryText}>Try Again</Text></Pressable></View> : <>
+    {loading ? <View style={s.loading}><ActivityIndicator size="large" color="#0F766E" /><Text style={{ color: colors.muted, marginTop: 10 }}>Loading your agent details…</Text></View> : error ? <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.border }]}><Text style={[s.error, { color: dark ? "#fca5a5" : "#b42318" }]}>{error}</Text><Pressable onPress={() => void load()} style={s.retry}><Feather name="refresh-cw" size={16} color="#0F766E"/><Text style={s.retryText}>Try Again</Text></Pressable></View> : <>
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <View style={s.cardHeading}><Text style={[s.cardTitle, { color: colors.text }]}>Personal Details</Text><View style={s.status}><View style={s.statusDot}/><Text style={s.statusText}>{agent?.is_active ? "Active Account" : "Inactive Account"}</Text></View></View>
         <Info icon="user" label="Full Name" value={agent?.full_name || ""}/>
@@ -95,7 +95,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Pr
           <Info icon="flag" label="State" value={unit.state || "Rivers"}/>
         </> : <Text style={[s.empty, { color: colors.muted }]}>{uniqueUnits.length > 1 ? "More than one polling unit is linked to this account. Please contact an administrator to confirm your assignment." : "No polling unit has been assigned to this account yet. Please contact an administrator."}</Text>}
         <View style={[s.electionBox, { backgroundColor: colors.soft }]}>
-          <Feather name="calendar" size={17} color="#008751"/>
+          <Feather name="calendar" size={17} color="#0F766E"/>
           <View style={{ flex: 1 }}>
             <Text style={[s.label, { color: colors.muted }]}>Active Election</Text>
             <Text style={[s.electionName, { color: colors.text }]}>{activeElection?.name || "No active election"}</Text>
@@ -123,7 +123,7 @@ const s = StyleSheet.create({
   cardHeading: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 },
   cardTitle: { fontSize: 16, fontFamily: "RobotoBold", marginBottom: 8 },
   status: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#e8f6ee", borderRadius: 20, paddingHorizontal: 9, paddingVertical: 6 },
-  statusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#008751" },
+  statusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#0F766E" },
   statusText: { color: "#087443", fontSize: 10, fontFamily: "RobotoBold" },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   infoIcon: { width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center" },
@@ -134,9 +134,9 @@ const s = StyleSheet.create({
   empty: { fontSize: 13, lineHeight: 20, paddingVertical: 8 },
   error: { fontSize: 13, lineHeight: 20 },
   retry: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 14 },
-  retryText: { color: "#008751", fontFamily: "RobotoBold" },
+  retryText: { color: "#0F766E", fontFamily: "RobotoBold" },
   notice: { flexDirection: "row", gap: 10, backgroundColor: "#fff7df", padding: 13, borderRadius: 12 },
   noticeText: { flex: 1, color: "#775500", fontSize: 12, lineHeight: 18 },
-  signOut: { backgroundColor: "#008751", borderRadius: 13, minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 },
+  signOut: { backgroundColor: "#0F766E", borderRadius: 13, minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 },
   signOutText: { color: "#fff", fontSize: 14, fontFamily: "RobotoBold" },
 });

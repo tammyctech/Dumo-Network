@@ -23,7 +23,7 @@ const PULL = `(function(){
   var dot=document.createElement("div");
   dot.style.cssText="position:fixed;left:50%;top:-52px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:2147483647;pointer-events:none;display:none";
   var ring=document.createElement("div");
-  ring.style.cssText="position:absolute;left:9px;top:9px;width:16px;height:16px;border-radius:50%;border:3px solid #147d72;border-right-color:transparent";
+  ring.style.cssText="position:absolute;left:9px;top:9px;width:16px;height:16px;border-radius:50%;border:3px solid #0F766E;border-right-color:transparent";
   dot.appendChild(ring);document.body.appendChild(dot);
   var hide=function(){start=null;distance=0;dot.style.display="none"};
   var atTop=function(el){
@@ -135,8 +135,8 @@ export default function Dashboard({ api, dark, onTheme, onExit, onSignedOut }: P
       {(covered || failed) && <View style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: background, alignItems: "center", justifyContent: "center", gap: 14, padding: 24 }}>
         {failed && <>
           <Text style={{ color: dark ? "#edf3fa" : "#000000", textAlign: "center" }}>The dashboard could not be loaded. Check your internet connection.</Text>
-          <Pressable onPress={() => { setFailed(false); web.current?.reload(); }} style={{ backgroundColor: "#147d72", borderRadius: 12, paddingHorizontal: 24, paddingVertical: 14 }}><Text style={{ color: "#ffffff", fontWeight: "800" }}>Try Again</Text></Pressable>
-          <Pressable onPress={onExit} style={{ padding: 12 }}><Text style={{ color: "#147d72", fontWeight: "800" }}>Back to PollEye Home</Text></Pressable>
+          <Pressable onPress={() => { setFailed(false); web.current?.reload(); }} style={{ backgroundColor: "#0F766E", borderRadius: 12, paddingHorizontal: 24, paddingVertical: 14 }}><Text style={{ color: "#ffffff", fontWeight: "800" }}>Try Again</Text></Pressable>
+          <Pressable onPress={onExit} style={{ padding: 12 }}><Text style={{ color: "#0F766E", fontWeight: "800" }}>Back to PollEye Home</Text></Pressable>
         </>}
       </View>}
     </View>

@@ -113,15 +113,15 @@ export default function Results({ api, dark, data, loading, error, parties, cand
       </Pressable>)}
     </View>
 
-    {loading && !data ? <ActivityIndicator color="#25B7A2" style={s.wait} />
+    {loading && !data ? <ActivityIndicator color="#0F766E" style={s.wait} />
       : error && !data ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{error}</Text><Pressable onPress={onRetry} style={s.button}><Text style={s.buttonText}>Retry</Text></Pressable></View>
       : scope !== "state" && !lga ? <View style={[s.card, card]}><Text style={[s.body, muted]}>Choose a local government from the State tab.</Text></View>
-      : waiting ? (areaError ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{areaError}</Text></View> : <ActivityIndicator color="#25B7A2" style={s.wait} />)
+      : waiting ? (areaError ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{areaError}</Text></View> : <ActivityIndicator color="#0F766E" style={s.wait} />)
       : <>
         <View style={[s.card, card]}>
           <Text style={[s.small, muted]}>Total Votes</Text>
           <Text style={[s.big, ink]}>{num(votes)}</Text>
-          <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: "#25B7A2" }]} /></View>
+          <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: "#0F766E" }]} /></View>
           <Text style={[s.small, muted]}>{num(reported)} of {num(total)} {total === 1 ? "polling unit" : "polling units"} reported</Text>
           {scope === "state" && data?.last_updated ? <Text style={[s.small, muted]}>Updated {new Date(data.last_updated).toLocaleString("en-NG")}</Text> : null}
         </View>
@@ -142,7 +142,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
                   {index === 0 && !tied && <View style={s.lead}><Text style={s.leadText}>Leading</Text></View>}
                 </View>
                 {candidate ? <Text numberOfLines={1} style={[s.small, muted]}>{candidate}</Text> : null}
-                <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${share}%`, backgroundColor: "#25B7A2" }]} /></View>
+                <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${share}%`, backgroundColor: "#0F766E" }]} /></View>
               </View>
               <View style={s.figures}><Text style={[s.section, ink]}>{num(row.votes)}</Text><Text style={[s.small, muted]}>{share.toFixed(1)}%</Text></View>
               <Feather name="chevron-right" size={17} color={muted.color} />
@@ -162,7 +162,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
           <TextInput value={query} onChangeText={setQuery} placeholder="Search" placeholderTextColor={muted.color} style={[s.search, ink, { borderColor: card.borderColor }]} />
           {items.map((item, index) => <Pressable key={item.key} accessibilityRole="button" onPress={item.open} style={({ pressed }) => [s.row, index > 0 && line, pressed && { opacity: 0.6 }]}>
             <View style={{ flex: 1 }}><Text style={[s.rowName, ink]}>{item.name}</Text>{item.sub ? <Text style={[s.small, muted]}>{item.sub}</Text> : null}</View>
-            <Text style={[s.small, item.done ? { color: "#25B7A2" } : muted]}>{scope === "ward" ? (item.done ? "Submitted" : "Awaiting") : num(item.done) + " / " + num(item.all)}</Text>
+            <Text style={[s.small, item.done ? { color: "#0F766E" } : muted]}>{scope === "ward" ? (item.done ? "Submitted" : "Awaiting") : num(item.done) + " / " + num(item.all)}</Text>
             <Feather name="chevron-right" size={17} color={muted.color} />
           </Pressable>)}
           {!items.length && <Text style={[s.body, muted]}>Nothing matches this search.</Text>}
@@ -183,7 +183,7 @@ const s = StyleSheet.create({
   badgeText: { fontSize: 11, fontFamily: "RobotoBold", color: "#B4303E" },
   tabs: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 13 },
   tab: { flex: 1, minHeight: 40, borderRadius: 9, alignItems: "center", justifyContent: "center" },
-  tabOn: { backgroundColor: "#25B7A2" },
+  tabOn: { backgroundColor: "#0F766E" },
   tabText: { fontSize: 13, fontFamily: "RobotoBold" },
   wait: { marginTop: 40 },
   card: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 8 },
@@ -200,11 +200,11 @@ const s = StyleSheet.create({
   leadText: { fontSize: 11, color: "#0F6B45", fontFamily: "RobotoBold" },
   figures: { alignItems: "flex-end", minWidth: 56 },
   more: { minHeight: 40, alignItems: "center", justifyContent: "center" },
-  moreText: { color: "#25B7A2", fontSize: 13, fontFamily: "RobotoBold" },
+  moreText: { color: "#0F766E", fontSize: 13, fontFamily: "RobotoBold" },
   sheet: { width: "100%", height: 360, borderRadius: 10 },
   search: { minHeight: 46, borderWidth: 1, borderRadius: 11, paddingHorizontal: 12, fontSize: 14 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 52, paddingVertical: 8 },
   rowName: { fontSize: 13, fontFamily: "RobotoBold" },
-  button: { minHeight: 48, borderRadius: 13, backgroundColor: "#25B7A2", flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
+  button: { minHeight: 48, borderRadius: 13, backgroundColor: "#0F766E", flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#ffffff", fontSize: 14, fontFamily: "RobotoBold" },
 });

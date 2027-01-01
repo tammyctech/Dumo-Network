@@ -69,7 +69,7 @@ export default function CandidateDetail({ api, dark, electionId, electionName, p
       <View style={[s.profile, card]}>
         {logo ? <Image source={{ uri: logo }} resizeMode="contain" style={s.logo} /> : null}
         <Text style={[s.name, ink]}>{entry?.[0] ?? "Candidate details unavailable"}</Text>
-        <View style={[s.chip, { borderColor: "#25B7A2" }]}><View style={[s.dot, { backgroundColor: "#25B7A2" }]} /><Text style={[s.chipText, ink, { flexShrink: 1 }]}>{partyName}</Text></View>
+        <View style={[s.chip, { borderColor: "#0F766E" }]}><View style={[s.dot, { backgroundColor: "#0F766E" }]} /><Text style={[s.chipText, ink, { flexShrink: 1 }]}>{partyName}</Text></View>
         <Text style={[s.small, muted]}>{electionName ?? "Rivers State Election"}</Text>
       </View>
 
@@ -83,7 +83,7 @@ export default function CandidateDetail({ api, dark, electionId, electionName, p
         <Pressable accessibilityRole="button" onPress={() => setAttempt(value => value + 1)} style={s.button}><Text style={s.buttonText}>Retry</Text></Pressable>
       </View>
         : !electionId ? <View style={[s.mate, card]}><Text style={[s.body, muted]}>No results are available yet.</Text></View>
-        : !standing ? <ActivityIndicator color="#25B7A2" style={s.wait} />
+        : !standing ? <ActivityIndicator color="#0F766E" style={s.wait} />
         : <>
           <View style={[s.mate, card]}>
             <Text style={[s.small, muted]}>Current Position</Text>
@@ -121,6 +121,6 @@ const s = StyleSheet.create({
   body: { fontSize: 13, lineHeight: 19 },
   small: { fontSize: 11, lineHeight: 16 },
   wait: { marginTop: 30 },
-  button: { minHeight: 44, borderRadius: 12, backgroundColor: "#25B7A2", alignItems: "center", justifyContent: "center" },
+  button: { minHeight: 44, borderRadius: 12, backgroundColor: "#0F766E", alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#ffffff", fontSize: 14, fontFamily: "RobotoBold" },
 });

@@ -69,7 +69,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
         </View>
 
         <View style={[s.card, s.row, card]}>
-          <View style={[s.bell, { backgroundColor: dark ? "#183d35" : "#E6F4EC" }]}><Feather name="bell" size={22} color="#25B7A2" /></View>
+          <View style={[s.bell, { backgroundColor: dark ? "#183d35" : "#E6F4EC" }]}><Feather name="bell" size={22} color="#0F766E" /></View>
           <View style={{ flex: 1 }}>
             <Text style={[s.name, ink]}>Alert Me</Text>
             <Text style={[s.sub, muted]}>When INEC is down or back</Text>
@@ -77,7 +77,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
           <Switch accessibilityLabel="Alert me when INEC is down or back" value={alertMe} onValueChange={toggle} trackColor={{ true: "#0F8A5F", false: "#9aa5b1" }} thumbColor="#FFFFFF" />
         </View>
 
-        {!services.length ? (failed ? null : <ActivityIndicator color="#25B7A2" style={{ marginTop: 20 }} />)
+        {!services.length ? (failed ? null : <ActivityIndicator color="#0F766E" style={{ marginTop: 20 }} />)
           : <View style={[s.card, card, { paddingVertical: 2 }]}>
             {services.map((item, index) => <View key={item.key} style={[s.service, index > 0 && { borderTopWidth: 1, borderTopColor: card.borderColor }]}>
               <View style={[s.smallDot, { backgroundColor: COLORS[item.status] }]} />
@@ -88,7 +88,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
             </View>)}
           </View>}
         <Pressable accessibilityRole="button" onPress={onAlerts} style={[s.card, s.row, card]}>
-          <View style={[s.bell, { backgroundColor: dark ? "#183d35" : "#E6F4EC" }]}><Feather name="bell" size={22} color="#25B7A2" /></View>
+          <View style={[s.bell, { backgroundColor: dark ? "#183d35" : "#E6F4EC" }]}><Feather name="bell" size={22} color="#0F766E" /></View>
           <View style={{ flex: 1 }}>
             <Text style={[s.name, ink]}>Recent Alerts</Text>
             <Text style={[s.sub, muted]}>Read every alert again</Text>
