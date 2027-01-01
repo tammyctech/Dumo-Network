@@ -107,7 +107,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
       <View style={s.badge}><Text style={[s.badgeText, dark && { color: "#f29aa4" }]}>UNOFFICIAL</Text></View>
     </View>
 
-    <View style={[s.tabs, { backgroundColor: soft }]}>
+    <View style={[s.tabs, { backgroundColor: dark ? soft : "#FFFFFF" }]}>
       {TABS.map(tab => <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{ selected: scope === tab.key }} onPress={() => go(tab.key)} style={[s.tab, scope === tab.key && s.tabOn]}>
         <Text style={[s.tabText, ink, scope === tab.key && { color: "#ffffff" }]}>{tab.label}</Text>
       </Pressable>)}
@@ -119,10 +119,13 @@ export default function Results({ api, dark, data, loading, error, parties, cand
       : waiting ? (areaError ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{areaError}</Text></View> : <ActivityIndicator color="#0F766E" style={s.wait} />)
       : <>
         <View style={[s.card, card]}>
+          {scope === "unit" ? <Text style={[s.section, ink]}>{reported ? "Result Submitted" : "Result Not Submitted"}</Text> : null}
           <Text style={[s.small, muted]}>Total Votes</Text>
           <Text style={[s.big, ink]}>{num(votes)}</Text>
-          <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: "#5CC8BB" }]} /></View>
-          <Text style={[s.small, muted]}>{num(reported)} of {num(total)} {total === 1 ? "polling unit" : "polling units"} reported</Text>
+          {scope !== "unit" ? <>
+            <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: "#5CC8BB" }]} /></View>
+            <Text style={[s.small, muted]}>{num(reported)} of {num(total)} {total === 1 ? "polling unit" : "polling units"} reported</Text>
+          </> : null}
           {scope === "state" && data?.last_updated ? <Text style={[s.small, muted]}>Updated {new Date(data.last_updated).toLocaleString("en-NG")}</Text> : null}
         </View>
 
