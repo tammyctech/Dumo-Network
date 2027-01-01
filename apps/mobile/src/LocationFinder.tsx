@@ -136,7 +136,7 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
               <View style={{width:40,height:4,borderRadius:3,backgroundColor:t.border,alignSelf:"center",marginBottom:14}}/><T t={t} bold size={18}>{dropdown?.title}</T>
               <ScrollView style={{marginTop:10}}>
                 {dropdown?.options.map(option=><Pressable key={option} onPress={()=>{dropdown.onSelect(option);setDropdown(null);}} style={{paddingVertical:13,borderBottomWidth:1,borderBottomColor:t.border}}>
-                  <>{dropdown.title==="Select Polling Unit"?<><T t={t} bold>{option.split(" · ")[0]}</T><T t={t} size={12} muted>{option.split(" · ").slice(1).join(" · ")}</T></>:<T t={t} bold color={dropdown.value===option?"#0F766E":t.text}>{option}</T>}</>
+                  <>{dropdown.title==="Select Polling Unit"?<><T t={t} bold>{option.split(" · ")[0]}</T><T t={t} size={12} muted>{option.split(" · ").slice(1).join(" · ")}</T></>:dropdown.title==="Select Ward"?<><T t={t} bold color={dropdown.value===option?"#0F766E":t.text}>{option}</T><T t={t} size={12} muted>{wardNumber(option)?"Ward "+wardNumber(option):"Ward"}</T></>:<T t={t} bold color={dropdown.value===option?"#0F766E":t.text}>{option}</T>}</>
                 </Pressable>)}
                 {!dropdown?.options.length&&<T t={t} muted style={{paddingVertical:14}}>No options available.</T>}
               </ScrollView>
