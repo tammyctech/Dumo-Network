@@ -7,6 +7,25 @@ import { Text } from "./text";
 
 export type Alert = { id: number; title: string; body: string; kind: string; url: string; created_at: string };
 const CLEARED_KEY = "polleye.alerts.cleared-up-to.v1";
+const INEC_CLEARED_KEY = "polleye.alerts.inec-cleared-up-to.v1";
+
+// Everything about INEC has its own tab; the rest (admin messages, community, results) is under Updates.
+type Section = "updates" | "inec";
+const sectionOf = (kind: string): Section => kind === "inec" || kind.startsWith("inec_") ? "inec" : "updates";
+
+const ICONS: Record<string, keyof typeof Feather.glyphMap> = {
+  result: "bar-chart-2", community: "message-circle", security: "shield", incident: "alert-triangle",
+  inec: "calendar", urgent: "alert-circle", court: "book-open", inec_down: "wifi-off", inec_news: "file-text",
+  inec_slow: "clock", inec_up: "check-circle", resolved: "check-circle", announcement: "volume-2",
+};
+
+const dayOf = (value: string) => {
+  const date = new Date(value);
+  const today = new Date();
+  if (date.toDateString() === today.toDateString()) return "TODAY";
+  today.setDate(today.getDate() - 1);
+  return date.toDateString() === today.toDateString() ? "YESTERDAY" : "EARLIER";
+};
 
 type Props = {
   visible: boolean; dark: boolean; alerts: Alert[]; updateAvailable: boolean;
@@ -32,7 +51,8 @@ const TONES: Record<string, [string, string, string, string, string]> = {
 
 const stamp = (value: string) => {
   const date = new Date(value);
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " · " + date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const time = date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  return dayOf(value) === "EARLIER" ? date.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " · " + time : time;
 };
 
 export default function Alerts({ visible, dark, alerts, updateAvailable, onClose, onOpen }: Props) {
@@ -40,20 +60,60 @@ export default function Alerts({ visible, dark, alerts, updateAvailable, onClose
   const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E3E9E6" };
   const ink = { color: dark ? "#edf3fa" : "#0f1d19" };
   const muted = { color: dark ? "#aab8ca" : "#55625d" };
-  // Clearing hides alerts on this phone only; newer ones still appear.
-  const [clearedUpTo, setClearedUpTo] = useState(0);
+  // Clearing hides alerts on this phone only; newer ones still appear. Each tab is cleared on its own.
+  const [cleared, setCleared] = useState<Record<Section, number>>({ updates: 0, inec: 0 });
+  const [section, setSection] = useState<Section>("updates");
+  const [expanded, setExpanded] = useState<number[]>([]);
   useEffect(() => {
-    AsyncStorage.getItem(CLEARED_KEY).then(value => setClearedUpTo(Number(value) || 0)).catch(() => {});
+    AsyncStorage.multiGet([CLEARED_KEY, INEC_CLEARED_KEY]).then(([updates, inec]) =>
+      setCleared({ updates: Number(updates[1]) || 0, inec: Number(inec[1] ?? updates[1]) || 0 })).catch(() => {});
   }, []);
-  const shown = alerts.filter(alert => alert.id > clearedUpTo);
-  const clearAll = () => showDialog("Clear All Alerts?", "This removes the current alerts from this phone.", [
+  const current = alerts.filter(alert => alert.id > cleared[sectionOf(alert.kind)]);
+  const shown = current.filter(alert => sectionOf(alert.kind) === section);
+  const clearAll = () => showDialog(section === "inec" ? "Clear INEC Alerts?" : "Clear Updates?", "This removes these alerts from this phone.", [
     { text: "Cancel", style: "cancel" },
     { text: "Clear All", style: "destructive", onPress: () => {
-      const newest = Math.max(clearedUpTo, ...shown.map(alert => alert.id));
-      setClearedUpTo(newest);
-      AsyncStorage.setItem(CLEARED_KEY, String(newest)).catch(() => {});
+      const newest = Math.max(cleared[section], ...shown.map(alert => alert.id));
+      const next = { ...cleared, [section]: newest };
+      setCleared(next);
+      AsyncStorage.multiSet([[CLEARED_KEY, String(next.updates)], [INEC_CLEARED_KEY, String(next.inec)]]).catch(() => {});
     } },
   ]);
+
+  const row = (alert: Alert) => {
+    const tone = TONES[alert.kind] ?? TONES.announcement;
+    const accent = dark ? tone[3] : tone[1];
+    const long = alert.body.length > 140 || alert.body.split("\n").length > 3;
+    const open = expanded.includes(alert.id);
+    // Alerts that lead somewhere open it; other long messages unfold where they are.
+    const leadsSomewhere = (alert.kind.startsWith("inec_")) || !!alert.url;
+    const press = () => {
+      if (leadsSomewhere) onOpen(alert);
+      else if (long) setExpanded(ids => open ? ids.filter(id => id !== alert.id) : [...ids, alert.id]);
+    };
+    return <Pressable key={alert.id} accessibilityRole="button" onPress={press} style={({ pressed }) => [s.card, s.row, card, pressed && { opacity: 0.7 }]}>
+      <View style={[s.icon, { backgroundColor: dark ? tone[4] : tone[2] }]}>
+        <Feather name={ICONS[alert.kind] ?? ICONS.announcement} size={19} color={accent} />
+      </View>
+      <View style={s.content}>
+        <View style={s.meta}>
+          <Text style={[s.kind, { color: accent }]}>{tone[0]}</Text>
+          <Text style={[s.time, muted]}>{stamp(alert.created_at)}</Text>
+        </View>
+        <Text style={[s.title, ink]}>{alert.title}</Text>
+        <Text numberOfLines={open ? undefined : 3} style={[s.body, muted]}>{alert.body}</Text>
+        {long && !leadsSomewhere ? <Text style={s.more}>{open ? "Show Less" : "Read More"}</Text> : null}
+      </View>
+    </Pressable>;
+  };
+
+  const tab = (key: Section, label: string) => {
+    const active = section === key;
+    const count = current.filter(alert => sectionOf(alert.kind) === key).length;
+    return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => setSection(key)} style={[s.tab, active && { backgroundColor: "#0F766E" }]}>
+      <Text style={[s.tabText, { color: active ? "#FFFFFF" : muted.color }]}>{label}{count ? "  " + count : ""}</Text>
+    </Pressable>;
+  };
 
   return <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
     <View style={[s.page, { backgroundColor: page }]}>
@@ -67,24 +127,22 @@ export default function Alerts({ visible, dark, alerts, updateAvailable, onClose
           <Text style={[s.clearText, { color: dark ? ink.color : "#FFFFFF" }]}>Clear All</Text>
         </Pressable>}
       </View>
-      <ScrollView contentContainerStyle={s.list}>
-        {updateAvailable && <View style={[s.card, card]}>
+      <View style={[s.tabs, card]}>{tab("updates", "Updates")}{tab("inec", "INEC")}</View>
+      <ScrollView key={section} contentContainerStyle={s.list}>
+        {updateAvailable && section === "updates" && <View style={[s.card, card]}>
           <Text style={[s.title, ink]}>PollEye Update Available</Text>
           <Text style={[s.body, muted]}>A new version is ready to install.</Text>
         </View>}
-        {shown.map(alert => {
-          const tone = TONES[alert.kind] ?? TONES.announcement;
-          return <Pressable key={alert.id} accessibilityRole="button" onPress={() => onOpen(alert)} style={({ pressed }) => [s.card, card, pressed && { opacity: 0.7 }]}>
-            <View style={[s.pill, { backgroundColor: dark ? tone[4] : tone[2] }]}>
-              <Text style={[s.pillText, { color: dark ? tone[3] : tone[1] }]}>{tone[0]} · {stamp(alert.created_at)}</Text>
-            </View>
-            <Text style={[s.title, ink]}>{alert.title}</Text>
-            <Text style={[s.body, muted]}>{alert.body}</Text>
-          </Pressable>;
+        {["TODAY", "YESTERDAY", "EARLIER"].map(day => {
+          const items = shown.filter(alert => dayOf(alert.created_at) === day);
+          return items.length ? <View key={day} style={{ gap: 10 }}>
+            <Text style={[s.day, muted]}>{day}</Text>
+            {items.map(row)}
+          </View> : null;
         })}
-        {!shown.length && !updateAvailable && <View style={s.empty}>
+        {!shown.length && !(updateAvailable && section === "updates") && <View style={s.empty}>
           <Feather name="bell-off" size={28} color={muted.color} />
-          <Text style={[s.title, ink]}>No alerts yet</Text>
+          <Text style={[s.title, ink]}>{section === "inec" ? "No INEC alerts yet" : "No updates yet"}</Text>
           <Text style={[s.body, muted]}>New alerts will appear here.</Text>
         </View>}
       </ScrollView>
@@ -99,10 +157,19 @@ const s = StyleSheet.create({
   heading: { flex: 1, fontSize: 19, fontFamily: "RobotoBold" },
   clear: { minHeight: 42, justifyContent: "center" },
   clearText: { fontSize: 13, fontFamily: "RobotoBold" },
-  list: { paddingHorizontal: 16, paddingBottom: 32, gap: 12 },
+  tabs: { flexDirection: "row", gap: 4, marginHorizontal: 16, marginTop: 14, padding: 4, borderWidth: 1, borderRadius: 16 },
+  tab: { flex: 1, minHeight: 42, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  tabText: { fontSize: 14, fontFamily: "RobotoBold" },
+  list: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 32, gap: 16 },
+  day: { fontSize: 11, letterSpacing: 1.2, fontFamily: "RobotoBold", marginLeft: 4 },
   card: { borderWidth: 1, borderRadius: 18, padding: 15, gap: 8 },
-  pill: { alignSelf: "flex-start", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
-  pillText: { fontSize: 11, fontFamily: "RobotoBold" },
+  row: { flexDirection: "row", gap: 12 },
+  icon: { width: 40, height: 40, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  content: { flex: 1, gap: 4 },
+  meta: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  kind: { fontSize: 11, letterSpacing: 0.6, fontFamily: "RobotoBold" },
+  time: { fontSize: 11 },
+  more: { fontSize: 13, color: "#0F766E", fontFamily: "RobotoBold", marginTop: 2 },
   title: { fontSize: 15, lineHeight: 21, fontFamily: "RobotoBold" },
   body: { fontSize: 13, lineHeight: 19 },
   empty: { alignItems: "center", gap: 8, paddingTop: 80 },
