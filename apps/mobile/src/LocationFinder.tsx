@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ActivityIndicator, Pressable, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, ScrollView, View } from "react-native";
 import { AppIcon } from "./ui";
 import { currentPosition, locationAvailable } from "./location";
 import { Button, Card, Notice, Screen, T, theme } from "./ui";
@@ -23,6 +23,7 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
   const [selected,setSelected]=useState<Unit|null>(null);
   const [saved,setSaved]=useState<Unit|null>(null);
   const [changing,setChanging]=useState(false);
+  const [dropdown,setDropdown]=useState<{title:string;options:string[];value:string;onSelect:(value:string)=>void}|null>(null);
 
   useEffect(()=>{let active=true;fetch(api+"/api/public-result-reports/options",{headers:{Accept:"application/json"}})
     .then(async r=>{if(!r.ok)throw new Error("Polling-unit list is temporarily unavailable.");return r.json();})
@@ -106,13 +107,30 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
         <T t={t} bold>Choose Manually</T>
         <T t={t} size={12} muted>Select your LGA, then your ward, then your polling unit.</T>
         {loading?<ActivityIndicator color="#0F766E" style={{marginTop:12}}/>:<><T t={t} size={12} bold color="#0F766E" style={{marginTop:12}}>STEP 1 · SELECT LGA</T>
-          {lgas.map(lga=><Pressable key={lga} onPress={()=>{setSelectedLga(lga);setSelectedWard("");}} style={{padding:12,borderRadius:11,borderWidth:1,borderColor:selectedLga===lga?t.green:t.border,backgroundColor:selectedLga===lga?t.greenSoft:t.card,marginTop:7}}><T t={t} bold>{lga}</T></Pressable>)}
+          <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select LGA",options:lgas,value:selectedLga,onSelect:value=>{setSelectedLga(value);setSelectedWard("");}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><T t={t} color={selectedLga?t.text:t.muted}>{selectedLga||"Choose a Local Government Area"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
           {!!selectedLga&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color="#0F766E">STEP 2 · SELECT WARD</T>
-            {wards.map(ward=>{const number=wardNumber(ward);return <Pressable key={ward} onPress={()=>setSelectedWard(ward)} style={{padding:12,borderRadius:11,borderWidth:1,borderColor:selectedWard===ward?t.green:t.border,backgroundColor:selectedWard===ward?t.greenSoft:t.card,marginTop:7}}><T t={t} bold>{ward}</T><T t={t} size={12} muted>{number?"Ward number "+number:"Ward number is not separately recorded"}</T></Pressable>;})}
+            <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Ward",options:wards,value:selectedWard,onSelect:setSelectedWard})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><T t={t} color={selectedWard?t.text:t.muted}>{selectedWard||"Choose a Ward"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
+            {!!selectedWard&&<T t={t} size={12} muted style={{marginTop:6}}>{wardNumber(selectedWard)?"Ward number "+wardNumber(selectedWard):"Ward number is not separately recorded"}</T>}
           </>}
-          {!!selectedWard&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color="#0F766E">STEP 3 · SELECT POLLING UNIT</T>{manualUnits.length?manualUnits.map(u=>row(u)):<T t={t} muted>No polling units are listed for this ward.</T>}</>}
+          {!!selectedWard&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color="#0F766E">STEP 3 · SELECT POLLING UNIT</T>
+            <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Polling Unit",options:manualUnits.map(u=>u.name+" · "+u.code),value:selected?manualUnits.find(u=>u.id===selected.id)?.name+" · "+selected.code||"": "",onSelect:value=>{const unit=manualUnits.find(u=>u.name+" · "+u.code===value);if(unit)void save(unit);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between",opacity:saving?0.6:1}}><T t={t} color={selected&&manualUnits.some(u=>u.id===selected.id)?t.text:t.muted}>{selected&&manualUnits.some(u=>u.id===selected.id)?selected.name+" · "+selected.code:"Choose a Polling Unit"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
+            {!manualUnits.length&&<T t={t} muted>No polling units are listed for this ward.</T>}
+          </>}
           {saving&&<T t={t} size={12} muted>Saving selected polling unit…</T>}
         </>}
+        <Modal transparent visible={!!dropdown} animationType="fade" onRequestClose={()=>setDropdown(null)}>
+          <Pressable onPress={()=>setDropdown(null)} style={{flex:1,backgroundColor:"rgba(0,0,0,0.45)",justifyContent:"center",padding:22}}>
+            <Pressable onPress={()=>{}} style={{backgroundColor:t.card,borderRadius:16,padding:16,maxHeight:"75%"}}>
+              <T t={t} bold size={18}>{dropdown?.title}</T>
+              <ScrollView style={{marginTop:10}}>
+                {dropdown?.options.map(option=><Pressable key={option} onPress={()=>{dropdown.onSelect(option);setDropdown(null);}} style={{paddingVertical:13,borderBottomWidth:1,borderBottomColor:t.border}}>
+                  <T t={t} color={dropdown.value===option?"#0F766E":t.text} bold={dropdown.value===option}>{option}</T>
+                </Pressable>)}
+                {!dropdown?.options.length&&<T t={t} muted style={{paddingVertical:14}}>No options available.</T>}
+              </ScrollView>
+            </Pressable>
+          </Pressable>
+        </Modal>
         {saved&&changing&&<Pressable onPress={()=>setChanging(false)} style={{alignSelf:"flex-start",marginTop:12}}><T t={t} bold color="#0F766E">Cancel Change</T></Pressable>}
       </Card>
     </>}
