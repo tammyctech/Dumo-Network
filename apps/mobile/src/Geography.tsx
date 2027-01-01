@@ -18,7 +18,7 @@ const aggregate = (units: Unit[]): Party[] => { const totals = new Map<string, n
 // LGA, ward and polling-unit screens, laid out like the website's pages.
 export default function GeographyScreens({ api, dark, electionId, electionName, place, onChange, onBack }: Props) {
   const base = theme(dark);
-  const t: Theme = { ...base, page: dark ? "#0b1220" : "#ffffff", green: dark ? "#25b7a2" : "#127267" };
+  const t: Theme = { ...base, page: dark ? "#0b1220" : "#ffffff", green: dark ? "#25b7a2" : "#25B7A2" };
   const [data, setData] = useState<Geography | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
