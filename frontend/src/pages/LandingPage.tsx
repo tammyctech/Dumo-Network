@@ -9,6 +9,7 @@ import {
   UploadCloud,
   Info,
   House,
+  Download,
   LogIn,
   Map as MapIcon,
   MapPin,
@@ -18,6 +19,8 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+
+const APK_URL = "https://github.com/tammyctech/Dumo-Network/releases/latest/download/polleye.apk";
 import { partyColor } from "../constants/partyColors";
 import { useBranding } from "../context/branding";
 import { PartyLogo } from "../constants/partyLogos";
@@ -592,6 +595,11 @@ export default function LandingPage() {
                 <span><strong>Login</strong><small>Access your PollEye account</small></span>
                 <ArrowRight size={16} className="landing-side-nav-arrow" />
               </Link>
+              <a href={APK_URL} onClick={() => setMobileMenuOpen(false)} className="landing-side-nav-link">
+                <span className="landing-side-nav-icon"><Download size={19} /></span>
+                <span><strong>Download app</strong><small>PollEye for Android</small></span>
+                <ArrowRight size={16} className="landing-side-nav-arrow" />
+              </a>
             </div>
           </nav>
         )}
@@ -633,6 +641,13 @@ export default function LandingPage() {
                   <Radio size={18} />
                   <span>See Live Results</span>
                 </Link>
+                <a
+                  href={APK_URL}
+                  className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-[#25B7A2] px-5 py-3 text-sm font-bold text-[#12233D] shadow-md transition hover:brightness-95"
+                >
+                  <Download size={18} />
+                  <span>Download Android app</span>
+                </a>
               </div>
               <div className="landing-hero-enter landing-delay-4"><ElectionCountdown election={displayOverview.election} /></div>
             </div>
