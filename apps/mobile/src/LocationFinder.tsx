@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { AppIcon } from "./ui";
 import { currentPosition, locationAvailable } from "./location";
-import { Button, Card, Input, Notice, Screen, T, theme } from "./ui";
+import { Button, Card, Notice, Screen, T, theme } from "./ui";
 
 type Unit = { id:number; code:string; name:string; lga:string; ward:string };
 const POLLING_UNIT_KEY = "polleye.community.polling-unit.v1";
@@ -14,7 +14,8 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
   const t=theme(dark);
   const [units,setUnits]=useState<Unit[]>([]);
   const [nearby,setNearby]=useState<SearchResult|null>(null);
-  const [query,setQuery]=useState("");
+  const [selectedLga,setSelectedLga]=useState("");
+  const [selectedWard,setSelectedWard]=useState("");
   const [busy,setBusy]=useState(false);
   const [saving,setSaving]=useState(false);
   const [loading,setLoading]=useState(true);
@@ -37,7 +38,10 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
   }).catch(()=>{if(active)setError("Could not read your saved polling unit from this device.");});
     return()=>{active=false;};},[]);
 
-  const matches=useMemo(()=>query.trim()?units.filter(u=>[u.name,u.code,u.lga,u.ward].join(" ").toLowerCase().includes(query.trim().toLowerCase())).slice(0,60):[],[units,query]);
+  const lgas=useMemo(()=>Array.from(new Set(units.map(u=>u.lga).filter(Boolean))).sort((a,b)=>a.localeCompare(b)),[units]);
+  const wards=useMemo(()=>Array.from(new Set(units.filter(u=>u.lga===selectedLga).map(u=>u.ward).filter(Boolean))).sort((a,b)=>a.localeCompare(b)),[units,selectedLga]);
+  const manualUnits=useMemo(()=>units.filter(u=>u.lga===selectedLga&&u.ward===selectedWard),[units,selectedLga,selectedWard]);
+  const wardNumber=(ward:string)=>{const match=ward.match(/\b(?:ward\s*)?(\d{1,3})\b/i);return match?match[1]:null;};
   const locate=async()=>{
     setBusy(true);setError("");setNearby(null);
     try{
@@ -99,10 +103,16 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
         </View>}
       </Card>
       <Card t={t}>
-        <T t={t} bold>Search Manually</T>
-        <Input t={t} value={query} onChangeText={setQuery} placeholder="Polling unit, code, ward or LGA"/>
-        {loading?<ActivityIndicator color="#0F766E" style={{marginTop:12}}/>:query.trim()?matches.length?matches.map(u=>row(u)):<T t={t} muted>No matching polling unit found.</T>:<T t={t} size={12} muted>{units.length.toLocaleString()} polling units available to search.</T>}
-        {saving&&<T t={t} size={12} muted>Saving selected polling unit…</T>}
+        <T t={t} bold>Choose Manually</T>
+        <T t={t} size={12} muted>Select your LGA, then your ward, then your polling unit.</T>
+        {loading?<ActivityIndicator color="#0F766E" style={{marginTop:12}}/>:<><T t={t} size={12} bold color="#0F766E" style={{marginTop:12}}>STEP 1 · SELECT LGA</T>
+          {lgas.map(lga=><Pressable key={lga} onPress={()=>{setSelectedLga(lga);setSelectedWard("");}} style={{padding:12,borderRadius:11,borderWidth:1,borderColor:selectedLga===lga?t.green:t.border,backgroundColor:selectedLga===lga?t.greenSoft:t.card,marginTop:7}}><T t={t} bold>{lga}</T></Pressable>)}
+          {!!selectedLga&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color="#0F766E">STEP 2 · SELECT WARD</T>
+            {wards.map(ward=>{const number=wardNumber(ward);return <Pressable key={ward} onPress={()=>setSelectedWard(ward)} style={{padding:12,borderRadius:11,borderWidth:1,borderColor:selectedWard===ward?t.green:t.border,backgroundColor:selectedWard===ward?t.greenSoft:t.card,marginTop:7}}><T t={t} bold>{ward}</T><T t={t} size={12} muted>{number?"Ward number "+number:"Ward number is not separately recorded"}</T></Pressable>;})}
+          </>}
+          {!!selectedWard&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color="#0F766E">STEP 3 · SELECT POLLING UNIT</T>{manualUnits.length?manualUnits.map(u=>row(u)):<T t={t} muted>No polling units are listed for this ward.</T>}</>}
+          {saving&&<T t={t} size={12} muted>Saving selected polling unit…</T>}
+        </>}
         {saved&&changing&&<Pressable onPress={()=>setChanging(false)} style={{alignSelf:"flex-start",marginTop:12}}><T t={t} bold color="#0F766E">Cancel Change</T></Pressable>}
       </Card>
     </>}
