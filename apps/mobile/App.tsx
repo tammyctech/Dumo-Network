@@ -3,7 +3,7 @@ import Results from "./src/Results";
 import Alerts from "./src/Alerts";
 import { onPushTap, registerForPush } from "./src/push";
 import { useFonts, Roboto_400Regular, Roboto_700Bold } from "@expo-google-fonts/roboto";
-import { ActivityIndicator, Alert, Animated, AppState, BackHandler, LayoutAnimation, Platform, Image, Modal, Pressable, Share, SafeAreaView, ScrollView, StatusBar, StyleSheet, UIManager, View } from "react-native";
+import { ActivityIndicator, Alert, Animated, AppState, BackHandler, LayoutAnimation, Linking, Platform, Image, Modal, Pressable, Share, SafeAreaView, ScrollView, StatusBar, StyleSheet, UIManager, View } from "react-native";
 import { Text, TextInput } from "./src/text";
 import * as ImagePicker from "expo-image-picker";
 import { Feather } from "@expo/vector-icons";
@@ -236,7 +236,7 @@ export default function App() {
       {!chatOpen&&!firstRun&&<View style={[s.nav,darkMode&&s.darkNav]}>{NAV.map(item=>{const active=(signingIn?"Account":tab)===item.key;return <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.key==="Submit"?"Submit Result":item.key} accessibilityState={{selected:active}} onPress={()=>{setSigningIn(false);setPlace(null);navigateTab(item.key)}} style={[s.navItem,item.key==="Submit"&&s.navSubmitItem]}>{item.key==="Submit"?<View style={s.navSubmitCircle}><Feather name="plus" size={25} color="#FFFFFF"/></View>:<Feather name={item.icon} size={21} color={item.key==="Report"?"#B4303E":active?(darkMode?"#0F766E":"#0F766E"):"#5B6B73"}/>}<Text style={[s.navLabel,active&&s.navActive,darkMode&&s.darkNavLabel,item.key==="Report"&&{color:"#B4303E"},item.key==="Submit"&&{color:darkMode?"#0F766E":"#0F766E"}]}>{item.key}</Text></Pressable>})}</View>}
       </>}
     </View>
-    <Alerts visible={notificationsOpen} dark={darkMode} alerts={inAppNotifications} updateAvailable={updateAvailable} onClose={()=>setNotificationsOpen(false)} onOpen={alert=>{const next=alert.url==="/results"?"Results":alert.url==="/community"?"Community":null;if(!next)return;setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab(next);}}/>
+    <Alerts visible={notificationsOpen} dark={darkMode} alerts={inAppNotifications} updateAvailable={updateAvailable} onClose={()=>setNotificationsOpen(false)} onOpen={alert=>{if(alert.url.startsWith("https://www.inecnigeria.org/")){void Linking.openURL(alert.url);return;}const next=alert.url==="/results"?"Results":alert.url==="/community"?"Community":null;if(!next)return;setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab(next);}}/>
     <Modal visible={updateAvailable} transparent animationType="fade" onRequestClose={()=>setUpdateAvailable(false)}>
       <View style={s.updateShade}>
         <View style={[s.updateCard,darkMode&&s.darkCard]}>

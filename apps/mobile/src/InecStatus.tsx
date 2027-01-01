@@ -72,9 +72,9 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
           <View style={[s.bell, { backgroundColor: dark ? "#183d35" : "#E6F4EC" }]}><Feather name="bell" size={22} color="#0F766E" /></View>
           <View style={{ flex: 1 }}>
             <Text style={[s.name, ink]}>Alert Me</Text>
-            <Text style={[s.sub, muted]}>When INEC is down or back</Text>
+            <Text style={[s.sub, muted]}>When INEC is down, back or has news</Text>
           </View>
-          <Switch accessibilityLabel="Alert me when INEC is down or back" value={alertMe} onValueChange={toggle} trackColor={{ true: "#0F8A5F", false: "#9aa5b1" }} thumbColor="#FFFFFF" />
+          <Switch accessibilityLabel="Alert me when INEC is down, back or has news" value={alertMe} onValueChange={toggle} trackColor={{ true: "#0F8A5F", false: "#9aa5b1" }} thumbColor="#FFFFFF" />
         </View>
 
         {!services.length ? (failed ? null : <ActivityIndicator color="#0F766E" style={{ marginTop: 20 }} />)

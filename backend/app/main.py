@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from .database import SessionLocal
 from .models import PollingUnit
-from .services import irev_status
+from .services import inec_news, irev_status
 from .services.rate_limit import TokenBucketMiddleware
 from .services.security_headers import SecurityHeadersMiddleware
 
@@ -149,6 +149,7 @@ async def _irev_status_scheduler() -> None:
         try:
             if irev_status.enabled():
                 await asyncio.to_thread(irev_status.monitor.check)
+                await asyncio.to_thread(inec_news.watcher.check)
         except Exception:
             logging.getLogger(__name__).warning("INEC status check failed", exc_info=True)
         await asyncio.sleep(irev_status.CHECK_SECONDS)
