@@ -18,6 +18,7 @@ import Home from "./src/Home";
 import Community from "./src/Community";
 import LocationFinder from "./src/LocationFinder";
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../../frontend/src/constants/electionCandidates";
+import { promptNewApk } from "./src/apkUpdate";
 import { PARTY_COLORS } from "../../frontend/src/constants/partyColors";
 import { partyLogoUrls } from "./src/partyLogoUrls";
 
@@ -44,6 +45,7 @@ export default function App() {
   const [previousTab,setPreviousTab] = useState<Tab>("Home");
   const navigateTab = (next:Tab) => { if(next!==tab)setPreviousTab(tab); setTab(next); };
   const [darkMode,setDarkMode] = useState(false);
+  useEffect(()=>{void promptNewApk();},[]);
   const [notificationsOpen,setNotificationsOpen] = useState(false);
   const [data,setData] = useState<Overview|null>(null);
   const [loading,setLoading] = useState(true);

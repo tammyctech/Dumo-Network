@@ -61,7 +61,7 @@ jobs:
       # A release gives the website one download address that does not expire.
       - name: Publish APK download
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_apk }}
-        run: gh release create "apk-${GITHUB_RUN_NUMBER}" polleye.apk --title "PollEye for Android" --notes "PollEye Android app." --target "$GITHUB_SHA" --latest
+        run: gh release create "apk-${GITHUB_RUN_NUMBER}" polleye.apk --title "PollEye for Android $(node -p "require('./app.json').expo.version")" --notes "PollEye Android app." --target "$GITHUB_SHA" --latest
         env:
           GH_TOKEN: ${{ github.token }}
 
