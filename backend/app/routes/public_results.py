@@ -390,6 +390,91 @@ def public_election_overview(
 
 
 
+@router.get("/candidate-standing")
+def public_candidate_standing(
+    election_id: int,
+    party: str = Query(min_length=1, max_length=30),
+    db: Session = Depends(get_db),
+):
+    """Where one party's candidate stands: votes, position and areas led.
+
+    Unofficial, using the same reports as the public totals. A tie is not a lead.
+    """
+    election = db.get(Election, election_id)
+    if election is None or election.state.strip().lower() != "rivers":
+        raise HTTPException(status_code=404, detail="Election not found.")
+    ranked = (
+        select(
+            ResultSubmission.id.label("submission_id"),
+            func.row_number().over(
+                partition_by=ResultSubmission.polling_unit_id,
+                order_by=(ResultSubmission.submitted_at.desc(), ResultSubmission.id.desc()),
+            ).label("submission_rank"),
+        )
+        .where(
+            ResultSubmission.election_id == election.id,
+            ResultSubmission.verification_status.notin_(("under_review", "rejected")),
+        )
+        .subquery()
+    )
+    rows = db.execute(
+        select(PollingUnit.lga, PollingUnit.ward, PollingUnit.id, PartyResult.party, PartyResult.votes)
+        .join(ResultSubmission, ResultSubmission.polling_unit_id == PollingUnit.id)
+        .join(PartyResult, PartyResult.submission_id == ResultSubmission.id)
+        .where(
+            PollingUnit.state == "Rivers",
+            ResultSubmission.id.in_(select(ranked.c.submission_id).where(ranked.c.submission_rank == 1)),
+        )
+    ).all()
+
+    code = party.strip().upper()
+    state: dict[str, int] = defaultdict(int)
+    areas: dict[str, dict] = {key: defaultdict(lambda: defaultdict(int)) for key in ("units", "wards", "lgas")}
+    for lga, ward, unit_id, name, votes in rows:
+        name = name.strip().upper()
+        votes = int(votes or 0)
+        state[name] += votes
+        areas["units"][unit_id][name] += votes
+        areas["wards"][(lga, ward)][name] += votes
+        areas["lgas"][lga][name] += votes
+
+    def leads(tally):
+        mine = tally.get(code, 0)
+        return mine > 0 and all(mine > votes for name, votes in tally.items() if name != code)
+
+    totals = {
+        "units": db.scalar(select(func.count(PollingUnit.id)).where(PollingUnit.state == "Rivers")) or 0,
+        "wards": db.scalar(select(func.count(Ward.id)).where(Ward.state == "Rivers")) or 0,
+        "lgas": db.scalar(select(func.count(func.distinct(PollingUnit.lga))).where(PollingUnit.state == "Rivers")) or 0,
+    }
+    votes = state.get(code, 0)
+    all_votes = sum(state.values())
+    summary = {
+        key: {
+            "leading": sum(1 for tally in groups.values() if leads(tally)),
+            "reported": len(groups),
+            "total": totals[key],
+        }
+        for key, groups in areas.items()
+    }
+    summary["lgas"]["with_25_percent"] = sum(
+        1 for tally in areas["lgas"].values()
+        if sum(tally.values()) and tally.get(code, 0) * 4 >= sum(tally.values())
+    )
+    return {
+        "party": code,
+        "votes": votes,
+        "share_percent": round(votes / all_votes * 100, 2) if all_votes else 0,
+        "position": 1 + sum(1 for other in state.values() if other > votes) if votes else None,
+        "tied": bool(votes) and list(state.values()).count(votes) > 1,
+        "parties_with_votes": sum(1 for other in state.values() if other > 0),
+        "polling_units": summary["units"],
+        "wards": summary["wards"],
+        "lgas": summary["lgas"],
+        "official_declaration": False,
+    }
+
+
 @router.get("/lga-geography")
 def public_lga_geography(lga: str = Query(min_length=2, max_length=100), election_id: int | None = None, db: Session = Depends(get_db)):
     """Return all wards and polling units in an LGA, including units awaiting results."""

@@ -4,6 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 import { partyLogoUrls } from "./partyLogoUrls";
+import CandidateDetail from "./CandidateDetail";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
 
 type Party = { party: string; votes: number };
@@ -37,6 +38,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
   const [area, setArea] = useState<Area | null>(null);
   const [areaError, setAreaError] = useState("");
   const [showAll, setShowAll] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
 
   // Start from the user's saved polling unit, unless an LGA was picked on the map.
   useEffect(() => {
@@ -133,7 +135,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
             const share = votes ? row.votes / votes * 100 : 0;
             const candidate = candidateRoster.find(item => code(item[1]) === code(row.party))?.[0];
             const logo = partyLogoUrls[code(row.party)];
-            return <View key={row.party} style={[s.party, index > 0 && line]}>
+            return <Pressable key={row.party} accessibilityRole="button" accessibilityHint="Opens candidate details" onPress={() => setPicked(row.party)} style={({ pressed }) => [s.party, index > 0 && line, pressed && { opacity: 0.6 }]}>
               {logo ? <Image source={{ uri: logo }} resizeMode="contain" style={s.logo} /> : <View style={[s.logo, { backgroundColor: soft }]} />}
               <View style={{ flex: 1, gap: 5 }}>
                 <View style={s.partyTop}>
@@ -144,7 +146,8 @@ export default function Results({ api, dark, data, loading, error, parties, cand
                 <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${share}%`, backgroundColor: partyColor(row.party) }]} /></View>
               </View>
               <View style={s.figures}><Text style={[s.section, ink]}>{num(row.votes)}</Text><Text style={[s.small, muted]}>{share.toFixed(1)}%</Text></View>
-            </View>;
+              <Feather name="chevron-right" size={17} color={muted.color} />
+            </Pressable>;
           })}
           {rows.length > 5 && <Pressable onPress={() => setShowAll(!showAll)} style={s.more}><Text style={s.moreText}>{showAll ? "Show fewer" : "See all " + rows.length + " parties"}</Text></Pressable>}
         </View>
@@ -169,6 +172,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
         <Pressable accessibilityRole="button" onPress={share} style={s.button}><Feather name="share-2" size={17} color="#ffffff" /><Text style={s.buttonText}>Share result</Text></Pressable>
         <Text style={[s.small, muted, { textAlign: "center" }]}>Only INEC declares official results.</Text>
       </>}
+    <CandidateDetail api={api} dark={dark} electionId={electionId} electionName={data?.election?.name} party={picked} candidateRoster={candidateRoster} onClose={() => setPicked(null)} />
   </ScrollView>;
 }
 

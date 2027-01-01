@@ -8,6 +8,7 @@ import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../../../front
 import HomeTools from "./HomeTools";
 import RiversMap, { type MapLga } from "./RiversMap";
 import { partyLogoUrls } from "./partyLogoUrls";
+import CandidateDetail from "./CandidateDetail";
 
 type Party = { party: string; votes: number };
 type Unit = {
@@ -76,6 +77,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   const [scopeError, setScopeError] = useState("");
   const [scopeAttempt, setScopeAttempt] = useState(0);
   const [showZeroVoteParties, setShowZeroVoteParties] = useState(false);
+  const [pickedCandidate, setPickedCandidate] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -190,7 +192,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
     const share = totalVotes ? row.votes / totalVotes * 100 : 0;
     const color = partyColor(row.party);
     const barWidth = (Math.max(0, Math.min(100, share)) + "%") as `${number}%`;
-    return <View key={row.party} style={[s.partyRow, { borderBottomColor: colors.border }]}>
+    return <Pressable key={row.party} accessibilityRole="button" accessibilityHint="Opens candidate details" onPress={() => setPickedCandidate(row.party)} style={[s.partyRow, { borderBottomColor: colors.border }]}>
       <PartyEmblem party={row.party} dark={dark} size={34} />
       <View style={s.partyInfo}>
         <Text style={[s.partyName, { color: colors.text }]}>{partyLabel(row.party)}</Text>
@@ -201,7 +203,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         <Text style={[s.partyVotes, { color: colors.text }]}>{num(row.votes)}</Text>
         <Text style={[s.partyShare, { color: colors.muted }]}>{share.toFixed(1)}%</Text>
       </View>
-    </View>;
+    </Pressable>;
   };
 
   return <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -258,8 +260,8 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           : <>
             {tiedParties.length > 0 && <View style={[s.leaderBlock, { backgroundColor: isTie ? colors.soft : partyColor(tiedParties[0].party) }]}>
               <Text style={[s.leaderEyebrow, { color: isTie ? colors.muted : "#FFFFFF" }]}>{isTie ? "TIED STANDINGS" : "LEADING CANDIDATE · UNOFFICIAL"}</Text>
-              {isTie ? <View style={s.tieList}>{tiedParties.map(row => <View key={row.party} style={s.tieItem}><PartyEmblem party={row.party} dark={dark} size={38} /><View style={{ flex: 1 }}><Text style={[s.leaderParty, { color: colors.text }]}>{partyLabel(row.party)}</Text><Text style={[s.leaderCandidate, { color: colors.muted }]}>{candidateFor(row.party)}</Text></View><Text style={[s.leaderVotes, { color: colors.text }]}>{num(row.votes)}</Text></View>)}</View>
-                : <View style={s.leaderContent}><PartyEmblem party={tiedParties[0].party} dark={false} size={48} /><View style={{ flex: 1 }}><Text style={s.leaderParty}>{partyLabel(tiedParties[0].party)}</Text><Text style={s.leaderCandidate}>{candidateFor(tiedParties[0].party)}</Text><Text style={s.leaderShare}>{(tiedParties[0].votes / totalVotes * 100).toFixed(1)}% of reported votes</Text></View><Text style={s.leaderVotes}>{num(tiedParties[0].votes)}</Text></View>}
+              {isTie ? <View style={s.tieList}>{tiedParties.map(row => <Pressable key={row.party} accessibilityRole="button" onPress={() => setPickedCandidate(row.party)} style={s.tieItem}><PartyEmblem party={row.party} dark={dark} size={38} /><View style={{ flex: 1 }}><Text style={[s.leaderParty, { color: colors.text }]}>{partyLabel(row.party)}</Text><Text style={[s.leaderCandidate, { color: colors.muted }]}>{candidateFor(row.party)}</Text></View><Text style={[s.leaderVotes, { color: colors.text }]}>{num(row.votes)}</Text></Pressable>)}</View>
+                : <Pressable accessibilityRole="button" accessibilityHint="Opens candidate details" onPress={() => setPickedCandidate(tiedParties[0].party)} style={s.leaderContent}><PartyEmblem party={tiedParties[0].party} dark={false} size={48} /><View style={{ flex: 1 }}><Text style={s.leaderParty}>{partyLabel(tiedParties[0].party)}</Text><Text style={s.leaderCandidate}>{candidateFor(tiedParties[0].party)}</Text><Text style={s.leaderShare}>{(tiedParties[0].votes / totalVotes * 100).toFixed(1)}% of reported votes</Text></View><Text style={s.leaderVotes}>{num(tiedParties[0].votes)}</Text></Pressable>}
             </View>}
             <View style={s.partyList}>{otherParties.map(renderPartyRow)}</View>
           </>}
@@ -298,6 +300,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       <HomeTools api={api} dark={dark} colors={colors} electionId={data?.election?.id} unit={selectedUnit} candidates={candidateRoster} onLocate={onLocate}
         shareText={["PollEye (unofficial) - " + scopeTitle, ...positiveParties.slice(0, 5).map(row => partyLabel(row.party) + ": " + num(row.votes)), positiveParties.length ? "Only INEC declares official results." : "No results reported yet. Only INEC declares official results."].join("\n")} />
       <View style={{ height: 12 }} />
+      <CandidateDetail api={api} dark={dark} electionId={data?.election?.id} electionName={data?.election?.name} party={pickedCandidate} candidateRoster={candidateRoster} onClose={() => setPickedCandidate(null)} />
     </ScrollView>
 
   </View>;
