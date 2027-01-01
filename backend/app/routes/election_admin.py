@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from sqlalchemy.sql import Select
 
 from ..database import get_db
 from ..models import (
@@ -20,6 +21,7 @@ from ..models import (
     ResultReview,
     ResultSubmission,
 )
+from ..database import Base
 from ..security import get_current_user
 from ..services.agent_integrity import validate_assignment
 from ..monitoring.admin_schemas import (
@@ -167,6 +169,80 @@ def activate_election(
             "is_active": True,
         },
     }
+
+
+
+
+DELETE_ELECTION_CONFIRMATION = "DELETE ELECTION"
+
+
+class DeleteElectionRequest(BaseModel):
+    confirmation: str
+    model_config = ConfigDict(extra="forbid")
+
+
+@router.delete("/api/admin/elections/{election_id}")
+def delete_election(
+    election_id: int,
+    payload: DeleteElectionRequest,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    """Delete one inactive Rivers election only when no records reference it."""
+    if payload.confirmation != DELETE_ELECTION_CONFIRMATION:
+        raise HTTPException(
+            status_code=400,
+            detail=f'Type "{DELETE_ELECTION_CONFIRMATION}" to confirm.',
+        )
+
+    election = db.scalar(select(Election).where(
+        Election.id == election_id,
+        Election.state == "Rivers",
+    ))
+    if election is None:
+        raise HTTPException(status_code=404, detail="Rivers State election not found.")
+    if election.is_active:
+        raise HTTPException(
+            status_code=409,
+            detail="The active election cannot be deleted. Activate another election first.",
+        )
+
+    references = []
+    for table in Base.metadata.tables.values():
+        for column in table.columns:
+            if any(
+                fk.column.table.name == Election.__tablename__
+                and fk.column.name == "id"
+                for fk in column.foreign_keys
+            ):
+                count = db.execute(
+                    select(func.count()).select_from(table).where(column == election_id)
+                ).scalar_one()
+                if count:
+                    references.append(f"{table.name}.{column.name}: {count}")
+
+    if references:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "This election still has linked records and was not deleted. "
+                "Clear its live result data or resolve its linked records first. "
+                + "; ".join(references)
+            ),
+        )
+
+    deleted_name = election.name
+    db.add(AuditLog(
+        user_id=admin.id,
+        action="DELETE_ELECTION",
+        table_name="elections",
+        record_id=election.id,
+        old_data={"name": election.name, "election_date": str(election.election_date)},
+        new_data=None,
+    ))
+    db.delete(election)
+    db.commit()
+    return {"message": f'"{deleted_name}" was deleted.', "election_id": election_id}
 
 
 @router.delete("/api/admin/elections/{election_id}/results")
