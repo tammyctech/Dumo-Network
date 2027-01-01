@@ -1,8 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import React, { useMemo, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Text } from "./text";
 import { WebView } from "react-native-webview";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
+import boundaries from "./data/riversLgas.json";
+
+// Bundled with the app, so the map draws without waiting for a download.
+const features = (boundaries as unknown as { features: Feature[] }).features;
 
 type Party = { party: string; votes: number };
 export type MapLga = { lga: string; total_polling_units: number; submitted_polling_units: number; party_totals?: Party[] };
@@ -60,30 +64,17 @@ window.ReactNativeWebView.postMessage(p.getAttribute("data-name"));});});
 </script></body></html>`;
 }
 
-export default function RiversMap({ api, results, dark, onOpen }: { api: string; results: MapLga[]; dark: boolean; onOpen: (lga: string) => void }) {
-  const [features, setFeatures] = useState<Feature[] | null>(null);
-  const [failed, setFailed] = useState(false);
+export default function RiversMap({ results, dark, onOpen }: { api: string; results: MapLga[]; dark: boolean; onOpen: (lga: string) => void }) {
   const [selected, setSelected] = useState("");
-  const load = useCallback(async () => {
-    setFailed(false);
-    try {
-      const response = await fetch(api + "/data/rivers-lgas.geojson");
-      if (!response.ok) throw new Error();
-      setFeatures((await response.json()).features);
-    } catch { setFailed(true); }
-  }, [api]);
-  useEffect(() => { void load(); }, [load]);
 
   const rows = useMemo(() => new Map(results.map(row => [key(row.lga), row])), [results]);
-  const html = useMemo(() => (features ? buildPage(features, rows, dark) : ""), [features, rows, dark]);
+  const html = useMemo(() => buildPage(features, rows, dark), [rows, dark]);
   const row = selected ? rows.get(key(selected)) : undefined;
   const top = leader(row);
 
   return <View>
     <View style={s.frame}>
-      {failed ? <Pressable onPress={() => void load()} style={s.center}><Text style={s.muted}>The map could not load. Tap to try again.</Text></Pressable>
-        : !features ? <View style={s.center}><ActivityIndicator color="#0F766E" /></View>
-        : <WebView originWhitelist={["*"]} source={{ html }} scrollEnabled={false} onMessage={event => { setSelected(event.nativeEvent.data); }} style={{ flex: 1, backgroundColor: "transparent" }} />}
+      <WebView originWhitelist={["*"]} source={{ html }} scrollEnabled={false} onMessage={event => { setSelected(event.nativeEvent.data); }} style={{ flex: 1, backgroundColor: "transparent" }} />
     </View>
     {selected ? <View style={[s.panel, dark && { backgroundColor: "#0b1220" }]}>
       <Text style={[s.name, dark && { color: "#edf3fa" }]}>{selected}</Text>
@@ -96,7 +87,6 @@ export default function RiversMap({ api, results, dark, onOpen }: { api: string;
 
 const s = StyleSheet.create({
   frame: { height: 260, marginTop: 8, marginBottom: 4, borderRadius: 14, overflow: "hidden" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center" },
   muted: { fontSize: 12, color: "#728096", lineHeight: 18 },
   panel: { marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "#f2f6f8" },
   name: { fontSize: 16, fontWeight: "800", color: "#132440" },

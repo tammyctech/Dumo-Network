@@ -49,6 +49,19 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
   const [index, setIndex] = useState(0);
   const [done, setDone] = useState<Done | null>(null);
   const [viewing, setViewing] = useState(false);
+  const [taken, setTaken] = useState<Set<number>>(new Set());
+  const [saved, setSaved] = useState<Unit | null>(null);
+  const [picking, setPicking] = useState(false);
+
+  useEffect(() => {
+    if (!electionId) return;
+    let active = true;
+    fetch(api + "/api/public-result-reports/submitted-units?election_id=" + electionId)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (active && d) setTaken(new Set<number>(d.polling_unit_ids)); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [api, electionId, attempt]);
 
   useEffect(() => {
     let active = true;
@@ -56,9 +69,9 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
       if (!active) return;
       if (!raw) { onLocate(); return; }
       try {
-        const saved = JSON.parse(raw) as Unit;
-        if (saved && Number.isFinite(Number(saved.id)) && saved.code && saved.name && saved.lga && saved.ward) {
-          setUnit(saved); setUnitSaved(true);
+        const stored = JSON.parse(raw) as Unit;
+        if (stored && Number.isFinite(Number(stored.id)) && stored.code && stored.name && stored.lga && stored.ward) {
+          setUnit(stored); setSaved(stored); setUnitSaved(true);
         } else { onLocate(); }
       } catch { onLocate(); }
     }).catch(() => onLocate());
@@ -94,7 +107,7 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
       setError("Could not save your polling unit on this device. Please try again.");
     } finally { setSavingUnit(false); }
   };
-  const reset = () => { setUnit(null); setManual(false); setQuery(""); setNearby(null); setLga(""); setWard(""); setPhoto(null); setAccredited(""); setValid(""); setRejected(""); setVotes({}); setIndex(0); setDone(null); setViewing(false); go(0); };
+  const reset = () => { setUnit(saved); setPicking(false); setAttempt(value => value + 1); setManual(false); setQuery(""); setNearby(null); setLga(""); setWard(""); setPhoto(null); setAccredited(""); setValid(""); setRejected(""); setVotes({}); setIndex(0); setDone(null); setViewing(false); go(0); };
 
   const locate = async () => {
     setBusy(true); setError(""); setNearby(null);
@@ -106,6 +119,8 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Could not get your location."); }
     finally { setBusy(false); }
   };
+
+  const choose = (next: Unit) => { setUnit(next); setPicking(false); setNearby(null); go(0); };
 
   const choosePhoto = async (camera: boolean) => {
     setError("");
@@ -166,6 +181,23 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
 
   if (loading) return <Screen t={t}><ActivityIndicator color={t.green} /></Screen>;
 
+  const already = !!unit && taken.has(unit.id);
+  if (unit && (already || picking)) {
+    const close = (nearby ?? []).filter(item => !taken.has(item.id));
+    const sameWard = units.filter(item => item.lga === unit.lga && item.ward === unit.ward && item.id !== unit.id && !taken.has(item.id) && !close.some(near => near.id === item.id));
+    return <Screen t={t}>
+      <T t={t} size={22} bold>{already ? "Result Already Submitted" : "Choose a Polling Unit"}</T>
+      {already && <Notice t={t} tone="warn">A result for {unit.name} ({unit.code}) has already been submitted. Choose a polling unit near you that has no result yet.</Notice>}
+      {alert}
+      {locationAvailable() && <Button t={t} title="Find Units Near Me" busy={busy} onPress={() => void locate()} />}
+      {nearby && (close.length ? <><T t={t} bold>Near you, no result yet</T>{close.slice(0, 10).map(item => <UnitRow key={item.id} t={t} unit={item} selected={false} distance={item.distance_m} onPress={() => choose(item)} />)}</>
+        : <T t={t} muted>No unit without a result was found within 500 metres.</T>)}
+      {sameWard.length > 0 && <><T t={t} bold>In {unit.ward}, no result yet</T>{sameWard.slice(0, 30).map(item => <UnitRow key={item.id} t={t} unit={item} selected={false} onPress={() => choose(item)} />)}</>}
+      {!sameWard.length && !close.length && <T t={t} muted>Every unit listed for {unit.ward} already has a result.</T>}
+      {saved && unit.id !== saved.id && <Button t={t} title="Back to My Polling Unit" onPress={() => choose(saved)} />}
+    </Screen>;
+  }
+
   if (step === 0) {
     if (!unit) return <Screen t={t}><ActivityIndicator color={t.green} /></Screen>;
     return <Screen t={t}>
@@ -174,7 +206,7 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
       <T t={t} muted>Your saved polling unit details are shown below. Confirm they are correct before continuing.</T>
       {alert}
       <Card t={t}>
-        <T t={t} size={11} bold color={t.green}>YOUR SAVED POLLING UNIT</T>
+        <T t={t} size={11} bold color={t.green}>{unit.id === saved?.id ? "YOUR SAVED POLLING UNIT" : "SELECTED POLLING UNIT"}</T>
         <T t={t} size={19} bold>{unit.name}</T>
         <View style={{ gap: 10, marginTop: 12 }}>
           <View><T t={t} size={11} muted>PU CODE</T><T t={t} bold>{unit.code}</T></View>
@@ -196,7 +228,7 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
     <Card t={t}>
       <T t={t} size={11} bold color={t.green}>STEP {step} OF 4</T><T t={t} size={20} bold>{titles[step]}</T>
       <View style={{ flexDirection: "row", gap: 5, marginTop: 8 }}>{[1, 2, 3, 4].map(n => <View key={n} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: n <= step ? t.green : t.border }} />)}</View>
-      <Pressable disabled={busy} onPress={reset} style={{ minHeight: 40, justifyContent: "center" }}><T t={t} bold color={t.green}>Change Polling Unit</T></Pressable>
+      <Pressable disabled={busy} onPress={() => { setError(""); setPicking(true); }} style={{ minHeight: 40, justifyContent: "center" }}><T t={t} bold color={t.green}>Change Polling Unit</T></Pressable>
 
       {step === 1 && <>
         <Select t={t} label="Election" value={electionId} options={elections.map(e => ({ id: String(e.id), label: e.name }))} onChange={setElectionId} />

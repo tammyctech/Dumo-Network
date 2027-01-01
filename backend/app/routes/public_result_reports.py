@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Election, PollingUnit, PublicResultReport
+from ..models import Election, PollingUnit, PublicResultReport, ResultSubmission
 from ..political_parties import REGISTERED_PARTY_ACRONYMS, REGISTERED_POLITICAL_PARTIES
 from .irev_comparisons import _read_image
 
@@ -50,6 +50,20 @@ def public_options(db: Session = Depends(get_db)):
         ],
         "parties": [{"acronym": acronym, "name": name} for acronym, name in REGISTERED_POLITICAL_PARTIES],
     }
+
+
+@router.get("/submitted-units")
+def submitted_units(election_id: int = Query(..., gt=0), db: Session = Depends(get_db)):
+    """Polling units that already have a result, from the public or from an agent."""
+    public = db.scalars(select(PublicResultReport.polling_unit_id).where(
+        PublicResultReport.election_id == election_id,
+        PublicResultReport.verification_status != "rejected",
+    )).all()
+    agents = db.scalars(select(ResultSubmission.polling_unit_id).where(
+        ResultSubmission.election_id == election_id,
+        ResultSubmission.verification_status != "rejected",
+    )).all()
+    return {"polling_unit_ids": sorted(set(public) | set(agents))}
 
 
 @router.post("", status_code=201)
