@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Firebase Android client key: it ships inside every APK and is not a secret"
+regexes = ['''AIzaSyAcPRcf5LrsP7GmyOhiL8dLBFaY7tuknhw''']
