@@ -183,8 +183,19 @@ def admin_polling_unit_presence(_: User = Depends(require_admin), db: Session = 
       ORDER BY MAX(p.last_seen_at) DESC
       LIMIT 100
     """)).mappings().all()
+    recent = db.execute(text("""
+      SELECT pu.id AS polling_unit_id, pu.name AS polling_unit_name,
+             pu.code AS polling_unit_code, pu.lga, pu.ward, p.last_seen_at
+      FROM community_room_presence p
+      JOIN polling_units pu ON p.scope='unit' AND p.scope_key=CAST(pu.id AS VARCHAR)
+      WHERE lower(pu.state)='rivers' AND p.last_seen_at > now() - interval '2 minutes'
+      ORDER BY p.last_seen_at DESC LIMIT 30
+    """)).mappings().all()
     return {"activity": [
       {**dict(row), "active_devices": int(row["active_devices"] or 0),
        "last_seen_at": row["last_seen_at"].isoformat() if row["last_seen_at"] else None}
       for row in rows
+    ], "recent_selections": [
+      {**dict(row), "last_seen_at": row["last_seen_at"].isoformat()}
+      for row in recent
     ]}
