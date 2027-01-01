@@ -2,12 +2,13 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import text
+from sqlalchemy import delete, or_, select, text
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import User
+from ..models import PushDevice, User
 from ..security import get_current_user, require_admin
+from ..services.push_service import queue_push
 
 router = APIRouter(prefix="/api/notifications", tags=["In-app notifications"])
 
@@ -40,6 +41,7 @@ def create_notification_event(
         "url": url[:500], "scope": scope, "scope_key": scope_key,
         "created_by": created_by, "created_at": datetime.now(timezone.utc),
     })
+    queue_push(db, title=title, body=body, kind=kind, scope=scope, scope_key=scope_key)
     return int(result.scalar_one())
 
 
@@ -104,6 +106,27 @@ def mark_notifications_read(payload: MarkRead, db: Session = Depends(get_db)):
     """), {"device": payload.device_id, "ids": payload.notification_ids})
     db.commit()
     return {"marked_read": result.rowcount or 0}
+
+
+class PushRegistration(BaseModel):
+    device_id: str = Field(min_length=8, max_length=80)
+    token: str = Field(max_length=200, pattern=r"^Expo(nent)?PushToken\[.+\]$")
+    polling_unit_id: int | None = None
+
+
+@router.post("/devices")
+def register_push_device(payload: PushRegistration, db: Session = Depends(get_db)):
+    """Remember where to push notifications for one installed app."""
+    keys = _scope_keys(db, payload.polling_unit_id)
+    # One row per phone: drop any earlier row for this device or this token.
+    db.execute(delete(PushDevice).where(or_(
+        PushDevice.device_id == payload.device_id, PushDevice.token == payload.token)))
+    db.add(PushDevice(
+        device_id=payload.device_id, token=payload.token,
+        unit_key=keys.get("unit", ""), ward_key=keys.get("ward", ""), lga_key=keys.get("lga", ""),
+    ))
+    db.commit()
+    return {"status": "registered"}
 
 
 @router.get("/admin/history")

@@ -993,3 +993,17 @@ class NotificationRead(Base):
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
 
+
+
+class PushDevice(Base):
+    __tablename__ = "push_devices"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    device_id: Mapped[str] = mapped_column(String(80), nullable=False, unique=True)
+    token: Mapped[str] = mapped_column(String(200), nullable=False, unique=True)
+    unit_key: Mapped[str] = mapped_column(String(150), nullable=False, default="")
+    ward_key: Mapped[str] = mapped_column(String(150), nullable=False, default="")
+    lga_key: Mapped[str] = mapped_column(String(150), nullable=False, default="")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { onPushTap, registerForPush } from "./src/push";
 import { useFonts, Roboto_400Regular, Roboto_700Bold } from "@expo-google-fonts/roboto";
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, LayoutAnimation, Platform, Image, Modal, Pressable, Share, SafeAreaView, ScrollView, StatusBar, StyleSheet, UIManager, View } from "react-native";
 import { Text, TextInput } from "./src/text";
@@ -149,6 +150,7 @@ export default function App() {
       const raw=await AsyncStorage.getItem("polleye.community.polling-unit.v1");
       let unitId:number|undefined;
       try{const unit=raw?JSON.parse(raw):null;if(unit&&Number.isFinite(Number(unit.id)))unitId=Number(unit.id);}catch{}
+      void registerForPush(API,device,unitId);
       const params=new URLSearchParams({device_id:device,...(unitId?{polling_unit_id:String(unitId)}:{})});
       const response=await fetch(API+"/api/notifications?"+params.toString(),{headers:{Accept:"application/json"}});
       if(!response.ok)return;
@@ -163,6 +165,7 @@ export default function App() {
     const subscription=AppState.addEventListener("change",state=>{if(state==="active")void refreshInAppNotifications();});
     return()=>{clearInterval(timer);subscription.remove();};
   },[refreshInAppNotifications]);
+  useEffect(()=>onPushTap(()=>setNotificationsOpen(true)),[]);
   const markNotificationsRead=async()=>{
     const unread=inAppNotifications.filter(item=>!item.is_read).map(item=>item.id);
     if(!unread.length)return;

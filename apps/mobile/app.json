@@ -44,6 +44,13 @@
         }
       ],
       [
+        "expo-notifications",
+        {
+          "color": "#25B7A2",
+          "defaultChannel": "default"
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "PollEye uses your location to find polling units near you."
