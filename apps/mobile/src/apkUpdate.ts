@@ -1,4 +1,5 @@
-import { Alert, Linking } from "react-native";
+import { Linking } from "react-native";
+import { showDialog } from "./dialog";
 import * as Updates from "expo-updates";
 
 const LATEST_RELEASE = "https://dumo-network.vercel.app/app-version.json";
@@ -21,7 +22,7 @@ export async function promptNewApk() {
     if (!response.ok) return;
     const latest = /(\d+\.\d+\.\d+)/.exec((await response.json()).name ?? "")?.[1];
     if (!latest || !isNewer(latest, installed)) return;
-    Alert.alert("New Version Available", "Download the new version of PollEye to keep getting updates.", [
+    showDialog("New Version Available", "Download the new version of PollEye to keep getting updates.", [
       { text: "Later", style: "cancel" },
       { text: "Download", onPress: () => { void Linking.openURL(DOWNLOAD); } },
     ]);

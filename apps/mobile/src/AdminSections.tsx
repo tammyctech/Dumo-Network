@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, BackHandler, Image, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, BackHandler, Image, Pressable, StyleSheet, View } from "react-native";
+import { showDialog } from "./dialog";
 import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 
@@ -29,7 +30,7 @@ const when = (value: string) => {
 const place = (unit: Unit | null) => unit ? unit.code + " · " + unit.ward + ", " + unit.lga : "No polling unit";
 
 const confirm = (heading: string, message: string, action: string, run: () => void, destructive = false) =>
-  Alert.alert(heading, message, [{ text: "Cancel", style: "cancel" }, { text: action, style: destructive ? "destructive" : "default", onPress: run }]);
+  showDialog(heading, message, [{ text: "Cancel", style: "cancel" }, { text: action, style: destructive ? "destructive" : "default", onPress: run }]);
 
 export default function AdminSections({ api, token, dark, section }: Props) {
   // Read the key through a ref so renewing it does not reload screens or clear typed notes.
@@ -254,7 +255,7 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
     void act(async () => {
       const result = await request("/api/admin/agent-applications/" + item.id + "/approve", "POST", {});
       // The agent cannot sign in without this, so show it when neither message got through.
-      if (!result.email_sent && !result.sms_sent) Alert.alert("Send These Details Yourself", "Email and SMS were not sent. Temporary password: " + result.temporary_password);
+      if (!result.email_sent && !result.sms_sent) showDialog("Send These Details Yourself", "Email and SMS were not sent. Temporary password: " + result.temporary_password);
       return result;
     });
   });

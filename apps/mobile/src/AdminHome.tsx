@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, BackHandler, KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, View } from "react-native";
+import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, View } from "react-native";
+import { showDialog } from "./dialog";
 import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 import AdminSections, { AdminSection } from "./AdminSections";
@@ -120,7 +121,7 @@ export default function AdminHome({ api, token, dark, onBack, onSignOut }: Props
       setError(e instanceof Error ? e.message : "Could not send the message.");
     } finally { setBusy(false); }
   };
-  const send = () => Alert.alert(
+  const send = () => showDialog(
     channel === "push" ? "Publish Notification?" : channel === "sms" ? "Send SMS?" : "Send Email?",
     channel === "push" ? "Everyone using PollEye will receive it." : channel === "sms" ? "All registered accounts with a valid phone number will receive it. SMS costs money." : "All registered admins and agents with an email address will receive it.",
     [{ text: "Cancel", style: "cancel" }, { text: "Send", onPress: () => void deliver() }],
@@ -177,7 +178,7 @@ export default function AdminHome({ api, token, dark, onBack, onSignOut }: Props
             <Feather name="chevron-right" size={18} color={colors.muted} />
           </Pressable>)}
         </View>
-        <Pressable accessibilityRole="button" onPress={() => Alert.alert("Sign Out?", "You will need your password to sign in again.", [{ text: "Cancel", style: "cancel" }, { text: "Sign Out", style: "destructive", onPress: onSignOut }])} style={[card, s.signout]}>
+        <Pressable accessibilityRole="button" onPress={() => showDialog("Sign Out?", "You will need your password to sign in again.", [{ text: "Cancel", style: "cancel" }, { text: "Sign Out", style: "destructive", onPress: onSignOut }])} style={[card, s.signout]}>
           <Feather name="log-out" size={17} color={RED} /><Text style={s.signoutText}>Sign Out</Text>
         </Pressable>
       </> : screen === "activity" ? <>

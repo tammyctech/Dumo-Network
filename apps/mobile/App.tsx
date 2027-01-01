@@ -4,7 +4,8 @@ import Alerts, { type Alert as InAppAlert } from "./src/Alerts";
 import AlertDetail, { INEC_KINDS } from "./src/AlertDetail";
 import { onPushTap, registerForPush } from "./src/push";
 import { useFonts, Roboto_400Regular, Roboto_700Bold } from "@expo-google-fonts/roboto";
-import { ActivityIndicator, Alert, Animated, AppState, BackHandler, LayoutAnimation, Linking, Platform, Image, Modal, Pressable, Share, SafeAreaView, ScrollView, StatusBar, StyleSheet, UIManager, View } from "react-native";
+import { ActivityIndicator, Animated, AppState, BackHandler, LayoutAnimation, Linking, Platform, Image, Modal, Pressable, Share, SafeAreaView, ScrollView, StatusBar, StyleSheet, UIManager, View } from "react-native";
+import { DialogHost, showDialog } from "./src/dialog";
 import { Text, TextInput } from "./src/text";
 import * as ImagePicker from "expo-image-picker";
 import { Feather } from "@expo/vector-icons";
@@ -60,7 +61,7 @@ export default function App() {
   const [askedInApp,setAskedInApp] = useState(false);
   const navigateTab = (next:Tab) => {
     if((next==="Submit"||next==="Community")&&!hasPollingUnit){
-      Alert.alert("Polling Unit Needed","Choose your polling unit to use "+(next==="Submit"?"Submit Result":"Community")+".",[{text:"Not Now",style:"cancel"},{text:"Choose Unit",onPress:()=>{setAskedInApp(true);setFirstRun(true);setOnboardingStep("locate");}}]);
+      showDialog("Polling Unit Needed","Choose your polling unit to use "+(next==="Submit"?"Submit Result":"Community")+".",[{text:"Not Now",style:"cancel"},{text:"Choose Unit",onPress:()=>{setAskedInApp(true);setFirstRun(true);setOnboardingStep("locate");}}]);
       return;
     }
     if(next!==tab)setPreviousTab(tab); setTab(next);
@@ -105,7 +106,7 @@ export default function App() {
           await AsyncStorage.removeItem("polleye.agent.assigned-units.v1");
         }
       } catch (error) {
-        Alert.alert("Assignments unavailable", error instanceof Error ? error.message : "Please try again.");
+        showDialog("Assignments unavailable", error instanceof Error ? error.message : "Please try again.");
         setSigningIn(true);
         return;
       }
@@ -253,7 +254,7 @@ export default function App() {
   const installUpdate=async()=>{
     setUpdateBusy(true);
     try{await Updates.fetchUpdateAsync();await Updates.reloadAsync();}
-    catch{Alert.alert("Update Unavailable","PollEye could not install the update right now. Please try again later.");}
+    catch{showDialog("Update Unavailable","PollEye could not install the update right now. Please try again later.");}
     finally{setUpdateBusy(false);}
   };
   const parties = useMemo(()=>{
@@ -322,6 +323,7 @@ export default function App() {
         </View>
       </View>
     </Modal>
+    <DialogHost dark={darkMode}/>
   </SafeAreaView>;
 }
 

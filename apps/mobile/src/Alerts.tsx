@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Alert as Confirm, Modal, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
+import { Modal, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
+import { showDialog } from "./dialog";
 import { Feather } from "@expo/vector-icons";
 import { Text } from "./text";
 
@@ -45,7 +46,7 @@ export default function Alerts({ visible, dark, alerts, updateAvailable, onClose
     AsyncStorage.getItem(CLEARED_KEY).then(value => setClearedUpTo(Number(value) || 0)).catch(() => {});
   }, []);
   const shown = alerts.filter(alert => alert.id > clearedUpTo);
-  const clearAll = () => Confirm.alert("Clear All Alerts?", "This removes the current alerts from this phone.", [
+  const clearAll = () => showDialog("Clear All Alerts?", "This removes the current alerts from this phone.", [
     { text: "Cancel", style: "cancel" },
     { text: "Clear All", style: "destructive", onPress: () => {
       const newest = Math.max(clearedUpTo, ...shown.map(alert => alert.id));

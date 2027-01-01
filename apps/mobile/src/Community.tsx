@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, AppState, BackHandler, Linking, FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, View } from "react-native";
+import { ActivityIndicator, AppState, BackHandler, Linking, FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, View } from "react-native";
+import { showDialog } from "./dialog";
 import { TextInput } from "./text";
 import { pushPermission, registerForPush, type PushPermission } from "./push";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -54,11 +55,11 @@ export default function Community({api,dark,onRoom,token}:{api:string;dark:boole
    const registered=await registerForPush(api,device,selected?.id);
    const status=await pushPermission();
    setPush(status);
-   if(status==="unsupported")Alert.alert("Update Needed","This installed version cannot receive notifications. Install the latest PollEye APK.");
-   else if(status!=="granted")Alert.alert("Notifications Are Off","Turn on notifications for PollEye in your phone settings.",[{text:"Not Now",style:"cancel"},{text:"Open Settings",onPress:()=>void Linking.openSettings()}]);
-   else if(registered)Alert.alert("Notifications Are On","This phone will now receive PollEye alerts.");
-   else Alert.alert("Not Connected Yet","Notifications are allowed, but this phone could not be registered. Check your connection and try again.");
-  }catch{Alert.alert("Notifications","Something went wrong. Please try again.");}
+   if(status==="unsupported")showDialog("Update Needed","This installed version cannot receive notifications. Install the latest PollEye APK.");
+   else if(status!=="granted")showDialog("Notifications Are Off","Turn on notifications for PollEye in your phone settings.",[{text:"Not Now",style:"cancel"},{text:"Open Settings",onPress:()=>void Linking.openSettings()}]);
+   else if(registered)showDialog("Notifications Are On","This phone will now receive PollEye alerts.");
+   else showDialog("Not Connected Yet","Notifications are allowed, but this phone could not be registered. Check your connection and try again.");
+  }catch{showDialog("Notifications","Something went wrong. Please try again.");}
  };
  const updateChatPrefs=(patch:Partial<ChatPrefs>)=>setChatPrefs(current=>{const next={...current,...patch};void AsyncStorage.setItem(CHAT_PREFS_KEY,JSON.stringify(next));return next;});
  const matches=useMemo(()=>search.trim()?units.filter(u=>[u.name,u.code,u.lga,u.ward].join(" ").toLowerCase().includes(search.toLowerCase())).slice(0,30):[],[units,search]);

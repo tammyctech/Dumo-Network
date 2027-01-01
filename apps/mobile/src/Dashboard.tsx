@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Alert, BackHandler, Linking, Platform, Pressable, StatusBar, View } from "react-native";
+import { BackHandler, Linking, Platform, Pressable, StatusBar, View } from "react-native";
+import { showDialog } from "./dialog";
 import { Text } from "./text";
 import { WebView } from "react-native-webview";
 
@@ -100,7 +101,7 @@ export default function Dashboard({ api, dark, onTheme, onExit, onSignedOut }: P
     let message: { type: string; value?: unknown };
     try { message = JSON.parse(data); } catch { return; }
     if (message.type === "dark") onTheme(Boolean(message.value));
-    else if (message.type === "download") Alert.alert("Not available in the app", "Downloading and printing files works on the PollEye website.");
+    else if (message.type === "download") showDialog("Not available in the app", "Downloading and printing files works on the PollEye website.");
     else if (message.type === "path" && !leaving.current) {
       // Signing out, or an expired session, brings back the app's own sign-in screen.
       if (message.value === "/login") { leaving.current = true; setCovered(true); setTimeout(onSignedOut, 800); }
