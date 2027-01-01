@@ -161,6 +161,9 @@ const [success, setSuccess] = useState("");
 const [clearTarget, setClearTarget] = useState<Election | null>(null);
 const [clearConfirmation, setClearConfirmation] = useState("");
 const [clearingResults, setClearingResults] = useState(false);
+const [deleteTarget, setDeleteTarget] = useState<Election | null>(null);
+const [deleteConfirmation, setDeleteConfirmation] = useState("");
+const [deletingElection, setDeletingElection] = useState(false);
 
 
 
@@ -395,6 +398,39 @@ const election: ElectionResponse = await response.json();
       setError(err instanceof Error ? err.message : "Unable to activate election.");
     } finally {
       setActivatingElectionId(null);
+    }
+  }
+
+
+  async function deleteElection(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+    if (!token || !isAdmin || !deleteTarget) return setError("Administrator access required.");
+    if (deleteConfirmation !== "DELETE ELECTION") {
+      return setError('Type "DELETE ELECTION" exactly to confirm.');
+    }
+    setDeletingElection(true);
+    try {
+      const response = await fetch(`${API_URL}/api/admin/elections/${deleteTarget.id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmation: deleteConfirmation }),
+      });
+      if (!response.ok) throw new Error(await readApiError(response));
+      const data = await response.json();
+      setElections((previous) => previous.filter((item) => item.id !== deleteTarget.id));
+      if (selectedElection === String(deleteTarget.id)) {
+        const remaining = elections.find((item) => item.id !== deleteTarget.id);
+        setSelectedElection(remaining ? String(remaining.id) : "");
+      }
+      setSuccess(data.message || `"${deleteTarget.name}" was deleted.`);
+      setDeleteTarget(null);
+      setDeleteConfirmation("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete election.");
+    } finally {
+      setDeletingElection(false);
     }
   }
 
@@ -685,6 +721,14 @@ const Icon = card.icon;
                     </button>
                     <button
                       type="button"
+                      disabled={Boolean(election.is_active) || deletingElection}
+                      onClick={() => { setDeleteTarget(election); setDeleteConfirmation(""); }}
+                      className="flex min-h-11 items-center gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-semibold text-red-800 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Trash2 size={16} /> Delete election
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => { setClearTarget(election); setClearConfirmation(""); }}
                       className="flex min-h-11 items-center gap-2 rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
                     >
@@ -697,6 +741,33 @@ const Icon = card.icon;
           </ul>
         )}
       </section>
+
+
+      {deleteTarget && (
+        <ViewportPortal>
+          <div className="viewport-popup z-50 bg-slate-950/60">
+            <form role="dialog" aria-modal="true" aria-labelledby="delete-election-title" onSubmit={deleteElection} className="viewport-popup-panel w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+              <div className="flex items-center gap-3 text-red-700">
+                <Trash2 size={24} />
+                <h2 id="delete-election-title" className="text-lg font-bold">Delete election permanently</h2>
+              </div>
+              <p className="mt-4 text-sm text-slate-700">
+                This removes <strong>{deleteTarget.name}</strong> from the election list. This action cannot be undone. Linked records prevent deletion and will not be automatically erased. The active election cannot be deleted.
+              </p>
+              <label className="mt-5 block text-sm font-medium text-slate-700">
+                Type <strong>DELETE ELECTION</strong> to continue
+                <input autoFocus value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} className={inputClass} autoComplete="off" />
+              </label>
+              <div className="mt-6 flex flex-wrap justify-end gap-3">
+                <button type="button" disabled={deletingElection} onClick={() => { setDeleteTarget(null); setDeleteConfirmation(""); }} className="min-h-11 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">Cancel</button>
+                <button type="submit" disabled={deletingElection || deleteConfirmation !== "DELETE ELECTION"} className="flex min-h-11 items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">
+                  <Trash2 size={17} /> {deletingElection ? "Deleting…" : "Delete election"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </ViewportPortal>
+      )}
 
       {clearTarget && (
         <ViewportPortal>
