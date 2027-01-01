@@ -206,7 +206,6 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 20 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#127267" colors={["#127267"]} />}>
       {header}
       <View style={s.hero}>
-        <Text style={s.heroEyebrow}>RIVERS STATE</Text>
         {beforeElection ? <View>
           <View style={s.countRow}>
             <Text style={s.heroDays}>{daysUntil}</Text>
