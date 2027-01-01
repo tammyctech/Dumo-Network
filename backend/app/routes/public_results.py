@@ -170,10 +170,11 @@ def public_election_overview(
         PollingUnit.state == "Rivers",
     )
 
-    # Public live totals include each unit's latest non-rejected submission,
-    # whether verified or still awaiting admin review. Rejected reports are
-    # excluded. These aggregates are provisional until reviewed.
-    ranked_verified_submissions = (
+    # Public aggregates use the newest report that is not rejected or under review.
+    # This keeps provisional submitted figures visible while excluding conflicts
+    # awaiting review. If a newer report is under review, the prior eligible
+    # report remains the public figure until the review is resolved.
+    ranked_public_submissions = (
         select(
             ResultSubmission.id.label("submission_id"),
             func.row_number().over(
@@ -189,35 +190,18 @@ def public_election_overview(
         )
         .where(
             ResultSubmission.election_id == election.id,
-            ResultSubmission.verification_status == "verified",
+            ResultSubmission.verification_status.notin_(("under_review", "rejected")),
         )
         .subquery()
     )
-    latest_verified_submission_ids = select(
-        ranked_verified_submissions.c.submission_id
-    ).where(ranked_verified_submissions.c.submission_rank == 1)
-    verified_submission_filter = (
+    latest_public_submission_ids = select(
+        ranked_public_submissions.c.submission_id
+    ).where(ranked_public_submissions.c.submission_rank == 1)
+    public_party_filter = (
         ResultSubmission.election_id == election.id,
-        ResultSubmission.id.in_(latest_verified_submission_ids),
+        ResultSubmission.id.in_(latest_public_submission_ids),
         PollingUnit.state == "Rivers",
     )
-
-    submitted_polling_units = db.scalar(
-        select(func.count(func.distinct(ResultSubmission.polling_unit_id)))
-        .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
-        .where(*submission_filter)
-    ) or 0
-
-    last_updated = db.scalar(
-        select(func.max(ResultSubmission.submitted_at))
-        .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
-        .where(*submission_filter)
-    )
-
-    # Aggregate only the latest verified report per polling unit. Newer
-    # submissions awaiting review remain visible in the report feed, but do
-    # not alter the public party totals until verification is complete.
-    public_party_filter = verified_submission_filter
     party_rows = db.execute(
         select(
             PartyResult.party,
