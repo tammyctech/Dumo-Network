@@ -5,6 +5,7 @@ load it from its server, which is not proof that it is down for everyone.
 """
 import logging
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -21,6 +22,8 @@ CHECK_SECONDS = 300
 FIRST_CHECK_SECONDS = 20
 FAILURES_FOR_DOWN = 3
 SUCCESSES_FOR_UP = 2
+# A page that loads, but takes longer than this, is shown as slow.
+SLOW_SECONDS = 8
 
 # (key, name, address, send alerts, is an API whose root may answer 404)
 SERVICES = (
@@ -61,6 +64,7 @@ class ServiceState:
         # server that INEC blocks never tells everyone that INEC is down.
         self.ever_reached = False
         self.result: bool | None = None
+        self.slow = False
 
     def record(self, result: bool | None) -> None:
         self.result = result
@@ -75,7 +79,7 @@ class ServiceState:
     @property
     def status(self) -> str:
         if self.result:
-            return "working"
+            return "slow" if self.slow else "working"
         if self.result is False and self.ever_reached:
             return "down"
         return "unknown"
@@ -89,11 +93,16 @@ class Monitor:
 
     def check(self, session_factory=SessionLocal) -> None:
         with ThreadPoolExecutor(max_workers=len(self.services)) as pool:
-            results = list(pool.map(lambda service: probe(service[2], service[4]), self.services))
+            def timed(service):
+                started = time.monotonic()
+                return probe(service[2], service[4]), time.monotonic() - started
+
+            results = list(pool.map(timed, self.services))
         self.checked_at = datetime.now(timezone.utc)
-        for (key, name, _, alerts, _), result in zip(self.services, results):
+        for (key, name, _, alerts, _), (result, seconds) in zip(self.services, results):
             state = self.states[key]
             state.record(result)
+            state.slow = seconds > SLOW_SECONDS
             if alerts:
                 self._alert(session_factory, name, state)
 

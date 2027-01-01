@@ -4,13 +4,13 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StatusBar, StyleSheet,
 import { Feather } from "@expo/vector-icons";
 import { Text } from "./text";
 import { INEC_ALERTS_KEY } from "./push";
+import StatusDot, { overallStatus, STATUS_COLORS, type ServiceStatus } from "./StatusDot";
 
-type Service = { key: string; name: string; status: "working" | "down" | "unknown" };
+type Service = { key: string; name: string; status: ServiceStatus };
 type Status = { checked_at: string | null; services: Service[] };
 type Props = { api: string; dark: boolean; visible: boolean; onClose: () => void; onAlerts: () => void };
 
-const COLORS = { working: "#0F8A5F", down: "#C62828", unknown: "#8A94A6" };
-const LABELS = { working: "Working", down: "Not responding", unknown: "Could not check" };
+const LABELS: Record<ServiceStatus, string> = { working: "Working", slow: "Slow", down: "Not responding", unknown: "Could not check" };
 
 export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Props) {
   const [status, setStatus] = useState<Status | null>(null);
@@ -45,9 +45,10 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
 
   const services = status?.checked_at ? status.services : [];
   const down = services.filter(item => item.status === "down").length;
+  const slow = services.filter(item => item.status === "slow").length;
   const unknown = services.filter(item => item.status === "unknown").length;
-  const headline = !services.length ? "Checking" : down ? down + " down" : unknown === services.length ? "Could not check" : unknown ? "No problems found, " + unknown + " not checked" : "All working";
-  const tone = down ? COLORS.down : !services.length || unknown ? COLORS.unknown : COLORS.working;
+  const headline = !services.length ? "Checking" : down ? down + " down" : slow ? slow + " slow" : unknown === services.length ? "Could not check" : unknown ? "No problems found, " + unknown + " not checked" : "All working";
+  const overall = overallStatus(services.map(item => item.status));
   const banner = down ? { backgroundColor: dark ? "#3a1f26" : "#FDECEA", borderColor: dark ? "#5b2d36" : "#F5C6C2" } : card;
 
   return <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -61,7 +62,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
       </View>
       <ScrollView contentContainerStyle={s.list}>
         <View style={[s.card, s.row, banner]}>
-          <View style={[s.dot, { backgroundColor: tone }]} />
+          <View style={s.dot}><StatusDot status={overall} size={16} /></View>
           <View style={{ flex: 1 }}>
             <Text style={[s.title, ink]}>{failed && !status ? "Status unavailable" : headline}</Text>
             <Text style={[s.sub, muted]}>{status?.checked_at ? "Checked " + new Date(status.checked_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : failed ? "Check your connection" : "First check in progress"}</Text>
@@ -80,11 +81,9 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
         {!services.length ? (failed ? null : <ActivityIndicator color="#0F766E" style={{ marginTop: 20 }} />)
           : <View style={[s.card, card, { paddingVertical: 2 }]}>
             {services.map((item, index) => <View key={item.key} style={[s.service, index > 0 && { borderTopWidth: 1, borderTopColor: card.borderColor }]}>
-              <View style={[s.smallDot, { backgroundColor: COLORS[item.status] }]} />
-              <View style={{ flex: 1 }}>
-                <Text style={[s.name, ink]}>{item.name}</Text>
-                <Text style={[s.sub, muted]}>{LABELS[item.status]}</Text>
-              </View>
+              <View style={s.dot}><StatusDot status={item.status} size={13} /></View>
+              <Text style={[s.name, ink, { flex: 1 }]}>{item.name}</Text>
+              <Text style={[s.state, { color: item.status === "unknown" ? muted.color : STATUS_COLORS[item.status] }]}>{LABELS[item.status]}</Text>
             </View>)}
           </View>}
         <Pressable accessibilityRole="button" onPress={onAlerts} style={[s.card, s.row, card]}>
@@ -106,14 +105,14 @@ const s = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingTop: (StatusBar.currentHeight ?? 20) + 10, paddingBottom: 12 },
   back: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   heading: { fontSize: 19, fontFamily: "RobotoBold" },
-  list: { paddingHorizontal: 16, paddingBottom: 40, gap: 12 },
-  card: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 14 },
+  list: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40, gap: 12 },
+  card: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 14 },
-  dot: { width: 14, height: 14, borderRadius: 14 },
-  smallDot: { width: 11, height: 11, borderRadius: 11 },
-  bell: { width: 46, height: 46, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  dot: { width: 40, alignItems: "center", justifyContent: "center" },
+  state: { fontSize: 12, fontFamily: "RobotoBold" },
+  bell: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   title: { fontSize: 16, fontFamily: "RobotoBold" },
   name: { fontSize: 14, fontFamily: "RobotoBold" },
   sub: { fontSize: 12, lineHeight: 17, marginTop: 2 },
-  service: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 12 },
+  service: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 52, paddingVertical: 10 },
 });
