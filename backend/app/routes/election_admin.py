@@ -6,9 +6,8 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from sqlalchemy.sql import Select
 
-from ..database import get_db
+from ..database import Base, get_db
 from ..models import (
     User,
     Election,
@@ -21,7 +20,6 @@ from ..models import (
     ResultReview,
     ResultSubmission,
 )
-from ..database import Base
 from ..security import get_current_user
 from ..services.agent_integrity import validate_assignment
 from ..monitoring.admin_schemas import (
