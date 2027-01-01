@@ -89,7 +89,7 @@ export default function RiversMap({ api, results, dark, onOpen }: { api: string;
       <Text style={[s.name, dark && { color: "#edf3fa" }]}>{selected}</Text>
       <Text style={s.muted}>{(row?.submitted_polling_units ?? 0).toLocaleString("en-NG")} of {(row?.total_polling_units ?? 0).toLocaleString("en-NG")} units reported</Text>
       <Text style={s.muted}>Reporting coverage: {row && row.total_polling_units > 0 ? `${((row.submitted_polling_units / row.total_polling_units) * 100).toFixed(1)}%` : "Not available"}</Text>
-      <Pressable onPress={() => onOpen(selected)} style={s.button}><Text style={s.buttonText}>View Election Results</Text></Pressable>
+      <Pressable onPress={() => onOpen(row?.lga ?? selected)} style={s.button}><Text style={s.buttonText}>View Election Results</Text></Pressable>
     </View> : <Text style={[s.muted, { textAlign: "center" }]}>Tap a local government for details</Text>}
   </View>;
 }

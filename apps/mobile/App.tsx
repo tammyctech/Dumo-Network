@@ -50,6 +50,7 @@ export default function App() {
   const [error,setError] = useState("");
   const [query,setQuery] = useState("");
   const [resultsLga,setResultsLga] = useState("");
+  useEffect(()=>{if(tab!=="Results")setResultsLga("");},[tab]);
   const [signingIn,setSigningIn] = useState(false);
   const [workspace,setWorkspace] = useState(false);
   const [agentToken,setAgentToken] = useState<string|null>(null);
@@ -261,7 +262,7 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
  const [selectedWardId,setSelectedWardId]=useState("");
  const [selectedUnitId,setSelectedUnitId]=useState("");
  const [picker,setPicker]=useState<"lga"|"ward"|"unit"|null>(null);
- useEffect(()=>{let active=true;AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw=>{if(!active||!raw)return;try{const saved=JSON.parse(raw);if(saved?.lga)setSelectedLga(String(saved.lga));}catch{}});return()=>{active=false;};},[]);
+ useEffect(()=>{let active=true;AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw=>{if(!active||!raw||initialLga)return;try{const saved=JSON.parse(raw);if(saved?.lga)setSelectedLga(String(saved.lga));}catch{}});return()=>{active=false;};},[]);
 
  useEffect(()=>{
   if(scope==="state"||!selectedLga){setGeo(null);setScopeError("");return;}
