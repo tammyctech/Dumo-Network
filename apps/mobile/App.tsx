@@ -60,8 +60,9 @@ export default function App() {
   // True when the polling-unit finder was opened from inside the app, so Back returns there.
   const [askedInApp,setAskedInApp] = useState(false);
   const navigateTab = (next:Tab) => {
-    if((next==="Submit"||next==="Community")&&!hasPollingUnit){
-      showDialog("Polling Unit Needed","Choose your polling unit to use "+(next==="Submit"?"Submit Result":"Community")+".",[{text:"Not Now",style:"cancel"},{text:"Choose Unit",onPress:()=>{setAskedInApp(true);setFirstRun(true);setOnboardingStep("locate");}}]);
+    // Reports are tied to a polling unit too; only the admin may open Report without one.
+    if((next==="Submit"||next==="Community"||(next==="Report"&&!adminToken))&&!hasPollingUnit){
+      showDialog("Polling Unit Needed","Choose your polling unit to use "+(next==="Submit"?"Submit Result":next==="Report"?"Report Incident":"Community")+".",[{text:"Not Now",style:"cancel"},{text:"Choose Unit",onPress:()=>{setAskedInApp(true);setFirstRun(true);setOnboardingStep("locate");}}]);
       return;
     }
     if(next!==tab)setPreviousTab(tab); setTab(next);
