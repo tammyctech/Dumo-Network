@@ -315,6 +315,8 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
    <View style={{flex:1}}><Text numberOfLines={2} style={{fontFamily:"RobotoBold",fontSize:18,color:ink}}>{data?.election?.name??"Rivers State election"}</Text><Text style={{fontFamily:"Roboto",fontSize:11,color:muted,marginTop:3}}>{view==="results"?"Party votes":"Reporting analysis · "+scopeTitle}</Text></View>
    <View style={{borderWidth:1,borderColor:"#B4303E",paddingHorizontal:9,paddingVertical:4,borderRadius:20}}><Text style={{fontFamily:"RobotoBold",fontSize:11,color:dark?"#f29aa4":"#B4303E"}}>UNOFFICIAL</Text></View>
   </View>
+     <View style={track}>{([{key:"state",label:"Statewide"},{key:"lga",label:"LGA"},{key:"ward",label:"Ward"},{key:"unit",label:"Unit"}] as const).map(item=><Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.label+" reporting"} onPress={()=>{setScope(item.key);setQuery("");}} style={segment(scope===item.key)}><Text style={{fontFamily:"RobotoBold",fontSize:12,color:scope===item.key?"#ffffff":ink}}>{item.label}</Text></Pressable>)}</View>
+   {(scopeLoading||scopeError)&&scope!=="state"?<View style={{padding:13,borderRadius:12,borderWidth:1,borderColor:line,backgroundColor:card}}>{scopeLoading?<ActivityIndicator color="#127267"/>:<Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>{scopeError}</Text>}</View>:null}
   <View style={{flexDirection:"row",borderBottomWidth:1,borderBottomColor:line}}>
    {([{key:"results",label:"Results"},{key:"analysis",label:"Analysis"}] as const).map(item=><Pressable key={item.key} accessibilityRole="tab" accessibilityState={{selected:view===item.key}} onPress={()=>setView(item.key)} style={{flex:1,minHeight:42,alignItems:"center",justifyContent:"center",borderBottomWidth:3,borderBottomColor:view===item.key?"#127267":"transparent"}}><Text style={{fontFamily:"RobotoBold",fontSize:13,color:view===item.key?"#127267":muted}}>{item.label}</Text></Pressable>)}
   </View>
@@ -332,8 +334,6 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
     <Text style={{fontFamily:"Roboto",fontSize:10,lineHeight:15,color:muted}}>All figures are unofficial and provisional. Only INEC declares official results.</Text>
    </View>
    </>:<View style={{gap:12}}>
-   <View style={track}>{([{key:"state",label:"Statewide"},{key:"lga",label:"LGA"},{key:"ward",label:"Ward"},{key:"unit",label:"Unit"}] as const).map(item=><Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.label+" reporting"} onPress={()=>{setScope(item.key);setQuery("");}} style={segment(scope===item.key)}><Text style={{fontFamily:"RobotoBold",fontSize:12,color:scope===item.key?"#ffffff":ink}}>{item.label}</Text></Pressable>)}</View>
-   {(scopeLoading||scopeError)&&scope!=="state"?<View style={{padding:13,borderRadius:12,borderWidth:1,borderColor:line,backgroundColor:card}}>{scopeLoading?<ActivityIndicator color="#127267"/>:<Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>{scopeError}</Text>}</View>:null}
    <Text style={{fontFamily:"RobotoBold",fontSize:16,color:ink}}>Reporting overview</Text>
    <Text style={{fontFamily:"Roboto",fontSize:12,lineHeight:18,color:muted}}>This view summarises report coverage and data completeness. It does not predict outcomes or rank areas by candidate advantage.</Text>
    <View style={{flexDirection:"row",gap:9}}>
