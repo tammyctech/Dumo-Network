@@ -15,14 +15,14 @@ function BlinkingDot() {
   const opacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     const blink = Animated.loop(Animated.sequence([
-      Animated.timing(opacity, { toValue: 0.15, duration: 600, useNativeDriver: true }),
-      Animated.timing(opacity, { toValue: 1, duration: 600, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 0.15, duration: 1100, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 1, duration: 1100, useNativeDriver: true }),
     ]));
     blink.start();
     return () => blink.stop();
   }, [opacity]);
-  return <View style={{ width: 46, height: 46, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" }}>
-    <Animated.View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: "#C62828", opacity }} />
+  return <View style={{ width: 24, height: 46, alignItems: "center", justifyContent: "center" }}>
+    <Animated.View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: "#FF4D4F", opacity }} />
   </View>;
 }
 

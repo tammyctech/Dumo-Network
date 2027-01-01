@@ -110,19 +110,26 @@ class Monitor:
         down, up = down_title(name), up_title(name)
         with session_factory() as db:
             # The last alert sent is the record of the state, so restarts do not repeat it.
-            last = db.scalar(
-                select(NotificationEvent.title)
+            row = db.execute(
+                select(NotificationEvent.title, NotificationEvent.created_at)
                 .where(NotificationEvent.title.in_((down, up)))
                 .order_by(NotificationEvent.id.desc())
                 .limit(1)
-            )
+            ).first()
+            last = row.title if row else None
             if going_down and last != down:
                 create_notification_event(
                     db, title=down, kind="inec_down",
                     body="PollEye could not load it on several checks. We will tell you when it is back.",
                 )
             elif coming_up and last == down:
-                create_notification_event(db, title=up, kind="inec_up", body="It is loading again.")
+                since = row.created_at if row.created_at.tzinfo else row.created_at.replace(tzinfo=timezone.utc)
+                # The alert went out after several failed checks, so count those too.
+                seconds = (datetime.now(timezone.utc) - since).total_seconds() + (FAILURES_FOR_DOWN - 1) * CHECK_SECONDS
+                create_notification_event(
+                    db, title=up, kind="inec_up",
+                    body=f"It is loading again. The problem lasted about {round(seconds / 60)} minutes.",
+                )
             else:
                 return
             db.commit()
