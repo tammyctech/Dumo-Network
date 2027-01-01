@@ -243,7 +243,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         {demoData && <View style={s.demoPill}><Text style={s.demoText}>DEMO DATA</Text></View>}
       </View>
 
-      {hasAssignedUnit && <View style={[s.mapPanel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={[s.mapPanel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.mapHead}>
           <Text style={[s.sectionTitle, { color: colors.text }]}>Rivers State Map</Text>
           <Text style={[s.sectionMeta, { color: colors.muted }]}>Leading party by local government</Text>
@@ -253,7 +253,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           {(data?.party_totals ?? []).filter(row => row.votes > 0).slice(0, 4).map(row => <View key={row.party} style={s.legendItem}><View style={[s.legendDot, { backgroundColor: partyColor(row.party) }]} /><Text style={[s.legendText, { color: colors.muted }]}>{partyLabel(row.party)}</Text></View>)}
           <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: "#64748b" }]} /><Text style={[s.legendText, { color: colors.muted }]}>Tied</Text></View><View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: dark ? "#33445C" : "#D5DCE4" }]} /><Text style={[s.legendText, { color: colors.muted }]}>No reports</Text></View>
         </View>
-      </View>}
+      </View>
 
       <View style={s.section}>
         <Text style={[s.sectionTitle, { color: colors.text }]}>Result Overview</Text>
