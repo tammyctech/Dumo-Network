@@ -19,6 +19,7 @@
     },
     "android": {
       "package": "ng.polleye.mobile",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "../../frontend/public/logos/polleye-adaptive-icon.png",
         "backgroundColor": "#0f1d37"

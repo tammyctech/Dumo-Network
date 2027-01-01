@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "756836753381",
+    "project_id": "polleye-2a50b",
+    "storage_bucket": "polleye-2a50b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:756836753381:android:27d75f49c31569329bd90c",
+        "android_client_info": {
+          "package_name": "ng.polleye.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAcPRcf5LrsP7GmyOhiL8dLBFaY7tuknhw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
