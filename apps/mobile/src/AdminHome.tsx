@@ -3,10 +3,10 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View }
 import { Feather } from "@expo/vector-icons";
 import { Text } from "./text";
 
-type Props = { api: string; token: string; dark: boolean; onSignOut: () => void };
+type Props = { api: string; token: string; dark: boolean; onBack: () => void; onSignOut: () => void };
 type Activity = { polling_unit_id:number; polling_unit_name:string; polling_unit_code:string; lga:string; ward:string; active_devices:number; last_seen_at:string };
 const green="#0F766E";
-export default function AdminHome({api,token,dark,onSignOut}:Props){
+export default function AdminHome({api,token,dark,onBack,onSignOut}:Props){
  const [tab,setTab]=useState<"overview"|"push"|"sms"|"email">("overview");
  const [activity,setActivity]=useState<Activity[]>([]);
  const [busy,setBusy]=useState(false);
@@ -33,7 +33,7 @@ export default function AdminHome({api,token,dark,onSignOut}:Props){
  const field=[s.input,dark&&s.inputDark];
  const action=(key:typeof tab,label:string,icon:keyof typeof Feather.glyphMap)=><Pressable key={key} onPress={()=>{setTab(key);setMessage("");setError("");}} style={[s.nav,tab===key&&s.navActive]}><Feather name={icon} size={18} color={tab===key?"#fff":green}/><Text style={{color:tab===key?"#fff":ink,fontWeight:"700",fontSize:12}}>{label}</Text></Pressable>;
  return <View style={[s.root,{backgroundColor:bg}]}>
-  <View style={s.header}><View style={{flex:1}}><Text style={s.eyebrow}>POLLEYE ADMIN</Text><Text style={s.heading}>Control Centre</Text></View><Pressable onPress={onSignOut} style={s.signout}><Feather name="log-out" size={17} color="#fff"/><Text style={s.signoutText}>Sign out</Text></Pressable></View>
+  <View style={s.header}><Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to app" style={{padding:9,marginRight:8,borderRadius:10,backgroundColor:"#28405e"}}><Feather name="arrow-left" size={19} color="#fff"/></Pressable><View style={{flex:1}}><Text style={s.eyebrow}>POLLEYE ADMIN</Text><Text style={s.heading}>Control Centre</Text></View><Pressable onPress={onSignOut} style={s.signout}><Feather name="log-out" size={17} color="#fff"/><Text style={s.signoutText}>Sign out</Text></Pressable></View>
   <View style={s.tabs}>{action("overview","Overview","grid")}{action("push","Push","bell")}{action("sms","SMS","message-square")}{action("email","Email","mail")}</View>
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
    {error?<View style={s.error}><Text style={s.errorText}>{error}</Text></View>:null}
