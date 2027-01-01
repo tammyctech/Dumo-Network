@@ -23,3 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
+
+# Fetched while the website builds
+public/polleye.apk
+public/app-version.json

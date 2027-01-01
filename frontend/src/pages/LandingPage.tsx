@@ -20,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 
-const APK_URL = "https://github.com/tammyctech/Dumo-Network/releases/latest/download/polleye.apk";
+const APK_URL = "/polleye.apk";
 import { partyColor } from "../constants/partyColors";
 import { useBranding } from "../context/branding";
 import { PartyLogo } from "../constants/partyLogos";

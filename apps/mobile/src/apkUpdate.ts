@@ -1,8 +1,8 @@
 import { Alert, Linking } from "react-native";
 import * as Updates from "expo-updates";
 
-const LATEST_RELEASE = "https://api.github.com/repos/tammyctech/Dumo-Network/releases/latest";
-const DOWNLOAD = "https://github.com/tammyctech/Dumo-Network/releases/latest/download/polleye.apk";
+const LATEST_RELEASE = "https://dumo-network.vercel.app/app-version.json";
+const DOWNLOAD = "https://dumo-network.vercel.app/polleye.apk";
 
 const isNewer = (latest: string, installed: string) => {
   const a = latest.split(".").map(Number), b = installed.split(".").map(Number);
