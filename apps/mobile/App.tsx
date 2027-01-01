@@ -59,7 +59,10 @@ export default function App() {
   // True when the polling-unit finder was opened from inside the app, so Back returns there.
   const [askedInApp,setAskedInApp] = useState(false);
   const navigateTab = (next:Tab) => {
-    if((next==="Submit"||next==="Community")&&!hasPollingUnit){setAskedInApp(true);setFirstRun(true);setOnboardingStep("locate");return;}
+    if((next==="Submit"||next==="Community")&&!hasPollingUnit){
+      Alert.alert("Polling Unit Needed","Choose your polling unit to use "+(next==="Submit"?"Submit Result":"Community")+".",[{text:"Not Now",style:"cancel"},{text:"Choose Unit",onPress:()=>{setAskedInApp(true);setFirstRun(true);setOnboardingStep("locate");}}]);
+      return;
+    }
     if(next!==tab)setPreviousTab(tab); setTab(next);
   };
   const [darkMode,setDarkMode] = useState(false);
@@ -235,7 +238,7 @@ export default function App() {
   },[refreshInAppNotifications]);
   const [alertDetail,setAlertDetail]=useState<InAppAlert|null>(null);
   // INEC pushes open their own screen; anything else opens the list.
-  useEffect(()=>onPushTap(data=>{if(data.kind==="community"){setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab("Community");}else if(data.title&&INEC_KINDS.includes(data.kind??""))setAlertDetail({id:0,kind:data.kind!,title:data.title,body:data.body??"",url:data.url??"",created_at:data.created_at??new Date().toISOString()});else setNotificationsOpen(true);}),[]);
+  useEffect(()=>onPushTap(data=>{if(data.kind==="community"){setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);void AsyncStorage.getItem("polleye.community.polling-unit.v1").then(unit=>{if(unit)setTab("Community");});}else if(data.title&&INEC_KINDS.includes(data.kind??""))setAlertDetail({id:0,kind:data.kind!,title:data.title,body:data.body??"",url:data.url??"",created_at:data.created_at??new Date().toISOString()});else setNotificationsOpen(true);}),[]);
   const markNotificationsRead=async()=>{
     const unread=inAppNotifications.filter(item=>!item.is_read).map(item=>item.id);
     if(!unread.length)return;
@@ -301,7 +304,7 @@ export default function App() {
       {tab==="Report"&&<ReportScreen dark={darkMode} onLocate={()=>navigateTab("Locate")}/>}
       </>}
       </>}
-      {!adminDashboard&&!chatOpen&&(!firstRun||inFinder)&&<View style={[s.nav,darkMode&&s.darkNav]}>{NAV.map(item=>{const active=!inFinder&&(signingIn?"Account":tab)===item.key;return <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.key==="Submit"?"Submit Result":item.key} accessibilityState={{selected:active}} onPress={()=>{setSigningIn(false);setPlace(null);if(inFinder){setFirstRun(false);setAskedInApp(false);setOnboardingStep("choice");}navigateTab(item.key)}} style={[s.navItem,item.key==="Submit"&&s.navSubmitItem]}>{item.key==="Submit"?<View style={s.navSubmitCircle}><Feather name="plus" size={25} color="#FFFFFF"/></View>:<Feather name={item.icon} size={21} color={item.key==="Report"?"#B4303E":active?(darkMode?"#0F766E":"#0F766E"):"#5B6B73"}/>}<Text style={[s.navLabel,active&&s.navActive,darkMode&&s.darkNavLabel,item.key==="Report"&&{color:"#B4303E"},item.key==="Submit"&&{color:darkMode?"#0F766E":"#0F766E"}]}>{item.key}</Text></Pressable>})}</View>}
+      {!adminDashboard&&!chatOpen&&(!firstRun||inFinder)&&<View style={[s.nav,darkMode&&s.darkNav]}>{NAV.map(item=>{const active=!inFinder&&(signingIn?"Account":tab)===item.key;return <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.key==="Submit"?"Submit Result":item.key} accessibilityState={{selected:active}} onPress={()=>{setSigningIn(false);setPlace(null);if(inFinder){void AsyncStorage.setItem("polleye.guest.home-session.v1","true");setFirstRun(false);setAskedInApp(false);setOnboardingStep("choice");}navigateTab(item.key)}} style={[s.navItem,item.key==="Submit"&&s.navSubmitItem]}>{item.key==="Submit"?<View style={s.navSubmitCircle}><Feather name="plus" size={25} color="#FFFFFF"/></View>:<Feather name={item.icon} size={21} color={item.key==="Report"?"#B4303E":active?(darkMode?"#0F766E":"#0F766E"):"#5B6B73"}/>}<Text style={[s.navLabel,active&&s.navActive,darkMode&&s.darkNavLabel,item.key==="Report"&&{color:"#B4303E"},item.key==="Submit"&&{color:darkMode?"#0F766E":"#0F766E"}]}>{item.key}</Text></Pressable>})}</View>}
       </>}
     </View>
     <Alerts visible={notificationsOpen} dark={darkMode} alerts={inAppNotifications} updateAvailable={updateAvailable} onClose={()=>setNotificationsOpen(false)} onOpen={alert=>{if(INEC_KINDS.includes(alert.kind)){setAlertDetail(alert);return;}if(alert.url.startsWith("https://www.inecnigeria.org/")){void Linking.openURL(alert.url);return;}const next=alert.url==="/results"?"Results":alert.url==="/community"?"Community":null;if(!next)return;setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab(next);}}/>

@@ -29,7 +29,8 @@ async function register(api: string, deviceId: string, pollingUnitId?: number): 
     const chat = { enabled: true, unit: "all", ward: "all", everyone: "all", quiet: true,
       ...JSON.parse((await AsyncStorage.getItem("polleye.community.chat-notifications.v1")) || "{}") };
     // The ward choice covers the LGA room too. "Replies only" sends no room messages.
-    const chatRooms = !chat.enabled ? "" : [chat.everyone === "all" && "everyone", chat.ward === "all" && "lga,ward", chat.unit === "all" && "unit"].filter(Boolean).join(",");
+    // Community is only for people who have chosen a polling unit.
+    const chatRooms = !chat.enabled || !pollingUnitId ? "" : [chat.everyone === "all" && "everyone", chat.ward === "all" && "lga,ward", chat.unit === "all" && "unit"].filter(Boolean).join(",");
     const key = [deviceId, pollingUnitId ?? "", inecAlerts, chatRooms, chat.quiet].join(":");
     if (registered === key) return true;
     const Notifications = load();
