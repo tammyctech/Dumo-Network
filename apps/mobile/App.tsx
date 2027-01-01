@@ -93,7 +93,7 @@ export default function App() {
     setWorkspace(false);
   };
   // Signing out forgets the agent's polling unit and returns to the "agent or not" screen.
-  const signOutAdmin = async () => { try{await fetch(API+"/api/auth/logout",{method:"POST",credentials:"include"});}catch{} setAdminToken(null);setAgentToken(null);setSigningIn(false);setWorkspace(false);setPlace(null);setTab("Home");setFirstRun(true);setOnboardingStep("choice"); };\n  const signOutAdmin = async () => { try{await fetch(API+"/api/auth/logout",{method:"POST",credentials:"include"});}catch{} setAdminToken(null);setAgentToken(null);setSigningIn(false);setWorkspace(false);setPlace(null);setTab("Home");setFirstRun(true);setOnboardingStep("choice"); };
+  const signOutAdmin = async () => { try{await fetch(API+"/api/auth/logout",{method:"POST",credentials:"include"});}catch{} setAdminToken(null);setAgentToken(null);setSigningIn(false);setWorkspace(false);setPlace(null);setTab("Home");setFirstRun(true);setOnboardingStep("choice"); };
   const signOutAgent = async () => {
     try { await AsyncStorage.multiRemove(["polleye.agent.assigned-units.v1","polleye.community.polling-unit.v1"]); } catch {}
     setWorkspace(false); setSigningIn(false); setAgentToken(null);
