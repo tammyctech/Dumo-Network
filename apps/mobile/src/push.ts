@@ -14,17 +14,22 @@ function load(): typeof import("expo-notifications") | null {
 }
 
 let registered = "";
-let busy = false;
+let pending: Promise<boolean> | null = null;
 
-export async function registerForPush(api: string, deviceId: string, pollingUnitId?: number) {
-  if (busy) return;
-  busy = true;
+// Resolves true once the server knows where to push for this phone.
+export async function registerForPush(api: string, deviceId: string, pollingUnitId?: number): Promise<boolean> {
+  while (pending) await pending;
+  pending = register(api, deviceId, pollingUnitId);
+  try { return await pending; } finally { pending = null; }
+}
+
+async function register(api: string, deviceId: string, pollingUnitId?: number): Promise<boolean> {
   try {
     const inecAlerts = (await AsyncStorage.getItem(INEC_ALERTS_KEY)) !== "off";
     const key = deviceId + ":" + (pollingUnitId ?? "") + ":" + inecAlerts;
-    if (registered === key) return;
+    if (registered === key) return true;
     const Notifications = load();
-    if (!Notifications) return;
+    if (!Notifications) return false;
     Notifications.setNotificationHandler({
       handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
     });
@@ -34,7 +39,7 @@ export async function registerForPush(api: string, deviceId: string, pollingUnit
     }
     let permission = await Notifications.getPermissionsAsync();
     if (!permission.granted && permission.canAskAgain) permission = await Notifications.requestPermissionsAsync();
-    if (!permission.granted) return;
+    if (!permission.granted) return false;
     const token = (await Notifications.getExpoPushTokenAsync({ projectId: PROJECT_ID })).data;
     const response = await fetch(api + "/api/notifications/devices", {
       method: "POST",
@@ -42,11 +47,20 @@ export async function registerForPush(api: string, deviceId: string, pollingUnit
       body: JSON.stringify({ device_id: deviceId, token, polling_unit_id: pollingUnitId ?? null, inec_alerts: inecAlerts }),
     });
     if (response.ok) registered = key;
+    return response.ok;
   } catch {
     // No network, or Firebase is not set up for this build. Try again later.
-  } finally {
-    busy = false;
+    return false;
   }
+}
+
+export type PushPermission = "granted" | "ask" | "blocked" | "unsupported";
+
+export async function pushPermission(): Promise<PushPermission> {
+  const Notifications = load();
+  if (!Notifications) return "unsupported";
+  const permission = await Notifications.getPermissionsAsync();
+  return permission.granted ? "granted" : permission.canAskAgain ? "ask" : "blocked";
 }
 
 export function onPushTap(open: () => void) {
