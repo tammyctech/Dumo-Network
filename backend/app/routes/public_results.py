@@ -214,10 +214,10 @@ def public_election_overview(
         .where(*submission_filter)
     )
 
-    public_party_filter = (
-        *submission_filter,
-        ResultSubmission.verification_status != "rejected",
-    )
+    # Aggregate only the latest verified report per polling unit. Newer
+    # submissions awaiting review remain visible in the report feed, but do
+    # not alter the public party totals until verification is complete.
+    public_party_filter = verified_submission_filter
     party_rows = db.execute(
         select(
             PartyResult.party,
