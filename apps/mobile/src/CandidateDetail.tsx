@@ -70,11 +70,11 @@ export default function CandidateDetail({ api, dark, electionId, electionName, p
         {logo ? <Image source={{ uri: logo }} resizeMode="contain" style={s.logo} /> : null}
         <Text style={[s.name, ink]}>{entry?.[0] ?? "Candidate details unavailable"}</Text>
         <View style={[s.chip, { borderColor: "#25B7A2" }]}><View style={[s.dot, { backgroundColor: "#25B7A2" }]} /><Text style={[s.chipText, ink, { flexShrink: 1 }]}>{partyName}</Text></View>
-        <Text style={[s.small, muted]}>{electionName ?? "Rivers State election"}</Text>
+        <Text style={[s.small, muted]}>{electionName ?? "Rivers State Election"}</Text>
       </View>
 
       <View style={[s.mate, card]}>
-        <Text style={[s.small, muted]}>Running mate</Text>
+        <Text style={[s.small, muted]}>Running Mate</Text>
         <Text style={[s.section, ink]}>{entry?.[2] ?? "Not available"}</Text>
       </View>
 
@@ -86,15 +86,15 @@ export default function CandidateDetail({ api, dark, electionId, electionName, p
         : !standing ? <ActivityIndicator color="#25B7A2" style={s.wait} />
         : <>
           <View style={[s.mate, card]}>
-            <Text style={[s.small, muted]}>Current position</Text>
+            <Text style={[s.small, muted]}>Current Position</Text>
             <Text style={[s.big, ink]}>{standing.position ? (standing.tied ? "Joint " : "") + ordinal(standing.position) : "No votes yet"}</Text>
             <Text style={[s.body, muted]}>{num(standing.votes)} votes · {standing.share_percent.toFixed(1)}% of reported votes</Text>
           </View>
           <View style={s.grid}>
-            {fact("Polling units leading", num(standing.polling_units.leading), "of " + num(standing.polling_units.reported) + " reported (" + num(standing.polling_units.total) + " total)")}
-            {fact("Wards leading", num(standing.wards.leading), "of " + num(standing.wards.reported) + " reporting (" + num(standing.wards.total) + " total)")}
-            {fact("LGAs leading", num(standing.lgas.leading), "of " + num(standing.lgas.reported) + " reporting (" + num(standing.lgas.total) + " total)")}
-            {fact("LGAs with 25% or more", num(standing.lgas.with_25_percent), presidential ? "of " + num(standing.lgas.total) + " in Rivers State" : num(Math.ceil(standing.lgas.total * 2 / 3)) + " needed (two-thirds)")}
+            {fact("Polling Units Leading", num(standing.polling_units.leading), "of " + num(standing.polling_units.reported) + " reported (" + num(standing.polling_units.total) + " total)")}
+            {fact("Wards Leading", num(standing.wards.leading), "of " + num(standing.wards.reported) + " reporting (" + num(standing.wards.total) + " total)")}
+            {fact("LGAs Leading", num(standing.lgas.leading), "of " + num(standing.lgas.reported) + " reporting (" + num(standing.lgas.total) + " total)")}
+            {fact("LGAs with 25% or More", num(standing.lgas.with_25_percent), presidential ? "of " + num(standing.lgas.total) + " in Rivers State" : num(Math.ceil(standing.lgas.total * 2 / 3)) + " needed (two-thirds)")}
           </View>
         </>}
 

@@ -70,7 +70,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
 
   const go = (next: Scope) => { setScope(next); setQuery(""); setShowAll(false); };
 
-  const name = scope === "state" ? "Rivers State" : scope === "lga" ? lga || "Local government" : scope === "ward" ? ward?.name ?? "Ward" : unit?.name ?? "Polling unit";
+  const name = scope === "state" ? "Rivers State" : scope === "lga" ? lga || "Local Government" : scope === "ward" ? ward?.name ?? "Ward" : unit?.name ?? "Polling Unit";
   const reported = scope === "state" ? data?.submitted_polling_units ?? 0 : scope === "lga" ? current?.submitted_polling_units ?? 0 : scope === "ward" ? ward?.submitted_polling_units ?? 0 : unit?.result_status === "submitted" ? 1 : 0;
   const total = scope === "state" ? data?.total_polling_units ?? 0 : scope === "lga" ? current?.total_polling_units ?? 0 : scope === "ward" ? ward?.total_polling_units ?? 0 : 1;
   const rows = (scope === "state" ? parties : scope === "lga" ? sum(current?.wards.flatMap(item => item.units) ?? []) : scope === "ward" ? sum(ward?.units ?? []) : sum(unit ? [unit] : []))
@@ -86,9 +86,9 @@ export default function Results({ api, dark, data, loading, error, parties, cand
   const line = { borderTopWidth: 1, borderTopColor: card.borderColor };
 
   const match = (text: string) => text.toLowerCase().includes(query.trim().toLowerCase());
-  const list = scope === "state" ? { title: "Local governments", items: lgas.map(item => ({ key: item.lga, name: item.lga, sub: "", done: item.submitted_polling_units, all: item.total_polling_units, open: () => { setLga(item.lga); setArea(null); setWardId(0); setUnitId(0); go("lga"); } })) }
+  const list = scope === "state" ? { title: "Local Governments", items: lgas.map(item => ({ key: item.lga, name: item.lga, sub: "", done: item.submitted_polling_units, all: item.total_polling_units, open: () => { setLga(item.lga); setArea(null); setWardId(0); setUnitId(0); go("lga"); } })) }
     : scope === "lga" ? { title: "Wards", items: (current?.wards ?? []).map(item => ({ key: String(item.id), name: item.name, sub: "", done: item.submitted_polling_units, all: item.total_polling_units, open: () => { setWardId(item.id); setUnitId(0); go("ward"); } })) }
-    : scope === "ward" ? { title: "Polling units", items: (ward?.units ?? []).map(item => ({ key: String(item.id), name: item.name, sub: item.code, done: item.result_status === "submitted" ? 1 : 0, all: 1, open: () => { setWardId(ward!.id); setUnitId(item.id); go("unit"); } })) }
+    : scope === "ward" ? { title: "Polling Units", items: (ward?.units ?? []).map(item => ({ key: String(item.id), name: item.name, sub: item.code, done: item.result_status === "submitted" ? 1 : 0, all: 1, open: () => { setWardId(ward!.id); setUnitId(item.id); go("unit"); } })) }
     : null;
   const items = list?.items.filter(item => match(item.name + " " + item.sub)) ?? [];
 
@@ -102,7 +102,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
     <View style={s.head}>
       <View style={{ flex: 1 }}>
         <Text style={[s.title, ink]}>{name}</Text>
-        <Text style={[s.small, muted]}>{data?.election?.name ?? "Rivers State election"}</Text>
+        <Text style={[s.small, muted]}>{data?.election?.name ?? "Rivers State Election"}</Text>
       </View>
       <View style={s.badge}><Text style={[s.badgeText, dark && { color: "#f29aa4" }]}>UNOFFICIAL</Text></View>
     </View>
@@ -119,7 +119,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
       : waiting ? (areaError ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{areaError}</Text></View> : <ActivityIndicator color="#25B7A2" style={s.wait} />)
       : <>
         <View style={[s.card, card]}>
-          <Text style={[s.small, muted]}>Total votes</Text>
+          <Text style={[s.small, muted]}>Total Votes</Text>
           <Text style={[s.big, ink]}>{num(votes)}</Text>
           <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: "#25B7A2" }]} /></View>
           <Text style={[s.small, muted]}>{num(reported)} of {num(total)} {total === 1 ? "polling unit" : "polling units"} reported</Text>
@@ -127,7 +127,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
         </View>
 
         <View style={[s.card, card]}>
-          <Text style={[s.section, ink]}>Party results</Text>
+          <Text style={[s.section, ink]}>Party Results</Text>
           {!rows.length && <Text style={[s.body, muted]}>No votes reported yet.</Text>}
           {tied && <Text style={[s.small, muted]}>The top parties are tied.</Text>}
           {shown.map((row, index) => {
@@ -148,11 +148,11 @@ export default function Results({ api, dark, data, loading, error, parties, cand
               <Feather name="chevron-right" size={17} color={muted.color} />
             </Pressable>;
           })}
-          {rows.length > 5 && <Pressable onPress={() => setShowAll(!showAll)} style={s.more}><Text style={s.moreText}>{showAll ? "Show fewer" : "See all " + rows.length + " parties"}</Text></Pressable>}
+          {rows.length > 5 && <Pressable onPress={() => setShowAll(!showAll)} style={s.more}><Text style={s.moreText}>{showAll ? "Show Fewer" : "See All " + rows.length + " parties"}</Text></Pressable>}
         </View>
 
         {scope === "unit" && <View style={[s.card, card]}>
-          <Text style={[s.section, ink]}>Result sheet</Text>
+          <Text style={[s.section, ink]}>Result Sheet</Text>
           {unit?.evidence_ids?.length ? unit.evidence_ids.map(id => <Image key={id} source={{ uri: api + "/api/public/result-evidence/" + id + "/sheet" }} resizeMode="contain" style={[s.sheet, { backgroundColor: soft }]} />)
             : <Text style={[s.body, muted]}>No photo yet.</Text>}
         </View>}
@@ -168,7 +168,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
           {!items.length && <Text style={[s.body, muted]}>Nothing matches this search.</Text>}
         </View>}
 
-        <Pressable accessibilityRole="button" onPress={share} style={s.button}><Feather name="share-2" size={17} color="#ffffff" /><Text style={s.buttonText}>Share result</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={share} style={s.button}><Feather name="share-2" size={17} color="#ffffff" /><Text style={s.buttonText}>Share Result</Text></Pressable>
         <Text style={[s.small, muted, { textAlign: "center" }]}>Only INEC declares official results.</Text>
       </>}
     <CandidateDetail api={api} dark={dark} electionId={electionId} electionName={data?.election?.name} party={picked} candidateRoster={candidateRoster} onClose={() => setPicked(null)} />

@@ -81,15 +81,15 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
       <T t={t} size={12} muted style={{marginTop:8}}>LOCAL GOVERNMENT AREA</T>
       <T t={t} bold>{saved.lga}</T>
       <Pressable accessibilityRole="button" onPress={()=>{setChanging(true);setError("");}} style={{alignSelf:"flex-start",flexDirection:"row",alignItems:"center",gap:6,marginTop:18,paddingVertical:6}}>
-        <T t={t} bold color="#147d72">Change unit</T>
+        <T t={t} bold color="#147d72">Change Unit</T>
         <AppIcon name="arrow-right" size={15} color="#147d72"/>
       </Pressable>
     </Card> : <>
       <T t={t} muted>Choose a polling unit to save it for use throughout PollEye. You can use GPS or search by unit, ward or LGA.</T>
       {!!error&&<Notice t={t} tone="error">{error}</Notice>}
       <Card t={t}>
-        <View style={{flexDirection:"row",alignItems:"center",gap:10}}><AppIcon name="navigation" size={22} color="#147d72"/><View style={{flex:1}}><T t={t} bold>Find units near me</T><T t={t} size={12} muted>Location is used to calculate nearby units.</T></View></View>
-        <Button t={t} title="Use my current location" busy={busy} onPress={()=>void locate()}/>
+        <View style={{flexDirection:"row",alignItems:"center",gap:10}}><AppIcon name="navigation" size={22} color="#147d72"/><View style={{flex:1}}><T t={t} bold>Find Units Near Me</T><T t={t} size={12} muted>Location is used to calculate nearby units.</T></View></View>
+        <Button t={t} title="Use My Current Location" busy={busy} onPress={()=>void locate()}/>
         {!locationAvailable()&&<Notice t={t} tone="warn">Native GPS requires the next APK rebuild. Manual search remains available in this version.</Notice>}
         {nearby&&<View style={{marginTop:12}}>
           <T t={t} bold>Nearby polling units ({nearby.count})</T>
@@ -99,11 +99,11 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
         </View>}
       </Card>
       <Card t={t}>
-        <T t={t} bold>Search manually</T>
+        <T t={t} bold>Search Manually</T>
         <Input t={t} value={query} onChangeText={setQuery} placeholder="Polling unit, code, ward or LGA"/>
         {loading?<ActivityIndicator color="#147d72" style={{marginTop:12}}/>:query.trim()?matches.length?matches.map(u=>row(u)):<T t={t} muted>No matching polling unit found.</T>:<T t={t} size={12} muted>{units.length.toLocaleString()} polling units available to search.</T>}
         {saving&&<T t={t} size={12} muted>Saving selected polling unit…</T>}
-        {saved&&changing&&<Pressable onPress={()=>setChanging(false)} style={{alignSelf:"flex-start",marginTop:12}}><T t={t} bold color="#147d72">Cancel change</T></Pressable>}
+        {saved&&changing&&<Pressable onPress={()=>setChanging(false)} style={{alignSelf:"flex-start",marginTop:12}}><T t={t} bold color="#147d72">Cancel Change</T></Pressable>}
       </Card>
     </>}
   </Screen>;

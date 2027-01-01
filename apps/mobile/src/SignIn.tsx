@@ -78,25 +78,25 @@ export default function SignIn({ api, dark, onSignedIn }: Props) {
         {error ? <View style={s.error}><Text style={s.errorText}>{error}</Text></View> : null}
         {forgot ? <>
           {sent ? <Text style={[s.copy, text]}>{sent}</Text> : null}
-          <Text style={[s.label, text]}>Email address</Text>
+          <Text style={[s.label, text]}>Email Address</Text>
           <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" style={input} placeholder="Enter your email" placeholderTextColor="#8895a8" />
         </> : challenge ? <>
-          <Text style={[s.label, text]}>Verification code</Text>
-          <TextInput value={code} onChangeText={setCode} autoFocus autoCapitalize="none" style={input} placeholder="Authenticator or recovery code" placeholderTextColor="#8895a8" onSubmitEditing={() => void submit()} />
+          <Text style={[s.label, text]}>Verification Code</Text>
+          <TextInput value={code} onChangeText={setCode} autoFocus autoCapitalize="none" style={input} placeholder="Authenticator or Recovery Code" placeholderTextColor="#8895a8" onSubmitEditing={() => void submit()} />
         </> : <>
-          <Text style={[s.label, text]}>Email address or phone number</Text>
+          <Text style={[s.label, text]}>Email Address or Phone Number</Text>
           <TextInput value={identifier} onChangeText={setIdentifier} autoCapitalize="none" autoCorrect={false} autoComplete="username" style={input} placeholder="Enter your email or phone number" placeholderTextColor="#8895a8" />
           <Text style={[s.label, text]}>Password</Text>
           <View>
             <TextInput value={password} onChangeText={setPassword} secureTextEntry={!show} autoCapitalize="none" autoComplete="password" style={input} placeholder="Enter your password" placeholderTextColor="#8895a8" onSubmitEditing={() => void submit()} />
-            <Pressable accessibilityLabel={show ? "Hide password" : "Show password"} onPress={() => setShow(v => !v)} style={s.show}><Text style={s.link}>{show ? "Hide" : "Show"}</Text></Pressable>
+            <Pressable accessibilityLabel={show ? "Hide Password" : "Show Password"} onPress={() => setShow(v => !v)} style={s.show}><Text style={s.link}>{show ? "Hide" : "Show"}</Text></Pressable>
           </View>
         </>}
         <Pressable disabled={busy} onPress={() => void (forgot ? sendReset() : submit())} style={[s.button, busy && { opacity: 0.6 }]}>
-          {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.buttonText}>{forgot ? "Send reset link" : challenge ? "Verify" : "Sign in"}</Text>}
+          {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.buttonText}>{forgot ? "Send Reset Link" : challenge ? "Verify" : "Sign In"}</Text>}
         </Pressable>
         <Pressable onPress={() => { setError(""); setSent(""); if (challenge) { setChallenge(""); setCode(""); } else setForgot(v => !v); }} style={s.secondary}>
-          <Text style={s.link}>{challenge || forgot ? "Back to sign in" : "Forgot password?"}</Text>
+          <Text style={s.link}>{challenge || forgot ? "Back to Sign In" : "Forgot Password?"}</Text>
         </Pressable>
       </View>
     </ScrollView>

@@ -49,15 +49,15 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
   const unit = ward?.units.find(u => u.id === place.unitId);
 
 
-  if (!current) return <Screen t={t}>{error ? <><Notice t={t} tone="error">{error}</Notice><Button t={t} title="Try again" onPress={() => setAttempt(n => n + 1)} /></> : <ActivityIndicator color={t.green} />}</Screen>;
+  if (!current) return <Screen t={t}>{error ? <><Notice t={t} tone="error">{error}</Notice><Button t={t} title="Try Again" onPress={() => setAttempt(n => n + 1)} /></> : <ActivityIndicator color={t.green} />}</Screen>;
 
   if (place.unitId) return <Screen t={t}>
     {!unit || !ward ? <Notice t={t} tone="warn">This polling unit could not be found in the current ward register.</Notice> : <>
-      <Summary t={t} eyebrow="Polling unit" title={unit.name} sub={unit.code} reported={unit.result_status === "submitted" ? 1 : 0} total={1} />
+      <Summary t={t} eyebrow="Polling Unit" title={unit.name} sub={unit.code} reported={unit.result_status === "submitted" ? 1 : 0} total={1} />
       {unit.result_status === "submitted" ? <>
         <ResultCard t={t} parties={unit.party_totals} registered={unitVoters(place.lga, ward.name, unit.code)} accredited={unit.accredited_voters ?? undefined} rejected={unit.rejected_votes ?? undefined} />
         <Evidence t={t} api={api} electionId={electionId} unitId={unit.id} />
-        <Button t={t} outline title="Share this result" onPress={() => void Share.share({ message: `PollEye (unofficial): ${unit.name}, ${unit.code}\n${unit.party_totals.filter(p => p.votes > 0).map(p => `${p.party} ${num(p.votes)}`).join(", ")}` })} />
+        <Button t={t} outline title="Share This Result" onPress={() => void Share.share({ message: `PollEye (unofficial): ${unit.name}, ${unit.code}\n${unit.party_totals.filter(p => p.votes > 0).map(p => `${p.party} ${num(p.votes)}`).join(", ")}` })} />
       </> : <Card t={t}><T t={t} muted>No result yet. Registered voters: {formatVoters(unitVoters(place.lga, ward.name, unit.code))}</T></Card>}
     </>}
   </Screen>;
@@ -69,7 +69,7 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
     return <Screen t={t}>
       <Summary t={t} eyebrow="Ward" title={ward.name} sub={place.lga} reported={ward.submitted_polling_units} total={ward.total_polling_units} registered={wardVoters(place.lga, ward.name)} />
       <ResultCard t={t} parties={aggregate(ward.units)} />
-      <Input t={t} value={search} onChangeText={setSearch} placeholder="Find a polling unit" />
+      <Input t={t} value={search} onChangeText={setSearch} placeholder="Find a Polling Unit" />
       {units.map(u => <Row key={u.id} t={t} title={u.name} sub={u.code} badge={u.result_status === "submitted" ? "In" : "Awaiting"} good={u.result_status === "submitted"} onPress={() => onChange({ ...place, unitId: u.id })} />)}
       {!units.length && <T t={t} muted>No polling units match this search.</T>}
     </Screen>;
@@ -79,9 +79,9 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
   const wards = current.wards.filter(w => `${w.name} ${w.ward_number}`.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => latestWardSubmission(b) - latestWardSubmission(a) || a.ward_number - b.ward_number);
   return <Screen t={t}>
-    <Summary t={t} eyebrow="Local government area" title={place.lga} reported={current.submitted_polling_units} total={current.total_polling_units} registered={lgaVoters(place.lga)} />
+    <Summary t={t} eyebrow="Local Government Area" title={place.lga} reported={current.submitted_polling_units} total={current.total_polling_units} registered={lgaVoters(place.lga)} />
     <ResultCard t={t} parties={aggregate(current.wards.flatMap(w => w.units))} />
-    <Input t={t} value={search} onChangeText={setSearch} placeholder="Find a ward" />
+    <Input t={t} value={search} onChangeText={setSearch} placeholder="Find a Ward" />
     {wards.map(w => <Row key={w.id} t={t} title={w.name}  badge={`${w.submitted_polling_units}/${w.total_polling_units}`} good={w.submitted_polling_units > 0} progress={w.total_polling_units ? w.submitted_polling_units / w.total_polling_units : 0} onPress={() => onChange({ lga: place.lga, wardId: w.id })} />)}
     {!wards.length && <T t={t} muted>No wards match this search.</T>}
   </Screen>;
@@ -161,7 +161,7 @@ function Evidence({ t, api, electionId, unitId }: { t: Theme; api: string; elect
     return () => { active = false; };
   }, [api, electionId, unitId]);
   return <Card t={t}>
-    <T t={t} bold>Result sheet</T>
+    <T t={t} bold>Result Sheet</T>
     {reports.map(report => <Button key={report.id} t={t} outline title={`View photo · ${when(report.submitted_at)}`} onPress={() => setViewing(api + report.source_url)} />)}
     {!reports.length && <T t={t} muted style={{ marginTop: 6 }}>No photo yet.</T>}
     <Modal visible={!!viewing} transparent onRequestClose={() => setViewing("")}>

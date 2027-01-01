@@ -190,7 +190,7 @@ export default function App() {
   const installUpdate=async()=>{
     setUpdateBusy(true);
     try{await Updates.fetchUpdateAsync();await Updates.reloadAsync();}
-    catch{Alert.alert("Update unavailable","PollEye could not install the update right now. Please try again later.");}
+    catch{Alert.alert("Update Unavailable","PollEye could not install the update right now. Please try again later.");}
     finally{setUpdateBusy(false);}
   };
   const parties = useMemo(()=>{
@@ -220,7 +220,7 @@ export default function App() {
 
   return <SafeAreaView style={[s.safe,darkMode&&s.darkSafe]}><StatusBar barStyle={darkMode?"light-content":"dark-content"} backgroundColor="transparent" translucent/>{!workspace&&!firstRun&&tab==="Home"&&!signingIn&&!place&&<><StatusBar barStyle="light-content" backgroundColor="#132440"/><View style={{height:StatusBar.currentHeight??20,backgroundColor:"#132440"}}/></>}
     <View style={[s.body,darkMode&&s.darkBody,(workspace||signingIn)&&{paddingTop:StatusBar.currentHeight??20}]}>
-      {!workspace&&!signingIn&&!chatOpen&&(place||tab!=="Home")&&<View style={[s.pageHeader,{paddingTop:(StatusBar.currentHeight??20)+10},darkMode&&s.darkPageHeader]}><Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={()=>{if(place)goBackPlace();else navigateTab(previousTab===tab?"Home":previousTab);}} hitSlop={8} style={({pressed})=>[s.pageBack,darkMode&&s.pageBackDark,pressed&&{opacity:0.6}]}><Feather name="arrow-left" size={21} color={darkMode?"#edf3fa":"#132440"}/></Pressable><Text style={[s.pageHeaderTitle,tab==="Report"&&s.reportHeaderTitle,darkMode&&s.darkText]}>{place?(place.unitId?"Unit results":place.wardId?"Ward results":place.lga+" results"):tab==="Results"?"Election Result":tab==="Locate"?"Find My Polling Unit":tab==="Submit"?"Submit Result":tab==="Report"?"Report a problem":tab}</Text><Pressable accessibilityRole="button" accessibilityLabel="Account" onPress={()=>void openAccount()} style={[s.roundHeader,darkMode&&{backgroundColor:"#172235",borderColor:"#29384d"}]}><Feather name="user" size={20} color={darkMode?"#edf3fa":"#12233d"}/></Pressable><View style={s.headerAccent}/></View>}
+      {!workspace&&!signingIn&&!chatOpen&&(place||tab!=="Home")&&<View style={[s.pageHeader,{paddingTop:(StatusBar.currentHeight??20)+10},darkMode&&s.darkPageHeader]}><Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={()=>{if(place)goBackPlace();else navigateTab(previousTab===tab?"Home":previousTab);}} hitSlop={8} style={({pressed})=>[s.pageBack,darkMode&&s.pageBackDark,pressed&&{opacity:0.6}]}><Feather name="arrow-left" size={21} color={darkMode?"#edf3fa":"#132440"}/></Pressable><Text style={[s.pageHeaderTitle,tab==="Report"&&s.reportHeaderTitle,darkMode&&s.darkText]}>{place?(place.unitId?"Unit Results":place.wardId?"Ward Results":place.lga+" results"):tab==="Results"?"Election Result":tab==="Locate"?"Find My Polling Unit":tab==="Submit"?"Submit Result":tab==="Report"?"Report a Problem":tab}</Text><Pressable accessibilityRole="button" accessibilityLabel="Account" onPress={()=>void openAccount()} style={[s.roundHeader,darkMode&&{backgroundColor:"#172235",borderColor:"#29384d"}]}><Feather name="user" size={20} color={darkMode?"#edf3fa":"#12233d"}/></Pressable><View style={s.headerAccent}/></View>}
       {workspace?<AgentProfile api={API} dark={darkMode} token={agentToken} onBack={()=>{setWorkspace(false);setSigningIn(false)}} onSignOut={()=>void signOutAgent()}/>:<>
       {signingIn?<SignIn api={API} dark={darkMode} onSignedIn={openWorkspace}/>:firstRun?(onboardingStep==="choice"?<FirstRunChoice dark={darkMode} onFind={()=>setOnboardingStep("locate")} onAgent={()=>setSigningIn(true)}/>:<LocationFinder api={API} dark={darkMode} onBack={()=>setOnboardingStep("choice")} onSaved={()=>{setFirstRun(false);setOnboardingStep("choice");setTab("Home");}}/>):<>
       {place?<GeographyScreens api={API} dark={darkMode} electionId={data?.election?.id} electionName={data?.election?.name} place={place} onChange={setPlace} onBack={goBackPlace}/>:<>
@@ -239,10 +239,10 @@ export default function App() {
       <View style={s.updateShade}>
         <View style={[s.updateCard,darkMode&&s.darkCard]}>
           <View style={s.updateIcon}><AppIcon name="download-cloud" size={25} color="#008751"/></View>
-          <Text style={[s.updateTitle,darkMode&&s.darkText]}>Update available</Text>
+          <Text style={[s.updateTitle,darkMode&&s.darkText]}>Update Available</Text>
           <Text style={s.updateCopy}>A newer version of PollEye is ready. Update now to get the latest improvements and fixes.</Text>
           <Pressable disabled={updateBusy} onPress={()=>void installUpdate()} style={s.updatePrimary}>
-            {updateBusy?<ActivityIndicator color="#000000"/>:<Text style={s.updatePrimaryText}>Update now</Text>}
+            {updateBusy?<ActivityIndicator color="#000000"/>:<Text style={s.updatePrimaryText}>Update Now</Text>}
           </Pressable>
           <Pressable disabled={updateBusy} onPress={()=>setUpdateAvailable(false)} style={s.updateLater}><Text style={s.updateLaterText}>Later</Text></Pressable>
         </View>
@@ -273,7 +273,7 @@ function FirstRunChoice({dark,onFind,onAgent}:{dark:boolean;onFind:()=>void;onAg
     </Pressable>
     <Pressable onPress={onAgent} style={{backgroundColor:card,borderColor:border,borderWidth:1,borderRadius:18,padding:18,flexDirection:"row",alignItems:"center",gap:14}}>
       <View style={{width:46,height:46,borderRadius:14,backgroundColor:dark?"#24334a":"#edf1f5",alignItems:"center",justifyContent:"center"}}><Feather name="shield" size={22} color={dark?"#c5d3e5":"#40536b"}/></View>
-      <View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:16,color:primary}}>Registered agent?</Text><Text style={{fontFamily:"Roboto",fontSize:12,color:muted,marginTop:4}}>Sign in to your authorised PollEye account.</Text></View>
+      <View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:16,color:primary}}>Registered Agent?</Text><Text style={{fontFamily:"Roboto",fontSize:12,color:muted,marginTop:4}}>Sign in to your authorised PollEye account.</Text></View>
       <Feather name="chevron-right" size={21} color={muted}/>
     </Pressable>
     <Text style={{fontFamily:"Roboto",fontSize:11,lineHeight:17,color:muted,textAlign:"center",marginTop:22}}>You must select a polling unit or sign in with an authorised agent account before entering PollEye.</Text>
@@ -309,7 +309,7 @@ function LivePartyCup({party,rank,votes,color,logo,fillPercent}:{party:string;ra
 function Metric({label,value}:{label:string;value:string}){return <View style={s.metric}><Text style={s.metricValue}>{value}</Text><Text style={s.metricLabel}>{label}</Text></View>}
 function QuickAction({icon,title,color,onPress}:{icon:keyof typeof Feather.glyphMap;title:string;color:string;onPress:()=>void}){return <Pressable onPress={onPress} style={s.action}><View style={[s.actionIcon,{backgroundColor:color}]}><AppIcon name={icon} color="#fff" size={19}/></View><Text style={s.actionTitle}>{title}</Text><AppIcon name="arrow-up-right" color="#8a95a5" size={16}/></Pressable>}
 function Loading(){return <View style={s.loading}><ActivityIndicator color="#008751"/><Text style={s.muted}>Loading election information…</Text></View>}
-function ErrorBox({message,retry}:{message:string;retry:()=>void}){return <View style={s.error}><Text style={s.errorText}>{message}</Text><Pressable onPress={retry}><Text style={s.retry}>Try again</Text></Pressable></View>}
+function ErrorBox({message,retry}:{message:string;retry:()=>void}){return <View style={s.error}><Text style={s.errorText}>{message}</Text><Pressable onPress={retry}><Text style={s.retry}>Try Again</Text></Pressable></View>}
 function Notice(){return <View style={s.notice}><AppIcon name="shield" color="#008751" size={17}/><Text style={s.noticeText}>PollEye displays unofficial monitoring submissions. Only INEC declares official election results.</Text></View>}
 function SelectField({label,value,options,onChange,placeholder="Select"}:{label:string;value:string;options:string[];onChange:(v:string)=>void;placeholder?:string}){const [open,setOpen]=useState(false);return <><Text style={s.fieldLabel}>{label}</Text><Pressable onPress={()=>setOpen(true)} style={s.select}><Text style={{color:value?"#12233d":"#8994a5",fontSize:13,flex:1}}>{value||placeholder}</Text><AppIcon name="chevron-down" color="#718096" size={18}/></Pressable><Modal visible={open} transparent animationType="slide" onRequestClose={()=>setOpen(false)}><Pressable style={s.modalShade} onPress={()=>setOpen(false)}><View style={s.modalSheet}><Text style={s.sectionTitle}>{label}</Text><ScrollView style={{maxHeight:360}}>{options.map(item=><Pressable key={item} onPress={()=>{onChange(item);setOpen(false)}} style={s.option}><Text style={s.optionText}>{item}</Text>{item===value&&<AppIcon name="check" color="#008751"/>}</Pressable>)}</ScrollView><Pressable onPress={()=>setOpen(false)} style={s.secondaryButton}><Text style={s.secondaryText}>Close</Text></Pressable></View></Pressable></Modal></>}
 type UnitOption={id:number;code:string;name:string;lga:string;ward:string};type ElectionOption={id:number;name:string};type PartyOption={acronym:string;name:string};
@@ -396,15 +396,15 @@ function ReportScreen({dark,onLocate}:{dark:boolean;onLocate:()=>void}){
    const active=selected===item.label;
    return <Pressable key={item.label} accessibilityRole="button" accessibilityState={{selected:active}} onPress={()=>setSelected(item.label)} style={[s.reportChoice,card,active&&s.reportChoiceSelected,active&&dark&&{backgroundColor:"#153a30"}]}>
     <View style={[s.reportChoiceIcon,dark&&{backgroundColor:"#183d35"},active&&!dark&&s.reportChoiceIconSelected]}><Feather name={item.icon} size={19} color="#008751"/></View>
-    <Text style={[s.reportChoiceLabel,ink]}>{item.label}</Text>
+    <Text style={[s.reportChoiceLabel,ink]}>{item.label.replace(/(^| )(?!(?:a|an|and|the|to|of|in|on|at|for|or) )([a-z])/g,(_,gap,letter)=>gap+letter.toUpperCase())}</Text>
     {active&&<Feather name="check-circle" size={18} color="#008751"/>}
    </Pressable>;
   })}</View>
   <TextInput value={note} onChangeText={setNote} multiline maxLength={1500} textAlignVertical="top" placeholder="Add a note (optional). No names." placeholderTextColor="#829087" style={[s.reportNote,card,ink]}/>
-  <Pressable onPress={()=>void choosePhoto()} style={[s.reportPhotoButton,dark&&{backgroundColor:"#172235"}]}><Feather name="camera" size={18} color="#008751"/><Text style={s.reportPhotoText}>{photo?"Change photo":"Add a photo (optional)"}</Text></Pressable>
-  {photo&&<View style={[s.reportPhotoPreview,card]}><Image source={{uri:photo.uri}} style={s.reportPhotoImage} resizeMode="cover"/><View style={{flex:1}}><Text style={[s.reportPhotoName,ink]} numberOfLines={1}>{photo.fileName||"Photo selected"}</Text><Text style={[s.reportHint,muted]}>Photo attached</Text></View><Pressable accessibilityLabel="Remove photo" onPress={()=>setPhoto(null)}><Feather name="x-circle" size={21} color="#607168"/></Pressable></View>}
+  <Pressable onPress={()=>void choosePhoto()} style={[s.reportPhotoButton,dark&&{backgroundColor:"#172235"}]}><Feather name="camera" size={18} color="#008751"/><Text style={s.reportPhotoText}>{photo?"Change Photo":"Add a Photo (optional)"}</Text></Pressable>
+  {photo&&<View style={[s.reportPhotoPreview,card]}><Image source={{uri:photo.uri}} style={s.reportPhotoImage} resizeMode="cover"/><View style={{flex:1}}><Text style={[s.reportPhotoName,ink]} numberOfLines={1}>{photo.fileName||"Photo selected"}</Text><Text style={[s.reportHint,muted]}>Photo attached</Text></View><Pressable accessibilityLabel="Remove Photo" onPress={()=>setPhoto(null)}><Feather name="x-circle" size={21} color="#607168"/></Pressable></View>}
   <View style={s.reportWarning}><Feather name="alert-triangle" size={18} color="#93651b"/><Text style={s.reportWarningText}>Leave the area if you are in danger.</Text></View>
-  <Pressable disabled={!selected||!unit||busy||loading} onPress={()=>void submit()} style={[s.reportSubmit,(!selected||!unit||busy||loading)&&s.reportSubmitDisabled]}><Text style={s.reportSubmitText}>{busy?"Sending report…":"Send report"}</Text></Pressable>
+  <Pressable disabled={!selected||!unit||busy||loading} onPress={()=>void submit()} style={[s.reportSubmit,(!selected||!unit||busy||loading)&&s.reportSubmitDisabled]}><Text style={s.reportSubmitText}>{busy?"Sending report…":"Send Report"}</Text></Pressable>
  </ScrollView>;
 }
 function Field({label,value,onChangeText,keyboardType="default",multiline=false}:{label:string;value:string;onChangeText:(v:string)=>void;keyboardType?:"default"|"number-pad"|"phone-pad";multiline?:boolean}){return <View style={{marginTop:13}}><Text style={s.fieldLabel}>{label}</Text><TextInput value={value} onChangeText={onChangeText} keyboardType={keyboardType} multiline={multiline} textAlignVertical={multiline?"top":"center"} style={[s.field,multiline&&{height:110}]}/></View>}

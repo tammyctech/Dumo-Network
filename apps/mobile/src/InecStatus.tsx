@@ -71,7 +71,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
         <View style={[s.card, s.row, card]}>
           <View style={[s.bell, { backgroundColor: dark ? "#183d35" : "#E6F4EC" }]}><Feather name="bell" size={22} color="#25B7A2" /></View>
           <View style={{ flex: 1 }}>
-            <Text style={[s.name, ink]}>Alert me</Text>
+            <Text style={[s.name, ink]}>Alert Me</Text>
             <Text style={[s.sub, muted]}>When INEC is down or back</Text>
           </View>
           <Switch accessibilityLabel="Alert me when INEC is down or back" value={alertMe} onValueChange={toggle} trackColor={{ true: "#0F8A5F", false: "#9aa5b1" }} thumbColor="#FFFFFF" />
@@ -90,7 +90,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
         <Pressable accessibilityRole="button" onPress={onAlerts} style={[s.card, s.row, card]}>
           <View style={[s.bell, { backgroundColor: dark ? "#183d35" : "#E6F4EC" }]}><Feather name="bell" size={22} color="#25B7A2" /></View>
           <View style={{ flex: 1 }}>
-            <Text style={[s.name, ink]}>Recent alerts</Text>
+            <Text style={[s.name, ink]}>Recent Alerts</Text>
             <Text style={[s.sub, muted]}>Read every alert again</Text>
           </View>
           <Feather name="chevron-right" size={22} color={muted.color} />

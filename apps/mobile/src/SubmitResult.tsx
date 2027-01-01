@@ -154,14 +154,14 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
     <Card t={t}><T t={t} size={48} color={t.green} style={{ textAlign: "center" }}>✓</T><T t={t} size={22} bold style={{ textAlign: "center" }}>Result submitted successfully</T><T t={t} muted style={{ textAlign: "center" }}>{done.reference ? `Submission #${done.reference}. ` : ""}It is unofficial until verified.</T></Card>
     <Card t={t}>
       <T t={t} size={17} bold>{done.unit.name}</T><T t={t} muted>{unitLine(done.unit)}</T>
-      <Button t={t} title={viewing ? "Hide uploaded result" : "View uploaded result"} onPress={() => setViewing(v => !v)} />
+      <Button t={t} title={viewing ? "Hide Uploaded Result" : "View Uploaded Result"} onPress={() => setViewing(v => !v)} />
       {viewing && <View style={{ marginTop: 12, gap: 6 }}>
         <T t={t}>Accredited: {num(Number(done.accredited))} · Valid: {num(Number(done.valid))} · Rejected: {num(Number(done.rejected))}</T>
         {Object.entries(done.votes).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([party, v]) => <View key={party} style={{ flexDirection: "row", justifyContent: "space-between" }}><T t={t} bold>{party}</T><T t={t}>{num(v)}</T></View>)}
         <Image source={{ uri: done.photo }} resizeMode="contain" style={{ height: 420, marginTop: 8 }} />
       </View>}
     </Card>
-    <Button t={t} title="Submit another result" onPress={reset} />
+    <Button t={t} title="Submit Another Result" onPress={reset} />
   </Screen>;
 
   if (loading) return <Screen t={t}><ActivityIndicator color={t.green} /></Screen>;
@@ -170,7 +170,7 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
     if (!unit) return <Screen t={t}><ActivityIndicator color={t.green} /></Screen>;
     return <Screen t={t}>
       <T t={t} size={11} bold color={t.green}>COMMUNITY RESULT REPORTING</T>
-      <T t={t} size={28} bold>Submit result</T>
+      <T t={t} size={28} bold>Submit Result</T>
       <T t={t} muted>Your saved polling unit details are shown below. Confirm they are correct before continuing.</T>
       {alert}
       <Card t={t}>
@@ -186,23 +186,23 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
     </Screen>;
   }
 
-  const titles = ["", "Confirm polling unit", "Upload result sheet", "Voter figures", "Party results"];
+  const titles = ["", "Confirm Polling Unit", "Upload Result Sheet", "Voter Figures", "Party Results"];
   const party = parties[index];
   const nextParty = () => { if (party && !votes[party.acronym]) setVotes(v => ({ ...v, [party.acronym]: "0" })); setIndex(i => Math.min(parties.length - 1, i + 1)); };
   return <Screen t={t}>
-    <T t={t} size={28} bold>Submit result sheet</T>
+    <T t={t} size={28} bold>Submit Result Sheet</T>
     <Notice t={t} tone="warn">Enter the figures exactly as shown on the result sheet. Reports are public and marked unverified.</Notice>
     {alert}
     <Card t={t}>
       <T t={t} size={11} bold color={t.green}>STEP {step} OF 4</T><T t={t} size={20} bold>{titles[step]}</T>
       <View style={{ flexDirection: "row", gap: 5, marginTop: 8 }}>{[1, 2, 3, 4].map(n => <View key={n} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: n <= step ? t.green : t.border }} />)}</View>
-      <Pressable disabled={busy} onPress={reset} style={{ minHeight: 40, justifyContent: "center" }}><T t={t} bold color={t.green}>Change polling unit</T></Pressable>
+      <Pressable disabled={busy} onPress={reset} style={{ minHeight: 40, justifyContent: "center" }}><T t={t} bold color={t.green}>Change Polling Unit</T></Pressable>
 
       {step === 1 && <>
         <Select t={t} label="Election" value={electionId} options={elections.map(e => ({ id: String(e.id), label: e.name }))} onChange={setElectionId} />
         {!elections.length && <T t={t} muted style={{ marginTop: 8 }}>There is no active election open for public result submissions.</T>}
         <Notice t={t} tone="ok">{unit?.name}{"\n"}{unit ? unitLine(unit) : ""}</Notice>
-        <Button t={t} title="Next: Upload result sheet" disabled={!electionId || !unit} onPress={() => go(2)} />
+        <Button t={t} title="Next: Upload Result Sheet" disabled={!electionId || !unit} onPress={() => go(2)} />
       </>}
 
       {step === 2 && <>
@@ -210,11 +210,11 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
         <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
           <Pressable accessibilityRole="button" onPress={() => void choosePhoto(true)} style={{ flex: 1, minHeight: 54, borderWidth: 1, borderColor: t.green, borderRadius: 12, backgroundColor: t.green, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, paddingHorizontal: 8 }}>
             <Feather name="camera" size={19} color="#FFFFFF" />
-            <T t={t} bold color="#FFFFFF">{photo ? "Take it again" : "Take a photo"}</T>
+            <T t={t} bold color="#FFFFFF">{photo ? "Take It Again" : "Take a Photo"}</T>
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => void choosePhoto(false)} style={{ flex: 1, minHeight: 54, borderWidth: 1, borderColor: t.border, borderRadius: 12, backgroundColor: "transparent", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, paddingHorizontal: 8 }}>
             <Feather name="image" size={19} color={t.green} />
-            <T t={t} bold color={t.text}>{photo ? "Choose another" : "Choose gallery"}</T>
+            <T t={t} bold color={t.text}>{photo ? "Choose Another" : "Choose Gallery"}</T>
           </Pressable>
         </View>
         {photo && <Image source={{ uri: photo.uri }} resizeMode="contain" style={{ height: 360, marginTop: 12, borderRadius: 12, backgroundColor: "#06101f" }} />}

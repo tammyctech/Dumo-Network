@@ -23,20 +23,20 @@ const CHECKS = [
 ];
 // Electoral Act 2026 (ss. 53, 54, 59, 60) and INEC's 2026 Regulations and Guidelines.
 const RIGHTS = [
-  ["Vote in secret", "Nobody should watch or direct how you mark your ballot."],
-  ["Get in before polls close", "Voters already inside the polling unit at closing time can still vote. Nobody new is admitted after that."],
-  ["Replace a spoilt ballot", "If you spoil your ballot by mistake, return it to the Presiding Officer and ask for another."],
-  ["Get help if you need it", "A voter with a visual impairment or other disability may bring a chosen companion, after telling the Presiding Officer. Party agents and candidates cannot be that companion."],
+  ["Vote in Secret", "Nobody should watch or direct how you mark your ballot."],
+  ["Get in Before Polls Close", "Voters already inside the polling unit at closing time can still vote. Nobody new is admitted after that."],
+  ["Replace a Spoilt Ballot", "If you spoil your ballot by mistake, return it to the Presiding Officer and ask for another."],
+  ["Get Help If You Need It", "A voter with a visual impairment or other disability may bring a chosen companion, after telling the Presiding Officer. Party agents and candidates cannot be that companion."],
   ["Phones", "You may bring your phone to the polling unit, but not into the voting cubicle. Do not photograph anyone voting."],
-  ["See the count", "Votes are counted and announced at the polling unit, then sent to INEC's IReV portal."],
+  ["See the Count", "Votes are counted and announced at the polling unit, then sent to INEC's IReV portal."],
 ];
 const TILES = [
-  { key: "ready", icon: "check-circle", title: "Am I ready?", sub: "Your checklist" },
-  { key: "ballot", icon: "list", title: "My ballot", sub: "Parties on it" },
-  { key: "rights", icon: "book-open", title: "Your rights", sub: "At the polling unit" },
+  { key: "ready", icon: "check-circle", title: "Am I Ready?", sub: "Your checklist" },
+  { key: "ballot", icon: "list", title: "My Ballot", sub: "Parties on it" },
+  { key: "rights", icon: "book-open", title: "Your Rights", sub: "At the polling unit" },
   { key: "safety", icon: "phone", title: "Safety", sub: "112 and family" },
-  { key: "help", icon: "map-pin", title: "Help nearby", sub: "Units with no result" },
-  { key: "share", icon: "share", title: "Share result", sub: "For WhatsApp status" },
+  { key: "help", icon: "map-pin", title: "Help Nearby", sub: "Units with no result" },
+  { key: "share", icon: "share", title: "Share Result", sub: "For WhatsApp status" },
 ] as const;
 
 export default function HomeTools({ api, dark, colors, electionId, shareText, unit, candidates, onLocate }: Props) {
@@ -86,7 +86,7 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
         const ready = key === "ready";
         return <Pressable key={key} accessibilityRole="button" onPress={() => setOpen(key)} style={({ pressed }) => [s.tile, { backgroundColor: ready ? "#0F766E" : "#B42318" }, pressed && { opacity: 0.8 }]}>
           <Feather name={ready ? "check-circle" : "phone"} size={20} color="#FFFFFF" />
-          <Text style={s.tileTitle}>{ready ? "Am I ready?" : "Safety"}</Text>
+          <Text style={s.tileTitle}>{ready ? "Am I Ready?" : "Safety"}</Text>
           <Text style={s.tileSub}>{ready ? readyCount + " of " + CHECKS.length + " \u00b7 " + (readyCount === CHECKS.length ? "Complete" : "Not complete") : "Call 112 and family"}</Text>
         </Pressable>;
       })}
@@ -135,10 +135,10 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
                 <Feather name="phone" size={18} color="#FFFFFF" /><Text style={s.buttonText}>Call 112</Text>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => share(unit ? "I am at " + unit.name + ", " + unit.ward + ", " + unit.lga + ". Please check on me." : "I am at my polling unit. Please check on me.")} style={[s.button, { backgroundColor: "#25B7A2" }]}>
-                <Feather name="send" size={18} color="#FFFFFF" /><Text style={s.buttonText}>Tell my family where I am</Text>
+                <Feather name="send" size={18} color="#FFFFFF" /><Text style={s.buttonText}>Tell My Family Where I Am</Text>
               </Pressable>
             </>}
-            {open === "help" && (!unit ? <Pressable accessibilityRole="button" onPress={() => { setOpen(null); onLocate(); }} style={[s.button, { backgroundColor: "#25B7A2" }]}><Text style={s.buttonText}>Select polling unit</Text></Pressable>
+            {open === "help" && (!unit ? <Pressable accessibilityRole="button" onPress={() => { setOpen(null); onLocate(); }} style={[s.button, { backgroundColor: "#25B7A2" }]}><Text style={s.buttonText}>Select Polling Unit</Text></Pressable>
               : failed ? <Text style={[s.note, soft]}>Could not load your ward. Check your connection and try again.</Text>
               : !waiting ? <ActivityIndicator color="#25B7A2" />
               : !waiting.length ? <Text style={[s.note, soft]}>Every unit in {unit.ward} has a reported result.</Text>

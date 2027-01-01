@@ -42,11 +42,11 @@ export default function Alerts({ visible, dark, alerts, updateAvailable, onClose
         <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} style={[s.back, card]}>
           <Feather name="chevron-left" size={24} color={ink.color} />
         </Pressable>
-        <Text style={[s.heading, ink]}>Recent alerts</Text>
+        <Text style={[s.heading, ink]}>Recent Alerts</Text>
       </View>
       <ScrollView contentContainerStyle={s.list}>
         {updateAvailable && <View style={[s.card, card]}>
-          <Text style={[s.title, ink]}>PollEye update available</Text>
+          <Text style={[s.title, ink]}>PollEye Update Available</Text>
           <Text style={[s.body, muted]}>A new version is ready to install.</Text>
         </View>}
         {alerts.map(alert => {

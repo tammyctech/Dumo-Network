@@ -200,7 +200,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   const beforeElection = today.getTime() < validElectionDay.getTime();
   const activeElectionName = "Nigerian Presidential Election";
   const demoData = data?.demo === true || data?.is_demo === true || String(data?.data_mode ?? "").toLowerCase() === "demo";
-  const scopeTitle = selectedScope === "state" ? "Rivers State" : selectedScope === "lga" ? (selectedUnit?.lga ?? "LGA") : selectedScope === "ward" ? (selectedUnit?.ward ?? "Ward") : (selectedUnit?.name ?? "My unit");
+  const scopeTitle = selectedScope === "state" ? "Rivers State" : selectedScope === "lga" ? (selectedUnit?.lga ?? "LGA") : selectedScope === "ward" ? (selectedUnit?.ward ?? "Ward") : (selectedUnit?.name ?? "My Unit");
   const tallyLoading = selectedScope === "state" ? loading && !data : scopeLoading || (scopeUnits === null && !!selectedUnit);
   const tallyError = selectedScope === "state" ? error && !data : !!scopeError;
   const hasAssignedUnit = !!selectedUnit?.id;
@@ -257,7 +257,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       <View style={s.section}>
         <Text style={[s.sectionTitle, { color: colors.text }]}>Result Overview</Text>
         <View style={[s.segmentWrap, { backgroundColor: colors.soft, borderColor: colors.border }]}>
-          {([{ key: "unit", label: "My unit" }, { key: "ward", label: "Ward" }, { key: "lga", label: "LGA" }, { key: "state", label: "Statewide" }] as const).map(item => {
+          {([{ key: "unit", label: "My Unit" }, { key: "ward", label: "Ward" }, { key: "lga", label: "LGA" }, { key: "state", label: "Statewide" }] as const).map(item => {
             const active = selectedScope === item.key;
             return <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => { setSelectedScope(item.key); setShowZeroVoteParties(false); }} style={[s.segment, active && s.segmentActive]}>
               <Text numberOfLines={1} style={[s.segmentText, { color: active ? "#FFFFFF" : colors.text }]}>{item.label}</Text>
@@ -269,10 +269,10 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           <Text style={[s.tallyTitle, { color: colors.text }]}>{scopeTitle}</Text>
           <Text style={s.unofficial}>UNOFFICIAL</Text>
         </View>
-        {demoData && <Text style={s.demoInline}>Demo data</Text>}
+        {demoData && <Text style={s.demoInline}>Demo Data</Text>}
         {tallyLoading ? <View style={s.stateRow}><ActivityIndicator color="#25B7A2" /><Text style={[s.stateText, { color: colors.muted }]}>Loading {scopeTitle.toLowerCase()} results…</Text></View>
           : tallyError ? <Pressable accessibilityRole="button" onPress={() => { if (selectedScope === "state") onRetry(); else setScopeAttempt(value => value + 1); }} style={s.stateRow}><Feather name="wifi-off" size={18} color="#B4303E" /><Text style={[s.stateText, { color: colors.muted }]}>Offline — area results unavailable. Pull down to retry.</Text></Pressable>
-          : selectedScope !== "state" && !hasAssignedUnit ? <View style={s.emptyState}><Text style={[s.emptyText, { color: colors.muted }]}>Choose a polling unit to view your unit, ward and LGA tallies.</Text><Pressable onPress={onLocate} style={s.locateButton}><Text style={s.locateButtonText}>Select polling unit</Text></Pressable></View>
+          : selectedScope !== "state" && !hasAssignedUnit ? <View style={s.emptyState}><Text style={[s.emptyText, { color: colors.muted }]}>Choose a polling unit to view your unit, ward and LGA tallies.</Text><Pressable onPress={onLocate} style={s.locateButton}><Text style={s.locateButtonText}>Select Polling Unit</Text></Pressable></View>
           : !positiveParties.length ? <Text style={[s.emptyText, { color: colors.muted }]}>No party votes have been reported for this area yet.</Text>
           : <>
             {tiedParties.length > 0 && <View style={[s.leaderBlock, { backgroundColor: isTie ? colors.soft : "#25B7A2" }]}>
@@ -282,9 +282,9 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
             </View>}
             <View style={s.partyList}>{otherParties.map(renderPartyRow)}</View>
           </>}
-        {zeroParties.length > 0 && <Pressable accessibilityRole="button" accessibilityState={{ expanded: showZeroVoteParties }} onPress={() => setShowZeroVoteParties(value => !value)} style={s.seeAll}><Text style={s.linkText}>{showZeroVoteParties ? "Hide zero-vote parties" : "See all parties (" + zeroParties.length + ")"}</Text><Feather name={showZeroVoteParties ? "chevron-up" : "chevron-down"} size={16} color="#25B7A2" /></Pressable>}
+        {zeroParties.length > 0 && <Pressable accessibilityRole="button" accessibilityState={{ expanded: showZeroVoteParties }} onPress={() => setShowZeroVoteParties(value => !value)} style={s.seeAll}><Text style={s.linkText}>{showZeroVoteParties ? "Hide Zero-vote Parties" : "See All Parties (" + zeroParties.length + ")"}</Text><Feather name={showZeroVoteParties ? "chevron-up" : "chevron-down"} size={16} color="#25B7A2" /></Pressable>}
         {showZeroVoteParties && <View style={s.partyList}>{zeroParties.map(renderPartyRow)}</View>}
-        <Pressable accessibilityRole="button" onPress={onResults} style={s.textLink}><Text style={s.linkText}>Open full candidate standings <Feather name="arrow-right" size={14} color="#25B7A2" /></Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={onResults} style={s.textLink}><Text style={s.linkText}>Open Full Candidate Standings <Feather name="arrow-right" size={14} color="#25B7A2" /></Text></Pressable>
         {!!error && !!data && selectedScope === "state" && <Text style={[s.offlineNote, { color: colors.muted }]}>Offline — showing the last available figures.</Text>}
         </View>
       </View>
@@ -303,8 +303,8 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       <View style={s.section}>
         <View style={[s.reportsCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.sectionHead}>
-          <Text style={[s.sectionTitle, { color: colors.text }]}>{selectedUnit ? "Latest in " + selectedUnit.lga : "Latest reports"}</Text>
-          <Pressable accessibilityRole="button" onPress={onResults} style={s.allResults}><Text style={s.linkText}>All results <Feather name="arrow-right" size={14} color="#25B7A2" /></Text></Pressable>
+          <Text style={[s.sectionTitle, { color: colors.text }]}>{selectedUnit ? "Latest In " + selectedUnit.lga : "Latest Reports"}</Text>
+          <Pressable accessibilityRole="button" onPress={onResults} style={s.allResults}><Text style={s.linkText}>All Results <Feather name="arrow-right" size={14} color="#25B7A2" /></Text></Pressable>
         </View>
         {!selectedUnit ? <Text style={[s.emptyText, { color: colors.muted }]}>Select your polling unit to see reports from your LGA.</Text>
           : scopeUnits === null || (scopeLoading && !latestReports.length) ? <View style={s.stateRow}><ActivityIndicator color="#25B7A2" /><Text style={[s.stateText, { color: colors.muted }]}>Loading latest reports…</Text></View>
@@ -318,7 +318,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
             <View style={{ alignItems: "flex-end", gap: 4, maxWidth: "43%" }}>
               <Text numberOfLines={1} style={[s.reportParty, { color: colors.text }]}>{item.leading_party ? partyLabel(item.leading_party.party) : "Tied / pending"}</Text>
               <Text style={[s.reportVotes, { color: colors.muted }]}>{item.leading_party ? num(item.leading_party.votes) + " votes" : "No clear leading party"}</Text>
-              {item.is_flagged ? <Text style={s.flagged}>Under review</Text> : null}
+              {item.is_flagged ? <Text style={s.flagged}>Under Review</Text> : null}
             </View>
           </Pressable>)
           : <Text style={[s.emptyText, { color: colors.muted }]}>No reports have been submitted in your LGA yet.</Text>}
