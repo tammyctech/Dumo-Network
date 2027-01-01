@@ -207,7 +207,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
 
   const renderPartyRow = (row: Party) => {
     const share = totalVotes ? row.votes / totalVotes * 100 : 0;
-    const color = partyColor(row.party);
+    const color = "#25B7A2";
     const barWidth = (Math.max(0, Math.min(100, share)) + "%") as `${number}%`;
     return <Pressable key={row.party} accessibilityRole="button" accessibilityHint="Opens candidate details" onPress={() => setPickedCandidate(row.party)} style={[s.partyRow, { borderBottomColor: colors.border }]}>
       <PartyEmblem party={row.party} dark={dark} size={34} />
@@ -275,7 +275,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           : selectedScope !== "state" && !hasAssignedUnit ? <View style={s.emptyState}><Text style={[s.emptyText, { color: colors.muted }]}>Choose a polling unit to view your unit, ward and LGA tallies.</Text><Pressable onPress={onLocate} style={s.locateButton}><Text style={s.locateButtonText}>Select polling unit</Text></Pressable></View>
           : !positiveParties.length ? <Text style={[s.emptyText, { color: colors.muted }]}>No party votes have been reported for this area yet.</Text>
           : <>
-            {tiedParties.length > 0 && <View style={[s.leaderBlock, { backgroundColor: isTie ? colors.soft : partyColor(tiedParties[0].party) }]}>
+            {tiedParties.length > 0 && <View style={[s.leaderBlock, { backgroundColor: isTie ? colors.soft : "#25B7A2" }]}>
               <Text style={[s.leaderEyebrow, { color: isTie ? colors.muted : "#FFFFFF" }]}>{isTie ? "TIED STANDINGS" : "LEADING CANDIDATE · UNOFFICIAL"}</Text>
               {isTie ? <View style={s.tieList}>{tiedParties.map(row => <Pressable key={row.party} accessibilityRole="button" onPress={() => setPickedCandidate(row.party)} style={s.tieItem}><PartyEmblem party={row.party} dark={dark} size={38} /><View style={{ flex: 1 }}><Text style={[s.leaderParty, { color: colors.text }]}>{partyLabel(row.party)}</Text><Text style={[s.leaderCandidate, { color: colors.muted }]}>{candidateFor(row.party)}</Text></View><Text style={[s.leaderVotes, { color: colors.text }]}>{num(row.votes)}</Text></Pressable>)}</View>
                 : <Pressable accessibilityRole="button" accessibilityHint="Opens candidate details" onPress={() => setPickedCandidate(tiedParties[0].party)} style={s.leaderContent}><PartyEmblem party={tiedParties[0].party} dark={false} size={48} /><View style={{ flex: 1 }}><Text style={s.leaderParty}>{partyLabel(tiedParties[0].party)}</Text><Text style={s.leaderCandidate}>{candidateFor(tiedParties[0].party)}</Text><Text style={s.leaderShare}>{(tiedParties[0].votes / totalVotes * 100).toFixed(1)}% of reported votes</Text></View><Text style={s.leaderVotes}>{num(tiedParties[0].votes)}</Text></Pressable>}

@@ -3,7 +3,6 @@ import { ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, Vie
 import { Feather } from "@expo/vector-icons";
 import { Text } from "./text";
 import { partyLogoUrls } from "./partyLogoUrls";
-import { partyColor } from "../../../frontend/src/constants/partyColors";
 
 type Count = { leading: number; reported: number; total: number };
 type Standing = {
@@ -70,7 +69,7 @@ export default function CandidateDetail({ api, dark, electionId, electionName, p
       <View style={[s.profile, card]}>
         {logo ? <Image source={{ uri: logo }} resizeMode="contain" style={s.logo} /> : null}
         <Text style={[s.name, ink]}>{entry?.[0] ?? "Candidate details unavailable"}</Text>
-        <View style={[s.chip, { borderColor: partyColor(code) }]}><View style={[s.dot, { backgroundColor: partyColor(code) }]} /><Text style={[s.chipText, ink, { flexShrink: 1 }]}>{partyName}</Text></View>
+        <View style={[s.chip, { borderColor: "#25B7A2" }]}><View style={[s.dot, { backgroundColor: "#25B7A2" }]} /><Text style={[s.chipText, ink, { flexShrink: 1 }]}>{partyName}</Text></View>
         <Text style={[s.small, muted]}>{electionName ?? "Rivers State election"}</Text>
       </View>
 

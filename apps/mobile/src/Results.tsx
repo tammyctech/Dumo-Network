@@ -5,7 +5,6 @@ import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 import { partyLogoUrls } from "./partyLogoUrls";
 import CandidateDetail from "./CandidateDetail";
-import { partyColor } from "../../../frontend/src/constants/partyColors";
 
 type Party = { party: string; votes: number };
 type Unit = { id: number; code: string; name: string; result_status: string; party_totals?: Party[]; evidence_ids?: number[] };
@@ -143,7 +142,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
                   {index === 0 && !tied && <View style={s.lead}><Text style={s.leadText}>Leading</Text></View>}
                 </View>
                 {candidate ? <Text numberOfLines={1} style={[s.small, muted]}>{candidate}</Text> : null}
-                <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${share}%`, backgroundColor: partyColor(row.party) }]} /></View>
+                <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${share}%`, backgroundColor: "#25B7A2" }]} /></View>
               </View>
               <View style={s.figures}><Text style={[s.section, ink]}>{num(row.votes)}</Text><Text style={[s.small, muted]}>{share.toFixed(1)}%</Text></View>
               <Feather name="chevron-right" size={17} color={muted.color} />

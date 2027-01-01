@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, BackHandler, Image, Modal, Pressable, Share, View } from "react-native";
 import { formatVoters, lgaVoters, unitVoters, wardVoters } from "../../../frontend/src/constants/registeredVoters";
-import { partyColor } from "../../../frontend/src/constants/partyColors";
 import { Button, Card, Input, Notice, PartyLogo, Screen, T, num, theme, type Theme } from "./ui";
 
 export type Place = { lga: string; wardId?: number; unitId?: number };
@@ -141,7 +140,7 @@ function ResultCard({ t, parties, registered, accredited, rejected }: { t: Theme
           <T t={t} bold>{p.party}</T>
           {!tied && p.votes === top && <View style={{ borderRadius: 8, paddingHorizontal: 7, backgroundColor: t.greenSoft }}><T t={t} size={11} bold color={t.green}>Leading</T></View>}
         </View>
-        <View style={{ height: 6, borderRadius: 6, backgroundColor: t.soft, overflow: "hidden" }}><View style={{ height: 6, borderRadius: 6, width: `${total ? p.votes / total * 100 : 0}%`, backgroundColor: partyColor(p.party) }} /></View>
+        <View style={{ height: 6, borderRadius: 6, backgroundColor: t.soft, overflow: "hidden" }}><View style={{ height: 6, borderRadius: 6, width: `${total ? p.votes / total * 100 : 0}%`, backgroundColor: "#25B7A2" }} /></View>
       </View>
       <View style={{ alignItems: "flex-end", minWidth: 54 }}><T t={t} bold>{num(p.votes)}</T><T t={t} size={11} muted>{total ? (p.votes / total * 100).toFixed(1) : "0.0"}%</T></View>
     </View>)}
