@@ -255,16 +255,14 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       </View>
 
       <View style={s.section}>
-        <View style={[s.scopeCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[s.sectionTitle, { color: colors.text }]}>Result Overview</Text>
-          <View style={[s.segmentWrap, { backgroundColor: dark ? colors.soft : colors.surface, borderColor: colors.border }]}>
-            {([{ key: "unit", label: "My Unit" }, { key: "ward", label: "Ward" }, { key: "lga", label: "LGA" }, { key: "state", label: "Statewide" }] as const).map(item => {
-              const active = selectedScope === item.key;
-              return <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => { setSelectedScope(item.key); setShowZeroVoteParties(false); }} style={[s.segment, active && s.segmentActive]}>
-                <Text numberOfLines={1} style={[s.segmentText, { color: active ? "#FFFFFF" : colors.text }]}>{item.label}</Text>
-              </Pressable>;
-            })}
-          </View>
+        <Text style={[s.sectionTitle, { color: colors.text }]}>Result Overview</Text>
+        <View style={[s.segmentWrap, { backgroundColor: colors.soft, borderColor: colors.border }]}>
+          {([{ key: "unit", label: "My Unit" }, { key: "ward", label: "Ward" }, { key: "lga", label: "LGA" }, { key: "state", label: "Statewide" }] as const).map(item => {
+            const active = selectedScope === item.key;
+            return <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => { setSelectedScope(item.key); setShowZeroVoteParties(false); }} style={[s.segment, active && s.segmentActive]}>
+              <Text numberOfLines={1} style={[s.segmentText, { color: active ? "#FFFFFF" : colors.text }]}>{item.label}</Text>
+            </Pressable>;
+          })}
         </View>
         <View style={[s.tallyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.tallyHeading}>
@@ -362,7 +360,6 @@ const s = StyleSheet.create({
   segmentActive: { backgroundColor: "#0F766E" },
   segmentText: { fontSize: 10, fontFamily: "RobotoBold", textAlign: "center" },
   reportsCard: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 14 },
-  scopeCard: { borderWidth: 1, borderRadius: 18, padding: 14 },
   tallyCard: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingBottom: 14, marginTop: 14 },
   tallyHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 14 },
   tallyTitle: { fontSize: 18, fontFamily: "RobotoBold", flex: 1 },
