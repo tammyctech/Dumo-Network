@@ -7,7 +7,7 @@ import logging
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import httpx
 from sqlalchemy import select
@@ -26,6 +26,9 @@ FAILURES_FOR_DOWN = 18
 SUCCESSES_FOR_UP = 6
 # A page that loads, but takes longer than this, is shown as slow.
 SLOW_SECONDS = 5
+# A slow alert needs about a minute of slow loads, and repeats at most hourly.
+SLOW_CHECKS = 6
+SLOW_REPEAT = timedelta(hours=1)
 
 # (key, name, address, send alerts, is an API whose root may answer 404)
 SERVICES = (
@@ -41,6 +44,10 @@ def down_title(name: str) -> str:
 
 def up_title(name: str) -> str:
     return f"INEC {name.removeprefix('INEC ')} is back"[:120]
+
+
+def slow_title(name: str) -> str:
+    return f"INEC {name.removeprefix('INEC ')} is slow"[:120]
 
 
 def probe(url: str, api: bool = False) -> bool | None:
@@ -67,6 +74,7 @@ class ServiceState:
         self.ever_reached = False
         self.result: bool | None = None
         self.slow = False
+        self.slow_checks = 0
         self.response_ms: int | None = None
 
     def record(self, result: bool | None) -> None:
@@ -107,8 +115,10 @@ class Monitor:
             state.record(result)
             state.slow = seconds > SLOW_SECONDS
             state.response_ms = round(seconds * 1000) if result else None
+            state.slow_checks = state.slow_checks + 1 if result and state.slow else 0
             if alerts:
                 self._alert(session_factory, name, state)
+                self._slow_alert(session_factory, name, state)
 
     def _alert(self, session_factory, name: str, state: ServiceState) -> None:
         # Only the check that crosses a threshold looks in the database.
@@ -141,6 +151,25 @@ class Monitor:
                 )
             else:
                 return
+            db.commit()
+
+    def _slow_alert(self, session_factory, name: str, state: ServiceState) -> None:
+        if state.slow_checks != SLOW_CHECKS:
+            return
+        title = slow_title(name)
+        with session_factory() as db:
+            last = db.scalar(
+                select(NotificationEvent.created_at)
+                .where(NotificationEvent.title == title)
+                .order_by(NotificationEvent.id.desc())
+                .limit(1)
+            )
+            if last and datetime.now(timezone.utc) - (last if last.tzinfo else last.replace(tzinfo=timezone.utc)) < SLOW_REPEAT:
+                return
+            create_notification_event(
+                db, title=title, kind="inec_slow",
+                body=f"It is taking more than {SLOW_SECONDS} seconds to load.",
+            )
             db.commit()
 
     def summary(self) -> dict:

@@ -18,7 +18,7 @@ SILENT_KINDS = {"community"}
 SYMBOLS = {
     "announcement": "📢", "result": "🗳️", "inec": "📅", "court": "⚖️",
     "urgent": "🟡", "security": "🔴", "incident": "🔴", "resolved": "🟢",
-    "inec_down": "🔴", "inec_up": "🟢", "inec_news": "📰",
+    "inec_down": "🔴", "inec_up": "🟢", "inec_slow": "🟡", "inec_news": "📰",
 }
 
 
@@ -41,7 +41,7 @@ def deliver(bind, message: dict) -> None:
                 query = query.where(column == message["scope_key"])
             elif message["scope"] != "everyone":
                 return
-            if message["kind"] in ("inec_down", "inec_up", "inec_news"):
+            if message["kind"] in ("inec_down", "inec_up", "inec_news", "inec_slow"):
                 query = query.where(PushDevice.inec_alerts.is_(True))
             tokens = list(db.scalars(query))
             expired: list[str] = []

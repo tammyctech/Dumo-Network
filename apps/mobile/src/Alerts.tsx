@@ -23,6 +23,7 @@ const TONES: Record<string, [string, string, string, string, string]> = {
   court: ["COURT RULING", "#1D4F91", "#E7F0FC", "#A9CBFA", "#17304F"],
   inec_down: ["DOWN", "#A8271F", "#FCE9E7", "#F8AAA4", "#42201F"],
   inec_news: ["INEC NEWS", "#0F6B45", "#E6F4EC", "#7FE0B4", "#163B2C"],
+  inec_slow: ["SLOW", "#8A5A00", "#FDF0D2", "#F5CF7A", "#3D3016"],
   inec_up: ["BACK", "#0F6B45", "#E6F4EC", "#7FE0B4", "#163B2C"],
   resolved: ["RESOLVED", "#0F6B45", "#E6F4EC", "#7FE0B4", "#163B2C"],
   announcement: ["UPDATE", "#0F6B45", "#E6F4EC", "#7FE0B4", "#163B2C"],

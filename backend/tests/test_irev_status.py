@@ -43,6 +43,13 @@ class InecStatusTests(unittest.TestCase):
         self.assertEqual(self.run_checks(monitor, False, False, False, None, None), [])
         self.assertEqual(monitor.summary()["services"][0]["status"], "unknown")
 
+    def test_sustained_slowness_alerts_once(self):
+        monitor = irev_status.Monitor(SERVICE)
+        with patch.object(irev_status, "SLOW_SECONDS", -1):
+            self.assertEqual(self.run_checks(monitor, *[True] * (irev_status.SLOW_CHECKS - 1)), [])
+            titles = self.run_checks(monitor, True, False, *[True] * irev_status.SLOW_CHECKS)
+        self.assertEqual(titles, [irev_status.slow_title(SERVICE[0][1])])
+
 
 if __name__ == "__main__":
     unittest.main()
