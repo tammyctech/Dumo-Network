@@ -1,6 +1,7 @@
 """Deliver in-app notification events to phones through Expo's push service."""
 import logging
 import threading
+import time
 from datetime import datetime, timezone
 
 import httpx
@@ -12,6 +13,7 @@ from ..models import PushDevice
 logger = logging.getLogger(__name__)
 
 EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
+EXPO_RECEIPTS_URL = "https://exp.host/--/api/v2/push/getReceipts"
 # Symbol shown before the heading on the phone, by kind of alert.
 SYMBOLS = {
     "announcement": "📢", "result": "🗳️", "inec": "📅", "court": "⚖️",
@@ -29,7 +31,14 @@ def queue_push(db: Session, *, title: str, body: str, kind: str, scope: str, sco
     )
 
 
-def deliver(bind, message: dict) -> None:
+def _problem(item: dict) -> str:
+    code = (item.get("details") or {}).get("error") or ""
+    return " ".join(part for part in (code, item.get("message") or "") if part) or "Unknown error"
+
+
+def deliver(bind, message: dict, check_receipts: bool = False) -> dict:
+    """Send one push and report how many phones there were and what went wrong, if anything."""
+    report = {"phones": 0, "accepted": 0, "problem": ""}
     try:
         with Session(bind) as db:
             query = select(PushDevice.token)
@@ -37,7 +46,7 @@ def deliver(bind, message: dict) -> None:
             if column is not None:
                 query = query.where(column == message["scope_key"])
             elif message["scope"] != "everyone":
-                return
+                return report
             if message["kind"] in ("inec_down", "inec_up", "inec_news", "inec_slow"):
                 query = query.where(PushDevice.inec_alerts.is_(True))
             if message["kind"] == "community":
@@ -49,6 +58,8 @@ def deliver(bind, message: dict) -> None:
                     query = query.where(PushDevice.chat_quiet.is_(False))
             tokens = list(db.scalars(query))
             expired: list[str] = []
+            ticket_ids: list[str] = []
+            report["phones"] = len(tokens)
             for start in range(0, len(tokens), 100):
                 batch = tokens[start:start + 100]
                 response = httpx.post(EXPO_PUSH_URL, timeout=20, json=[
@@ -60,11 +71,30 @@ def deliver(bind, message: dict) -> None:
                 for token, ticket in zip(batch, response.json().get("data", [])):
                     if (ticket.get("details") or {}).get("error") == "DeviceNotRegistered":
                         expired.append(token)
+                    if ticket.get("status") == "error":
+                        report["problem"] = _problem(ticket)
+                        logger.error("Push rejected: %s", report["problem"])
+                    else:
+                        report["accepted"] += 1
+                        if ticket.get("id"):
+                            ticket_ids.append(ticket["id"])
             if expired:
                 db.execute(delete(PushDevice).where(PushDevice.token.in_(expired)))
                 db.commit()
-    except Exception:
+        # Errors from Google (such as a missing Firebase key) only show up in the receipts.
+        if check_receipts and ticket_ids:
+            time.sleep(3)
+            response = httpx.post(EXPO_RECEIPTS_URL, timeout=20, json={"ids": ticket_ids[:1000]})
+            response.raise_for_status()
+            failed = [item for item in response.json().get("data", {}).values() if item.get("status") == "error"]
+            if failed:
+                report["accepted"] -= len(failed)
+                report["problem"] = _problem(failed[0])
+                logger.error("Push not delivered: %s", report["problem"])
+    except Exception as exc:
         logger.exception("Push delivery failed")
+        report["problem"] = report["problem"] or f"Could not reach the push service ({type(exc).__name__})."
+    return report
 
 
 @event.listens_for(Session, "after_commit")

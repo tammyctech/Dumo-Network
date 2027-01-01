@@ -28,6 +28,20 @@ class PushDeliveryTests(unittest.TestCase):
         with Session(engine) as db:
             self.assertEqual([d.token for d in db.query(PushDevice)], ["ExpoPushToken[b]"])
 
+    def test_report_says_why_a_push_failed(self):
+        engine = create_engine("sqlite://")
+        PushDevice.__table__.create(engine)
+        with Session(engine) as db:
+            db.add(PushDevice(device_id="device-one", token="ExpoPushToken[a]"))
+            db.commit()
+        message = {"title": "t", "body": "b", "kind": "announcement", "scope": "everyone", "scope_key": "everyone"}
+
+        with patch.object(push_service.httpx, "post") as post:
+            post.return_value.json.return_value = {"data": [{"status": "error", "message": "No key", "details": {"error": "InvalidCredentials"}}]}
+            report = push_service.deliver(engine, message)
+
+        self.assertEqual(report, {"phones": 1, "accepted": 0, "problem": "InvalidCredentials No key"})
+
     def test_chat_push_follows_room_choice_and_skips_sender(self):
         engine = create_engine("sqlite://")
         PushDevice.__table__.create(engine)

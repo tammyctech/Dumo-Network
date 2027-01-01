@@ -158,7 +158,9 @@ export default function AdminNotifications() {
       });
       if (!response.ok) throw new Error(await apiError(response));
       const result = await response.json();
-      setSuccess(`In-app notification created successfully (reference #${result.id}). It will appear for matching users when their app refreshes notifications.`);
+      const push = result.push;
+      if (push?.problem) setError(`Saved, but phones did not all get it (${push.accepted} of ${push.phones}). ${push.problem}`);
+      else setSuccess(`Notification saved (reference #${result.id}). ${!push ? "" : push.phones ? `Sent to ${push.accepted} of ${push.phones} phones.` : "No phone is registered for notifications yet."}`);
       setInAppForm(current => ({ ...current, title: "", body: "" }));
       await loadInApp();
     } catch (caught) {

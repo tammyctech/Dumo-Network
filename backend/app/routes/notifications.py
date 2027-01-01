@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import PushDevice, User
 from ..security import get_current_user, require_admin
-from ..services.push_service import queue_push
+from ..services.push_service import deliver, queue_push
 
 router = APIRouter(prefix="/api/notifications", tags=["In-app notifications"])
 
@@ -178,7 +178,12 @@ def create_admin_notification(
     event_id = create_notification_event(
         db, title=payload.title, body=payload.body, kind=payload.kind,
         url=payload.url, scope=payload.scope, scope_key=key,
-        created_by=current_user.id,
+        created_by=current_user.id, push=False,
     )
     db.commit()
-    return {"id": event_id, "status": "created"}
+    # Send now, not in the background, so the admin is told what happened.
+    push = deliver(db.get_bind(), {
+        "title": payload.title, "body": payload.body, "kind": payload.kind, "url": payload.url,
+        "scope": payload.scope, "scope_key": key, "created_at": datetime.now(timezone.utc).isoformat(),
+    }, check_receipts=True)
+    return {"id": event_id, "status": "created", "push": push}

@@ -106,8 +106,12 @@ export default function AdminHome({ api, token, dark, onBack, onSignOut }: Props
     setBusy(true); setError(""); setMessage("");
     try {
       if (channel === "push") {
-        await request("/api/notifications/admin", { method: "POST", body: JSON.stringify({ title, body, scope: "everyone", kind: "announcement" }) });
-        setMessage("Push notification published."); setTitle("");
+        const { push } = await request("/api/notifications/admin", { method: "POST", body: JSON.stringify({ title, body, scope: "everyone", kind: "announcement" }) });
+        if (!push) setMessage("Push notification published.");
+        else if (push.problem) setError("Saved, but phones did not all get it (" + push.accepted + " of " + push.phones + "). " + push.problem);
+        else if (!push.phones) setError("Saved, but no phone is registered for notifications yet.");
+        else setMessage("Sent to " + push.accepted + " of " + push.phones + " phones.");
+        setTitle("");
         await load();
       } else if (channel === "sms") {
         const result = await request("/api/admin/sms/send", { method: "POST", body: JSON.stringify({ message: body, send_to_all: true }) });
