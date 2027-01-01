@@ -21,7 +21,7 @@ function BlinkingDot() {
     blink.start();
     return () => blink.stop();
   }, [opacity]);
-  return <View style={{ width: 24, height: 46, alignItems: "center", justifyContent: "center" }}>
+  return <View style={{ width: 24, height: 24, alignItems: "center", justifyContent: "center" }}>
     <Animated.View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: "#FF4D4F", opacity }} />
   </View>;
 }
@@ -290,11 +290,11 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       </View>
 
       <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="INEC Status" onPress={() => setInecOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 14, borderWidth: 1, borderRadius: 18, padding: 14, backgroundColor: "#25B7A2", borderColor: "#25B7A2" }, pressed && { opacity: 0.8 }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="INEC Status" onPress={() => setInecOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: "#25B7A2", borderColor: "#25B7A2" }, pressed && { opacity: 0.8 }]}>
           <BlinkingDot />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 15, fontFamily: "RobotoBold", color: "#FFFFFF" }}>INEC Status</Text>
-            <Text style={{ fontSize: 12, marginTop: 3, color: "#FFFFFF" }}>Is INEC working?</Text>
+            <Text style={{ fontSize: 12, color: "#FFFFFF" }}>Is INEC working?</Text>
           </View>
           <Feather name="chevron-right" size={22} color="#FFFFFF" />
         </Pressable>
