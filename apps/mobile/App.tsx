@@ -271,8 +271,8 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
   for(const unit of units)if(unit.result_status==="submitted")for(const item of unit.party_totals||[])totals.set(item.party,(totals.get(item.party)||0)+Number(item.votes||0));
   return [...totals].map(([party,votes])=>({party,votes})).sort((a,b)=>b.votes-a.votes||a.party.localeCompare(b.party));
  },[scope,geo,selectedWard,selectedUnit,parties]);
- const totalVotes=parties.reduce((sum,item)=>sum+item.votes,0);
- const standings=parties.map(item=>({party:item.party,votes:item.votes}))
+ const totalVotes=scopeParties.reduce((sum,item)=>sum+item.votes,0);
+ const standings=scopeParties.map(item=>({party:item.party,votes:item.votes}))
   .sort((a,b)=>b.votes-a.votes||a.party.localeCompare(b.party));
  const top=standings[0];
  const tied=!!top&&top.votes>0&&standings.filter(item=>item.votes===top.votes).length>1;
