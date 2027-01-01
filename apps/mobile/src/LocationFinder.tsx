@@ -41,9 +41,17 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
     return()=>{active=false;};},[]);
 
   const lgas=useMemo(()=>Array.from(new Set(units.map(u=>u.lga).filter(Boolean))).sort((a,b)=>a.localeCompare(b)),[units]);
-  const wards=useMemo(()=>Array.from(new Set(units.filter(u=>u.lga===selectedLga).map(u=>u.ward).filter(Boolean))).sort((a,b)=>a.localeCompare(b)),[units,selectedLga]);
+  const wardNumber=(ward:string)=>{const record=units.find(u=>u.lga===selectedLga&&u.ward===ward&&u.ward_number!=null);if(record?.ward_number!=null)return String(record.ward_number);const match=ward.match(/\\b(?:ward\\s*)?(\\d{1,3})\\b/i);return match?match[1]:null;};
+  const wards=useMemo(()=>Array.from(new Set(units.filter(u=>u.lga===selectedLga).map(u=>u.ward).filter(Boolean))).sort((a,b)=>{
+    const rawA=wardNumber(a),rawB=wardNumber(b);
+    const numberA=rawA===null?NaN:Number(rawA),numberB=rawB===null?NaN:Number(rawB);
+    const hasA=Number.isFinite(numberA)&&numberA>0,hasB=Number.isFinite(numberB)&&numberB>0;
+    if(hasA&&hasB)return numberA-numberB;
+    if(hasA)return -1;
+    if(hasB)return 1;
+    return a.localeCompare(b);
+  }),[units,selectedLga]);
   const manualUnits=useMemo(()=>units.filter(u=>u.lga===selectedLga&&u.ward===selectedWard),[units,selectedLga,selectedWard]);
-  const wardNumber=(ward:string)=>{const record=units.find(u=>u.lga===selectedLga&&u.ward===ward&&u.ward_number!=null);if(record?.ward_number!=null)return String(record.ward_number);const match=ward.match(/\b(?:ward\s*)?(\d{1,3})\b/i);return match?match[1]:null;};
   const locate=async()=>{
     setBusy(true);setError("");setNearby(null);
     try{
