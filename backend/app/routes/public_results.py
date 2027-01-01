@@ -413,6 +413,14 @@ def public_lga_geography(lga: str = Query(min_length=2, max_length=100), electio
     if submission_ids:
         for submission_id, party, votes in db.execute(select(PartyResult.submission_id, PartyResult.party, PartyResult.votes).where(PartyResult.submission_id.in_(submission_ids)).order_by(PartyResult.party)):
             party_totals[submission_id].append({"party": party, "votes": int(votes or 0)})
+    evidence_by_submission = defaultdict(list)
+    if submission_ids:
+        for evidence_id, submission_id in db.execute(
+            select(ResultEvidence.id, ResultEvidence.submission_id)
+            .where(ResultEvidence.submission_id.in_(submission_ids))
+            .order_by(ResultEvidence.uploaded_at.desc(), ResultEvidence.id.desc())
+        ):
+            evidence_by_submission[submission_id].append(evidence_id)
     units_by_ward = defaultdict(list)
     for unit in units:
         submission = latest_by_unit.get(unit.id)
@@ -420,6 +428,7 @@ def public_lga_geography(lga: str = Query(min_length=2, max_length=100), electio
             "id": unit.id, "code": unit.code, "name": unit.name, "registered_voters": None,
             "result_status": "submitted" if submission else "awaiting",
             "submission_id": submission.id if submission else None,
+            "evidence_ids": evidence_by_submission.get(submission.id, []) if submission else [],
             "verification_status": submission.verification_status if submission else None,
             "submitted_at": submission.submitted_at.isoformat() if submission and submission.submitted_at else None,
             "accredited_voters": submission.accredited_voters if submission else None,
