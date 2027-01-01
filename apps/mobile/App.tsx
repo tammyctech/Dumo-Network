@@ -55,7 +55,7 @@ export default function App() {
   const [hasPollingUnit,setHasPollingUnit] = useState(false);
   const [onboardingReady,setOnboardingReady] = useState(false);
   const [onboardingStep,setOnboardingStep] = useState<"choice"|"locate">("choice");
-  useEffect(()=>{let active=true;Promise.all([AsyncStorage.getItem("polleye.community.polling-unit.v1"),AsyncStorage.getItem("polleye.guest.home-session.v1")]).then(([raw,guest])=>{let valid=false;try{const u=raw?JSON.parse(raw):null;valid=!!u&&Number.isFinite(Number(u.id))&&!!u.code&&!!u.name&&!!u.lga&&!!u.ward;}catch{}if(active){setHasPollingUnit(valid);setFirstRun(!valid&&guest!=="true");}}).catch(()=>{if(active){setHasPollingUnit(false);setFirstRun(true);}}).finally(()=>{if(active)setOnboardingReady(true);});return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;Promise.all([AsyncStorage.getItem("polleye.community.polling-unit.v1"),AsyncStorage.getItem("polleye.guest.home-session.v1"),AsyncStorage.getItem(REFRESH_KEY)]).then(([raw,guest,session])=>{let valid=false;try{const u=raw?JSON.parse(raw):null;valid=!!u&&Number.isFinite(Number(u.id))&&!!u.code&&!!u.name&&!!u.lga&&!!u.ward;}catch{}if(active){setHasPollingUnit(valid);/* A saved sign-in goes straight in, without the welcome screen. */setFirstRun(!valid&&guest!=="true"&&!session);}}).catch(()=>{if(active){setHasPollingUnit(false);setFirstRun(true);}}).finally(()=>{if(active)setOnboardingReady(true);});return()=>{active=false;};},[]);
   const [previousTab,setPreviousTab] = useState<Tab>("Home");
   // True when the polling-unit finder was opened from inside the app, so Back returns there.
   const [askedInApp,setAskedInApp] = useState(false);
@@ -133,7 +133,11 @@ export default function App() {
   const renewSession = useCallback(async () => {
     try {
       const renewed = await refreshRequest();
-      if(renewed.status===401){await forgetSession();setAdminToken(null);setAgentToken(null);setAdminDashboard(false);return;}
+      if(renewed.status===401){
+        // A saved sign-in that has run out goes back to the welcome screen if nothing else lets them in.
+        const [had,unit,guest]=await Promise.all([REFRESH_KEY,"polleye.community.polling-unit.v1","polleye.guest.home-session.v1"].map(k=>AsyncStorage.getItem(k)));
+        if(had&&!unit&&guest!=="true")setFirstRun(true);
+        await forgetSession();setAdminToken(null);setAgentToken(null);setAdminDashboard(false);return;}
       if(!renewed.ok)return;
       const next=await renewed.json();
       await saveSession(next.refresh_token);
