@@ -5,7 +5,7 @@ import { AppIcon } from "./ui";
 import { currentPosition, locationAvailable } from "./location";
 import { Button, Card, Notice, Screen, T, theme } from "./ui";
 
-type Unit = { id:number; code:string; name:string; lga:string; ward:string };
+type Unit = { id:number; code:string; name:string; lga:string; ward:string; ward_number?:number|null };
 const POLLING_UNIT_KEY = "polleye.community.polling-unit.v1";
 type Nearby = Unit & { distance_m:number; latitude:number; longitude:number };
 type SearchResult = { units:Nearby[]; count:number; limited:boolean; accuracy_m:number; mapped_count:number; total_count:number };
