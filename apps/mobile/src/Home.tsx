@@ -310,7 +310,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           <BlinkingDot api={api} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 15, fontFamily: "RobotoBold", color: colors.text }}>INEC Status</Text>
-            <Text style={{ fontSize: 12, color: colors.muted }}>Is INEC working?</Text>
+            <Text style={{ fontSize: 12, color: colors.muted }}>Is INEC server working?</Text>
           </View>
           <Feather name="chevron-right" size={22} color={colors.muted} />
         </Pressable>
