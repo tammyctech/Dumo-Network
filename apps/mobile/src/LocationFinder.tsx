@@ -69,7 +69,7 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
     }catch(e){setError(e instanceof Error?e.message:"Could not save your polling unit on this device. Please try again.");}
     finally{setSaving(false);}
   };
-  const row=(u:Unit,distance?:number)=><Pressable key={u.id} disabled={saving} onPress={()=>void save(u)} style={{padding:13,borderRadius:13,borderWidth:1,borderColor:selected?.id===u.id?t.green:t.border,backgroundColor:selected?.id===u.id?t.greenSoft:t.card,marginTop:8,opacity:saving?.65:1}}>
+  const row=(u:Unit,distance?:number)=><Pressable key={u.id} disabled={saving} onPress={()=>setDraftUnit(u)} style={{padding:13,borderRadius:13,borderWidth:1,borderColor:selected?.id===u.id?t.green:t.border,backgroundColor:selected?.id===u.id?t.greenSoft:t.card,marginTop:8,opacity:saving?.65:1}}>
     <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}><View style={{flex:1}}><T t={t} bold>{u.name}</T><T t={t} size={12} muted>{u.code} · {u.ward} · {u.lga}</T></View>{distance!==undefined&&<T t={t} color={t.green} bold>{distance<1000?distance+" m":(distance/1000).toFixed(1)+" km"}</T>}</View>
   </Pressable>;
 
@@ -102,6 +102,17 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
           <T t={t} size={12} muted>GPS accuracy ±{Math.round(nearby.accuracy_m)} m · {nearby.mapped_count.toLocaleString()} of {nearby.total_count.toLocaleString()} units have mapped coordinates.</T>
           {nearby.units.length?nearby.units.map(u=>row(u,u.distance_m)):<Notice t={t} tone="warn">No mapped units were found within 500 metres. Try manual search.</Notice>}
           {nearby.limited&&<T t={t} size={12} muted>Showing the nearest 100 units.</T>}
+          {draftUnit&&<View style={{marginTop:16,padding:14,borderRadius:12,borderWidth:1,borderColor:t.green,backgroundColor:t.greenSoft}}>
+            <T t={t} size={12} bold color="#0F766E">VERIFY YOUR POLLING UNIT</T>
+            <T t={t} size={18} bold style={{marginTop:6}}>{draftUnit.name}</T>
+            <T t={t} size={12} muted>Polling unit code</T>
+            <T t={t} bold>{draftUnit.code}</T>
+            <T t={t} size={12} muted style={{marginTop:8}}>Ward</T>
+            <T t={t} bold>{draftUnit.ward}</T>
+            <T t={t} size={12} muted style={{marginTop:8}}>Local Government Area</T>
+            <T t={t} bold>{draftUnit.lga}</T>
+            <Button t={t} title="Save Polling Unit" busy={saving} onPress={()=>void save(draftUnit)}/>
+          </View>}
         </View>}
       </Card>
       <Card t={t}>
