@@ -215,7 +215,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         </View> : <Text style={s.heroTitle}>{validElectionDay ? activeElectionName : num(data?.submitted_polling_units ?? 0) + " of 6,866 units reported"}</Text>}
         <Pressable accessibilityRole="button" onPress={onLocate} style={s.unitChip}>
           <Feather name="map-pin" size={16} color="#25B7A2" />
-          <Text style={s.heroUnit}>{selectedUnit ? <>You are covering <Text style={s.heroUnitBold}>{selectedUnit.name}, {selectedUnit.ward}</Text></> : "You are covering a polling unit not selected"}</Text>
+          <Text style={s.heroUnit}>{selectedUnit ? <>You are covering <Text style={s.heroUnitBold}>{selectedUnit.name}</Text>, {selectedUnit.ward}{selectedUnit.code ? " · PU Code: " + selectedUnit.code : ""}</> : "You are covering a polling unit not selected"}</Text>
           <Feather name="chevron-right" size={16} color="#8FA3BA" />
         </Pressable>
         {demoData && <View style={s.demoPill}><Text style={s.demoText}>DEMO DATA</Text></View>}
@@ -234,7 +234,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       </View>
 
       <View style={s.section}>
-        <Text style={[s.sectionTitle, { color: colors.text }]}>Results overview</Text>
+        <Text style={[s.sectionTitle, { color: colors.text }]}>Result Overview</Text>
         <View style={[s.segmentWrap, { backgroundColor: colors.soft, borderColor: colors.border }]}>
           {([{ key: "unit", label: "My unit" }, { key: "ward", label: "Ward" }, { key: "lga", label: "LGA" }, { key: "state", label: "Statewide" }] as const).map(item => {
             const active = selectedScope === item.key;
@@ -309,7 +309,7 @@ const s = StyleSheet.create({
   heroDays: { color: "#25B7A2", fontSize: 52, lineHeight: 60, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
   heroDaysLabel: { color: "#25B7A2", fontSize: 22, lineHeight: 40, fontFamily: "RobotoBold" },
   unitChip: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 11, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.06)" },
-  heroUnitBold: { color: "#FFFFFF", fontFamily: "RobotoBold" },
+  heroUnitBold: { color: "#FFFFFF", fontFamily: "RobotoBold", fontSize: 10, lineHeight: 15 },
   heroUnit: { flex: 1, color: "#C9D5E3", fontSize: 12, lineHeight: 18, fontFamily: "Roboto" },
   demoPill: { alignSelf: "flex-start", backgroundColor: "#F3DDAA", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5, marginTop: 3 },
   demoText: { color: "#614916", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: .6 },
