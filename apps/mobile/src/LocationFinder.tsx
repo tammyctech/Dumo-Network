@@ -21,6 +21,7 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [selected,setSelected]=useState<Unit|null>(null);
+  const [draftUnit,setDraftUnit]=useState<Unit|null>(null);
   const [saved,setSaved]=useState<Unit|null>(null);
   const [changing,setChanging]=useState(false);
   const [dropdown,setDropdown]=useState<{title:string;options:string[];value:string;onSelect:(value:string)=>void}|null>(null);
@@ -107,15 +108,26 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
         <T t={t} bold>Choose Manually</T>
         <T t={t} size={12} muted>Select your LGA, then your ward, then your polling unit.</T>
         {loading?<ActivityIndicator color="#0F766E" style={{marginTop:12}}/>:<><T t={t} size={12} bold color="#0F766E" style={{marginTop:12}}>STEP 1 · SELECT LGA</T>
-          <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select LGA",options:lgas,value:selectedLga,onSelect:value=>{setSelectedLga(value);setSelectedWard("");}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><T t={t} color={selectedLga?t.text:t.muted}>{selectedLga||"Choose a Local Government Area"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
+          <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select LGA",options:lgas,value:selectedLga,onSelect:value=>{setSelectedLga(value);setSelectedWard("");setDraftUnit(null);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><T t={t} color={selectedLga?t.text:t.muted}>{selectedLga||"Choose a Local Government Area"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
           {!!selectedLga&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color="#0F766E">STEP 2 · SELECT WARD</T>
-            <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Ward",options:wards,value:selectedWard,onSelect:setSelectedWard})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><T t={t} color={selectedWard?t.text:t.muted}>{selectedWard||"Choose a Ward"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
+            <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Ward",options:wards,value:selectedWard,onSelect:value=>{setSelectedWard(value);setDraftUnit(null);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><T t={t} color={selectedWard?t.text:t.muted}>{selectedWard||"Choose a Ward"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
             {!!selectedWard&&<T t={t} size={12} muted style={{marginTop:6}}>{wardNumber(selectedWard)?"Ward number "+wardNumber(selectedWard):"Ward number is not separately recorded"}</T>}
           </>}
           {!!selectedWard&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color="#0F766E">STEP 3 · SELECT POLLING UNIT</T>
-            <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Polling Unit",options:manualUnits.map(u=>u.name+" · "+u.code),value:selected?manualUnits.find(u=>u.id===selected.id)?.name+" · "+selected.code||"": "",onSelect:value=>{const unit=manualUnits.find(u=>u.name+" · "+u.code===value);if(unit)void save(unit);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between",opacity:saving?0.6:1}}><T t={t} color={selected&&manualUnits.some(u=>u.id===selected.id)?t.text:t.muted}>{selected&&manualUnits.some(u=>u.id===selected.id)?selected.name+" · "+selected.code:"Choose a Polling Unit"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
+            <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Polling Unit",options:manualUnits.map(u=>u.name+" · "+u.code),value:draftUnit?draftUnit.name+" · "+draftUnit.code:"",onSelect:value=>{const unit=manualUnits.find(u=>u.name+" · "+u.code===value);if(unit)setDraftUnit(unit);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between",opacity:saving?0.6:1}}><T t={t} color={selected&&manualUnits.some(u=>u.id===selected.id)?t.text:t.muted}>{draftUnit?draftUnit.name+" · "+draftUnit.code:"Choose a Polling Unit"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
             {!manualUnits.length&&<T t={t} muted>No polling units are listed for this ward.</T>}
           </>}
+          {draftUnit&&<View style={{marginTop:16,padding:14,borderRadius:12,borderWidth:1,borderColor:t.green,backgroundColor:t.greenSoft}}>
+            <T t={t} size={12} bold color="#0F766E">VERIFY YOUR POLLING UNIT</T>
+            <T t={t} size={18} bold style={{marginTop:6}}>{draftUnit.name}</T>
+            <T t={t} size={12} muted>Polling unit code</T>
+            <T t={t} bold>{draftUnit.code}</T>
+            <T t={t} size={12} muted style={{marginTop:8}}>Ward</T>
+            <T t={t} bold>{draftUnit.ward}</T>
+            <T t={t} size={12} muted style={{marginTop:8}}>Local Government Area</T>
+            <T t={t} bold>{draftUnit.lga}</T>
+            <Button t={t} title="Save Polling Unit" busy={saving} onPress={()=>void save(draftUnit)}/>
+          </View>}
           {saving&&<T t={t} size={12} muted>Saving selected polling unit…</T>}
         </>}
         <Modal transparent visible={!!dropdown} animationType="fade" onRequestClose={()=>setDropdown(null)}>
