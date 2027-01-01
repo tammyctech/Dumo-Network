@@ -63,6 +63,10 @@ export default function App() {
   const [chatOpen,setChatOpen] = useState(false);
   const [place,setPlace] = useState<Place|null>(null);
   const openWorkspace = async (session?: { access_token?: string }) => {
+    if(session?.access_token){
+      try{const profile=await fetch(API+"/api/auth/me",{headers:{Authorization:"Bearer "+session.access_token,Accept:"application/json"}});if(profile.ok){const user=await profile.json();if(user.role==="admin"){setAdminToken(session.access_token);setAgentToken(null);setSigningIn(false);setWorkspace(false);setFirstRun(false);return;}}}catch{}
+    }
+    setAdminToken(null);
     setSigningIn(false);
     setWorkspace(false);
     setAgentToken(session?.access_token || null);
@@ -89,7 +93,8 @@ export default function App() {
     setWorkspace(false);
   };
   // Signing out forgets the agent's polling unit and returns to the "agent or not" screen.
-  const signOutAdmin = async () => { try{await fetch(API+"/api/auth/logout",{method:"POST",credentials:"include"});}catch{} setAdminToken(null);setAgentToken(null);setSigningIn(false);setWorkspace(false);setPlace(null);setTab("Home");setFirstRun(true);setOnboardingStep("choice"); };\n  const signOutAgent = async () => {
+  const signOutAdmin = async () => { try{await fetch(API+"/api/auth/logout",{method:"POST",credentials:"include"});}catch{} setAdminToken(null);setAgentToken(null);setSigningIn(false);setWorkspace(false);setPlace(null);setTab("Home");setFirstRun(true);setOnboardingStep("choice"); };\n  const signOutAdmin = async () => { try{await fetch(API+"/api/auth/logout",{method:"POST",credentials:"include"});}catch{} setAdminToken(null);setAgentToken(null);setSigningIn(false);setWorkspace(false);setPlace(null);setTab("Home");setFirstRun(true);setOnboardingStep("choice"); };
+  const signOutAgent = async () => {
     try { await AsyncStorage.multiRemove(["polleye.agent.assigned-units.v1","polleye.community.polling-unit.v1"]); } catch {}
     setWorkspace(false); setSigningIn(false); setAgentToken(null);
     setPlace(null); setChatOpen(false); setTab("Home"); setPreviousTab("Home");
@@ -98,7 +103,8 @@ export default function App() {
   const closeAccount = () => { setSigningIn(false); setWorkspace(false); setAgentToken(null); };
   // Already signed in goes straight to the dashboard; otherwise show the app's sign-in screen.
   const openAccount = async () => {
-    if (adminToken) return;\n    if (agentToken) { setSigningIn(false); setWorkspace(true); return; }
+    if (adminToken) return;
+    if (agentToken) { setSigningIn(false); setWorkspace(true); return; }
     try {
       const renewed = await fetch(API+"/api/auth/refresh",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"}});
       if(renewed.ok){const session=await renewed.json();await openWorkspace(session);setWorkspace(true);return;}
