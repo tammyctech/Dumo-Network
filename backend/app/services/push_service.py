@@ -13,6 +13,11 @@ logger = logging.getLogger(__name__)
 EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
 # Chat messages stay in the bell list only; pushing each one would flood phones.
 SILENT_KINDS = {"community"}
+# Symbol shown before the heading on the phone, by kind of alert.
+SYMBOLS = {
+    "announcement": "📢", "result": "🗳️", "inec": "📅", "court": "⚖️",
+    "urgent": "🟡", "security": "🔴", "incident": "🔴", "resolved": "🟢",
+}
 
 
 def queue_push(db: Session, *, title: str, body: str, kind: str, scope: str, scope_key: str) -> None:
@@ -38,7 +43,7 @@ def deliver(bind, message: dict) -> None:
             for start in range(0, len(tokens), 100):
                 batch = tokens[start:start + 100]
                 response = httpx.post(EXPO_PUSH_URL, timeout=20, json=[
-                    {"to": token, "title": message["title"], "body": message["body"], "sound": "default",
+                    {"to": token, "title": f'{SYMBOLS.get(message["kind"], "📢")} {message["title"]}', "body": message["body"], "sound": "default",
                      "channelId": "default", "data": {"kind": message["kind"]}}
                     for token in batch
                 ])
