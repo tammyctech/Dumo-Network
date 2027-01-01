@@ -111,17 +111,7 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
           <T t={t} size={12} muted>GPS accuracy ±{Math.round(nearby.accuracy_m)} m · {nearby.mapped_count.toLocaleString()} of {nearby.total_count.toLocaleString()} units have mapped coordinates.</T>
           {nearby.units.length?nearby.units.map(u=>row(u,u.distance_m)):<Notice t={t} tone="warn">No mapped units were found within 500 metres. Try manual search.</Notice>}
           {nearby.limited&&<T t={t} size={12} muted>Showing the nearest 100 units.</T>}
-          {draftUnit&&<View style={{marginTop:16,padding:14,borderRadius:12,borderWidth:1,borderColor:t.green,backgroundColor:t.greenSoft}}>
-            <T t={t} size={12} bold color="#0F766E">VERIFY YOUR POLLING UNIT</T>
-            <T t={t} size={18} bold style={{marginTop:6}}>{draftUnit.name}</T>
-            <T t={t} size={12} muted>Polling unit code</T>
-            <T t={t} bold>{draftUnit.code}</T>
-            <T t={t} size={12} muted style={{marginTop:8}}>Ward</T>
-            <T t={t} bold>{draftUnit.ward}</T>
-            <T t={t} size={12} muted style={{marginTop:8}}>Local Government Area</T>
-            <T t={t} bold>{draftUnit.lga}</T>
-            <Button t={t} title="Save Polling Unit" busy={saving} onPress={()=>void save(draftUnit)}/>
-          </View>}
+
         </View>}
       </Card>
       <Card t={t}>
@@ -137,17 +127,7 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
             <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Polling Unit",options:manualUnits.map(u=>u.name+" · "+u.code),value:draftUnit?draftUnit.name+" · "+draftUnit.code:"",onSelect:value=>{const unit=manualUnits.find(u=>u.name+" · "+u.code===value);if(unit)setDraftUnit(unit);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between",opacity:saving?0.6:1}}><View style={{flex:1}}>{draftUnit?<><T t={t} bold>{draftUnit.name}</T><T t={t} size={12} muted>{draftUnit.code}</T></>:<T t={t} color={t.muted}>Choose a Polling Unit</T>}</View><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
             {!manualUnits.length&&<T t={t} muted>No polling units are listed for this ward.</T>}
           </>}
-          {draftUnit&&<View style={{marginTop:16,padding:14,borderRadius:12,borderWidth:1,borderColor:t.green,backgroundColor:t.greenSoft}}>
-            <T t={t} size={12} bold color="#0F766E">VERIFY YOUR POLLING UNIT</T>
-            <T t={t} size={18} bold style={{marginTop:6}}>{draftUnit.name}</T>
-            <T t={t} size={12} muted>Polling unit code</T>
-            <T t={t} bold>{draftUnit.code}</T>
-            <T t={t} size={12} muted style={{marginTop:8}}>Ward</T>
-            <T t={t} bold>{draftUnit.ward}</T>
-            <T t={t} size={12} muted style={{marginTop:8}}>Local Government Area</T>
-            <T t={t} bold>{draftUnit.lga}</T>
-            <Button t={t} title="Save Polling Unit" busy={saving} onPress={()=>void save(draftUnit)}/>
-          </View>}
+
           {saving&&<T t={t} size={12} muted>Saving selected polling unit…</T>}
         </>}
         <Modal transparent visible={!!dropdown} animationType="slide" statusBarTranslucent onRequestClose={()=>setDropdown(null)}>
@@ -165,6 +145,17 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
         </Modal>
         {saved&&changing&&<Pressable onPress={()=>setChanging(false)} style={{alignSelf:"flex-start",marginTop:12}}><T t={t} bold color="#0F766E">Cancel Change</T></Pressable>}
       </Card>
+      {draftUnit&&<View style={{marginTop:16,padding:14,borderRadius:12,borderWidth:1,borderColor:t.green,backgroundColor:t.greenSoft}}>
+        <T t={t} size={12} bold color="#0F766E">VERIFY YOUR POLLING UNIT</T>
+        <T t={t} size={18} bold style={{marginTop:6}}>{draftUnit.name}</T>
+        <T t={t} size={12} muted>Polling unit code</T>
+        <T t={t} bold>{draftUnit.code}</T>
+        <T t={t} size={12} muted style={{marginTop:8}}>Ward</T>
+        <T t={t} bold>{draftUnit.ward}</T>
+        <T t={t} size={12} muted style={{marginTop:8}}>Local Government Area</T>
+        <T t={t} bold>{draftUnit.lga}</T>
+        <Button t={t} title="Save Polling Unit" busy={saving} onPress={()=>void save(draftUnit)}/>
+      </View>}
     </>}
   </Screen>;
 }
