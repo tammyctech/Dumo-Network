@@ -25,13 +25,8 @@ SUCCESSES_FOR_UP = 2
 # (key, name, address, send alerts, is an API whose root may answer 404)
 SERVICES = (
     ("irev", "Results portal (IReV)", "https://www.inecelectionresults.ng/", True, False),
-    ("results_data", "Results data service", "https://lv001-g.inecelectionresults.ng/api/v1", True, True),
     ("website", "INEC website", "https://www.inecnigeria.org/", True, False),
-    ("cvr", "Voter registration and PVC", "https://cvr.inecnigeria.org/", True, False),
-    ("locator", "Polling unit locator", "https://cvr.inecnigeria.org/pu", False, False),
-    ("parties", "List of political parties", "https://www.inecnigeria.org/parties", False, False),
-    ("imap", "Media accreditation (IMAP)", "https://imap.inecnigeria.org/guide", False, False),
-    ("news", "INEC News", "https://inecnews.com/", False, False),
+    ("news", "INEC News", "https://inecnews.com/", True, False),
 )
 
 
