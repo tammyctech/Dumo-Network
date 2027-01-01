@@ -249,6 +249,21 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
  const [geo,setGeo]=useState<any>(null);
  const [scopeLoading,setScopeLoading]=useState(false);
  const [scopeError,setScopeError]=useState("");
+ const [unitReports,setUnitReports]=useState<any[]>([]);
+ const [unitReportsLoading,setUnitReportsLoading]=useState(false);
+ const [unitReportsError,setUnitReportsError]=useState("");
+ useEffect(()=>{
+  if(scope!=="unit"||!selectedUnit||!data?.election?.id){setUnitReports([]);setUnitReportsError("");return;}
+  let active=true;
+  setUnitReportsLoading(true);setUnitReportsError("");
+  fetch(api+"/api/public-result-reports?"+new URLSearchParams({election_id:String(data.election.id),polling_unit_id:String(selectedUnit.id)}))
+   .then(async response=>{if(!response.ok)throw new Error("Submitted result sheet could not be loaded.");return response.json();})
+   .then(payload=>{if(active)setUnitReports(Array.isArray(payload.reports)?payload.reports:[]);})
+   .catch(error=>{if(active){setUnitReports([]);setUnitReportsError(error instanceof Error?error.message:"Submitted result sheet could not be loaded.");}})
+   .finally(()=>{if(active)setUnitReportsLoading(false);});
+  return()=>{active=false;};
+ },[api,scope,selectedUnit?.id,data?.election?.id]);
+
  useEffect(()=>{
   if(scope==="state"){setGeo(null);setScopeError("");return;}
   let active=true;
@@ -320,7 +335,10 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
   <View style={{flexDirection:"row",borderBottomWidth:1,borderBottomColor:line}}>
    {([{key:"results",label:"Results"},{key:"analysis",label:"Analysis"}] as const).map(item=><Pressable key={item.key} accessibilityRole="tab" accessibilityState={{selected:view===item.key}} onPress={()=>setView(item.key)} style={{flex:1,minHeight:42,alignItems:"center",justifyContent:"center",borderBottomWidth:3,borderBottomColor:view===item.key?"#127267":"transparent"}}><Text style={{fontFamily:"RobotoBold",fontSize:13,color:view===item.key?"#127267":muted}}>{item.label}</Text></Pressable>)}
   </View>
-  <View style={{backgroundColor:card,borderRadius:13,borderWidth:1,borderColor:line,paddingHorizontal:14,paddingVertical:12,gap:5}}>
+  {scope==="unit"&&view==="analysis"?<View style={{backgroundColor:card,borderRadius:13,borderWidth:1,borderColor:line,paddingHorizontal:14,paddingVertical:12,gap:5}}>
+   <Text style={{fontFamily:"RobotoBold",fontSize:11,color:muted}}>STATUS</Text>
+   <Text style={{fontFamily:"RobotoBold",fontSize:17,color:"#127267"}}>{selectedUnit?.result_status==="submitted"?"Submitted":"Awaiting submission"}</Text>
+  </View>:<View style={{backgroundColor:card,borderRadius:13,borderWidth:1,borderColor:line,paddingHorizontal:14,paddingVertical:12,gap:5}}>
    <Text style={{fontFamily:"RobotoBold",fontSize:11,color:muted}}>POLLING UNIT REPORTING · {scopeTitle.toUpperCase()}</Text>
    <View style={{flexDirection:"row",alignItems:"baseline",gap:5,flexWrap:"wrap"}}>
     <Text style={{fontFamily:"RobotoBold",fontSize:21,color:ink,fontVariant:["tabular-nums"]}}>{fmt(reported)}</Text>
@@ -328,7 +346,7 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
    </View>
    <View style={{height:6,backgroundColor:line,borderRadius:6,overflow:"hidden"}}><View style={{height:6,width:(coverage+"%") as `${number}%`,backgroundColor:"#127267",borderRadius:6}}/></View>
    <Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{coverage.toFixed(1)}% reporting coverage</Text>
-  </View>
+  </View>}
   {loading&&!data?<View style={{minHeight:150,alignItems:"center",justifyContent:"center",gap:10}}><ActivityIndicator color="#127267"/><Text style={{fontFamily:"RobotoBold",fontSize:13,color:muted}}>Loading provisional results…</Text></View>:error&&!data?<View style={{backgroundColor:card,borderRadius:14,borderWidth:1,borderColor:line,padding:16,gap:10}}><Text style={{fontFamily:"RobotoBold",fontSize:14,color:ink}}>Results are offline</Text><Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>{error}</Text><Pressable onPress={onRetry} style={{minHeight:46,backgroundColor:"#127267",borderRadius:11,alignItems:"center",justifyContent:"center"}}><Text style={{fontFamily:"RobotoBold",color:"#ffffff"}}>Retry</Text></Pressable></View>:view==="results"?<>
    <View style={{backgroundColor:card,borderRadius:16,borderWidth:1,borderColor:line,padding:14,gap:12}}>
     <Text style={title}>Party results</Text>
@@ -349,7 +367,24 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
     <View style={{flex:1,backgroundColor:card,borderWidth:1,borderColor:line,borderRadius:14,padding:13}}><Text style={smallLabel}>{scope==="state"?"Units reported":scope==="lga"?"Units reported":"Units reported"}</Text><Text style={{fontFamily:"RobotoBold",fontSize:22,color:ink}}>{fmt(reported)}</Text></View>
     <View style={{flex:1,backgroundColor:card,borderWidth:1,borderColor:line,borderRadius:14,padding:13}}><Text style={smallLabel}>Coverage</Text><Text style={{fontFamily:"RobotoBold",fontSize:22,color:ink}}>{coverage.toFixed(1)}%</Text></View>
    </View>
-   <View style={{backgroundColor:card,borderWidth:1,borderColor:line,borderRadius:14,padding:14,gap:8}}><Text style={title}>{reportingTitle}</Text>{scope==="state"?lgas.map(item=><View key={item.lga} style={{minHeight:48,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:line,gap:8}}><View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:12,color:ink}}>{item.lga}</Text><Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{fmt(item.submitted_polling_units)} / {fmt(item.total_polling_units)} units</Text></View><Text style={{fontFamily:"RobotoBold",fontSize:12,color:"#127267"}}>{item.total_polling_units?(item.submitted_polling_units/item.total_polling_units*100).toFixed(1):"0.0"}%</Text></View>):visibleRows.map((item:any)=><View key={item.key} style={{minHeight:48,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:line,gap:8}}><View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:12,color:ink}}>{item.name}</Text><Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{fmt(item.reported)} / {fmt(item.total)} {item.kind}</Text></View><Text style={{fontFamily:"RobotoBold",fontSize:12,color:"#127267"}}>{item.total?(item.reported/item.total*100).toFixed(1):"0.0"}%</Text></View>)}</View>
+   {scope==="unit"?<View style={{gap:12}}>
+    <View style={{backgroundColor:card,borderWidth:1,borderColor:line,borderRadius:14,padding:14,gap:10}}>
+     <Text style={title}>Party votes</Text>
+     {(selectedUnit?.party_totals||[]).length?selectedUnit.party_totals.map((item:any)=><View key={item.party} style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingVertical:8,borderBottomWidth:1,borderBottomColor:line}}>
+      <Text style={{fontFamily:"RobotoBold",fontSize:13,color:ink}}>{item.party}</Text>
+      <Text style={{fontFamily:"RobotoBold",fontSize:14,color:ink,fontVariant:["tabular-nums"]}}>{fmt(Number(item.votes)||0)}</Text>
+     </View>):<Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>No party vote figures are available for this polling unit.</Text>}
+    </View>
+    <View style={{backgroundColor:card,borderWidth:1,borderColor:line,borderRadius:14,padding:14,gap:10}}>
+     <Text style={title}>Submitted result sheet</Text>
+     {unitReportsLoading?<ActivityIndicator color="#127267"/>:unitReportsError?<Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>{unitReportsError}</Text>:unitReports.length?unitReports.map((report:any)=><View key={report.id} style={{gap:7}}>
+      <Text style={{fontFamily:"Roboto",fontSize:11,color:muted}}>Submitted {report.submitted_at?new Date(report.submitted_at).toLocaleString("en-NG"):""}</Text>
+      <Image source={{uri:api+report.source_url}} style={{width:"100%",height:360,borderRadius:9,backgroundColor:soft}} resizeMode="contain"/>
+      <Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>Report status: {report.verification_status||"Unverified"}</Text>
+     </View>):<Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>No public result sheet has been submitted for this polling unit.</Text>}
+    </View>
+   </View>:<View style={{backgroundColor:card,borderWidth:1,borderColor:line,borderRadius:14,padding:14,gap:8}}><Text style={title}>{reportingTitle}</Text>{scope==="state"?lgas.map(item=><View key={item.lga} style={{minHeight:48,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:line,gap:8}}><View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:12,color:ink}}>{item.lga}</Text><Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{fmt(item.submitted_polling_units)} / {fmt(item.total_polling_units)} units</Text></View><Text style={{fontFamily:"RobotoBold",fontSize:12,color:"#127267"}}>{item.total_polling_units?(item.submitted_polling_units/item.total_polling_units*100).toFixed(1):"0.0"}%</Text></View>):visibleRows.map((item:any)=><View key={item.key} style={{minHeight:48,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:line,gap:8}}><View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:12,color:ink}}>{item.name}</Text><Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{fmt(item.reported)} / {fmt(item.total)} {item.kind}</Text></View><Text style={{fontFamily:"RobotoBold",fontSize:12,color:"#127267"}}>{item.total?(item.reported/item.total*100).toFixed(1):"0.0"}%</Text></View>)}</View>
+   </View>}
   </View>}
   <Text style={{fontFamily:"Roboto",fontSize:10,lineHeight:15,color:muted,textAlign:"center"}}>UNOFFICIAL MONITORING DATA · PROVISIONAL · NOT AN INEC DECLARATION</Text>
  </ScrollView>;
