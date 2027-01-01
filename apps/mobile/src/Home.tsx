@@ -171,13 +171,15 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
     .sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime())
     .slice(0, 3), [scopeUnits, selectedUnit]);
 
-  const validElectionDay = electionDateValue(data?.election?.election_date);
-  if (validElectionDay) validElectionDay.setHours(0, 0, 0, 0);
+  // Keep the home hero countdown independent from the public-results election selector.
+  // The presidential election countdown remains visible even when live results are unavailable.
+  const validElectionDay = new Date(2027, 0, 16);
+  validElectionDay.setHours(0, 0, 0, 0);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const daysUntil = validElectionDay ? Math.max(0, Math.ceil((validElectionDay.getTime() - today.getTime()) / 86400000)) : 0;
-  const beforeElection = !!validElectionDay && today.getTime() < validElectionDay.getTime();
-  const activeElectionName = data?.election?.name?.trim() || "Election date not set";
+  const daysUntil = Math.max(0, Math.ceil((validElectionDay.getTime() - today.getTime()) / 86400000));
+  const beforeElection = today.getTime() < validElectionDay.getTime();
+  const activeElectionName = "Nigerian Presidential Election";
   const demoData = data?.demo === true || data?.is_demo === true || String(data?.data_mode ?? "").toLowerCase() === "demo";
   const scopeTitle = selectedScope === "state" ? "Rivers State" : selectedScope === "lga" ? (selectedUnit?.lga ?? "LGA") : selectedScope === "ward" ? (selectedUnit?.ward ?? "Ward") : (selectedUnit?.name ?? "My unit");
   const tallyLoading = selectedScope === "state" ? loading && !data : scopeLoading || (scopeUnits === null && !!selectedUnit);
@@ -211,8 +213,8 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
             <Text style={s.heroDays}>{daysUntil}</Text>
             <Text style={s.heroDaysLabel}>{daysUntil === 1 ? "Day" : "Days"}</Text>
           </View>
-          <Text style={s.heroTitle}>{activeElectionName}</Text>
-        </View> : <Text style={s.heroTitle}>{validElectionDay ? activeElectionName : num(data?.submitted_polling_units ?? 0) + " of 6,866 units reported"}</Text>}
+          <Text style={s.heroTitle}>to {activeElectionName}</Text>
+        </View> : <Text style={s.heroTitle}>{activeElectionName}</Text>}
         <Pressable accessibilityRole="button" onPress={onLocate} style={s.unitChip}>
           <Feather name="map-pin" size={16} color="#25B7A2" />
           <Text style={s.heroUnit}>{selectedUnit ? <>You are covering <Text style={s.heroUnitBold}>{selectedUnit.name}</Text>, {selectedUnit.ward}{selectedUnit.code ? " · PU Code: " + selectedUnit.code : ""}</> : "You are covering a polling unit not selected"}</Text>
