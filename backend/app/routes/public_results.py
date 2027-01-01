@@ -202,6 +202,18 @@ def public_election_overview(
         ResultSubmission.id.in_(latest_public_submission_ids),
         PollingUnit.state == "Rivers",
     )
+    submitted_polling_units = db.scalar(
+        select(func.count(func.distinct(ResultSubmission.polling_unit_id)))
+        .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
+        .where(*submission_filter)
+    ) or 0
+
+    last_updated = db.scalar(
+        select(func.max(ResultSubmission.submitted_at))
+        .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
+        .where(*submission_filter)
+    )
+
     party_rows = db.execute(
         select(
             PartyResult.party,
