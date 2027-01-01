@@ -130,10 +130,10 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
           </View>}
           {saving&&<T t={t} size={12} muted>Saving selected polling unit…</T>}
         </>}
-        <Modal transparent visible={!!dropdown} animationType="fade" onRequestClose={()=>setDropdown(null)}>
-          <Pressable onPress={()=>setDropdown(null)} style={{flex:1,backgroundColor:"rgba(0,0,0,0.45)",justifyContent:"center",padding:22}}>
-            <Pressable onPress={()=>{}} style={{backgroundColor:t.card,borderRadius:16,padding:16,maxHeight:"75%"}}>
-              <T t={t} bold size={18}>{dropdown?.title}</T>
+        <Modal transparent visible={!!dropdown} animationType="slide" statusBarTranslucent onRequestClose={()=>setDropdown(null)}>
+          <Pressable onPress={()=>setDropdown(null)} style={{flex:1,backgroundColor:"rgba(0,0,0,0.45)",justifyContent:"flex-end"}}>
+            <Pressable onPress={()=>{}} style={{backgroundColor:t.card,borderTopLeftRadius:20,borderTopRightRadius:20,padding:16,height:"50%",width:"100%"}}>
+              <View style={{width:40,height:4,borderRadius:3,backgroundColor:t.border,alignSelf:"center",marginBottom:14}}/><T t={t} bold size={18}>{dropdown?.title}</T>
               <ScrollView style={{marginTop:10}}>
                 {dropdown?.options.map(option=><Pressable key={option} onPress={()=>{dropdown.onSelect(option);setDropdown(null);}} style={{paddingVertical:13,borderBottomWidth:1,borderBottomColor:t.border}}>
                   <T t={t} color={dropdown.value===option?"#0F766E":t.text} bold={dropdown.value===option}>{option}</T>
