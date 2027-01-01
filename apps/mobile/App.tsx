@@ -249,17 +249,6 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
  const [geo,setGeo]=useState<any>(null);
  const [scopeLoading,setScopeLoading]=useState(false);
  const [scopeError,setScopeError]=useState("");
- useEffect(()=>{
-  if(scope!=="unit"||!selectedUnit||!data?.election?.id){setUnitReports([]);setUnitReportsError("");return;}
-  let active=true;
-  setUnitReportsLoading(true);setUnitReportsError("");
-  fetch(api+"/api/public-result-reports?"+new URLSearchParams({election_id:String(data.election.id),polling_unit_id:String(selectedUnit.id)}))
-   .then(async response=>{if(!response.ok)throw new Error("Submitted result sheet could not be loaded.");return response.json();})
-   .then(payload=>{if(active)setUnitReports(Array.isArray(payload.reports)?payload.reports:[]);})
-   .catch(error=>{if(active){setUnitReports([]);setUnitReportsError(error instanceof Error?error.message:"Submitted result sheet could not be loaded.");}})
-   .finally(()=>{if(active)setUnitReportsLoading(false);});
-  return()=>{active=false;};
- },[api,scope,selectedUnit?.id,data?.election?.id]);
 
  useEffect(()=>{
   if(scope==="state"){setGeo(null);setScopeError("");return;}
