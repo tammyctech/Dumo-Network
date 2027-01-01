@@ -55,7 +55,12 @@ def deliver(bind, message: dict) -> None:
 
 @event.listens_for(Session, "after_commit")
 def _send_after_commit(session: Session) -> None:
-    for message in session.info.pop("pending_pushes", []):
+    messages = session.info.pop("pending_pushes", [])
+    # SQLite is only used by tests and shares one connection, which a background
+    # thread would disturb. Delivery itself is tested by calling deliver().
+    if not messages or session.get_bind().dialect.name == "sqlite":
+        return
+    for message in messages:
         threading.Thread(target=deliver, args=(session.get_bind(), message), daemon=True).start()
 
 
