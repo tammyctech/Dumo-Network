@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Results from "./src/Results";
-import Alerts from "./src/Alerts";
+import Alerts, { type Alert as InAppAlert } from "./src/Alerts";
+import AlertDetail, { INEC_KINDS } from "./src/AlertDetail";
 import { onPushTap, registerForPush } from "./src/push";
 import { useFonts, Roboto_400Regular, Roboto_700Bold } from "@expo-google-fonts/roboto";
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, LayoutAnimation, Linking, Platform, Image, Modal, Pressable, Share, SafeAreaView, ScrollView, StatusBar, StyleSheet, UIManager, View } from "react-native";
@@ -177,7 +178,9 @@ export default function App() {
     const subscription=AppState.addEventListener("change",state=>{if(state==="active")void refreshInAppNotifications();});
     return()=>{clearInterval(timer);subscription.remove();};
   },[refreshInAppNotifications]);
-  useEffect(()=>onPushTap(()=>setNotificationsOpen(true)),[]);
+  const [alertDetail,setAlertDetail]=useState<InAppAlert|null>(null);
+  // INEC pushes open their own screen; anything else opens the list.
+  useEffect(()=>onPushTap(data=>{if(data.title&&INEC_KINDS.includes(data.kind??""))setAlertDetail({id:0,kind:data.kind!,title:data.title,body:data.body??"",url:data.url??"",created_at:data.created_at??new Date().toISOString()});else setNotificationsOpen(true);}),[]);
   const markNotificationsRead=async()=>{
     const unread=inAppNotifications.filter(item=>!item.is_read).map(item=>item.id);
     if(!unread.length)return;
@@ -236,7 +239,8 @@ export default function App() {
       {!chatOpen&&!firstRun&&<View style={[s.nav,darkMode&&s.darkNav]}>{NAV.map(item=>{const active=(signingIn?"Account":tab)===item.key;return <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.key==="Submit"?"Submit Result":item.key} accessibilityState={{selected:active}} onPress={()=>{setSigningIn(false);setPlace(null);navigateTab(item.key)}} style={[s.navItem,item.key==="Submit"&&s.navSubmitItem]}>{item.key==="Submit"?<View style={s.navSubmitCircle}><Feather name="plus" size={25} color="#FFFFFF"/></View>:<Feather name={item.icon} size={21} color={item.key==="Report"?"#B4303E":active?(darkMode?"#0F766E":"#0F766E"):"#5B6B73"}/>}<Text style={[s.navLabel,active&&s.navActive,darkMode&&s.darkNavLabel,item.key==="Report"&&{color:"#B4303E"},item.key==="Submit"&&{color:darkMode?"#0F766E":"#0F766E"}]}>{item.key}</Text></Pressable>})}</View>}
       </>}
     </View>
-    <Alerts visible={notificationsOpen} dark={darkMode} alerts={inAppNotifications} updateAvailable={updateAvailable} onClose={()=>setNotificationsOpen(false)} onOpen={alert=>{if(alert.url.startsWith("https://www.inecnigeria.org/")){void Linking.openURL(alert.url);return;}const next=alert.url==="/results"?"Results":alert.url==="/community"?"Community":null;if(!next)return;setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab(next);}}/>
+    <Alerts visible={notificationsOpen} dark={darkMode} alerts={inAppNotifications} updateAvailable={updateAvailable} onClose={()=>setNotificationsOpen(false)} onOpen={alert=>{if(INEC_KINDS.includes(alert.kind)){setAlertDetail(alert);return;}if(alert.url.startsWith("https://www.inecnigeria.org/")){void Linking.openURL(alert.url);return;}const next=alert.url==="/results"?"Results":alert.url==="/community"?"Community":null;if(!next)return;setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab(next);}}/>
+    <AlertDetail api={API} dark={darkMode} alert={alertDetail} alerts={inAppNotifications} onClose={()=>setAlertDetail(null)}/>
     <Modal visible={updateAvailable} transparent animationType="fade" onRequestClose={()=>setUpdateAvailable(false)}>
       <View style={s.updateShade}>
         <View style={[s.updateCard,darkMode&&s.darkCard]}>

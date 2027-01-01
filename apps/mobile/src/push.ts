@@ -63,7 +63,8 @@ export async function pushPermission(): Promise<PushPermission> {
   return permission.granted ? "granted" : permission.canAskAgain ? "ask" : "blocked";
 }
 
-export function onPushTap(open: () => void) {
-  const subscription = load()?.addNotificationResponseReceivedListener(() => open());
+export function onPushTap(open: (data: Record<string, string | undefined>) => void) {
+  const subscription = load()?.addNotificationResponseReceivedListener(response =>
+    open((response.notification.request.content.data ?? {}) as Record<string, string | undefined>));
   return () => subscription?.remove();
 }

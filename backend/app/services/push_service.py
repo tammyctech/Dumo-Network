@@ -1,6 +1,7 @@
 """Deliver in-app notification events to phones through Expo's push service."""
 import logging
 import threading
+from datetime import datetime, timezone
 
 import httpx
 from sqlalchemy import delete, event, select
@@ -21,12 +22,13 @@ SYMBOLS = {
 }
 
 
-def queue_push(db: Session, *, title: str, body: str, kind: str, scope: str, scope_key: str) -> None:
+def queue_push(db: Session, *, title: str, body: str, kind: str, scope: str, scope_key: str, url: str = "") -> None:
     """Hold a push until the surrounding transaction commits."""
     if kind in SILENT_KINDS:
         return
     db.info.setdefault("pending_pushes", []).append(
-        {"title": title[:120], "body": body[:500], "kind": kind, "scope": scope, "scope_key": scope_key}
+        {"title": title[:120], "body": body[:500], "kind": kind, "scope": scope, "scope_key": scope_key,
+         "url": url[:500], "created_at": datetime.now(timezone.utc).isoformat()}
     )
 
 
@@ -47,7 +49,7 @@ def deliver(bind, message: dict) -> None:
                 batch = tokens[start:start + 100]
                 response = httpx.post(EXPO_PUSH_URL, timeout=20, json=[
                     {"to": token, "title": f'{SYMBOLS.get(message["kind"], "📢")} {message["title"]}', "body": message["body"], "sound": "default",
-                     "channelId": "default", "data": {"kind": message["kind"]}}
+                     "channelId": "default", "data": {key: message.get(key, "") for key in ("kind", "title", "body", "url", "created_at")}}
                     for token in batch
                 ])
                 response.raise_for_status()

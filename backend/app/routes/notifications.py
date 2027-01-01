@@ -41,7 +41,7 @@ def create_notification_event(
         "url": url[:500], "scope": scope, "scope_key": scope_key,
         "created_by": created_by, "created_at": datetime.now(timezone.utc),
     })
-    queue_push(db, title=title, body=body, kind=kind, scope=scope, scope_key=scope_key)
+    queue_push(db, title=title, body=body, kind=kind, scope=scope, scope_key=scope_key, url=url)
     return int(result.scalar_one())
 
 
