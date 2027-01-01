@@ -235,15 +235,15 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           </View>
           <Text style={s.heroTitle}>to {activeElectionName}</Text>
         </View> : <Text style={s.heroTitle}>{activeElectionName}</Text>}
-        <Pressable accessibilityRole="button" onPress={onLocate} style={s.unitChip}>
+        {hasAssignedUnit && <Pressable accessibilityRole="button" onPress={onLocate} style={s.unitChip}>
           <Feather name="map-pin" size={16} color="#25B7A2" />
-          <Text style={s.heroUnit}>{selectedUnit ? <>You are covering <Text style={s.heroUnitBold}>{selectedUnit.name}</Text>, {selectedUnit.ward}{selectedUnit.code ? " · PU Code: " + selectedUnit.code : ""}</> : "You are covering a polling unit not selected"}</Text>
+          <Text style={s.heroUnit}>You are covering <Text style={s.heroUnitBold}>{selectedUnit?.name}</Text>, {selectedUnit?.ward}{selectedUnit?.code ? " · PU Code: " + selectedUnit.code : ""}</Text>
           <Feather name="chevron-right" size={16} color="#8FA3BA" />
-        </Pressable>
+        </Pressable>}
         {demoData && <View style={s.demoPill}><Text style={s.demoText}>DEMO DATA</Text></View>}
       </View>
 
-      <View style={[s.mapPanel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      {hasAssignedUnit && <View style={[s.mapPanel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.mapHead}>
           <Text style={[s.sectionTitle, { color: colors.text }]}>Rivers State Map</Text>
           <Text style={[s.sectionMeta, { color: colors.muted }]}>Leading party by local government</Text>
@@ -253,12 +253,12 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           {(data?.party_totals ?? []).filter(row => row.votes > 0).slice(0, 4).map(row => <View key={row.party} style={s.legendItem}><View style={[s.legendDot, { backgroundColor: partyColor(row.party) }]} /><Text style={[s.legendText, { color: colors.muted }]}>{partyLabel(row.party)}</Text></View>)}
           <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: "#64748b" }]} /><Text style={[s.legendText, { color: colors.muted }]}>Tied</Text></View><View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: dark ? "#33445C" : "#D5DCE4" }]} /><Text style={[s.legendText, { color: colors.muted }]}>No reports</Text></View>
         </View>
-      </View>
+      </View>}
 
       <View style={s.section}>
         <Text style={[s.sectionTitle, { color: colors.text }]}>Result Overview</Text>
         <View style={[s.segmentWrap, { backgroundColor: colors.soft, borderColor: colors.border }]}>
-          {([{ key: "unit", label: "My Unit" }, { key: "ward", label: "Ward" }, { key: "lga", label: "LGA" }, { key: "state", label: "Statewide" }] as const).map(item => {
+          {(hasAssignedUnit ? ([{ key: "unit", label: "My Unit" }, { key: "ward", label: "Ward" }, { key: "lga", label: "LGA" }, { key: "state", label: "Statewide" }] as const) : ([{ key: "state", label: "Statewide" }] as const)).map(item => {
             const active = selectedScope === item.key;
             return <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => { setSelectedScope(item.key); setShowZeroVoteParties(false); }} style={[s.segment, active && s.segmentActive]}>
               <Text numberOfLines={1} style={[s.segmentText, { color: active ? "#FFFFFF" : colors.text }]}>{item.label}</Text>
@@ -301,7 +301,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
         </Pressable>
       </View>
       <InecStatus api={api} dark={dark} visible={inecOpen} onClose={() => setInecOpen(false)} onAlerts={() => { setInecOpen(false); onAlerts(); }} />
-      <View style={s.section}>
+      {hasAssignedUnit && <View style={s.section}>
         <View style={[s.reportsCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.sectionHead}>
           <Text style={[s.sectionTitle, { color: colors.text }]}>{selectedUnit ? "Latest In " + selectedUnit.lga : "Latest Reports"}</Text>
@@ -324,7 +324,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
           </Pressable>)
           : <Text style={[s.emptyText, { color: colors.muted }]}>No reports have been submitted in your LGA yet.</Text>}
         </View>
-      </View>
+      </View>}
       <HomeTools api={api} dark={dark} colors={colors} electionId={data?.election?.id} unit={selectedUnit} candidates={candidateRoster} onLocate={onLocate}
         shareText={["PollEye (unofficial) - " + scopeTitle, ...positiveParties.slice(0, 5).map(row => partyLabel(row.party) + ": " + num(row.votes)), positiveParties.length ? "Only INEC declares official results." : "No results reported yet. Only INEC declares official results."].join("\n")} />
       <View style={{ height: 12 }} />
