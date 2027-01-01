@@ -99,18 +99,19 @@ export default function Results({ api, dark, data, loading, error, parties, cand
   const waiting = scope !== "state" && !!lga && !current;
 
   return <ScrollView contentContainerStyle={[s.page, { backgroundColor: dark ? "#0b1220" : "#F5F6F7" }]} keyboardShouldPersistTaps="handled">
-    <View style={s.head}>
-      <View style={{ flex: 1 }}>
-        <Text style={[s.title, ink]}>{name}</Text>
-        <Text style={[s.small, muted]}>{data?.election?.name ?? "Rivers State Election"}</Text>
+    <View style={[s.card, card]}>
+      <View style={s.head}>
+        <View style={{ flex: 1 }}>
+          <Text style={[s.title, ink]}>{name}</Text>
+          <Text style={[s.small, muted]}>{data?.election?.name ?? "Rivers State Election"}</Text>
+        </View>
+        <View style={s.badge}><Text style={[s.badgeText, dark && { color: "#f29aa4" }]}>UNOFFICIAL</Text></View>
       </View>
-      <View style={s.badge}><Text style={[s.badgeText, dark && { color: "#f29aa4" }]}>UNOFFICIAL</Text></View>
-    </View>
-
-    <View style={[s.tabs, { backgroundColor: dark ? soft : "#FFFFFF" }]}>
-      {TABS.map(tab => <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{ selected: scope === tab.key }} onPress={() => go(tab.key)} style={[s.tab, scope === tab.key && s.tabOn]}>
-        <Text style={[s.tabText, ink, scope === tab.key && { color: "#ffffff" }]}>{tab.label}</Text>
-      </Pressable>)}
+      <View style={[s.tabs, { backgroundColor: dark ? soft : "#FFFFFF" }]}>
+        {TABS.map(tab => <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{ selected: scope === tab.key }} onPress={() => go(tab.key)} style={[s.tab, scope === tab.key && s.tabOn]}>
+          <Text style={[s.tabText, ink, scope === tab.key && { color: "#ffffff" }]}>{tab.label}</Text>
+        </Pressable>)}
+      </View>
     </View>
 
     {loading && !data ? <ActivityIndicator color="#0F766E" style={s.wait} />
