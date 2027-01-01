@@ -28,7 +28,18 @@ class PushDeliveryTests(unittest.TestCase):
         with Session(engine) as db:
             self.assertEqual([d.token for d in db.query(PushDevice)], ["ExpoPushToken[b]"])
 
-    def test_chat_messages_are_not_pushed(self):
-        with Session() as db:
-            push_service.queue_push(db, title="t", body="b", kind="community", scope="everyone", scope_key="everyone")
-            self.assertNotIn("pending_pushes", db.info)
+    def test_chat_push_follows_room_choice_and_skips_sender(self):
+        engine = create_engine("sqlite://")
+        PushDevice.__table__.create(engine)
+        with Session(engine) as db:
+            db.add(PushDevice(device_id="sender", token="ExpoPushToken[a]", chat_quiet=False))
+            db.add(PushDevice(device_id="listener", token="ExpoPushToken[b]", chat_quiet=False))
+            db.add(PushDevice(device_id="opted-out", token="ExpoPushToken[c]", chat_rooms="unit", chat_quiet=False))
+            db.commit()
+
+        with patch.object(push_service.httpx, "post") as post:
+            post.return_value.json.return_value = {"data": [{"status": "ok"}]}
+            push_service.deliver(engine, {"title": "t", "body": "b", "kind": "community", "scope": "everyone",
+                                          "scope_key": "everyone", "exclude_device": "sender"})
+
+        self.assertEqual([m["to"] for m in post.call_args.kwargs["json"]], ["ExpoPushToken[b]"])
