@@ -1,0 +1,207 @@
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, Image, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Feather } from "@expo/vector-icons";
+import { Text, TextInput } from "./text";
+import { partyLogoUrls } from "./partyLogoUrls";
+import { partyColor } from "../../../frontend/src/constants/partyColors";
+
+type Party = { party: string; votes: number };
+type Unit = { id: number; code: string; name: string; result_status: string; party_totals?: Party[]; evidence_ids?: number[] };
+type Ward = { id: number; name: string; total_polling_units: number; submitted_polling_units: number; units: Unit[] };
+type Area = { lga: string; total_polling_units: number; submitted_polling_units: number; wards: Ward[] };
+type Lga = { lga: string; total_polling_units: number; submitted_polling_units: number };
+type Data = { election?: { id?: number; name?: string } | null; submitted_polling_units?: number; total_polling_units?: number; last_updated?: string | null } | null;
+type Scope = "state" | "lga" | "ward" | "unit";
+type Props = {
+  api: string; dark: boolean; data: Data; loading: boolean; error: string; parties: Party[];
+  candidateRoster: readonly (readonly [string, string, string])[]; lgas: Lga[];
+  query: string; setQuery: (value: string) => void; initialLga: string; onRetry: () => void;
+};
+
+const TABS: { key: Scope; label: string }[] = [{ key: "state", label: "State" }, { key: "lga", label: "LGA" }, { key: "ward", label: "Ward" }, { key: "unit", label: "Unit" }];
+const num = (value: number) => Number(value || 0).toLocaleString("en-NG");
+const code = (party: string) => party.trim().toUpperCase();
+const label = (party: string) => (code(party) === "A" ? "Accord" : party);
+const sum = (units: Unit[]): Party[] => {
+  const totals = new Map<string, number>();
+  for (const unit of units) if (unit.result_status === "submitted") for (const row of unit.party_totals ?? []) totals.set(row.party, (totals.get(row.party) ?? 0) + Number(row.votes || 0));
+  return [...totals].map(([party, votes]) => ({ party, votes }));
+};
+
+export default function Results({ api, dark, data, loading, error, parties, candidateRoster, lgas, query, setQuery, initialLga, onRetry }: Props) {
+  const [scope, setScope] = useState<Scope>(initialLga ? "lga" : "state");
+  const [lga, setLga] = useState(initialLga);
+  const [wardId, setWardId] = useState(0);
+  const [unitId, setUnitId] = useState(0);
+  const [area, setArea] = useState<Area | null>(null);
+  const [areaError, setAreaError] = useState("");
+  const [showAll, setShowAll] = useState(false);
+
+  // Start from the user's saved polling unit, unless an LGA was picked on the map.
+  useEffect(() => {
+    if (initialLga) { setLga(initialLga); setScope("lga"); setWardId(0); setUnitId(0); return; }
+    AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw => {
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved?.lga) setLga(String(saved.lga));
+      if (saved?.id) setUnitId(Number(saved.id));
+    }).catch(() => {});
+  }, [initialLga]);
+
+  const electionId = data?.election?.id;
+  useEffect(() => {
+    if (scope === "state" || !lga) return;
+    let active = true;
+    setAreaError("");
+    fetch(api + "/api/public/lga-geography?lga=" + encodeURIComponent(lga) + (electionId ? "&election_id=" + electionId : ""))
+      .then(response => { if (!response.ok) throw new Error(); return response.json(); })
+      .then(next => { if (active) setArea(next); })
+      .catch(() => { if (active) setAreaError("Results could not be loaded. Check your connection."); });
+    return () => { active = false; };
+  }, [api, scope, lga, electionId]);
+
+  const current = area && area.lga.toLowerCase() === lga.toLowerCase() ? area : null;
+  const ward = current?.wards.find(item => item.id === wardId)
+    ?? current?.wards.find(item => item.units.some(unit => unit.id === unitId))
+    ?? current?.wards[0];
+  const unit = ward?.units.find(item => item.id === unitId) ?? ward?.units[0];
+
+  const go = (next: Scope) => { setScope(next); setQuery(""); setShowAll(false); };
+
+  const name = scope === "state" ? "Rivers State" : scope === "lga" ? lga || "Local government" : scope === "ward" ? ward?.name ?? "Ward" : unit?.name ?? "Polling unit";
+  const reported = scope === "state" ? data?.submitted_polling_units ?? 0 : scope === "lga" ? current?.submitted_polling_units ?? 0 : scope === "ward" ? ward?.submitted_polling_units ?? 0 : unit?.result_status === "submitted" ? 1 : 0;
+  const total = scope === "state" ? data?.total_polling_units ?? 0 : scope === "lga" ? current?.total_polling_units ?? 0 : scope === "ward" ? ward?.total_polling_units ?? 0 : 1;
+  const rows = (scope === "state" ? parties : scope === "lga" ? sum(current?.wards.flatMap(item => item.units) ?? []) : scope === "ward" ? sum(ward?.units ?? []) : sum(unit ? [unit] : []))
+    .filter(row => row.votes > 0).sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party));
+  const votes = rows.reduce((all, row) => all + row.votes, 0);
+  const tied = rows.length > 1 && rows[0].votes === rows[1].votes;
+  const shown = showAll ? rows : rows.slice(0, 5);
+
+  const ink = { color: dark ? "#edf3fa" : "#132440" };
+  const muted = { color: dark ? "#aab8ca" : "#64748b" };
+  const card = { backgroundColor: dark ? "#172235" : "#ffffff", borderColor: dark ? "#29384d" : "#e5eaf0" };
+  const soft = dark ? "#101a2b" : "#f1f5f7";
+  const line = { borderTopWidth: 1, borderTopColor: card.borderColor };
+
+  const match = (text: string) => text.toLowerCase().includes(query.trim().toLowerCase());
+  const list = scope === "state" ? { title: "Local governments", items: lgas.map(item => ({ key: item.lga, name: item.lga, sub: "", done: item.submitted_polling_units, all: item.total_polling_units, open: () => { setLga(item.lga); setArea(null); setWardId(0); setUnitId(0); go("lga"); } })) }
+    : scope === "lga" ? { title: "Wards", items: (current?.wards ?? []).map(item => ({ key: String(item.id), name: item.name, sub: "", done: item.submitted_polling_units, all: item.total_polling_units, open: () => { setWardId(item.id); setUnitId(0); go("ward"); } })) }
+    : scope === "ward" ? { title: "Polling units", items: (ward?.units ?? []).map(item => ({ key: String(item.id), name: item.name, sub: item.code, done: item.result_status === "submitted" ? 1 : 0, all: 1, open: () => { setWardId(ward!.id); setUnitId(item.id); go("unit"); } })) }
+    : null;
+  const items = list?.items.filter(item => match(item.name + " " + item.sub)) ?? [];
+
+  const share = () => {
+    Share.share({ message: ["PollEye (unofficial) - " + name, num(reported) + " of " + num(total) + " polling units reported", ...rows.slice(0, 6).map(row => label(row.party) + ": " + num(row.votes)), "Only INEC declares official results."].join("\n") }).catch(() => {});
+  };
+
+  const waiting = scope !== "state" && !!lga && !current;
+
+  return <ScrollView contentContainerStyle={[s.page, { backgroundColor: dark ? "#0b1220" : "#ffffff" }]} keyboardShouldPersistTaps="handled">
+    <View style={s.head}>
+      <View style={{ flex: 1 }}>
+        <Text style={[s.title, ink]}>{name}</Text>
+        <Text style={[s.small, muted]}>{data?.election?.name ?? "Rivers State election"}</Text>
+      </View>
+      <View style={s.badge}><Text style={[s.badgeText, dark && { color: "#f29aa4" }]}>UNOFFICIAL</Text></View>
+    </View>
+
+    <View style={[s.tabs, { backgroundColor: soft }]}>
+      {TABS.map(tab => <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{ selected: scope === tab.key }} onPress={() => go(tab.key)} style={[s.tab, scope === tab.key && s.tabOn]}>
+        <Text style={[s.tabText, ink, scope === tab.key && { color: "#ffffff" }]}>{tab.label}</Text>
+      </Pressable>)}
+    </View>
+
+    {loading && !data ? <ActivityIndicator color="#127267" style={s.wait} />
+      : error && !data ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{error}</Text><Pressable onPress={onRetry} style={s.button}><Text style={s.buttonText}>Retry</Text></Pressable></View>
+      : scope !== "state" && !lga ? <View style={[s.card, card]}><Text style={[s.body, muted]}>Choose a local government from the State tab.</Text></View>
+      : waiting ? (areaError ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{areaError}</Text></View> : <ActivityIndicator color="#127267" style={s.wait} />)
+      : <>
+        <View style={[s.card, card]}>
+          <Text style={[s.small, muted]}>Total votes</Text>
+          <Text style={[s.big, ink]}>{num(votes)}</Text>
+          <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: "#127267" }]} /></View>
+          <Text style={[s.small, muted]}>{num(reported)} of {num(total)} {total === 1 ? "polling unit" : "polling units"} reported</Text>
+          {scope === "state" && data?.last_updated ? <Text style={[s.small, muted]}>Updated {new Date(data.last_updated).toLocaleString("en-NG")}</Text> : null}
+        </View>
+
+        <View style={[s.card, card]}>
+          <Text style={[s.section, ink]}>Party results</Text>
+          {!rows.length && <Text style={[s.body, muted]}>No votes reported yet.</Text>}
+          {tied && <Text style={[s.small, muted]}>The top parties are tied.</Text>}
+          {shown.map((row, index) => {
+            const share = votes ? row.votes / votes * 100 : 0;
+            const candidate = candidateRoster.find(item => code(item[1]) === code(row.party))?.[0];
+            const logo = partyLogoUrls[code(row.party)];
+            return <View key={row.party} style={[s.party, index > 0 && line]}>
+              {logo ? <Image source={{ uri: logo }} resizeMode="contain" style={s.logo} /> : <View style={[s.logo, { backgroundColor: soft }]} />}
+              <View style={{ flex: 1, gap: 5 }}>
+                <View style={s.partyTop}>
+                  <Text style={[s.section, ink]}>{label(row.party)}</Text>
+                  {index === 0 && !tied && <View style={s.lead}><Text style={s.leadText}>Leading</Text></View>}
+                </View>
+                {candidate ? <Text numberOfLines={1} style={[s.small, muted]}>{candidate}</Text> : null}
+                <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${share}%`, backgroundColor: partyColor(row.party) }]} /></View>
+              </View>
+              <View style={s.figures}><Text style={[s.section, ink]}>{num(row.votes)}</Text><Text style={[s.small, muted]}>{share.toFixed(1)}%</Text></View>
+            </View>;
+          })}
+          {rows.length > 5 && <Pressable onPress={() => setShowAll(!showAll)} style={s.more}><Text style={s.moreText}>{showAll ? "Show fewer" : "See all " + rows.length + " parties"}</Text></Pressable>}
+        </View>
+
+        {scope === "unit" && <View style={[s.card, card]}>
+          <Text style={[s.section, ink]}>Result sheet</Text>
+          {unit?.evidence_ids?.length ? unit.evidence_ids.map(id => <Image key={id} source={{ uri: api + "/api/public/result-evidence/" + id + "/sheet" }} resizeMode="contain" style={[s.sheet, { backgroundColor: soft }]} />)
+            : <Text style={[s.body, muted]}>No photo yet.</Text>}
+        </View>}
+
+        {list && <View style={[s.card, card]}>
+          <Text style={[s.section, ink]}>{list.title}</Text>
+          <TextInput value={query} onChangeText={setQuery} placeholder="Search" placeholderTextColor={muted.color} style={[s.search, ink, { borderColor: card.borderColor }]} />
+          {items.map((item, index) => <Pressable key={item.key} accessibilityRole="button" onPress={item.open} style={({ pressed }) => [s.row, index > 0 && line, pressed && { opacity: 0.6 }]}>
+            <View style={{ flex: 1 }}><Text style={[s.rowName, ink]}>{item.name}</Text>{item.sub ? <Text style={[s.small, muted]}>{item.sub}</Text> : null}</View>
+            <Text style={[s.small, item.done ? { color: "#127267" } : muted]}>{scope === "ward" ? (item.done ? "Submitted" : "Awaiting") : num(item.done) + " / " + num(item.all)}</Text>
+            <Feather name="chevron-right" size={17} color={muted.color} />
+          </Pressable>)}
+          {!items.length && <Text style={[s.body, muted]}>Nothing matches this search.</Text>}
+        </View>}
+
+        <Pressable accessibilityRole="button" onPress={share} style={s.button}><Feather name="share-2" size={17} color="#ffffff" /><Text style={s.buttonText}>Share result</Text></Pressable>
+        <Text style={[s.small, muted, { textAlign: "center" }]}>Only INEC declares official results.</Text>
+      </>}
+  </ScrollView>;
+}
+
+const s = StyleSheet.create({
+  page: { padding: 16, paddingBottom: 32, gap: 14, flexGrow: 1 },
+  head: { flexDirection: "row", alignItems: "center", gap: 10 },
+  title: { fontSize: 22, fontFamily: "RobotoBold" },
+  badge: { borderWidth: 1, borderColor: "#B4303E", borderRadius: 20, paddingHorizontal: 9, paddingVertical: 4 },
+  badgeText: { fontSize: 11, fontFamily: "RobotoBold", color: "#B4303E" },
+  tabs: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 13 },
+  tab: { flex: 1, minHeight: 40, borderRadius: 9, alignItems: "center", justifyContent: "center" },
+  tabOn: { backgroundColor: "#127267" },
+  tabText: { fontSize: 13, fontFamily: "RobotoBold" },
+  wait: { marginTop: 40 },
+  card: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 8 },
+  big: { fontSize: 30, fontFamily: "RobotoBold" },
+  section: { fontSize: 15, fontFamily: "RobotoBold" },
+  body: { fontSize: 13, lineHeight: 19 },
+  small: { fontSize: 11, lineHeight: 16 },
+  track: { height: 6, borderRadius: 6, overflow: "hidden" },
+  fill: { height: 6, borderRadius: 6 },
+  party: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
+  partyTop: { flexDirection: "row", alignItems: "center", gap: 8 },
+  logo: { width: 38, height: 38, borderRadius: 10, backgroundColor: "#ffffff" },
+  lead: { backgroundColor: "#E6F4EC", borderRadius: 8, paddingHorizontal: 7 },
+  leadText: { fontSize: 11, color: "#0F6B45", fontFamily: "RobotoBold" },
+  figures: { alignItems: "flex-end", minWidth: 56 },
+  more: { minHeight: 40, alignItems: "center", justifyContent: "center" },
+  moreText: { color: "#127267", fontSize: 13, fontFamily: "RobotoBold" },
+  sheet: { width: "100%", height: 360, borderRadius: 10 },
+  search: { minHeight: 46, borderWidth: 1, borderRadius: 11, paddingHorizontal: 12, fontSize: 14 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 52, paddingVertical: 8 },
+  rowName: { fontSize: 13, fontFamily: "RobotoBold" },
+  button: { minHeight: 48, borderRadius: 13, backgroundColor: "#127267", flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
+  buttonText: { color: "#ffffff", fontSize: 14, fontFamily: "RobotoBold" },
+});
