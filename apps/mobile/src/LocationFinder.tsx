@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { AppIcon } from "./ui";
 import { currentPosition, locationAvailable } from "./location";
-import { Button, Card, Input, Notice, Screen, T, theme } from "./ui";
+import { Button, Card, Notice, Screen, T, theme } from "./ui";
 
 type Unit = { id:number; code:string; name:string; lga:string; ward:string };
 const POLLING_UNIT_KEY = "polleye.community.polling-unit.v1";
