@@ -86,7 +86,7 @@ export default function Dashboard({ api, dark, onTheme, onExit, onSignedOut }: P
   const leaving = useRef(false);
   const [covered, setCovered] = useState(false);
   const [failed, setFailed] = useState(false);
-  const background = dark ? "#0b1526" : "#ffffff";
+  const background = dark ? "#0b1526" : "#F5F6F7";
 
   useEffect(() => {
     const back = BackHandler.addEventListener("hardwareBackPress", () => {

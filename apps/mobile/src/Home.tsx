@@ -145,7 +145,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
 
   const colors = dark
     ? { bg: "#0B1220", surface: "#172235", border: "#29384D", text: "#EDF3FA", muted: "#AAB8CA", soft: "#26364D", track: "#26384F" }
-    : { bg: "#FFFFFF", surface: "#FFFFFF", border: "#E6EBEF", text: "#132440", muted: "#637184", soft: "#F2F5F7", track: "#E8EDF1" };
+    : { bg: "#F5F6F7", surface: "#FFFFFF", border: "#E6EBEF", text: "#132440", muted: "#637184", soft: "#F2F5F7", track: "#E8EDF1" };
 
   const relevantUnits = useMemo(() => {
     const units = scopeUnits ?? [];

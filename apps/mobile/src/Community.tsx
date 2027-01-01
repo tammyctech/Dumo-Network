@@ -68,7 +68,7 @@ export default function Community({api,dark,onRoom,token}:{api:string;dark:boole
  const activeRoom=rooms.find(r=>r.key===scope);
  if(scope){
   const bar=dark?"#172235":"#ffffff";
-  return <KeyboardAvoidingView style={{flex:1,backgroundColor:dark?"#0b141a":"#ECE5DD"}} behavior={Platform.OS==="ios"?"padding":undefined}>
+  return <KeyboardAvoidingView style={{flex:1,backgroundColor:dark?"#0b141a":"#F5F6F7"}} behavior={Platform.OS==="ios"?"padding":undefined}>
    <StatusBar barStyle={dark?"light-content":"dark-content"} backgroundColor={bar}/>
    <View style={{flexDirection:"row",alignItems:"center",gap:10,backgroundColor:bar,paddingTop:(StatusBar.currentHeight??20)+10,paddingBottom:10,paddingHorizontal:10,borderBottomWidth:1,borderColor:t.border}}>
     <Pressable accessibilityLabel="Back to community" onPress={leave} hitSlop={8} style={{padding:6}}><Feather name="arrow-left" size={23} color={t.text}/></Pressable>
@@ -104,7 +104,7 @@ export default function Community({api,dark,onRoom,token}:{api:string;dark:boole
   </KeyboardAvoidingView>;
  }
  if(chatSettingsOpen){
-  const bg=dark?"#0b141a":"#F2F7F4",card=dark?"#172235":"#ffffff",ink=dark?"#edf3fa":"#17231d",muted=dark?"#aab8ca":"#5F6B66",line=dark?"#29384d":"#e2e9e4";
+  const bg=dark?"#0b141a":"#F5F6F7",card=dark?"#172235":"#ffffff",ink=dark?"#edf3fa":"#17231d",muted=dark?"#aab8ca":"#5F6B66",line=dark?"#29384d":"#e2e9e4";
   const Toggle=({value,onPress}:{value:boolean;onPress:()=>void})=><Pressable accessibilityRole="switch" accessibilityState={{checked:value}} onPress={onPress} style={{width:58,height:34,borderRadius:18,backgroundColor:value?"#00875A":(dark?"#465365":"#d9dfdb"),padding:5,justifyContent:"center"}}><View style={{width:26,height:26,borderRadius:14,backgroundColor:"#ffffff",alignSelf:value?"flex-end":"flex-start"}}/></Pressable>;
   const Choice=({value,onChange}:{value:"all"|"replies"|"off";onChange:(v:"all"|"replies"|"off")=>void})=><View style={{height:48,borderRadius:14,backgroundColor:dark?"#26352f":"#edf2ee",padding:4,flexDirection:"row",alignItems:"center"}}>{([{key:"all",label:"Every message"},{key:"replies",label:"Replies"},{key:"off",label:"Off"}] as const).map(option=><Pressable key={option.key} onPress={()=>onChange(option.key)} style={{flex:1,height:40,borderRadius:11,backgroundColor:value===option.key?card:"transparent",alignItems:"center",justifyContent:"center",elevation:value===option.key?1:0,borderWidth:value===option.key?1:0,borderColor:line}}><T t={t} size={13} bold color={value===option.key?"#17684f":ink}>{option.label}</T></Pressable>)}</View>;
   const RowToggle=({title,subtitle,value,onPress}:{title:string;subtitle?:string;value:boolean;onPress:()=>void})=><View style={{minHeight:60,flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12}}><View style={{flex:1,gap:4}}><T t={t} bold size={15}>{title}</T>{subtitle&&<T t={t} size={12} muted>{subtitle}</T>}</View><Toggle value={value} onPress={onPress}/></View>;

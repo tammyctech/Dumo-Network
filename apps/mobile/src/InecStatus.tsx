@@ -38,7 +38,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
     AsyncStorage.setItem(INEC_ALERTS_KEY, value ? "on" : "off").catch(() => {});
   };
 
-  const page = dark ? "#0b1220" : "#F2F6F4";
+  const page = dark ? "#0b1220" : "#F5F6F7";
   const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E3E9E6" };
   const ink = { color: dark ? "#edf3fa" : "#0f1d19" };
   const muted = { color: dark ? "#aab8ca" : "#55625d" };

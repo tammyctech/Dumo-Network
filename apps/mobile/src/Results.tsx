@@ -98,7 +98,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
 
   const waiting = scope !== "state" && !!lga && !current;
 
-  return <ScrollView contentContainerStyle={[s.page, { backgroundColor: dark ? "#0b1220" : "#ffffff" }]} keyboardShouldPersistTaps="handled">
+  return <ScrollView contentContainerStyle={[s.page, { backgroundColor: dark ? "#0b1220" : "#F5F6F7" }]} keyboardShouldPersistTaps="handled">
     <View style={s.head}>
       <View style={{ flex: 1 }}>
         <Text style={[s.title, ink]}>{name}</Text>

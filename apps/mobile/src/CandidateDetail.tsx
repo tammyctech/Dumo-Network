@@ -54,7 +54,7 @@ export default function CandidateDetail({ api, dark, electionId, electionName, p
   const ink = { color: dark ? "#edf3fa" : "#132440" };
   const muted = { color: dark ? "#aab8ca" : "#64748b" };
   const card = { backgroundColor: dark ? "#172235" : "#ffffff", borderColor: dark ? "#29384d" : "#e5eaf0" };
-  const page = dark ? "#0b1220" : "#ffffff";
+  const page = dark ? "#0b1220" : "#F5F6F7";
 
   const fact = (title: string, value: string, note: string) => <View style={[s.fact, card]}>
     <Text style={[s.small, muted]}>{title}</Text>

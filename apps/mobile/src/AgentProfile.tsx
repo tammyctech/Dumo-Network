@@ -17,7 +17,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Pr
   const [signingOut, setSigningOut] = useState(false);
   const colors = dark
     ? { page: "#0b1220", card: "#172235", border: "#29384d", text: "#edf3fa", muted: "#aab8ca", soft: "#1c3b32" }
-    : { page: "#F2F7F4", card: "#ffffff", border: "#dce8df", text: "#11201A", muted: "#5F6B66", soft: "#e7f5ec" };
+    : { page: "#F5F6F7", card: "#ffffff", border: "#dce8df", text: "#11201A", muted: "#5F6B66", soft: "#e7f5ec" };
   const headers = token ? { Authorization: "Bearer " + token } : undefined;
 
   const load = useCallback(async () => {
