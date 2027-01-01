@@ -25,6 +25,16 @@ import { PARTY_COLORS } from "../../frontend/src/constants/partyColors";
 import { partyLogoUrls } from "./src/partyLogoUrls";
 
 const API = process.env.EXPO_PUBLIC_API_URL || "https://dumo-network.vercel.app";
+
+// The phone does not reliably keep the sign-in cookie after the app is closed,
+// so the app also saves the renewal key itself until the agent or admin signs out.
+const REFRESH_KEY = "polleye.session.refresh.v1";
+const saveSession = async (token?: string) => { if (token) { try { await AsyncStorage.setItem(REFRESH_KEY, token); } catch {} } };
+const forgetSession = async () => { try { await AsyncStorage.removeItem(REFRESH_KEY); } catch {} };
+const refreshRequest = async () => {
+  const saved = await AsyncStorage.getItem(REFRESH_KEY).catch(() => null);
+  return fetch(API + "/api/auth/refresh", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: saved ? JSON.stringify({ refresh_token: saved }) : undefined });
+};
 type PartyTotal = { party: string; votes: number };
 type LgaResult = { lga: string; total_polling_units: number; submitted_polling_units: number; coverage_percent: number | null; latest_submission_at?: string | null; party_totals?: PartyTotal[] };
 type RecentUpdate = { id: number; submitted_at: string; lga: string; ward: string; polling_unit_name: string; polling_unit_code: string; leading_party: PartyTotal | null; party_totals?: PartyTotal[]; is_flagged: boolean; verification_status?: string };
@@ -69,7 +79,8 @@ export default function App() {
   const [adminDashboard,setAdminDashboard] = useState(false);
   const [chatOpen,setChatOpen] = useState(false);
   const [place,setPlace] = useState<Place|null>(null);
-  const openWorkspace = async (session?: { access_token?: string }): Promise<"admin"|void> => {
+  const openWorkspace = async (session?: { access_token?: string; refresh_token?: string }): Promise<"admin"|void> => {
+    await saveSession(session?.refresh_token);
     if(session?.access_token){
       try{const profile=await fetch(API+"/api/auth/me",{headers:{Authorization:"Bearer "+session.access_token,Accept:"application/json"}});if(profile.ok){const user=await profile.json();if(user.role==="admin"){setAdminToken(session.access_token);setAgentToken(null);setSigningIn(false);setWorkspace(false);setFirstRun(false);setTab("Home");setAdminDashboard(true);return "admin";}}}catch{}
     }
@@ -101,9 +112,10 @@ export default function App() {
     setWorkspace(false);
   };
   // Signing out forgets the agent's polling unit and returns to the "agent or not" screen.
-  const signOutAdmin = async () => { try{await fetch(API+"/api/auth/logout",{method:"POST",credentials:"include"});}catch{} setAdminToken(null);setAgentToken(null);setSigningIn(false);setWorkspace(false);setPlace(null);setTab("Home");setAskedInApp(false);setFirstRun(true);setOnboardingStep("choice"); };
+  const signOutAdmin = async () => { await forgetSession(); try{await fetch(API+"/api/auth/logout",{method:"POST",credentials:"include"});}catch{} setAdminToken(null);setAgentToken(null);setSigningIn(false);setWorkspace(false);setPlace(null);setTab("Home");setAskedInApp(false);setFirstRun(true);setOnboardingStep("choice"); };
   const signOutAgent = async () => {
     // End the saved session too, so reopening the app does not sign the agent back in.
+    await forgetSession();
     try{await fetch(API+"/api/auth/logout",{method:"POST",credentials:"include"});}catch{}
     try { await AsyncStorage.multiRemove(["polleye.agent.assigned-units.v1","polleye.community.polling-unit.v1","polleye.guest.home-session.v1"]); } catch {}
     setWorkspace(false); setSigningIn(false); setAgentToken(null);
@@ -115,10 +127,12 @@ export default function App() {
   // sign-in up again when the app opens, and renew the key while it stays open.
   const renewSession = useCallback(async () => {
     try {
-      const renewed = await fetch(API+"/api/auth/refresh",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"}});
-      if(renewed.status===401){setAdminToken(null);setAgentToken(null);setAdminDashboard(false);return;}
+      const renewed = await refreshRequest();
+      if(renewed.status===401){await forgetSession();setAdminToken(null);setAgentToken(null);setAdminDashboard(false);return;}
       if(!renewed.ok)return;
-      const token:string=(await renewed.json()).access_token;
+      const next=await renewed.json();
+      await saveSession(next.refresh_token);
+      const token:string=next.access_token;
       const profile=await fetch(API+"/api/auth/me",{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});
       if(!profile.ok)return;
       const admin=(await profile.json()).role==="admin";
@@ -129,17 +143,17 @@ export default function App() {
   useEffect(()=>{if(onboardingReady)void renewSession();},[onboardingReady,renewSession]);
   const signedIn=!!(adminToken||agentToken);
   useEffect(()=>{
-    if(!signedIn)return;
-    const timer=setInterval(()=>void renewSession(),20*60*1000);
-    const subscription=AppState.addEventListener("change",state=>{if(state==="active")void renewSession();});
-    return()=>{clearInterval(timer);subscription.remove();};
+    const timer=signedIn?setInterval(()=>void renewSession(),20*60*1000):undefined;
+    // Also try again when the app is reopened, in case the server could not be reached earlier.
+    const subscription=AppState.addEventListener("change",state=>{if(state==="active")void AsyncStorage.getItem(REFRESH_KEY).then(saved=>{if(saved||signedIn)void renewSession();});});
+    return()=>{if(timer)clearInterval(timer);subscription.remove();};
   },[signedIn,renewSession]);
   // Already signed in goes straight to the dashboard; otherwise show the app's sign-in screen.
   const openAccount = async () => {
     if (adminToken) { setSigningIn(false); setWorkspace(false); setPlace(null); setTab("Account"); return; }
     if (agentToken) { setSigningIn(false); setWorkspace(true); return; }
     try {
-      const renewed = await fetch(API+"/api/auth/refresh",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"}});
+      const renewed = await refreshRequest();
       if(renewed.ok){const session=await renewed.json();const role=await openWorkspace(session);if(role!=="admin")setWorkspace(true);return;}
       const response = await fetch(API+"/api/auth/me",{credentials:"include"});
       if(response.ok){setSigningIn(true);return;}
