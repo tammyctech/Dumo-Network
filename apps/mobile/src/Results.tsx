@@ -121,7 +121,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
         <View style={[s.card, card]}>
           <Text style={[s.small, muted]}>Total Votes</Text>
           <Text style={[s.big, ink]}>{num(votes)}</Text>
-          <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: "#0F766E" }]} /></View>
+          <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: "#5CC8BB" }]} /></View>
           <Text style={[s.small, muted]}>{num(reported)} of {num(total)} {total === 1 ? "polling unit" : "polling units"} reported</Text>
           {scope === "state" && data?.last_updated ? <Text style={[s.small, muted]}>Updated {new Date(data.last_updated).toLocaleString("en-NG")}</Text> : null}
         </View>
@@ -142,7 +142,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
                   {index === 0 && !tied && <View style={s.lead}><Text style={s.leadText}>Leading</Text></View>}
                 </View>
                 {candidate ? <Text numberOfLines={1} style={[s.small, muted]}>{candidate}</Text> : null}
-                <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${share}%`, backgroundColor: "#0F766E" }]} /></View>
+                <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${share}%`, backgroundColor: "#5CC8BB" }]} /></View>
               </View>
               <View style={s.figures}><Text style={[s.section, ink]}>{num(row.votes)}</Text><Text style={[s.small, muted]}>{share.toFixed(1)}%</Text></View>
               <Feather name="chevron-right" size={17} color={muted.color} />

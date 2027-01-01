@@ -113,7 +113,7 @@ function Row({ t, title, sub, badge, good, progress, onPress }: { t: Theme; titl
     <View style={{ flex: 1 }}>
       <T t={t} bold>{title}</T>
       {sub ? <T t={t} size={12} muted>{sub}</T> : null}
-      {progress === undefined ? null : <View style={{ height: 4, borderRadius: 4, backgroundColor: t.soft, marginTop: 8, overflow: "hidden" }}><View style={{ height: 4, width: `${Math.min(100, progress * 100)}%`, backgroundColor: t.green }} /></View>}
+      {progress === undefined ? null : <View style={{ height: 4, borderRadius: 4, backgroundColor: t.soft, marginTop: 8, overflow: "hidden" }}><View style={{ height: 4, width: `${Math.min(100, progress * 100)}%`, backgroundColor: "#5CC8BB" }} /></View>}
     </View>
     <View style={{ borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: good ? t.greenSoft : t.soft }}><T t={t} size={11} bold color={good ? t.green : t.muted}>{badge}</T></View>
     <T t={t} muted size={20}>›</T>
