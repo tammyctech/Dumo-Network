@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Animated, Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { Text } from "./text";
 import { Feather } from "@expo/vector-icons";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
@@ -10,6 +10,21 @@ import RiversMap, { type MapLga } from "./RiversMap";
 import { partyLogoUrls } from "./partyLogoUrls";
 import CandidateDetail from "./CandidateDetail";
 import InecStatus from "./InecStatus";
+
+function BlinkingDot({ dark }: { dark: boolean }) {
+  const opacity = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    const blink = Animated.loop(Animated.sequence([
+      Animated.timing(opacity, { toValue: 0.15, duration: 600, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 1, duration: 600, useNativeDriver: true }),
+    ]));
+    blink.start();
+    return () => blink.stop();
+  }, [opacity]);
+  return <View style={{ width: 46, height: 46, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: dark ? "#3a1f26" : "#FDECEC" }}>
+    <Animated.View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: "#C62828", opacity }} />
+  </View>;
+}
 
 type Party = { party: string; votes: number };
 type Unit = {
@@ -276,7 +291,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
 
       <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="INEC Status" onPress={() => setInecOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 14, borderWidth: 1, borderRadius: 18, padding: 14, backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.7 }]}>
-          <View style={{ width: 46, height: 46, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: dark ? "#183d35" : "#E6F4EC" }}><Feather name="activity" size={22} color="#127267" /></View>
+          <BlinkingDot dark={dark} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 15, fontFamily: "RobotoBold", color: colors.text }}>INEC Status</Text>
             <Text style={{ fontSize: 12, marginTop: 3, color: colors.muted }}>Is INEC working?</Text>
