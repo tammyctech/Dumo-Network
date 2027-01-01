@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, View } from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { ActivityIndicator, BackHandler, Image, KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
 import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
@@ -46,6 +47,13 @@ export default function AdminHome({ api, token, dark, onBack, onSignOut }: Props
   const [error, setError] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
+  const pickPhoto = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) { setError("Allow PollEye to open your photos to add one."); return; }
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.5 });
+    if (!result.canceled) setPhoto(result.assets[0]);
+  };
   const [subject, setSubject] = useState("");
 
   // Read the key through a ref so renewing it does not restart the refresh timer.
@@ -109,7 +117,18 @@ export default function AdminHome({ api, token, dark, onBack, onSignOut }: Props
     setBusy(true); setError(""); setMessage("");
     try {
       if (channel === "push") {
-        const { push } = await request("/api/notifications/admin", { method: "POST", body: JSON.stringify({ title, body, scope: "everyone", kind: "announcement" }) });
+        let image_url = "";
+        if (photo) {
+          const form = new FormData();
+          const type = photo.mimeType || "image/jpeg";
+          form.append("file", { uri: photo.uri, name: type === "image/png" ? "photo.png" : "photo.jpg", type } as unknown as Blob);
+          const response = await fetch(api + "/api/notifications/admin/media", { method: "POST", headers: { Authorization: "Bearer " + key.current, Accept: "application/json" }, body: form });
+          const uploaded = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(typeof uploaded.detail === "string" ? uploaded.detail : "Could not upload the photo.");
+          image_url = uploaded.image_url;
+        }
+        const { push } = await request("/api/notifications/admin", { method: "POST", body: JSON.stringify({ title, body, image_url, scope: "everyone", kind: "announcement" }) });
+        setPhoto(null);
         if (!push) setMessage("Push notification published.");
         else if (push.problem) setError("Saved, but phones did not all get it (" + push.accepted + " of " + push.phones + "). " + push.problem);
         else if (!push.phones) setError("Saved, but no phone is registered for notifications yet.");
@@ -210,6 +229,10 @@ export default function AdminHome({ api, token, dark, onBack, onSignOut }: Props
           <Text style={[s.label, { color: colors.ink }]}>Message</Text>
           <TextInput value={body} onChangeText={setBody} multiline maxLength={channel === "push" ? 2000 : undefined} style={[field, s.multiline]} placeholder="Write your message" placeholderTextColor="#8793a3" />
           {channel === "push" ? <Text style={{ color: colors.muted, fontSize: 12, textAlign: "right", marginTop: 6 }}>{body.length}/2000</Text> : null}
+          {channel === "push" ? photo ? <View style={{ marginTop: 10, gap: 8 }}>
+            <Image source={{ uri: photo.uri }} style={{ width: "100%", height: 180, borderRadius: 12 }} resizeMode="cover" />
+            <Pressable accessibilityRole="button" onPress={() => setPhoto(null)} style={[s.attach, { borderColor: colors.line }]}><Feather name="x" size={17} color="#B4303E" /><Text style={{ color: "#B4303E", fontSize: 13 }}>Remove Photo</Text></Pressable>
+          </View> : <Pressable accessibilityRole="button" onPress={() => void pickPhoto()} style={[s.attach, { borderColor: colors.line, marginTop: 10 }]}><Feather name="image" size={17} color={TEAL} /><Text style={{ color: TEAL, fontSize: 13 }}>Add Photo</Text></Pressable> : null}
           <Pressable accessibilityRole="button" disabled={busy || !ready} onPress={send} style={[s.send, (busy || !ready) && { opacity: 0.5 }]}>
             {busy ? <ActivityIndicator color="#FFFFFF" /> : <><Feather name="send" size={16} color="#FFFFFF" /><Text style={s.sendText}>{channel === "push" ? "Publish Notification" : channel === "sms" ? "Send SMS" : "Send Email"}</Text></>}
           </Pressable>
@@ -262,6 +285,7 @@ const s = StyleSheet.create({
   segmentText: { fontSize: 13, fontWeight: "800" },
   label: { fontSize: 12, fontWeight: "800", marginTop: 16, marginBottom: 7 },
   input: { minHeight: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 13, fontSize: 14 },
+  attach: { minHeight: 46, borderWidth: 1, borderRadius: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   multiline: { minHeight: 130, textAlignVertical: "top", paddingTop: 12 },
   send: { marginTop: 18, minHeight: 50, borderRadius: 12, backgroundColor: TEAL, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
   sendText: { color: "#FFFFFF", fontWeight: "800" },

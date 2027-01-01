@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Linking, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, View } from "react-native";
+import { Image, Linking, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Text } from "./text";
-import type { Alert } from "./Alerts";
+import { imageUri, type Alert } from "./Alerts";
 import type { ServiceStatus } from "./StatusDot";
 
 export const INEC_KINDS = ["inec_down", "inec_up", "inec_news", "inec_slow"];
@@ -19,10 +19,18 @@ const stamp = (value: string) => new Date(value).toLocaleString("en-GB", { day: 
 export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props) {
   const [services, setServices] = useState<Service[]>([]);
   const news = alert?.kind === "inec_news";
+  // INEC server alerts show how the servers are doing; other alerts are just read.
+  const status = !!alert && alert.kind.startsWith("inec_") && !news;
+  const photo = alert?.image_url ? imageUri(api, alert.image_url) : "";
+  const [ratio, setRatio] = useState(1.6);
+  useEffect(() => {
+    setRatio(1.6);
+    if (photo) Image.getSize(photo, (width, height) => { if (width && height) setRatio(width / height); }, () => {});
+  }, [photo]);
 
   useEffect(() => {
     setServices([]);
-    if (!alert || alert.kind === "inec_news") return;
+    if (!alert || !alert.kind.startsWith("inec_") || alert.kind === "inec_news") return;
     let active = true;
     fetch(api + "/api/public/inec-status")
       .then(response => { if (!response.ok) throw new Error(); return response.json(); })
@@ -37,7 +45,7 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
   // The server words these "... is down" and "... is back", so a later "back" alert closes a "down" one.
   const fixed = down ? alerts.find(item => item.kind === "inec_up" && item.created_at > alert.created_at
     && item.title === alert.title.replace(/ is down$/, " is back")) : undefined;
-  const meaning = news ? null : down
+  const meaning = !status ? null : down
     ? "Results or news from this service may not open for now. Wait a while and try again. We will tell you when it is back."
     : slow ? "Pages from this service may take longer to open. Give them time before trying again."
     : "The service is loading again. You can try it now.";
@@ -47,10 +55,10 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
   const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E6EBEF" };
   const ink = { color: dark ? "#edf3fa" : "#132440" };
   const muted = { color: dark ? "#aab8ca" : "#5B6B73" };
-  const pill = news ? ["INEC NEWS", "#0F766E"] : down ? ["DOWN", "#B42318"] : slow ? ["SLOW", "#A16207"] : ["BACK", "#0F766E"];
+  const pill = news ? ["INEC NEWS", "#0F766E"] : !status ? ["UPDATE", "#0F766E"] : down ? ["DOWN", "#B42318"] : slow ? ["SLOW", "#A16207"] : ["BACK", "#0F766E"];
 
   const share = () => {
-    Share.share({ message: [alert.title, news ? "" : alert.body, link, "Shared from PollEye. PollEye is not INEC."].filter(Boolean).join("\n") }).catch(() => {});
+    Share.share({ message: [alert.title, alert.body, link, "Shared from PollEye. PollEye is not INEC."].filter(Boolean).join("\n") }).catch(() => {});
   };
 
   return <Modal visible animationType="slide" onRequestClose={onClose}>
@@ -60,12 +68,14 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
         <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} style={s.back}>
           <Feather name="chevron-left" size={24} color="#FFFFFF" />
         </Pressable>
-        <Text style={s.heading}>{news ? "INEC News" : "INEC Status Alert"}</Text>
+        <Text style={s.heading}>{news ? "INEC News" : status ? "INEC Status Alert" : "Notification"}</Text>
       </View>
       <ScrollView contentContainerStyle={s.list}>
+        {photo ? <Image source={{ uri: photo }} style={[s.photo, { aspectRatio: ratio }]} resizeMode="contain" accessibilityLabel={alert.title} /> : null}
         <View style={[s.card, card]}>
           <View style={[s.pill, { backgroundColor: pill[1] }]}><Text style={s.pillText}>{pill[0]} · {stamp(alert.created_at)}</Text></View>
           <Text style={[s.title, ink]}>{alert.title}</Text>
+          {news ? <Text style={[s.note, muted, { textAlign: "left" }]}>Posted by INEC</Text> : null}
           <Text style={[s.body, muted]}>{alert.body}</Text>
         </View>
 
@@ -94,7 +104,7 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
         <Pressable accessibilityRole="button" onPress={share} style={[s.secondary, card, { borderColor: "#0F766E" }]}>
           <Text style={[s.secondaryText, { color: dark ? "#25B7A2" : "#0F766E" }]}>Share</Text>
         </Pressable>
-        <Text style={[s.note, muted]}>{news ? "PollEye is not INEC. This headline is from INEC's website." : "Checked by PollEye, not INEC. A failed check does not prove it is down for everyone."}</Text>
+        {news || status ? <Text style={[s.note, muted]}>{news ? "PollEye is not INEC. This is from INEC's website." : "Checked by PollEye, not INEC. A failed check does not prove it is down for everyone."}</Text> : null}
       </ScrollView>
     </View>
   </Modal>;
@@ -105,6 +115,7 @@ const s = StyleSheet.create({
   back: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, borderColor: "#33476b", alignItems: "center", justifyContent: "center" },
   heading: { flex: 1, color: "#FFFFFF", fontSize: 19, fontFamily: "RobotoBold" },
   list: { padding: 16, paddingBottom: 32, gap: 12 },
+  photo: { width: "100%", borderRadius: 18 },
   card: { borderWidth: 1, borderRadius: 18, padding: 15, gap: 8 },
   pill: { alignSelf: "flex-start", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { color: "#FFFFFF", fontSize: 11, fontFamily: "RobotoBold" },

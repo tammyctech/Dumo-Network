@@ -1,12 +1,14 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from uuid import uuid4
+
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, or_, select, text
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import PushDevice, User
+from ..models import NotificationImage, PushDevice, User
 from ..security import get_current_user, require_admin
 from ..services.push_service import deliver, queue_push
 
@@ -20,6 +22,8 @@ class NotificationCreate(BaseModel):
     url: str = Field(default="", max_length=500)
     scope: str = Field(default="everyone", pattern="^(everyone|lga|ward|unit)$")
     polling_unit_id: int | None = None
+    # Only a photo uploaded through /admin/media can be attached.
+    image_url: str = Field(default="", pattern=r"^(/api/notifications/media/[a-f0-9]{32})?$")
 
 
 class MarkRead(BaseModel):
@@ -31,20 +35,20 @@ def create_notification_event(
     db: Session, *, title: str, body: str, kind: str,
     scope: str = "everyone", scope_key: str = "everyone",
     url: str = "", created_by: int | None = None,
-    push: bool = True, exclude_device: str = "",
+    push: bool = True, exclude_device: str = "", image_url: str = "",
 ) -> int:
     result = db.execute(text("""
-        INSERT INTO notification_events (title, body, kind, url, scope, scope_key, created_by, created_at)
-        VALUES (:title, :body, :kind, :url, :scope, :scope_key, :created_by, :created_at)
+        INSERT INTO notification_events (title, body, kind, url, image_url, scope, scope_key, created_by, created_at)
+        VALUES (:title, :body, :kind, :url, :image_url, :scope, :scope_key, :created_by, :created_at)
         RETURNING id
     """), {
         "title": title[:120], "body": body[:2000], "kind": kind[:40],
-        "url": url[:500], "scope": scope, "scope_key": scope_key,
+        "url": url[:500], "image_url": image_url[:500], "scope": scope, "scope_key": scope_key,
         "created_by": created_by, "created_at": datetime.now(timezone.utc),
     })
     if push:
         queue_push(db, title=title, body=body, kind=kind, scope=scope, scope_key=scope_key,
-                   url=url, exclude_device=exclude_device)
+                   url=url, exclude_device=exclude_device, image_url=image_url)
     return int(result.scalar_one())
 
 
@@ -73,7 +77,7 @@ def list_notifications(
 ):
     keys = _scope_keys(db, polling_unit_id)
     rows = db.execute(text("""
-        SELECT n.id, n.title, n.body, n.kind, n.url, n.scope, n.created_at,
+        SELECT n.id, n.title, n.body, n.kind, n.url, n.image_url, n.scope, n.created_at,
                (r.id IS NOT NULL) AS is_read
         FROM notification_events n
         LEFT JOIN notification_reads r
@@ -165,6 +169,49 @@ def list_admin_notification_history(
     }
 
 
+MAX_IMAGE_BYTES = 2 * 1024 * 1024
+
+
+def _image_type(data: bytes) -> str:
+    """Judge a photo by its first bytes, not by what the upload claims to be."""
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return ""
+
+
+@router.post("/admin/media", status_code=201)
+def upload_notification_image(
+    file: UploadFile = File(...),
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    data = file.file.read(MAX_IMAGE_BYTES + 1)
+    if len(data) > MAX_IMAGE_BYTES:
+        raise HTTPException(413, "The photo is too large. Choose one under 2 MB.")
+    content_type = _image_type(data)
+    if not content_type:
+        raise HTTPException(400, "Choose a JPG, PNG or WebP photo.")
+    image = NotificationImage(id=uuid4().hex, content_type=content_type, data=data,
+                              created_at=datetime.now(timezone.utc))
+    db.add(image)
+    db.commit()
+    return {"image_url": f"/api/notifications/media/{image.id}"}
+
+
+@router.get("/media/{image_id}")
+def read_notification_image(image_id: str, db: Session = Depends(get_db)):
+    image = db.get(NotificationImage, image_id)
+    if image is None:
+        raise HTTPException(404, "Photo not found.")
+    return Response(content=image.data, media_type=image.content_type,
+                    headers={"Cache-Control": "public, max-age=31536000, immutable",
+                             "X-Content-Type-Options": "nosniff"})
+
+
 @router.post("/admin", status_code=201)
 def create_admin_notification(
     payload: NotificationCreate,
@@ -177,13 +224,14 @@ def create_admin_notification(
     key = "everyone" if payload.scope == "everyone" else keys[payload.scope]
     event_id = create_notification_event(
         db, title=payload.title, body=payload.body, kind=payload.kind,
-        url=payload.url, scope=payload.scope, scope_key=key,
+        url=payload.url, image_url=payload.image_url, scope=payload.scope, scope_key=key,
         created_by=current_user.id, push=False,
     )
     db.commit()
     # Send now, not in the background, so the admin is told what happened.
     push = deliver(db.get_bind(), {
         "title": payload.title, "body": payload.body, "kind": payload.kind, "url": payload.url,
+        "image_url": payload.image_url,
         "scope": payload.scope, "scope_key": key, "created_at": datetime.now(timezone.utc).isoformat(),
     }, check_receipts=True)
     return {"id": event_id, "status": "created", "push": push}

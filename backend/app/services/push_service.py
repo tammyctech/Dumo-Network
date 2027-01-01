@@ -1,5 +1,6 @@
 """Deliver in-app notification events to phones through Expo's push service."""
 import logging
+import os
 import threading
 import time
 from datetime import datetime, timezone
@@ -23,11 +24,11 @@ SYMBOLS = {
 
 
 def queue_push(db: Session, *, title: str, body: str, kind: str, scope: str, scope_key: str, url: str = "",
-               exclude_device: str = "") -> None:
+               exclude_device: str = "", image_url: str = "") -> None:
     """Hold a push until the surrounding transaction commits."""
     db.info.setdefault("pending_pushes", []).append(
         {"title": title[:120], "body": body[:2000], "kind": kind, "scope": scope, "scope_key": scope_key,
-         "url": url[:500], "exclude_device": exclude_device, "created_at": datetime.now(timezone.utc).isoformat()}
+         "url": url[:500], "image_url": image_url[:500], "exclude_device": exclude_device, "created_at": datetime.now(timezone.utc).isoformat()}
     )
 
 
@@ -64,11 +65,17 @@ def deliver(bind, message: dict, check_receipts: bool = False) -> dict:
             text = message["body"] if len(message["body"]) <= 900 else message["body"][:900].rstrip() + "…"
             data = {key: message.get(key, "") for key in ("kind", "title", "url", "created_at")}
             data["body"] = text if str(message["kind"]).startswith("inec") else ""
+            image = message.get("image_url") or ""
+            if image:
+                data["image_url"], data["body"] = image, text
+            if image.startswith("/"):
+                image = os.getenv("PUBLIC_API_URL", "https://dumo-network-api.onrender.com").rstrip("/") + image
+            rich = {"richContent": {"image": image}} if image else {}
             for start in range(0, len(tokens), 100):
                 batch = tokens[start:start + 100]
                 response = httpx.post(EXPO_PUSH_URL, timeout=20, json=[
                     {"to": token, "title": f'{SYMBOLS.get(message["kind"], "📢")} {message["title"]}', "body": text, "sound": "default",
-                     "channelId": "default", "data": data}
+                     "channelId": "default", "data": data, **rich}
                     for token in batch
                 ])
                 response.raise_for_status()

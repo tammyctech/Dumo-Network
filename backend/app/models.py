@@ -956,6 +956,15 @@ class TrendingVideo(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="published", index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
 
+class NotificationImage(Base):
+    __tablename__ = "notification_images"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    content_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class NotificationEvent(Base):
     __tablename__ = "notification_events"
     __table_args__ = (
@@ -967,6 +976,7 @@ class NotificationEvent(Base):
     body: Mapped[str] = mapped_column(Text, nullable=False)
     kind: Mapped[str] = mapped_column(String(40), nullable=False)
     url: Mapped[str] = mapped_column(String(500), nullable=False, default="")
+    image_url: Mapped[str] = mapped_column(String(500), nullable=False, default="", server_default="")
     scope: Mapped[str] = mapped_column(String(20), nullable=False, default="everyone")
     scope_key: Mapped[str] = mapped_column(String(150), nullable=False, default="everyone")
     created_by: Mapped[int | None] = mapped_column(

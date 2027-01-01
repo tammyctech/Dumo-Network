@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Modal, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
+import { Image, Modal, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
 import { Feather } from "@expo/vector-icons";
 import { Text } from "./text";
 
-export type Alert = { id: number; title: string; body: string; kind: string; url: string; created_at: string };
+export type Alert = { id: number; title: string; body: string; kind: string; url: string; created_at: string; image_url?: string };
+
+// Uploaded photos are stored as a path on PollEye; INEC pictures are full addresses.
+export const imageUri = (api: string, path: string) => path.startsWith("/") ? api + path : path;
 const CLEARED_KEY = "polleye.alerts.cleared-up-to.v1";
 const INEC_CLEARED_KEY = "polleye.alerts.inec-cleared-up-to.v1";
 
@@ -28,7 +31,7 @@ const dayOf = (value: string) => {
 };
 
 type Props = {
-  visible: boolean; dark: boolean; alerts: Alert[]; updateAvailable: boolean;
+  api: string; visible: boolean; dark: boolean; alerts: Alert[]; updateAvailable: boolean;
   onClose: () => void; onOpen: (alert: Alert) => void;
 };
 
@@ -55,7 +58,7 @@ const stamp = (value: string) => {
   return dayOf(value) === "EARLIER" ? date.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " · " + time : time;
 };
 
-export default function Alerts({ visible, dark, alerts, updateAvailable, onClose, onOpen }: Props) {
+export default function Alerts({ api, visible, dark, alerts, updateAvailable, onClose, onOpen }: Props) {
   const page = dark ? "#0b1220" : "#F5F6F7";
   const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E3E9E6" };
   const ink = { color: dark ? "#edf3fa" : "#0f1d19" };
@@ -86,7 +89,7 @@ export default function Alerts({ visible, dark, alerts, updateAvailable, onClose
     const long = alert.body.length > 140 || alert.body.split("\n").length > 3;
     const open = expanded.includes(alert.id);
     // Alerts that lead somewhere open it; other long messages unfold where they are.
-    const leadsSomewhere = (alert.kind.startsWith("inec_")) || !!alert.url;
+    const leadsSomewhere = (alert.kind.startsWith("inec_")) || !!alert.url || !!alert.image_url;
     const press = () => {
       if (leadsSomewhere) onOpen(alert);
       else if (long) setExpanded(ids => open ? ids.filter(id => id !== alert.id) : [...ids, alert.id]);
@@ -102,6 +105,7 @@ export default function Alerts({ visible, dark, alerts, updateAvailable, onClose
         </View>
         <Text style={[s.title, ink]}>{alert.title}</Text>
         <Text numberOfLines={open ? undefined : 3} style={[s.body, muted]}>{alert.body}</Text>
+        {alert.image_url ? <Image source={{ uri: imageUri(api, alert.image_url) }} style={s.photo} resizeMode="cover" /> : null}
         {long && !leadsSomewhere ? <Text style={s.more}>{open ? "Show Less" : "Read More"}</Text> : null}
       </View>
     </Pressable>;
@@ -169,6 +173,7 @@ const s = StyleSheet.create({
   meta: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
   kind: { fontSize: 11, letterSpacing: 0.6, fontFamily: "RobotoBold" },
   time: { fontSize: 11 },
+  photo: { width: "100%", height: 150, borderRadius: 12, marginTop: 6 },
   more: { fontSize: 13, color: "#0F766E", fontFamily: "RobotoBold", marginTop: 2 },
   title: { fontSize: 15, lineHeight: 21, fontFamily: "RobotoBold" },
   body: { fontSize: 13, lineHeight: 19 },
