@@ -54,7 +54,7 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
 
   if (place.unitId) return <Screen t={t}>
     {!unit || !ward ? <Notice t={t} tone="warn">This polling unit could not be found in the current ward register.</Notice> : <>
-      <Summary t={t} eyebrow="Polling unit" title={unit.name} sub={unit.code} />
+      <Summary t={t} eyebrow="Polling unit" title={unit.name} sub={unit.code} reported={unit.result_status === "submitted" ? 1 : 0} total={1} />
       {unit.result_status === "submitted" ? <>
         <ResultCard t={t} parties={unit.party_totals} registered={unitVoters(place.lga, ward.name, unit.code)} accredited={unit.accredited_voters ?? undefined} rejected={unit.rejected_votes ?? undefined} />
         <Evidence t={t} api={api} electionId={electionId} unitId={unit.id} />
@@ -68,7 +68,7 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
     const units = ward.units.filter(u => `${u.name} ${u.code}`.toLowerCase().includes(search.toLowerCase()))
       .sort((a, b) => (b.submitted_at ? new Date(b.submitted_at).getTime() : 0) - (a.submitted_at ? new Date(a.submitted_at).getTime() : 0) || a.code.localeCompare(b.code));
     return <Screen t={t}>
-      <Summary t={t} eyebrow="Ward" title={ward.name} sub={place.lga} stats={[["Registered", formatVoters(wardVoters(place.lga, ward.name))], ["Units reported", `${num(ward.submitted_polling_units)}/${num(ward.total_polling_units)}`]]} />
+      <Summary t={t} eyebrow="Ward" title={ward.name} sub={place.lga} reported={ward.submitted_polling_units} total={ward.total_polling_units} registered={wardVoters(place.lga, ward.name)} />
       <ResultCard t={t} parties={aggregate(ward.units)} />
       <Input t={t} value={search} onChangeText={setSearch} placeholder="Find a polling unit" />
       {units.map(u => <Row key={u.id} t={t} title={u.name} sub={u.code} badge={u.result_status === "submitted" ? "In" : "Awaiting"} good={u.result_status === "submitted"} onPress={() => onChange({ ...place, unitId: u.id })} />)}
@@ -80,7 +80,7 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
   const wards = current.wards.filter(w => `${w.name} ${w.ward_number}`.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => latestWardSubmission(b) - latestWardSubmission(a) || a.ward_number - b.ward_number);
   return <Screen t={t}>
-    <Summary t={t} eyebrow="Local government area" title={place.lga} stats={[["Registered", formatVoters(lgaVoters(place.lga))], ["Units reported", `${num(current.submitted_polling_units)}/${num(current.total_polling_units)}`]]} />
+    <Summary t={t} eyebrow="Local government area" title={place.lga} reported={current.submitted_polling_units} total={current.total_polling_units} registered={lgaVoters(place.lga)} />
     <ResultCard t={t} parties={aggregate(current.wards.flatMap(w => w.units))} />
     <Input t={t} value={search} onChangeText={setSearch} placeholder="Find a ward" />
     {wards.map(w => <Row key={w.id} t={t} title={w.name}  badge={`${w.submitted_polling_units}/${w.total_polling_units}`} good={w.submitted_polling_units > 0} progress={w.total_polling_units ? w.submitted_polling_units / w.total_polling_units : 0} onPress={() => onChange({ lga: place.lga, wardId: w.id })} />)}
@@ -89,16 +89,23 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
 }
 
 // Title block with the key figures, on a plain bordered card.
-function Summary({ t, eyebrow, title, sub, stats }: { t: Theme; eyebrow: string; title: string; sub?: string; stats?: [string, string][] }) {
+function Summary({ t, eyebrow, title, sub, reported, total, registered }: { t: Theme; eyebrow: string; title: string; sub?: string; reported: number; total: number; registered?: number }) {
   return <View style={{ gap: 12 }}>
     <View>
       <T t={t} size={11} bold color={t.green}>{eyebrow.toUpperCase()}</T>
       <T t={t} size={22} bold style={{ marginTop: 3 }}>{title}</T>
       {sub ? <T t={t} size={12} muted style={{ marginTop: 3 }}>{sub}</T> : null}
     </View>
-    {stats ? <View style={{ flexDirection: "row", flexWrap: "wrap", borderWidth: 1, borderColor: t.border, borderRadius: 16, backgroundColor: t.card, paddingVertical: 4 }}>
-      {stats.map(([label, value]) => <View key={label} style={{ width: "50%", paddingHorizontal: 12, paddingVertical: 10 }}><T t={t} size={17} bold>{value}</T><T t={t} size={11} muted>{label}</T></View>)}
-    </View> : null}
+    <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: 16, backgroundColor: t.card, padding: 14, gap: 10 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", gap: 6 }}>
+        <T t={t} size={24} bold>{num(reported)}</T>
+        <T t={t} size={13} muted>of</T>
+        <T t={t} size={16} bold>{num(total)}</T>
+        <T t={t} size={13} muted>{total === 1 ? "polling unit reported" : "polling units reported"}</T>
+      </View>
+      <View style={{ height: 6, borderRadius: 6, backgroundColor: t.soft, overflow: "hidden" }}><View style={{ height: 6, width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: t.green }} /></View>
+      {registered === undefined ? null : <T t={t} size={12} muted>Registered voters: {formatVoters(registered)}</T>}
+    </View>
   </View>;
 }
 
