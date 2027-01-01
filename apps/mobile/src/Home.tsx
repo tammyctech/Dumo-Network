@@ -190,15 +190,15 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
     .sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime())
     .slice(0, 3), [scopeUnits, selectedUnit]);
 
-  // Keep the home hero countdown independent from the public-results election selector.
-  // The presidential election countdown remains visible even when live results are unavailable.
-  const validElectionDay = new Date(2027, 0, 16);
+  // The countdown names the same election as the results shown below it.
+  // Until results load, it counts down to the governorship election.
+  const validElectionDay = isPresidential ? new Date(2027, 0, 16) : new Date(2027, 1, 6);
   validElectionDay.setHours(0, 0, 0, 0);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const daysUntil = Math.max(0, Math.ceil((validElectionDay.getTime() - today.getTime()) / 86400000));
   const beforeElection = today.getTime() < validElectionDay.getTime();
-  const activeElectionName = "Nigerian Presidential Election";
+  const activeElectionName = isPresidential ? "Nigerian Presidential Election" : "Rivers Governorship Election";
   const demoData = data?.demo === true || data?.is_demo === true || String(data?.data_mode ?? "").toLowerCase() === "demo";
   const scopeTitle = selectedScope === "state" ? "Rivers State" : selectedScope === "lga" ? (selectedUnit?.lga ?? "LGA") : selectedScope === "ward" ? (selectedUnit?.ward ?? "Ward") : (selectedUnit?.name ?? "My Unit");
   const tallyLoading = selectedScope === "state" ? loading && !data : scopeLoading || (scopeUnits === null && !!selectedUnit);

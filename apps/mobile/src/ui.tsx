@@ -88,7 +88,7 @@ export function PartyLogo({ party, size = 56 }: { party: string; size?: number }
 }
 
 const s = StyleSheet.create({
-  screen: { padding: 18, paddingTop: 24, gap: 16, paddingBottom: 36, backgroundColor: "#F5F6F7" },
+  screen: { padding: 18, paddingTop: 24, gap: 16, paddingBottom: 36 },
   card: { borderRadius: 20, borderWidth: 1, padding: 18, shadowColor: "#132440", shadowOpacity: 0.045, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 1 },
   button: { minHeight: 52, borderRadius: 14, paddingHorizontal: 18, alignItems: "center", justifyContent: "center", marginTop: 14, shadowColor: "#0F766E", shadowOpacity: 0.14, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   input: { minHeight: 50, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, fontSize: 15 },
