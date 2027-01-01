@@ -91,6 +91,14 @@ function Status({ error, notice, loading, onRetry }: { error: string; notice: st
   </>;
 }
 
+function Pill({ value, flagged }: { value: string; flagged?: boolean }) {
+  const [back, front] = flagged || ["disputed", "high", "critical"].includes(value) ? ["#FDECEC", "#B4303E"]
+    : ["verified", "resolved"].includes(value) ? ["#E7F3F1", TEAL]
+    : ["closed", "low"].includes(value) ? ["#EDF0F3", "#475569"]
+    : ["#FFF4DD", "#8A5A00"];
+  return <View style={[s.pill, { backgroundColor: back }]}><Text style={[s.pillText, { color: front }]}>{title(value)}</Text></View>;
+}
+
 const Card = ({ colors, children }: { colors: Colors; children: React.ReactNode }) =>
   <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.line }]}>{children}</View>;
 
@@ -155,7 +163,7 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
       <Text style={[s.name, { color: colors.ink }]}>{detail.polling_unit.name}</Text>
       <Text style={[s.meta, { color: colors.muted }]}>{place(detail.polling_unit)}</Text>
       <Text style={[s.meta, { color: colors.muted }]}>Sent by {detail.agent.full_name} · {when(detail.submitted_at)}</Text>
-      <Text style={[s.meta, { color: detail.is_flagged ? RED : colors.muted }]}>{title(detail.verification_status)}{detail.is_flagged ? " · Flagged" : ""}</Text>
+      <View style={s.row}><Pill value={detail.verification_status} />{detail.is_flagged ? <Pill value="flagged" flagged /> : null}</View>
       <View style={[s.table, { borderColor: colors.line }]}>
         {detail.party_results.map(row => <View key={row.party} style={s.line}><Text style={{ color: colors.ink, fontWeight: "700" }}>{row.party}</Text><Text style={{ color: colors.ink }}>{row.votes.toLocaleString("en-NG")}</Text></View>)}
         {([["Accredited Voters", detail.accredited_voters], ["Valid Votes", detail.valid_votes], ["Rejected Votes", detail.rejected_votes]] as const).map(([label, value]) => <View key={label} style={s.line}><Text style={{ color: colors.muted }}>{label}</Text><Text style={{ color: colors.muted }}>{value ?? "Not given"}</Text></View>)}
@@ -180,7 +188,8 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
     {rows.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => setOpen(item.id)}><Card colors={colors}>
       <Text style={[s.name, { color: colors.ink }]}>{item.polling_unit.name}</Text>
       <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
-      <Text style={[s.meta, { color: item.is_flagged ? RED : colors.muted }]}>{title(item.verification_status)}{item.is_flagged ? " · Flagged" : ""} · {when(item.submitted_at)}</Text>
+      <View style={s.row}><Pill value={item.verification_status} />{item.is_flagged ? <Pill value="flagged" flagged /> : null}</View>
+      <Text style={[s.meta, { color: colors.muted }]}>{when(item.submitted_at)}</Text>
     </Card></Pressable>)}
     {list.data && !rows.length ? <Text style={{ color: colors.muted }}>No results in this list.</Text> : null}
     <View style={s.row}>
@@ -204,7 +213,8 @@ function Incidents({ request, colors }: { request: Request; colors: Colors }) {
     {rows.map(item => <Card key={item.id} colors={colors}>
       <Pressable accessibilityRole="button" onPress={() => { setOpen(open === item.id ? null : item.id); setNotes(item.resolution_notes || ""); }}>
         <Text style={[s.name, { color: colors.ink }]}>{title(item.category)}</Text>
-        <Text style={[s.meta, { color: item.severity === "high" || item.severity === "critical" ? RED : colors.muted }]}>{title(item.severity)} · {title(item.status)} · {when(item.created_at)}</Text>
+        <View style={s.row}><Pill value={item.severity} /><Pill value={item.status} /></View>
+        <Text style={[s.meta, { color: colors.muted }]}>{when(item.created_at)}</Text>
         <Text numberOfLines={open === item.id ? undefined : 2} style={[s.body, { color: colors.ink }]}>{item.description}</Text>
       </Pressable>
       {open === item.id ? <>
@@ -290,7 +300,9 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
 }
 
 const s = StyleSheet.create({
-  card: { borderRadius: 16, padding: 16, borderWidth: 1 },
+  pill: { borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
+  pillText: { fontSize: 11, fontWeight: "800" },
+  card: { borderRadius: 18, padding: 16, borderWidth: 1 },
   name: { fontSize: 15, fontWeight: "800" },
   meta: { fontSize: 12, lineHeight: 18, marginTop: 3 },
   body: { fontSize: 13, lineHeight: 20, marginTop: 8 },
