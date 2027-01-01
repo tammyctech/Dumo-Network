@@ -249,9 +249,6 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
  const [geo,setGeo]=useState<any>(null);
  const [scopeLoading,setScopeLoading]=useState(false);
  const [scopeError,setScopeError]=useState("");
- const [unitReports,setUnitReports]=useState<any[]>([]);
- const [unitReportsLoading,setUnitReportsLoading]=useState(false);
- const [unitReportsError,setUnitReportsError]=useState("");
  useEffect(()=>{
   if(scope!=="unit"||!selectedUnit||!data?.election?.id){setUnitReports([]);setUnitReportsError("");return;}
   let active=true;
@@ -291,6 +288,7 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
  },[api,scope,data?.election?.id]);
  const selectedWard=geo?._selectedWard;
  const selectedUnit=geo?._selectedUnit;
+ const unitEvidenceIds=Array.isArray(selectedUnit?.evidence_ids)?selectedUnit.evidence_ids:[];
  const scopeParties=useMemo(()=>{
   if(scope==="state"||!geo)return parties;
   const units=scope==="unit"?(selectedUnit?[selectedUnit]:[]):scope==="ward"?(selectedWard?.units||[]):(geo.wards||[]).flatMap((w:any)=>w.units||[]);
@@ -378,11 +376,10 @@ function MobileResults({api,dark,data,loading,error,parties,candidateRoster,lgas
     </View>
     <View style={{backgroundColor:card,borderWidth:1,borderColor:line,borderRadius:14,padding:14,gap:10}}>
      <Text style={title}>Submitted result sheet</Text>
-     {unitReportsLoading?<ActivityIndicator color="#127267"/>:unitReportsError?<Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>{unitReportsError}</Text>:unitReports.length?unitReports.map((report:any)=><View key={report.id} style={{gap:7}}>
-      <Text style={{fontFamily:"Roboto",fontSize:11,color:muted}}>Submitted {report.submitted_at?new Date(report.submitted_at).toLocaleString("en-NG"):""}</Text>
-      <Image source={{uri:api+report.source_url}} style={{width:"100%",height:360,borderRadius:9,backgroundColor:soft}} resizeMode="contain"/>
-      <Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>Report status: {report.verification_status||"Unverified"}</Text>
-     </View>):<Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>No public result sheet has been submitted for this polling unit.</Text>}
+     {unitEvidenceIds.length?unitEvidenceIds.map((evidenceId:number)=><View key={evidenceId} style={{gap:7}}>
+      <Image source={{uri:api+"/api/public/result-evidence/"+evidenceId+"/sheet"}} style={{width:"100%",height:360,borderRadius:9,backgroundColor:soft}} resizeMode="contain"/>
+      <Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>Submitted result sheet · Evidence #{evidenceId}</Text>
+     </View>):<Text style={{fontFamily:"Roboto",fontSize:12,color:muted}}>No result sheet image is available for this polling unit.</Text>}
     </View>
    </View>:<View style={{backgroundColor:card,borderWidth:1,borderColor:line,borderRadius:14,padding:14,gap:8}}><Text style={title}>{reportingTitle}</Text>{scope==="state"?lgas.map(item=><View key={item.lga} style={{minHeight:48,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:line,gap:8}}><View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:12,color:ink}}>{item.lga}</Text><Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{fmt(item.submitted_polling_units)} / {fmt(item.total_polling_units)} units</Text></View><Text style={{fontFamily:"RobotoBold",fontSize:12,color:"#127267"}}>{item.total_polling_units?(item.submitted_polling_units/item.total_polling_units*100).toFixed(1):"0.0"}%</Text></View>):visibleRows.map((item:any)=><View key={item.key} style={{minHeight:48,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:line,gap:8}}><View style={{flex:1}}><Text style={{fontFamily:"RobotoBold",fontSize:12,color:ink}}>{item.name}</Text><Text style={{fontFamily:"Roboto",fontSize:10,color:muted}}>{fmt(item.reported)} / {fmt(item.total)} {item.kind}</Text></View><Text style={{fontFamily:"RobotoBold",fontSize:12,color:"#127267"}}>{item.total?(item.reported/item.total*100).toFixed(1):"0.0"}%</Text></View>)}</View>}
    </View>}
