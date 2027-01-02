@@ -118,7 +118,7 @@ const s = StyleSheet.create({
   inputDark: { backgroundColor: "#0b1220", borderColor: "#29384d", color: "#edf3fa" },
   show: { position: "absolute", right: 0, top: 0, height: 50, paddingHorizontal: 14, justifyContent: "center" },
   button: { marginTop: 22, height: 50, borderRadius: 10, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
-  buttonText: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  buttonText: { color: "#fff", fontWeight: "700", fontSize: 15 },
   secondary: { marginTop: 8, height: 44, alignItems: "center", justifyContent: "center" },
   link: { color: C.primary, fontWeight: "700" },
 });

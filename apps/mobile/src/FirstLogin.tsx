@@ -41,6 +41,6 @@ export default function FirstLogin({ api, dark, token, email: saved, onDone }: P
     <TextInput value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" style={input} />
     <Text style={ink}>Confirm New Password</Text>
     <TextInput value={confirmation} onChangeText={setConfirmation} secureTextEntry autoCapitalize="none" style={input} />
-    <View><Pressable disabled={busy} onPress={() => void submit()} style={{ height: 50, borderRadius: 10, backgroundColor: C.primary, alignItems: "center", justifyContent: "center", opacity: busy ? 0.6 : 1 }}><Text style={{ color: "#fff", fontWeight: "800" }}>Save Password</Text></Pressable></View>
+    <View><Pressable disabled={busy} onPress={() => void submit()} style={{ height: 50, borderRadius: 10, backgroundColor: C.primary, alignItems: "center", justifyContent: "center", opacity: busy ? 0.6 : 1 }}><Text style={{ color: "#fff", fontWeight: "700" }}>Save Password</Text></Pressable></View>
   </ScrollView>;
 }

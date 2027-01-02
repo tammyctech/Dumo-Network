@@ -60,7 +60,7 @@ const s = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(8,15,28,0.6)", alignItems: "center", justifyContent: "center", padding: 28 },
   card: { width: "100%", maxWidth: 360, backgroundColor: "#FFFFFF", borderRadius: 22, padding: 22, alignItems: "center", elevation: 12 },
   cardDark: { backgroundColor: "#172235", borderColor: "#29384d", borderWidth: 1 },
-  icon: { width: 52, height: 52, borderRadius: 18, alignItems: "center", justifyContent: "center", marginBottom: 14 },
+  icon: { width: 52, height: 52, borderRadius: 16, alignItems: "center", justifyContent: "center", marginBottom: 14 },
   title: { fontSize: 18, textAlign: "center" },
   message: { fontSize: 14, lineHeight: 21, textAlign: "center", marginTop: 8 },
   actions: { flexDirection: "row", alignSelf: "stretch", gap: 10, marginTop: 22 },

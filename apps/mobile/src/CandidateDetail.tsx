@@ -108,7 +108,7 @@ const s = StyleSheet.create({
   page: { padding: 16, paddingBottom: 40, gap: 14 },
   back: { width: 42, height: 42, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   profile: { borderWidth: 1, borderRadius: 16, padding: 18, gap: 10, alignItems: "center" },
-  logo: { width: 88, height: 88, borderRadius: 18, backgroundColor: "#ffffff" },
+  logo: { width: 88, height: 88, borderRadius: 16, backgroundColor: "#ffffff" },
   name: { fontSize: 20, lineHeight: 27, fontFamily: "RobotoBold", textAlign: "center" },
   chip: { flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5 },
   dot: { width: 9, height: 9, borderRadius: 9 },

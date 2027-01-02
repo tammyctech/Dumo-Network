@@ -90,7 +90,7 @@ const s = StyleSheet.create({
   frame: { height: 260, marginTop: 8, marginBottom: 4, borderRadius: 14, overflow: "hidden" },
   muted: { fontSize: 12, color: "#728096", lineHeight: 18 },
   panel: { marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "#f2f6f8" },
-  name: { fontSize: 16, fontWeight: "800", color: C.header },
+  name: { fontSize: 16, fontWeight: "700", color: C.header },
   button: { marginTop: 10, minHeight: 44, borderRadius: 12, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#fff", fontWeight: "700" },
 });
