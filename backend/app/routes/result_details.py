@@ -159,6 +159,84 @@ def list_result_submissions(
 
 
 # ==========================================
+# TOTALS: STATE, LGA, WARD, POLLING UNIT
+# ==========================================
+
+@router.get("/collation")
+def collate_results(
+    election_id: int,
+    lga: str | None = None,
+    ward: str | None = None,
+    polling_unit_id: int | None = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_active_user),
+):
+    if current_user.role != "admin":
+        raise HTTPException(403, "Administrator access required")
+
+    where = [PollingUnit.state == "Rivers"]
+    if lga:
+        where.append(PollingUnit.lga == lga)
+    if ward:
+        where.append(PollingUnit.ward == ward)
+    if polling_unit_id is not None:
+        where.append(PollingUnit.id == polling_unit_id)
+    units = db.scalars(select(PollingUnit).where(*where).order_by(PollingUnit.lga, PollingUnit.ward, PollingUnit.code)).all()
+
+    # One report per unit: the newest that is not held back, as on the public website.
+    submissions = db.scalars(
+        select(ResultSubmission)
+        .join(PollingUnit, PollingUnit.id == ResultSubmission.polling_unit_id)
+        .where(ResultSubmission.election_id == election_id,
+               ResultSubmission.verification_status.notin_(("under_review", "rejected")), *where)
+        .order_by(ResultSubmission.submitted_at, ResultSubmission.id)
+    ).all()
+    latest = {item.polling_unit_id: item for item in submissions}
+    votes: dict[int, list] = {}
+    ids = [item.id for item in latest.values()]
+    for start in range(0, len(ids), 500):
+        for row in db.scalars(select(PartyResult).where(PartyResult.submission_id.in_(ids[start:start + 500]))):
+            votes.setdefault(row.submission_id, []).append(row)
+
+    def tally(group):
+        reports = [latest[unit.id] for unit in group if unit.id in latest]
+        parties: dict[str, int] = {}
+        for report in reports:
+            for row in votes.get(report.id, []):
+                parties[row.party] = parties.get(row.party, 0) + row.votes
+
+        def total(field):
+            # A partial sum would mislead, so one missing figure leaves the total blank.
+            values = [getattr(report, field) for report in reports]
+            return None if not values or None in values else sum(values)
+
+        return {
+            "units": len(group), "reported": len(reports),
+            "accredited_voters": total("accredited_voters"), "valid_votes": total("valid_votes"),
+            "rejected_votes": total("rejected_votes"),
+            "party_results": [{"party": party, "votes": count} for party, count in parties.items()],
+        }
+
+    children = []
+    if polling_unit_id is None:
+        groups: dict = {}
+        for unit in units:
+            key = unit.id if ward else (unit.ward if lga else unit.lga)
+            groups.setdefault(key, []).append(unit)
+        for key, group in groups.items():
+            summary = tally(group)
+            leader = max(summary["party_results"], key=lambda row: row["votes"], default=None)
+            tied = leader and sum(row["votes"] == leader["votes"] for row in summary["party_results"]) > 1
+            children.append({
+                "key": key, "name": group[0].name if ward else key,
+                "units": summary["units"], "reported": summary["reported"],
+                "leader": None if not leader or not leader["votes"] or tied else leader,
+            })
+
+    return {**tally(units), "children": children}
+
+
+# ==========================================
 # GET ONE SUBMISSION
 # ==========================================
 

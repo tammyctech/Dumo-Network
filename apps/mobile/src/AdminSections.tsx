@@ -234,7 +234,7 @@ function Elections({ request, colors }: { request: Request; colors: Colors }) {
 }
 
 // Figures first, then parties ranked by votes. Parties with no votes stay folded away.
-function ResultTally({ detail, colors }: { detail: Detail; colors: Colors }) {
+function ResultTally({ detail, colors }: { detail: Pick<Detail, "accredited_voters" | "valid_votes" | "rejected_votes" | "party_results">; colors: Colors }) {
   const [showAll, setShowAll] = useState(false);
   const number = (value: number | null) => value === null ? "Not given" : value.toLocaleString("en-NG");
   const ranked = [...detail.party_results].sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party));
@@ -274,6 +274,44 @@ function ResultTally({ detail, colors }: { detail: Detail; colors: Colors }) {
       <Text style={s.retry}>{showAll ? "Hide parties with no votes" : `Show ${empty} ${empty === 1 ? "party" : "parties"} with no votes`}</Text>
     </Pressable> : null}
   </View>;
+}
+
+type Step = { name: string; key: string | number };
+type Totals = Pick<Detail, "accredited_voters" | "valid_votes" | "rejected_votes" | "party_results"> & {
+  units: number; reported: number;
+  children: { key: string | number; name: string; units: number; reported: number; leader: { party: string; votes: number } | null }[];
+};
+// Rivers State totals, opening down to LGA, ward and polling unit.
+function Collation({ request, colors }: { request: Request; colors: Colors }) {
+  const [path, setPath] = useState<Step[]>([]);
+  const [lga, ward, unit] = path;
+  const query = (lga ? "&lga=" + encodeURIComponent(lga.key) : "") + (ward ? "&ward=" + encodeURIComponent(ward.key) : "") + (unit ? "&polling_unit_id=" + unit.key : "");
+  const { data, error, load } = useAdmin<Totals & { query: string }>(async () => {
+    const elections: Election[] = (await request("/api/admin/elections")).elections;
+    const active = elections.find(item => item.is_active);
+    if (!active) throw new Error("No election is active.");
+    return { ...await request("/api/result-details/collation?election_id=" + active.id + query), query };
+  }, [request, query]);
+  useEffect(() => {
+    if (!path.length) return;
+    const back = BackHandler.addEventListener("hardwareBackPress", () => { setPath(path.slice(0, -1)); return true; });
+    return () => back.remove();
+  }, [path]);
+  // Never show one area's figures under another area's name while loading.
+  const shown = data?.query === query ? data : null;
+  return <>
+    {path.length ? <Pressable onPress={() => setPath(path.slice(0, -1))} style={s.backRow}><Feather name="arrow-left" size={16} color={TEAL} /><Text style={s.retry}>{path.length > 1 ? path[path.length - 2].name : "Rivers State"}</Text></Pressable> : null}
+    <Text style={[s.name, { color: colors.ink }]}>{path.length ? path[path.length - 1].name : "Rivers State"}</Text>
+    <Status error={error} notice="" loading={!shown && !error} onRetry={() => void load()} />
+    {shown ? <>
+      <Text style={[s.meta, { color: colors.muted }]}>{shown.reported.toLocaleString("en-NG")} of {shown.units.toLocaleString("en-NG")} polling units counted · Unofficial</Text>
+      {shown.reported ? <ResultTally key={query} detail={shown} colors={colors} /> : <Text style={[s.meta, { color: colors.muted }]}>No results counted here yet.</Text>}
+      {shown.children.map(item => <Pressable key={item.key} accessibilityRole="button" onPress={() => setPath([...path, { name: item.name, key: item.key }])}><Card colors={colors}>
+        <Text style={[s.name, { color: colors.ink }]}>{item.name}</Text>
+        <Text style={[s.meta, { color: colors.muted }]}>{item.reported} of {item.units} counted{item.leader ? ` · ${item.leader.party} leads with ${item.leader.votes.toLocaleString("en-NG")}` : ""}</Text>
+      </Card></Pressable>)}
+    </> : null}
+  </>;
 }
 
 function Results({ request, colors, api, token }: { request: Request; colors: Colors; api: string; token: string }) {
@@ -327,8 +365,8 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
   const rows = (list.data?.submissions || []).filter(item =>
     filter === "all" ? true : filter === "flagged" ? item.is_flagged : filter === "verified" ? item.verification_status === "verified" : !["verified", "disputed"].includes(item.verification_status));
   return <>
-    <Chips options={["pending", "flagged", "verified", "all", "public"]} value={filter} onChange={setFilter} colors={colors} />
-    {filter === "public" ? <PublicSheets request={request} colors={colors} api={api} token={token} /> : <>
+    <Chips options={["totals", "pending", "flagged", "verified", "all", "public"]} value={filter} onChange={setFilter} colors={colors} />
+    {filter === "totals" ? <Collation request={request} colors={colors} /> : filter === "public" ? <PublicSheets request={request} colors={colors} api={api} token={token} /> : <>
     <Status error={list.error} notice={list.notice} loading={!list.data} onRetry={() => void list.load()} />
     {rows.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => setOpen(item.id)}><Card colors={colors}>
       <Text style={[s.name, { color: colors.ink }]}>{item.polling_unit.name}</Text>
