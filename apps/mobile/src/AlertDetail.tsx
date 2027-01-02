@@ -1,4 +1,4 @@
-import { C, SHADOW } from "./brand";
+import { C } from "./brand";
 import React, { useEffect, useState } from "react";
 import { Image, Linking, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -53,7 +53,7 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
   const link = alert.url.startsWith("https://") ? alert.url : "";
 
   const page = dark ? "#0b1220" : C.background;
-  const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E6EBEF" };
+  const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#D6DDE4" };
   const ink = { color: dark ? "#edf3fa" : C.header };
   const muted = { color: dark ? "#aab8ca" : "#5B6B73" };
   const pill = news ? ["INEC NEWS", C.primary] : !status ? ["UPDATE", C.primary] : down ? ["DOWN", "#B42318"] : slow ? ["SLOW", "#A16207"] : ["BACK", C.primary];
@@ -117,7 +117,7 @@ const s = StyleSheet.create({
   heading: { flex: 1, color: "#FFFFFF", fontSize: 19, fontFamily: "RobotoBold" },
   list: { padding: 16, paddingBottom: 32, gap: 12 },
   photo: { width: "100%", borderRadius: 16 },
-  card: { ...SHADOW, borderWidth: 1, borderRadius: 16, padding: 15, gap: 8 },
+  card: { borderWidth: 1, borderRadius: 16, padding: 15, gap: 8 },
   pill: { alignSelf: "flex-start", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { color: "#FFFFFF", fontSize: 11, fontFamily: "RobotoBold" },
   title: { fontSize: 19, lineHeight: 26, fontFamily: "RobotoBold" },

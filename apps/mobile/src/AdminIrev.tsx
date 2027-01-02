@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { C, SHADOW } from "./brand";
+import { C } from "./brand";
 import { Text, TextInput } from "./text";
 
 // How long the IReV pages take to open, reported to administrators every five minutes.
@@ -15,7 +15,7 @@ const when = (value: string) => new Date(value).toLocaleString("en-NG", { day: "
 export default function AdminIrev({ api, token, dark }: { api: string; token: string; dark: boolean }) {
   const colors = dark
     ? { card: "#172235", ink: "#edf3fa", muted: "#aab8ca", line: "#29384d", page: "#0b1220" }
-    : { card: "#FFFFFF", ink: C.header, muted: "#64748b", line: "#E6EBEF", page: C.background };
+    : { card: "#FFFFFF", ink: C.header, muted: "#64748b", line: "#D6DDE4", page: C.background };
   const key = useRef(token);
   key.current = token;
   const [state, setState] = useState<State | null>(null);
@@ -86,7 +86,7 @@ export default function AdminIrev({ api, token, dark }: { api: string; token: st
 }
 
 const s = StyleSheet.create({
-  card: { ...SHADOW, borderWidth: 1, borderRadius: 14, padding: 16 },
+  card: { borderWidth: 1, borderRadius: 14, padding: 16 },
   name: { fontSize: 14, fontWeight: "700" },
   small: { fontSize: 12, lineHeight: 17, marginTop: 2 },
   button: { minHeight: 48, borderWidth: 1, borderRadius: 12, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", marginTop: 12 },

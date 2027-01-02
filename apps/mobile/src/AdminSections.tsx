@@ -1,5 +1,5 @@
 import { pretty } from "./names";
-import { C, SHADOW } from "./brand";
+import { C } from "./brand";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Image, Linking, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
@@ -53,7 +53,7 @@ export default function AdminSections({ api, token, dark, section }: Props) {
   }, [api]);
   const colors: Colors = dark
     ? { card: "#172235", ink: "#edf3fa", muted: "#aab8ca", line: "#29384d" }
-    : { card: "#FFFFFF", ink: C.header, muted: "#64748b", line: "#E6EBEF" };
+    : { card: "#FFFFFF", ink: C.header, muted: "#64748b", line: "#D6DDE4" };
   const shared = { request, colors };
   if (section === "submit") return <SubmitResult api={api} adminToken={token} dark={dark} />;
   if (section === "link") return <PushLink {...shared} api={api} />;
@@ -716,11 +716,11 @@ const s = StyleSheet.create({
   play: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 56, borderRadius: 12, backgroundColor: C.header, marginTop: 10 },
   playText: { color: "#FFFFFF", fontWeight: "700" },
   video: { height: 240, marginTop: 10, borderRadius: 12, overflow: "hidden", backgroundColor: "#000000" },
-  track: { height: 7, borderRadius: 4, backgroundColor: "#E6EBEF", overflow: "hidden", marginTop: 8 },
+  track: { height: 7, borderRadius: 4, backgroundColor: "#D6DDE4", overflow: "hidden", marginTop: 8 },
   fill: { height: 7, backgroundColor: "#5CC8BB" },
   pill: { borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { fontSize: 11, fontWeight: "700" },
-  card: { ...SHADOW, borderRadius: 14, padding: 16, borderWidth: 1 },
+  card: { borderRadius: 14, padding: 16, borderWidth: 1 },
   name: { fontSize: 16, lineHeight: 22, fontWeight: "700" },
   meta: { fontSize: 13, lineHeight: 19, marginTop: 4 },
   body: { fontSize: 13, lineHeight: 20, marginTop: 8 },

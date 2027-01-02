@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Image, Linking, Modal, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Text } from "./text";
-import { C, SHADOW } from "./brand";
+import { C } from "./brand";
 import VotingScene from "./VotingScene";
 
 type Video = { title: string; url: string };
@@ -29,7 +29,7 @@ export default function VoterGuide({ api, dark, visible, onClose }: { api: strin
   }, [api, visible]);
 
   const page = dark ? "#0b1220" : C.background;
-  const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E6EBEF" };
+  const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#D6DDE4" };
   const ink = { color: dark ? "#edf3fa" : C.header };
   const muted = { color: dark ? "#aab8ca" : "#5B6B73" };
 
@@ -83,7 +83,7 @@ const s = StyleSheet.create({
   back: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, borderColor: "#33476b", alignItems: "center", justifyContent: "center" },
   heading: { flex: 1, color: "#FFFFFF", fontSize: 19, fontFamily: "RobotoBold" },
   list: { padding: 16, paddingBottom: 32, gap: 12 },
-  card: { ...SHADOW, borderWidth: 1, borderRadius: 16, padding: 16, gap: 10 },
+  card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 10 },
   title: { fontSize: 16, fontFamily: "RobotoBold" },
   item: { flexDirection: "row", gap: 10 },
   dot: { width: 7, height: 7, borderRadius: 4, marginTop: 7 },

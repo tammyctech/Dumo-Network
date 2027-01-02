@@ -1,5 +1,5 @@
 import { pretty } from "./names";
-import { C, SHADOW } from "./brand";
+import { C } from "./brand";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Linking, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
@@ -44,7 +44,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut, onSu
   const [result, setResult] = useState<{ sent: boolean; status?: string } | null>(null);
   const colors = dark
     ? { page: "#0b1220", card: "#172235", border: "#29384d", text: "#edf3fa", muted: "#aab8ca", soft: "#1c3b32" }
-    : { page: C.background, card: "#ffffff", border: "#E6EBEF", text: C.header, muted: "#64748b", soft: "#E7F3F1" };
+    : { page: C.background, card: "#ffffff", border: "#D6DDE4", text: C.header, muted: "#64748b", soft: "#E7F3F1" };
   // Read the key through a ref so renewing it does not reload the screen.
   const key = useRef(token);
   key.current = token;
@@ -201,12 +201,12 @@ const s = StyleSheet.create({
   page: { padding: 16, paddingBottom: 40, gap: 12 },
   greeting: { fontSize: 20, fontWeight: "700" },
   small: { fontSize: 12, lineHeight: 17, marginTop: 2 },
-  banner: { ...SHADOW, borderRadius: 14, padding: 18 },
+  banner: { borderRadius: 14, padding: 18 },
   bannerEyebrow: { color: "#CDEDE8", fontSize: 10, fontWeight: "700", letterSpacing: 1.5 },
   bannerTitle: { color: "#FFFFFF", fontSize: 17, lineHeight: 23, fontWeight: "700", marginTop: 6 },
   bannerMeta: { color: "#E2F4F1", fontSize: 12, marginTop: 3 },
   section: { fontSize: 11, fontWeight: "700", letterSpacing: 1.5, marginTop: 8, marginLeft: 4 },
-  card: { ...SHADOW, borderRadius: 14, borderWidth: 1, padding: 16 },
+  card: { borderRadius: 14, borderWidth: 1, padding: 16 },
   unitName: { fontSize: 16, lineHeight: 22, fontWeight: "700" },
   state: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 12, padding: 12, marginTop: 12 },
   stateText: { flex: 1, fontSize: 13, fontWeight: "700" },

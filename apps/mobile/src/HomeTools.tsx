@@ -1,5 +1,5 @@
 import { pretty } from "./names";
-import { C, SHADOW } from "./brand";
+import { C } from "./brand";
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
@@ -170,10 +170,10 @@ const s = StyleSheet.create({
   heading: { fontSize: 17, lineHeight: 23, fontFamily: "RobotoBold", marginBottom: 12 },
   iconBox: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   grid: { flexDirection: "row", gap: 10, marginBottom: 12 },
-  tile: { ...SHADOW, flex: 1, borderRadius: 20, borderWidth: 1, padding: 14 },
+  tile: { flex: 1, borderRadius: 20, borderWidth: 1, padding: 14 },
   tileTitle: { fontSize: 15, fontFamily: "RobotoBold", marginTop: 10 },
   tileSub: { fontSize: 12, fontFamily: "Roboto", marginTop: 2 },
-  list: { ...SHADOW, borderRadius: 20, borderWidth: 1, overflow: "hidden" },
+  list: { borderRadius: 20, borderWidth: 1, overflow: "hidden" },
   item: { minHeight: 66, flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 14 },
   itemTitle: { fontSize: 14, fontFamily: "RobotoBold" },
   itemSub: { fontSize: 12, fontFamily: "Roboto", marginTop: 2 },

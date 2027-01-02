@@ -1,5 +1,5 @@
 import { pretty } from "./names";
-import { C, SHADOW } from "./brand";
+import { C } from "./brand";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as ImagePicker from "expo-image-picker";
 import { ActivityIndicator, BackHandler, Image, KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, View } from "react-native";
@@ -184,7 +184,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
 
   const colors = dark
     ? { page: "#0b1220", card: "#172235", ink: "#edf3fa", muted: "#aab8ca", line: "#29384d", tint: "#12332f" }
-    : { page: C.background, card: "#FFFFFF", ink: NAVY, muted: "#64748b", line: "#E6EBEF", tint: "#E7F3F1" };
+    : { page: C.background, card: "#FFFFFF", ink: NAVY, muted: "#64748b", line: "#D6DDE4", tint: "#E7F3F1" };
   const card = [s.card, { backgroundColor: colors.card, borderColor: colors.line }];
   const field = [s.input, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.page }];
   const units = activity.filter(item => (item.polling_unit_name + " " + item.polling_unit_code + " " + item.ward + " " + item.lga).toLowerCase().includes(search.trim().toLowerCase()));
@@ -303,8 +303,8 @@ const s = StyleSheet.create({
   heading: { color: "#FFFFFF", fontSize: 19, fontWeight: "700", marginTop: 1 },
   content: { padding: 16, paddingBottom: 40, gap: 12 },
   intro: { flexDirection: "row", alignItems: "center", gap: 12 },
-  card: { ...SHADOW, borderRadius: 14, borderWidth: 1, padding: 16 },
-  banner: { ...SHADOW, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: TEAL, borderRadius: 14, padding: 18 },
+  card: { borderRadius: 14, borderWidth: 1, padding: 16 },
+  banner: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: TEAL, borderRadius: 14, padding: 18 },
   bannerEyebrow: { color: "#CDEDE8", fontSize: 10, fontWeight: "700", letterSpacing: 1.5 },
   bannerTitle: { color: "#FFFFFF", fontSize: 17, lineHeight: 23, fontWeight: "700", marginTop: 6 },
   bannerMeta: { color: "#E2F4F1", fontSize: 12, marginTop: 3 },

@@ -1,4 +1,4 @@
-import { C, SHADOW } from "./brand";
+import { C } from "./brand";
 import { pretty } from "./names";
 import React, { useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -442,7 +442,7 @@ function Steps({ t, current }: { t: Theme; current: number }) {
 
 // One card holding a titled list of units, so the ward is not repeated on every row.
 function UnitList({ t, title, count, children }: { t: Theme; title: string; count: number; children: React.ReactNode }) {
-  return <View style={{ borderRadius: 18, borderWidth: 1, borderColor: t.border, backgroundColor: t.card, paddingHorizontal: 14, ...SHADOW }}>
+  return <View style={{ borderRadius: 18, borderWidth: 1, borderColor: t.border, backgroundColor: t.card, paddingHorizontal: 14 }}>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: t.border }}>
       <T t={t} size={14} bold style={{ flex: 1 }}>{title}</T>
       <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20, backgroundColor: t.greenSoft }}><T t={t} size={12} bold color={t.green}>{count + (count === 1 ? " unit" : " units")}</T></View>

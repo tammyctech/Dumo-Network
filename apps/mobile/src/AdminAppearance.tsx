@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 import { showDialog } from "./dialog";
-import { applyBrand, Brand, C, DEFAULT_BRAND, SHADOW } from "./brand";
+import { applyBrand, Brand, C, DEFAULT_BRAND } from "./brand";
 
 type Video = { title: string; url: string };
 type Props = { api: string; token: string; dark: boolean };
@@ -22,7 +22,7 @@ export default function AdminAppearance({ api, token, dark }: Props) {
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
-  const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E6EBEF" };
+  const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#D6DDE4" };
   const ink = { color: dark ? "#edf3fa" : C.header };
   const muted = { color: dark ? "#aab8ca" : "#64748b" };
   const input = [s.input, ink, { borderColor: card.borderColor }];
@@ -107,7 +107,7 @@ export default function AdminAppearance({ api, token, dark }: Props) {
 }
 
 const s = StyleSheet.create({
-  card: { ...SHADOW, borderWidth: 1, borderRadius: 14, padding: 16, gap: 12 },
+  card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 12 },
   title: { fontSize: 17, fontFamily: "RobotoBold" },
   label: { fontSize: 13, fontFamily: "RobotoBold" },
   note: { fontSize: 12, lineHeight: 18 },

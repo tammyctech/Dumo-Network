@@ -1,4 +1,4 @@
-import { C, SHADOW } from "./brand";
+import { C } from "./brand";
 import React, { useState } from "react";
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Text, TextInput } from "./text";
@@ -15,7 +15,7 @@ export const theme = (dark: boolean) => ({
   page: dark ? "#0b1220" : C.background,
   card: dark ? "#172235" : "#ffffff",
   soft: dark ? "#0f1a2c" : "#EAF2ED",
-  border: dark ? "#29384d" : "#e5e5e5",
+  border: dark ? "#29384d" : "#D6DDE4",
   text: dark ? "#edf3fa" : C.header,
   muted: dark ? "#9fb0c8" : "#555555",
   navy: C.header,
@@ -90,7 +90,7 @@ export function PartyLogo({ party, size = 56 }: { party: string; size?: number }
 
 const s = StyleSheet.create({
   screen: { padding: 18, paddingTop: 24, gap: 16, paddingBottom: 36 },
-  card: { ...SHADOW, borderRadius: 20, borderWidth: 1, padding: 18 },
+  card: { borderRadius: 20, borderWidth: 1, padding: 18 },
   button: { minHeight: 52, borderRadius: 14, paddingHorizontal: 18, alignItems: "center", justifyContent: "center", marginTop: 14, shadowColor: C.primary, shadowOpacity: 0.14, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   input: { minHeight: 50, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, fontSize: 15 },
   shade: { flex: 1, backgroundColor: "rgba(0,0,0,.55)", justifyContent: "flex-end" },

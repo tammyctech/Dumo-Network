@@ -5,8 +5,6 @@ import * as Updates from "expo-updates";
 export type Brand = { primary: string; header: string; background: string; font: "roboto" | "system" | "serif" | "condensed"; textScale: number };
 export const DEFAULT_BRAND: Brand = { primary: "#0F766E", header: "#132440", background: "#F2F4F5", font: "roboto", textScale: 1 };
 export const C: Brand = { ...DEFAULT_BRAND };
-// The one shadow every card casts.
-export const SHADOW = { elevation: 2, shadowColor: "#0F172A", shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 3 } };
 
 const STORE_NAME = "polleye.brand.v1";
 const API = process.env.EXPO_PUBLIC_API_URL || "https://dumo-network.vercel.app";
