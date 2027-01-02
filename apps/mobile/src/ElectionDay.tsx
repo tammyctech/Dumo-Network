@@ -38,6 +38,7 @@ export default function ElectionDay({ api, electionId, over, reported, total, un
 
   return <View style={{ gap: 10 }}>
     <Text style={{ color: "#FFFFFF", fontSize: 26, fontWeight: "700" }}>{over ? "Collation" : "Election Day"}</Text>
+    {over ? null : <Text style={{ color: "#C9D5E3", fontSize: 13 }}>Accreditation and voting: 8:30 am to 2:30 pm</Text>}
     {/* The same unit card the home screen shows before election day. */}
     <Pressable accessibilityRole="button" onPress={onLocate} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.06)", opacity: pressed ? 0.8 : 1 })}>
       <View style={{ width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: C.primary }}><Feather name="map-pin" size={16} color="#FFFFFF" /></View>
