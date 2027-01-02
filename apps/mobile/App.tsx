@@ -51,12 +51,12 @@ export default function App() {
   const [fontsLoaded] = useFonts({ Roboto: Roboto_400Regular, RobotoBold: Roboto_700Bold });
   useEffect(()=>{if(Platform.OS==="android")UIManager.setLayoutAnimationEnabledExperimental?.(true);},[]);
   const [tab,setTab] = useState<Tab>("Home");
-  // The welcome screen only appears after an agent or admin signs out; everyone else opens on Home.
-  const [firstRun,setFirstRun] = useState(false);
+  // The welcome screen is for first-time users (and after an agent or admin signs out).
+  const [firstRun,setFirstRun] = useState(true);
   const [hasPollingUnit,setHasPollingUnit] = useState(false);
   const [onboardingReady,setOnboardingReady] = useState(false);
   const [onboardingStep,setOnboardingStep] = useState<"choice"|"locate">("choice");
-  useEffect(()=>{let active=true;Promise.all([AsyncStorage.getItem("polleye.community.polling-unit.v1"),AsyncStorage.getItem("polleye.guest.home-session.v1")]).then(([raw])=>{let valid=false;try{const u=raw?JSON.parse(raw):null;valid=!!u&&Number.isFinite(Number(u.id))&&!!u.code&&!!u.name&&!!u.lga&&!!u.ward;}catch{}if(active){setHasPollingUnit(valid);}}).catch(()=>{if(active){setHasPollingUnit(false);setFirstRun(true);}}).finally(()=>{if(active)setOnboardingReady(true);});return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;Promise.all([AsyncStorage.getItem("polleye.community.polling-unit.v1"),AsyncStorage.getItem("polleye.guest.home-session.v1"),AsyncStorage.getItem(REFRESH_KEY)]).then(([raw,guest,session])=>{let valid=false;try{const u=raw?JSON.parse(raw):null;valid=!!u&&Number.isFinite(Number(u.id))&&!!u.code&&!!u.name&&!!u.lga&&!!u.ward;}catch{}if(active){setHasPollingUnit(valid);setFirstRun(!valid&&guest!=="true"&&!session);}}).catch(()=>{if(active){setHasPollingUnit(false);setFirstRun(true);}}).finally(()=>{if(active)setOnboardingReady(true);});return()=>{active=false;};},[]);
   const [previousTab,setPreviousTab] = useState<Tab>("Home");
   // True when the polling-unit finder was opened from inside the app, so Back returns there.
   const [askedInApp,setAskedInApp] = useState(false);
@@ -370,8 +370,8 @@ function FirstRunChoice({dark,onFind,onAgent,onGuest}:{dark:boolean;onFind:()=>v
       <Feather name="chevron-right" size={21} color={muted}/>
     </Pressable>
     <Pressable onPress={onGuest} style={{backgroundColor:dark?"#183d35":"#e7f5ec",borderRadius:18,padding:17,alignItems:"center",marginTop:13}}>
-      <Text style={{fontFamily:"RobotoBold",fontSize:15,color:dark?"#d5f4e7":"#0F766E"}}>View Rivers State Results</Text>
-      <Text style={{fontFamily:"Roboto",fontSize:12,color:muted,marginTop:4}}>Continue without choosing a polling unit</Text>
+      <Text style={{fontFamily:"RobotoBold",fontSize:15,color:dark?"#d5f4e7":"#0F766E"}}>I Am Outside Rivers State</Text>
+      <Text style={{fontFamily:"Roboto",fontSize:12,color:muted,marginTop:4}}>View the results without choosing a polling unit</Text>
     </Pressable>
     <Text style={{fontFamily:"Roboto",fontSize:11,lineHeight:17,color:muted,textAlign:"center",marginTop:17}}>A polling unit is required to submit results or join a polling-unit community.</Text>
   </View>;
