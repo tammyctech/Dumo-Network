@@ -15,6 +15,7 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
   const t=theme(dark);
   const [units,setUnits]=useState<Unit[]>([]);
   const [nearby,setNearby]=useState<SearchResult|null>(null);
+  const [showAll,setShowAll]=useState(false);
   const [selectedLga,setSelectedLga]=useState("");
   const [selectedWard,setSelectedWard]=useState("");
   const [busy,setBusy]=useState(false);
@@ -54,7 +55,7 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
   }),[units,selectedLga]);
   const manualUnits=useMemo(()=>units.filter(u=>u.lga===selectedLga&&u.ward===selectedWard),[units,selectedLga,selectedWard]);
   const locate=async()=>{
-    setBusy(true);setError("");setNearby(null);
+    setBusy(true);setError("");setNearby(null);setShowAll(false);
     try{
       if(!locationAvailable())throw new Error("This installed app does not include native GPS support yet. Manual search is available now; GPS will work after the next APK rebuild.");
       const position=await currentPosition();
@@ -118,8 +119,11 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
         {nearby&&<View style={{marginTop:12}}>
           <T t={t} bold>Nearby polling units ({nearby.count})</T>
           <T t={t} size={12} muted>GPS accuracy ±{Math.round(nearby.accuracy_m)} m · {nearby.mapped_count.toLocaleString()} of {nearby.total_count.toLocaleString()} units have mapped coordinates.</T>
-          {nearby.units.length?nearby.units.map(u=>row(u,u.distance_m)):<Notice t={t} tone="warn">No mapped units were found within 500 metres. Try manual search.</Notice>}
-          {nearby.limited&&<T t={t} size={12} muted>Showing the nearest 100 units.</T>}
+          {nearby.units.length?nearby.units.slice(0,showAll?nearby.units.length:7).map(u=>row(u,u.distance_m)):<Notice t={t} tone="warn">No mapped units were found within 500 metres. Try manual search.</Notice>}
+          {nearby.units.length>7&&<Pressable accessibilityRole="button" accessibilityState={{expanded:showAll}} onPress={()=>setShowAll(value=>!value)} style={{minHeight:46,marginTop:8,borderRadius:11,borderWidth:1,borderColor:t.border,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:7}}>
+            <T t={t} bold color={t.green}>{showAll?"Show Less":"See More ("+(nearby.units.length-7)+")"}</T><AppIcon name={showAll?"chevron-up":"chevron-down"} size={17} color={t.green}/>
+          </Pressable>}
+          {showAll&&nearby.limited&&<T t={t} size={12} muted>Showing the nearest 100 units.</T>}
 
         </View>}
       </Card>
