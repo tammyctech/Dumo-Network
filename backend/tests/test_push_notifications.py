@@ -6,7 +6,9 @@ os.environ.setdefault("DATABASE_URL", "sqlite://")
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
 
+from app.database import Base
 from app.models import PushDevice, User
 from app.services import push_service
 
