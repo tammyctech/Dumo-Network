@@ -1,7 +1,7 @@
 import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, Image, Linking, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
+import { ActivityIndicator, BackHandler, Image, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
 import SubmitResult from "./SubmitResult";
 import { Feather } from "@expo/vector-icons";
@@ -684,6 +684,14 @@ function Coverage({ request, colors }: { request: Request; colors: Colors }) {
 type Account = { id: number; full_name: string; email: string; phone_number: string | null; role: string; is_active: boolean };
 function Accounts({ request, colors }: { request: Request; colors: Colors }) {
   const [search, setSearch] = useState("");
+  const [picked, setPicked] = useState<Account | null>(null);
+  // Polling units by agent; the list still works if this cannot be loaded.
+  const [units, setUnits] = useState<Record<number, string[]>>({});
+  useEffect(() => { let active = true; request("/api/admin/assignments").then(r => {
+    const found: Record<number, string[]> = {};
+    for (const a of r.assignments) (found[a.agent.id] ??= []).push(pretty(a.polling_unit.name) + " (" + a.polling_unit.code + ")\n" + pretty(a.polling_unit.ward) + ", " + a.polling_unit.lga);
+    if (active) setUnits(found);
+  }).catch(() => {}); return () => { active = false; }; }, [request]);
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -719,13 +727,18 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
       const pages = Math.max(1, Math.ceil(rows.length / 10));
       const current = Math.min(page, pages - 1);
       return <>
-    {rows.slice(current * 10, current * 10 + 10).map(item => <Card key={item.id} colors={colors}>
-      <Person name={item.full_name} colors={colors} />
-      <Text style={[s.meta, { color: colors.muted }]}>{item.email}</Text>
-      <View style={s.row}><Pill value={item.role === "admin" ? "verified" : "closed"} label={title(item.role)} />{!item.is_active ? <Pill value="disputed" label="Deactivated" /> : null}</View>
-      <Contact phone={item.phone_number} name={item.full_name} />
-      {item.role === "agent" ? <View style={s.row}><Button label={item.is_active ? "Deactivate" : "Reactivate"} tone={item.is_active ? "red" : "plain"} disabled={busy} onPress={() => toggle(item)} />{item.is_active ? <Button label="New Password" tone="plain" disabled={busy} onPress={() => newPassword(item)} /> : null}</View> : null}
-    </Card>)}
+    {rows.slice(current * 10, current * 10 + 10).map(item => <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={"Details for " + item.full_name} onPress={() => setPicked(item)} style={({ pressed }) => pressed && { opacity: 0.7 }}>
+      <Card colors={colors}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <View style={{ flex: 1, gap: 6 }}>
+            <Person name={item.full_name} colors={colors} />
+            <Text style={[s.meta, { color: colors.muted }]}>{item.phone_number || item.email}</Text>
+            <View style={s.row}><Pill value={item.role === "admin" ? "verified" : "closed"} label={title(item.role)} /><Pill value={item.is_active ? "verified" : "disputed"} label={item.is_active ? "Active" : "Deactivated"} /></View>
+          </View>
+          <Feather name="chevron-right" size={20} color={colors.muted} />
+        </View>
+      </Card>
+    </Pressable>)}
         <Text style={{ color: colors.muted, textAlign: "center" }}>{Math.min(rows.length, current * 10 + 10)} of {rows.length}</Text>
         <View style={s.row}>
           <Button label="Previous" tone="plain" disabled={current === 0} onPress={() => setPage(current - 1)} />
@@ -733,6 +746,25 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
         </View>
       </>;
     })()}
+    <Modal visible={!!picked} transparent animationType="slide" onRequestClose={() => setPicked(null)}>
+      <Pressable accessibilityLabel="Close details" onPress={() => setPicked(null)} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.45)" }} />
+      {picked ? <View style={{ height: "50%", backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 10 }}>
+        <View style={{ alignSelf: "center", width: 44, height: 5, borderRadius: 3, backgroundColor: colors.line }} />
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 36, gap: 14 }}>
+          <Person name={picked.full_name} colors={colors} />
+          {([["Role", title(picked.role)], ["Status", picked.is_active ? "Active" : "Deactivated"], ["Phone", picked.phone_number || "Not provided"], ["Email", picked.email],
+            ...(picked.role === "agent" ? [["Polling unit", units[picked.id]?.join("\n\n") || "None shown"]] : [])]).map(([label, value]) => <View key={label} style={{ borderBottomWidth: 1, borderColor: colors.line, paddingBottom: 8 }}>
+              <Text style={[s.meta, { color: colors.muted }]}>{label}</Text>
+              <Text selectable style={{ color: colors.ink, fontWeight: "700" }}>{value}</Text>
+            </View>)}
+          <Contact phone={picked.phone_number} name={picked.full_name} />
+          {picked.role === "agent" ? <View style={s.row}>
+            <Button label={picked.is_active ? "Deactivate" : "Reactivate"} tone={picked.is_active ? "red" : "plain"} disabled={busy} onPress={() => { setPicked(null); toggle(picked); }} />
+            {picked.is_active ? <Button label="New Password" tone="plain" disabled={busy} onPress={() => { setPicked(null); newPassword(picked); }} /> : null}
+          </View> : null}
+        </ScrollView>
+      </View> : null}
+    </Modal>
   </>;
 }
 
