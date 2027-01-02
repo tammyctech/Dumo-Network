@@ -741,15 +741,12 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
       </Pressable>;
   return <>
     <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
-    <Button label={adding ? "Cancel" : "Add Administrator"} tone="plain" onPress={() => setAdding(!adding)} />
-    {adding ? <Card colors={colors}>
-      <TextInput value={name} onChangeText={setName} placeholder="Full name" placeholderTextColor="#8793a3" style={field} />
-      <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email address" placeholderTextColor="#8793a3" style={field} />
-      <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Phone number (optional)" placeholderTextColor="#8793a3" style={field} />
-      <View style={s.row}><Button label="Create Account" disabled={busy || name.trim().length < 2 || !email.includes("@")} onPress={create} /></View>
-    </Card> : null}
     <TextInput value={search} onChangeText={value => { setSearch(value); setPage(0); }} placeholder="Search name, email or phone" placeholderTextColor="#8793a3" style={[s.search, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.card }]} />
-    <Chips options={["by location", "list"]} value={view} onChange={setView} colors={colors} />
+    <View style={{ flexDirection: "row", padding: 4, borderRadius: 12, backgroundColor: colors.line }}>
+      {[["by location", "By Location"], ["list", "All Accounts"]].map(([key, label]) => <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: view === key }} onPress={() => setView(key)} style={{ flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 9, backgroundColor: view === key ? colors.card : "transparent" }}>
+        <Text style={{ color: view === key ? TEAL : colors.muted, fontWeight: "700", fontSize: 13 }}>{label}</Text>
+      </Pressable>)}
+    </View>
     {view === "by location" && !search.trim() ? (() => {
       if (!places || !data) return <Text style={{ color: colors.muted }}>Loading locations…</Text>;
       const byId = new Map(data.filter(item => item.role === "agent").map(item => [item.id, item]));
@@ -777,12 +774,15 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
           <Feather name="arrow-left" size={18} color={TEAL} />
           <Text style={{ color: TEAL, fontWeight: "700" }}>{openWard ? openLga : "All LGAs"}</Text>
         </Pressable> : null}
-        <Text style={{ color: colors.ink, fontWeight: "700", fontSize: 20 }}>{openWard || openLga || "Rivers State"}</Text>
-        <View style={{ flexDirection: "row", gap: 10 }}>
-          {([["Agents", count(shown), "#132440"], ["Units", units(shown).size, TEAL], ["Results in", uploads ? inCount(shown) : "—", "#B45309"]] as const).map(([label, value, tint]) => <View key={label} style={{ flex: 1, borderRadius: 16, backgroundColor: tint, paddingVertical: 14, paddingHorizontal: 12 }}>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 26 }}>{value}</Text>
-            <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 12 }}>{label}</Text>
-          </View>)}
+        <View style={{ backgroundColor: "#132440", borderRadius: 18, padding: 18, gap: 14 }}>
+          <Text style={{ color: "#A9B8CF", fontSize: 12, fontWeight: "700", letterSpacing: 1 }}>{(openWard || openLga || "Rivers State").toUpperCase()}</Text>
+          <View style={{ flexDirection: "row" }}>
+            {([["Agents", count(shown)], ["Polling units", units(shown).size], ["Results in", uploads ? inCount(shown) : "—"]] as const).map(([label, value], index) => <View key={label} style={{ flex: 1, paddingLeft: index ? 14 : 0, borderLeftWidth: index ? 1 : 0, borderColor: "rgba(255,255,255,0.14)" }}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 24 }}>{value.toLocaleString()}</Text>
+              <Text style={{ color: "#A9B8CF", fontSize: 11 }}>{label}</Text>
+            </View>)}
+          </View>
+          {uploads ? <View style={{ height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.14)", overflow: "hidden" }}><View style={{ height: 5, backgroundColor: "#25B7A2", width: `${units(shown).size ? inCount(shown) / units(shown).size * 100 : 0}%` }} /></View> : null}
         </View>
         {openWard ? <View style={box}>
           {group(inWard, place => place.unit).flatMap(([, list]) => list).map((place, index) => {
@@ -801,13 +801,15 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
           {group(shown, place => openLga ? place.ward : place.lga).map(([name, list]) => {
             const total = units(list).size, done = inCount(list);
             return <Pressable key={name} accessibilityRole="button" accessibilityLabel={name + ", " + count(list) + " agents"} onPress={() => openLga ? setOpenWard(name) : setOpenLga(name)}
-              style={({ pressed }) => ({ width: "48%", backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: done ? TEAL : colors.line, padding: 14, gap: 6, opacity: pressed ? 0.6 : 1 })}>
-              <Text numberOfLines={2} style={{ color: colors.ink, fontWeight: "700", fontSize: 14, minHeight: 38 }}>{name}</Text>
-              <Text style={{ color: TEAL, fontWeight: "700", fontSize: 28 }}>{count(list)}</Text>
-              <Text style={{ color: colors.muted, fontSize: 12, marginTop: -6 }}>{count(list) === 1 ? "agent" : "agents"}</Text>
+              style={({ pressed }) => ({ width: "48.5%", backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.line, padding: 12, gap: 8, opacity: pressed ? 0.6 : 1 })}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                <Text numberOfLines={1} style={{ flex: 1, color: colors.ink, fontWeight: "700", fontSize: 14 }}>{name}</Text>
+                <Feather name="chevron-right" size={15} color={colors.muted} />
+              </View>
+              <Text style={{ color: colors.muted, fontSize: 12 }}><Text style={{ color: colors.ink, fontWeight: "700", fontSize: 20 }}>{count(list)}</Text> {count(list) === 1 ? "agent" : "agents"}</Text>
               {uploads ? <>
-                <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: "hidden" }}><View style={{ height: 6, backgroundColor: TEAL, width: `${total ? done / total * 100 : 0}%` }} /></View>
-                <Text style={{ color: done ? TEAL : colors.muted, fontSize: 11, fontWeight: "700" }}>{done} of {total} results</Text>
+                <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.line, overflow: "hidden" }}><View style={{ height: 4, backgroundColor: TEAL, width: `${total ? done / total * 100 : 0}%` }} /></View>
+                <Text style={{ color: done ? TEAL : colors.muted, fontSize: 11 }}>{done} of {total} results</Text>
               </> : null}
             </Pressable>;
           })}
@@ -827,6 +829,13 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
         </View>
       </>;
     })()}
+    <Button label={adding ? "Cancel" : "Add Administrator"} tone="plain" onPress={() => setAdding(!adding)} />
+    {adding ? <Card colors={colors}>
+      <TextInput value={name} onChangeText={setName} placeholder="Full name" placeholderTextColor="#8793a3" style={field} />
+      <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email address" placeholderTextColor="#8793a3" style={field} />
+      <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Phone number (optional)" placeholderTextColor="#8793a3" style={field} />
+      <View style={s.row}><Button label="Create Account" disabled={busy || name.trim().length < 2 || !email.includes("@")} onPress={create} /></View>
+    </Card> : null}
     <Modal visible={!!picked} transparent animationType="slide" onRequestClose={() => setPicked(null)}>
       <Pressable accessibilityLabel="Close details" onPress={() => setPicked(null)} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.45)" }} />
       {picked ? <View style={{ height: "55%", backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 10 }}>

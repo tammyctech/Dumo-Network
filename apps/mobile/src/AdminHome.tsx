@@ -210,7 +210,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
       {error ? <View style={s.error}><Text style={s.errorText}>{error}</Text></View> : null}
       {message ? <View style={s.success}><Text style={s.successText}>{message}</Text></View> : null}
 
-      {MENU.filter(item => item.key === screen).map(item => <View key={item.key} style={s.intro}>
+      {MENU.filter(item => item.key === screen && screen !== "accounts").map(item => <View key={item.key} style={s.intro}>
         <View style={[s.iconBox, { backgroundColor: colors.tint }]}><Feather name={item.icon} size={18} color={TEAL} /></View>
         <Text style={[s.small, { color: colors.muted, flex: 1 }]}>{item.note}</Text>
       </View>)}
