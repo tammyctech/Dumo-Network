@@ -287,7 +287,7 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
             <Text style={s.heroDaysLabel}>{daysUntil === 1 ? "DAY" : "DAYS"}</Text>
           </View>
         </View>}
-        {isAdmin && beforeElection && <Pressable accessibilityRole="button" onPress={() => setPreview(value => !value)} style={{ minHeight: 36, justifyContent: "center" }}><Text style={{ color: "#5CC8BB", fontSize: 12 }}>{preview ? "Close Preview" : "Preview Election Day (admin only)"}</Text></Pressable>}
+        {isAdmin && beforeElection && <Pressable accessibilityRole="button" onPress={() => setPreview(value => !value)} style={{ minHeight: 36, justifyContent: "center" }}><Text style={{ color: "#5CC8BB", fontSize: 12 }}>{preview ? "Back to Countdown" : "View Election Day Screen"}</Text></Pressable>}
         {hasAssignedUnit && beforeElection && !preview && <Pressable accessibilityRole="button" onPress={onLocate} style={({ pressed }) => [s.unitChip, pressed && { opacity: 0.8 }]}>
           <View style={s.unitIcon}><Feather name="map-pin" size={16} color="#FFFFFF" /></View>
           <View style={{ flex: 1, gap: 2 }}>
