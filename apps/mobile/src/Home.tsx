@@ -44,6 +44,7 @@ type Overview = {
 };
 type Scope = "unit" | "ward" | "lga" | "state";
 type Props = {
+  isAdmin?: boolean;
   onScope: (scope: Scope) => void;
   header?: React.ReactNode;
   api: string; dark: boolean; data: Overview | null; loading: boolean; error: string;
@@ -87,7 +88,7 @@ function PartyEmblem({ party, dark, size = 34 }: { party: string; dark: boolean;
   return <View style={{ width: size, height: size, borderRadius: 9, borderWidth: 1, borderColor: dark ? "#40516a" : "#E3E8ED", backgroundColor: dark ? "#26364D" : "#F2F5F7", alignItems: "center", justifyContent: "center" }}><Text style={{ color: dark ? "#EDF3FA" : "#132440", fontSize: 10, fontFamily: "RobotoBold" }}>{code}</Text></View>;
 }
 
-export default function Home({ api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate, onAlerts, header, onStaffSignIn }: Props) {
+export default function Home({ isAdmin, api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate, onAlerts, header, onStaffSignIn }: Props) {
   const [selectedUnit, setSelectedUnit] = useState<SavedUnit | null>(null);
   const [selectedScope, setSelectedScope] = useState<Scope>("unit");
   const [scopeUnits, setScopeUnits] = useState<Unit[] | null>(null);
@@ -188,8 +189,18 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
   const tiedParties = topVotes > 0 ? positiveParties.filter(row => row.votes === topVotes) : [];
   const isTie = tiedParties.length > 1;
   const otherParties = positiveParties.filter(row => row.votes < topVotes);
-  // Latest reports always come from the user's own LGA, whichever tally tab is open.
-  const latestReports: ReportRow[] = useMemo(() => (scopeUnits ?? [])
+  // Admins, and anyone without a polling unit, see the newest uploads from the whole state.
+  const statewide = isAdmin || !selectedUnit;
+  const stateReports: ReportRow[] = useMemo(() => {
+    const seen = new Set<string>();
+    return (data?.updates ?? [])
+      .filter(item => (item as { verification_status?: string }).verification_status !== "rejected")
+      // The list is newest first, so this keeps each unit's latest upload only.
+      .filter(item => !seen.has(item.polling_unit_code) && !!seen.add(item.polling_unit_code))
+      .slice(0, 3);
+  }, [data]);
+  // Everyone else sees their own LGA, whichever tally tab is open.
+  const lgaReports: ReportRow[] = useMemo(() => (scopeUnits ?? [])
     .filter(unit => unit.result_status === "submitted" && unit.verification_status !== "rejected" && !!unit.submitted_at)
     .map(unit => {
       const ranked = [...unit.party_totals].sort((a, b) => b.votes - a.votes);
@@ -198,6 +209,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
     })
     .sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime())
     .slice(0, 3), [scopeUnits, selectedUnit]);
+  const latestReports = statewide ? stateReports : lgaReports;
 
   // The countdown names the same election as the results shown below it.
   // Until results load, it counts down to the governorship election.
@@ -312,12 +324,11 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
       {hasAssignedUnit && <View style={s.section}>
         <View style={[s.reportsCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.sectionHead}>
-          <Text style={[s.sectionTitle, { color: colors.text }]}>{selectedUnit ? "Latest In " + selectedUnit.lga : "Latest Reports"}</Text>
+          <Text style={[s.sectionTitle, { color: colors.text }]}>{statewide ? "Latest Across The State" : "Latest In " + selectedUnit.lga}</Text>
           <Pressable accessibilityRole="button" onPress={onResults} style={s.allResults}><Text style={s.linkText}>All Results <Feather name="arrow-right" size={14} color="#0F766E" /></Text></Pressable>
         </View>
-        {!selectedUnit ? <Text style={[s.emptyText, { color: colors.muted }]}>Select your polling unit to see reports from your LGA.</Text>
-          : scopeUnits === null || (scopeLoading && !latestReports.length) ? <View style={s.stateRow}><ActivityIndicator color="#0F766E" /><Text style={[s.stateText, { color: colors.muted }]}>Loading latest reports…</Text></View>
-          : scopeError && !latestReports.length ? <Text style={[s.emptyText, { color: colors.muted }]}>Reports are unavailable while offline.</Text>
+        {(statewide ? !data && loading : scopeUnits === null || (scopeLoading && !latestReports.length)) ? <View style={s.stateRow}><ActivityIndicator color="#0F766E" /><Text style={[s.stateText, { color: colors.muted }]}>Loading latest reports…</Text></View>
+          : (statewide ? !data && !!error : !!scopeError && !latestReports.length) ? <Text style={[s.emptyText, { color: colors.muted }]}>Reports are unavailable while offline.</Text>
           : latestReports.length ? latestReports.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => onOpenLga(item.lga)} style={[s.reportRow, { borderColor: colors.border }]}>
             <View style={{ flex: 1, gap: 4 }}>
               <Text numberOfLines={1} style={[s.reportUnit, { color: colors.text }]}>{item.polling_unit_name || item.polling_unit_code || "Polling unit"}</Text>
@@ -330,7 +341,7 @@ export default function Home({ api, dark, data, loading, error, onRetry, refresh
               {item.is_flagged ? <Text style={s.flagged}>Under Review</Text> : null}
             </View>
           </Pressable>)
-          : <Text style={[s.emptyText, { color: colors.muted }]}>No reports have been submitted in your LGA yet.</Text>}
+          : <Text style={[s.emptyText, { color: colors.muted }]}>{statewide ? "No results have been uploaded in the state yet." : "No reports have been submitted in your LGA yet."}</Text>}
         </View>
       </View>}
       <HomeTools api={api} dark={dark} colors={colors} electionId={data?.election?.id} unit={selectedUnit} candidates={candidateRoster} onLocate={onLocate}
