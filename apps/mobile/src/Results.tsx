@@ -130,12 +130,12 @@ export default function Results({ api, dark, data, loading, error, parties, cand
       : scope !== "state" && !lga ? <View style={[s.card, card]}><Text style={[s.body, muted]}>Choose a local government from the State tab.</Text></View>
       : waiting ? (areaError ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{areaError}</Text></View> : <ActivityIndicator color={C.primary} style={s.wait} />)
       : <>
-        <View style={[s.hero, { backgroundColor: C.header }]}>
-          {scope === "unit" ? <Text style={s.heroStrong}>{reported ? "Result submitted" : "Result not submitted"}</Text> : null}
-          <Text style={s.heroSmall}>Total votes reported</Text>
-          <Text style={s.big}>{num(votes)}</Text>
-          {scope !== "unit" ? <Text style={s.heroStrong}>{num(reported)} of {num(total)} polling {total === 1 ? "unit" : "units"} reported</Text> : null}
-          {scope === "state" && data?.last_updated ? <Text style={s.heroSmall}>Updated {new Date(data.last_updated).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}</Text> : null}
+        <View style={[s.card, card]}>
+          {scope === "unit" ? <Text style={[s.section, ink]}>{reported ? "Result submitted" : "Result not submitted"}</Text> : null}
+          <Text style={[s.small, muted]}>Total votes reported</Text>
+          <Text style={[s.big, ink]}>{num(votes)}</Text>
+          {scope !== "unit" ? <Text style={[s.section, ink]}>{num(reported)} of {num(total)} polling {total === 1 ? "unit" : "units"} reported</Text> : null}
+          {scope === "state" && data?.last_updated ? <Text style={[s.small, muted]}>Updated {new Date(data.last_updated).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}</Text> : null}
         </View>
 
         {(() => {
@@ -206,10 +206,7 @@ const s = StyleSheet.create({
   tabText: { fontSize: 13, fontFamily: "RobotoBold" },
   wait: { marginTop: 40 },
   card: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 8 },
-  big: { fontSize: 38, lineHeight: 46, fontFamily: "RobotoBold", color: "#ffffff", fontVariant: ["tabular-nums"] },
-  hero: { borderRadius: 20, padding: 18, gap: 8 },
-  heroSmall: { fontSize: 12, lineHeight: 17, color: "#C5D1E0", flexShrink: 1 },
-  heroStrong: { fontSize: 13, lineHeight: 19, color: "#ffffff", fontFamily: "RobotoBold" },
+  big: { fontSize: 38, lineHeight: 46, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
   rank: { width: 16, fontSize: 13, textAlign: "center", fontFamily: "RobotoBold" },
   section: { fontSize: 15, fontFamily: "RobotoBold" },
   body: { fontSize: 13, lineHeight: 19 },
