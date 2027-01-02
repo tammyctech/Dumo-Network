@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Election, PollingUnit, PublicResultReport, ResultSubmission, Ward
+from ..models import AuditLog, Election, PartyResult, PollingUnit, PublicResultReport, ResultEvidence, ResultSubmission, Ward
 from ..political_parties import REGISTERED_PARTY_ACRONYMS, REGISTERED_POLITICAL_PARTIES
 from ..security import require_admin
 from ..services.photo_screening import screen_photo
@@ -265,6 +265,34 @@ def review_held_report(report_id: int, approve: bool = Query(...), db: Session =
     report.verification_status = "unverified" if approve else "rejected"
     db.commit()
     return {"verification_status": report.verification_status}
+
+
+@router.post("/{report_id}/count")
+def count_public_report(report_id: int, db: Session = Depends(get_db), admin=Depends(require_admin)):
+    """An administrator adds a checked public sheet to the result record."""
+    report = db.scalar(select(PublicResultReport).where(PublicResultReport.id == report_id).with_for_update())
+    if report is None:
+        raise HTTPException(404, "Result sheet not found.")
+    if report.verification_status != "unverified":
+        raise HTTPException(409, "Only an unverified sheet can be counted. It may already be counted, held or rejected.")
+    latest = db.scalar(select(func.max(ResultSubmission.version)).where(
+        ResultSubmission.election_id == report.election_id,
+        ResultSubmission.polling_unit_id == report.polling_unit_id))
+    submission = ResultSubmission(
+        election_id=report.election_id, polling_unit_id=report.polling_unit_id, agent_id=admin.id,
+        accredited_voters=report.accredited_voters, valid_votes=report.valid_votes,
+        rejected_votes=report.rejected_votes, version=(latest or 0) + 1,
+        verification_status="verified", is_flagged=False)
+    db.add(submission)
+    db.flush()
+    for party, votes in report.party_results.items():
+        db.add(PartyResult(submission_id=submission.id, party=party.strip().upper(), votes=int(votes)))
+    db.add(ResultEvidence(submission_id=submission.id, file_path=report.image_path, image_data=report.image_data))
+    db.add(AuditLog(user_id=admin.id, action="COUNT_PUBLIC_RESULT_SHEET", table_name="public_result_reports",
+                    record_id=report.id, old_data=None, new_data=None))
+    report.verification_status = "counted"
+    db.commit()
+    return {"submission_id": submission.id}
 
 
 def _sheet_response(report: PublicResultReport):

@@ -427,6 +427,8 @@ function PublicSheets({ request, colors, api, token }: { request: Request; color
           {([["Accredited Voters", item.accredited_voters], ["Valid Votes", item.valid_votes], ["Rejected Votes", item.rejected_votes]] as const).map(([label, value]) => <View key={label} style={s.line}><Text style={{ color: colors.muted }}>{label}</Text><Text style={{ color: colors.muted }}>{value}</Text></View>)}
         </View>
         <Image source={{ uri: api + "/api/public-result-reports/" + item.id + "/review-sheet", headers: { Authorization: "Bearer " + token } }} resizeMode="contain" style={s.sheet} />
+        {item.verification_status === "unverified" ? <Button label="Add to Result Record" onPress={() => showDialog("Add This Result?", "Check that the figures and polling unit match the sheet. It will count in all totals.", [{ text: "Cancel", style: "cancel" }, { text: "Add", onPress: () => void request("/api/public-result-reports/" + item.id + "/count", "POST").then(() => load()).catch(error => showDialog("Not Added", error instanceof Error ? error.message : "Please try again.")) }])} /> : null}
+        {item.verification_status === "counted" ? <Text style={[s.meta, { color: TEAL }]}>Added to the result record</Text> : null}
         {item.verification_status === "held" ? <View style={s.row}>
           <Button label="Approve" onPress={() => void request("/api/public-result-reports/" + item.id + "/review?approve=true", "POST").finally(() => load())} />
           <Button label="Reject" tone="plain" onPress={() => void request("/api/public-result-reports/" + item.id + "/review?approve=false", "POST").finally(() => load())} />

@@ -27,11 +27,11 @@ async function problem(response: Response) {
 const unitLine = (u: Unit) => `${u.code} · ${pretty(u.ward)} · ${u.lga}`;
 
 // With an adminToken, the same steps file a result for any polling unit under the administrator's account.
-export default function SubmitResult({ api, dark, onLocate, adminToken }: { api: string; dark: boolean; onLocate?: () => void; adminToken?: string | null }) {
+export default function SubmitResult({ api, dark, onLocate, adminToken, agentToken }: { api: string; dark: boolean; onLocate?: () => void; adminToken?: string | null; agentToken?: string | null }) {
   const t = theme(dark);
   const isAdmin = !!adminToken;
   const key = useRef(adminToken);
-  key.current = adminToken;
+  key.current = adminToken || agentToken;
   // The figures are saved first; if only the photo fails, a retry must not file them twice.
   const [pending, setPending] = useState<number | null>(null);
   const [elections, setElections] = useState<Election[]>([]);
@@ -183,7 +183,12 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
       const body = new FormData();
       const type = photo.mimeType === "image/png" ? "image/png" : "image/jpeg";
       const file = { uri: photo.uri, name: type === "image/png" ? "result-sheet.png" : "result-sheet.jpg", type } as unknown as Blob;
-      if (isAdmin) {
+      // An agent's sheet for their assigned unit goes straight into the result record.
+      let asAgent = false;
+      if (!isAdmin && agentToken) {
+        try { asAgent = (JSON.parse(await AsyncStorage.getItem("polleye.agent.assigned-units.v1") || "[]") as { id: number }[]).some(item => Number(item.id) === unit.id); } catch {}
+      }
+      if (isAdmin || asAgent) {
         body.append("file", file);
         const id = await submitAsAdmin(counts, body);
         setPending(null);
