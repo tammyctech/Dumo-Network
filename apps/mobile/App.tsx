@@ -321,7 +321,7 @@ export default function App() {
        {tab==="Community"&&<Community api={API} dark={darkMode} token={agentToken} onRoom={setChatOpen}/>}
       {tab==="Results"&&<Results api={API} dark={darkMode} data={data} loading={loading} error={error} parties={parties} candidateRoster={candidateRoster} lgas={lgas} query={query} setQuery={setQuery} initialLga={resultsLga} onRetry={()=>void load()}/>}
       {tab==="Submit"&&(adminToken?<ScrollView contentContainerStyle={{padding:16,paddingBottom:40}} keyboardShouldPersistTaps="handled"><AdminSubmit api={API} token={adminToken} dark={darkMode}/></ScrollView>:<SubmitResult api={API} dark={darkMode} onLocate={()=>navigateTab("Locate")}/>)}
-      {tab==="Locate"&&<LocationFinder api={API} dark={darkMode}/>)}
+      {tab==="Locate"&&<LocationFinder api={API} dark={darkMode}/>}
       {tab==="Report"&&<ReportScreen dark={darkMode} onLocate={()=>navigateTab("Locate")}/>}
       </>}
       </>}
