@@ -9,7 +9,7 @@
         try {
           if (localStorage.getItem("polleye-theme-user-set") === "true") saved = localStorage.getItem("polleye-theme");
         } catch {}
-        const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        const dark = saved === "dark";
         document.documentElement.classList.toggle("dark", dark);
         document.documentElement.style.colorScheme = dark ? "dark" : "light";
       })();

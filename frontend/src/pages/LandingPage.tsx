@@ -624,7 +624,7 @@ export default function LandingPage() {
               </h1>
               <div className="landing-hero-enter landing-delay-2 mt-6 flex max-w-xl items-start gap-3 border-l-2 border-yellow-700 pl-4 text-sm font-semibold leading-5 text-yellow-700 dark:border-yellow-400 dark:text-yellow-400">
                 <ShieldCheck size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <p className="text-[14px]">PollEye does not declare election winners; Only Inec declare winners.</p>
+                <p className="text-[14px]">PollEye does not declare election winners. Only INEC declares winners.</p>
               </div>
               <div className="landing-hero-enter landing-delay-3 mt-8 flex flex-wrap gap-3">
                 <Link
@@ -654,6 +654,21 @@ export default function LandingPage() {
 
             <div className="landing-hero-enter landing-delay-3 min-w-0"><LandingLive3D parties={topParties} totalVotes={totalVotes} reports={displayOverview.submitted_polling_units} coverage={displayOverview.submission_coverage_percent}/></div>
           </div>
+        </section>
+
+        <section aria-label="How PollEye works" className="border-b border-slate-200 bg-white py-10 sm:py-12">
+          <ol className="mx-auto grid max-w-7xl gap-4 px-5 sm:grid-cols-3 sm:px-6 lg:px-8">
+            {([
+              [UploadCloud, "Submit", "Send a polling-unit result from the field."],
+              [MapIcon, "Explore", "See reported figures by local government area."],
+              [ShieldCheck, "Report", "Tell the monitoring team about an election incident."],
+            ] as const).map(([Icon, title, text]) => (
+              <li key={title} className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#25B7A2]/15 text-[#147d72]"><Icon size={20} aria-hidden="true" /></span>
+                <div><h2 className="font-black text-slate-950">{title}</h2><p className="mt-1 text-sm leading-6 text-slate-600">{text}</p></div>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section id="results" className="scroll-mt-24 bg-slate-100 py-16 sm:py-24">

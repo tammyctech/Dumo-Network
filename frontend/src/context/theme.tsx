@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
 export type ThemeMode = "light" | "dark";
 
@@ -7,10 +7,6 @@ const USER_SET_KEY = "polleye-theme-user-set";
 
 function readStored(key: string): string | null {
   try { return window.localStorage.getItem(key); } catch { return null; }
-}
-
-function systemTheme(): ThemeMode {
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 export function setTheme(mode: ThemeMode, remember = true): void {
@@ -30,7 +26,7 @@ export function setTheme(mode: ThemeMode, remember = true): void {
 export function initializeTheme(): ThemeMode {
   const saved = readStored(THEME_KEY);
   const userSelected = readStored(USER_SET_KEY) === "true";
-  const mode = userSelected && (saved === "light" || saved === "dark") ? saved : systemTheme();
+  const mode = userSelected && (saved === "light" || saved === "dark") ? saved : "light";
   setTheme(mode, false);
   return mode;
 }
@@ -46,18 +42,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>(() =>
     document.documentElement.classList.contains("dark") ? "dark" : "light"
   );
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const followSystem = (event: MediaQueryListEvent) => {
-      if (readStored(USER_SET_KEY) === "true") return;
-      const next = event.matches ? "dark" : "light";
-      setTheme(next, false);
-      setMode(next);
-    };
-    media.addEventListener("change", followSystem);
-    return () => media.removeEventListener("change", followSystem);
-  }, []);
 
   const value = useMemo(() => ({
     mode,
