@@ -348,8 +348,9 @@ def _add_to_record(db: Session, report: PublicResultReport, admin) -> ResultSubm
     db.flush()
     # A counted sheet keeps the reasons it was flagged for.
     flags = anomalies(report.accredited_voters, report.valid_votes, report.rejected_votes, report.party_results)
-    if report.ai_flag in AI_REASONS:
-        flags.insert(0, (report.ai_flag, "high", AI_REASONS[report.ai_flag]))
+    photo = getattr(report, "ai_flag", None)
+    if photo in AI_REASONS:
+        flags.insert(0, (photo, "high", AI_REASONS[photo]))
     for flag_type, severity, message in flags:
         db.add(ResultFlag(submission_id=submission.id, flag_type=flag_type, severity=severity, message=message))
     submission.is_flagged = bool(flags)
