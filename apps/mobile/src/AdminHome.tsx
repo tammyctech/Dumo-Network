@@ -214,7 +214,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
       {screen === "home" ? !summary ? <ActivityIndicator color={TEAL} style={{ padding: 40 }} /> : <>
         <View>
           <Text style={{ color: colors.ink, fontSize: 20, fontWeight: "700" }}>{greeting()}</Text>
-          <Text style={[s.small, { color: colors.muted }]}>{niceDate(new Date().toISOString())} · Pull down to refresh</Text>
+          <Text style={[s.small, { color: colors.muted }]}>{niceDate(new Date().toISOString())}</Text>
         </View>
         <Pressable accessibilityRole="button" onPress={() => open("elections")} style={({ pressed }) => [s.banner, pressed && s.pressed]}>
           <View style={{ flex: 1 }}>

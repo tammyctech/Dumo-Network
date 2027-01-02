@@ -143,7 +143,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut, onSu
       {loading ? <ActivityIndicator color={C.primary} style={{ padding: 40 }} /> : agent ? <>
         <View>
           <Text style={[s.greeting, { color: colors.text }]}>{greeting()}, {agent.full_name.split(" ")[0]}</Text>
-          <Text style={[s.small, { color: colors.muted }]}>{agent.is_active ? "Active polling unit agent" : "Inactive account"} · Pull down to refresh</Text>
+          <Text style={[s.small, { color: colors.muted }]}>{agent.is_active ? "Active polling unit agent" : "Inactive account"}</Text>
         </View>
         <View style={[s.banner, { backgroundColor: C.primary }]}>
           <Text style={s.bannerEyebrow}>ACTIVE ELECTION</Text>
