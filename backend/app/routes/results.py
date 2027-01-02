@@ -194,6 +194,27 @@ def submit_election_result(
         .limit(1)
     )
 
+    # A phone that lost the reply sends the same figures again. Give back the
+    # saved result instead of opening a correction that needs review.
+    if (
+        current_user.role == "agent"
+        and existing_submission
+        and existing_submission.agent_id == current_user.id
+        and existing_submission.verification_status != "rejected"
+        and (existing_submission.accredited_voters, existing_submission.valid_votes, existing_submission.rejected_votes)
+        == (payload.accredited_voters, payload.valid_votes, payload.rejected_votes)
+        and dict(db.execute(
+            select(PartyResult.party, PartyResult.votes).where(PartyResult.submission_id == existing_submission.id)
+        ).all()) == {item.party.strip().upper(): item.votes for item in payload.party_results}
+    ):
+        return ResultSubmissionResponse(
+            message="This result was already received.",
+            submission_id=existing_submission.id,
+            election_id=existing_submission.election_id,
+            polling_unit_id=existing_submission.polling_unit_id,
+            submitted_by=current_user.id,
+        )
+
     # 8. Every accepted upload is immediately visible as a provisional report.
     # A later upload supersedes the previous version in public views; its status
     # remains visible so readers can distinguish reviewed from unreviewed reports.

@@ -66,6 +66,11 @@ class AdminResultSubmissionTests(unittest.TestCase):
             self.assertEqual(result.election_id, second.id)
             notify.assert_called_once()
 
+            # A phone that lost the reply sends the same figures again.
+            resent = submit_election_result(payload(second.id), db, agent)
+            self.assertEqual(resent.submission_id, result.submission_id)
+            notify.assert_called_once()
+
     @patch("app.routes.results._notify_admins_of_result")
     def test_admin_can_submit_for_an_unassigned_polling_unit(self, notify):
         engine = create_engine(

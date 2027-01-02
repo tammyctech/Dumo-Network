@@ -6,7 +6,7 @@ import { ActivityIndicator, BackHandler, Image, Pressable, View } from "react-na
 import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { currentPosition, locationAvailable } from "./location";
-import { enqueue, flush, OutboxNotice } from "./outbox";
+import { enqueue, flush, OutboxNotice, signedInUser } from "./outbox";
 import { showDialog } from "./dialog";
 import { Button, Card, Input, Notice, PartyLogo, Screen, Select, T, num, theme, type Theme } from "./ui";
 
@@ -178,17 +178,31 @@ export default function SubmitResult({ api, dark, onLocate, adminToken, agentTok
     const invalid = figureError() || (parties.some(p => votes[p.acronym] && !/^\d+$/.test(votes[p.acronym])) ? "Enter whole numbers for party votes." : sum !== Number(valid) ? "Party vote totals must add up to valid votes." : "");
     if (invalid) { setError(invalid); return; }
     setBusy(true); setError("");
+    // Set when this is an agent's sheet for their own unit, even if the app opened without network.
+    let owner: string | undefined;
+    const keep = async () => {
+      const counts = Object.fromEntries(parties.map(p => [p.acronym, Number(votes[p.acronym] || 0)]));
+      const kept = await enqueue({
+        label: `${pretty(unit.name)} (${unit.code})`, photo: photo.uri, type: photo.mimeType === "image/png" ? "image/png" : "image/jpeg", owner,
+        fields: { election_id: electionId, polling_unit_id: String(unit.id), accredited_voters: accredited, valid_votes: valid, rejected_votes: rejected, party_results: JSON.stringify(counts) },
+      });
+      setDone({ reference: null, unit, accredited, valid, rejected, votes: counts, photo: kept, queued: true });
+      void flush(api);
+    };
     try {
       const counts = Object.fromEntries(parties.map(p => [p.acronym, Number(votes[p.acronym] || 0)]));
       const body = new FormData();
       const type = photo.mimeType === "image/png" ? "image/png" : "image/jpeg";
       const file = { uri: photo.uri, name: type === "image/png" ? "result-sheet.png" : "result-sheet.jpg", type } as unknown as Blob;
       // An agent's sheet for their assigned unit goes straight into the result record.
-      let asAgent = false;
-      if (!isAdmin && agentToken) {
-        try { asAgent = (JSON.parse(await AsyncStorage.getItem("polleye.agent.assigned-units.v1") || "[]") as { id: number }[]).some(item => Number(item.id) === unit.id); } catch {}
+      if (!isAdmin) {
+        try {
+          if ((JSON.parse(await AsyncStorage.getItem("polleye.agent.assigned-units.v1") || "[]") as { id: number }[]).some(item => Number(item.id) === unit.id)) owner = await signedInUser();
+        } catch {}
       }
-      if (isAdmin || asAgent) {
+      // No access key yet (opened offline): the queue gets one and sends it.
+      if (owner && !agentToken) { await keep(); return; }
+      if (isAdmin || owner) {
         body.append("file", file);
         const id = await submitAsAdmin(counts, body);
         setPending(null);
@@ -214,13 +228,7 @@ export default function SubmitResult({ api, dark, onLocate, adminToken, agentTok
     } catch (caught) {
       if (caught instanceof TypeError && !isAdmin) {
         try {
-          const counts = Object.fromEntries(parties.map(p => [p.acronym, Number(votes[p.acronym] || 0)]));
-          const kept = await enqueue({
-            label: `${pretty(unit.name)} (${unit.code})`, photo: photo.uri, type: photo.mimeType === "image/png" ? "image/png" : "image/jpeg",
-            fields: { election_id: electionId, polling_unit_id: String(unit.id), accredited_voters: accredited, valid_votes: valid, rejected_votes: rejected, party_results: JSON.stringify(counts) },
-          });
-          setDone({ reference: null, unit, accredited, valid, rejected, votes: counts, photo: kept, queued: true });
-          void flush(api);
+          await keep();
           return;
         } catch { /* Saving failed too, so show the network error. */ }
       }
