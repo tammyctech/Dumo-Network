@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import NotificationImage, PushDevice, User
-from ..security import get_current_user, require_admin
+from ..security import get_current_user, require_admin, require_role
 from ..services.push_service import deliver, queue_push
 
 router = APIRouter(prefix="/api/notifications", tags=["In-app notifications"])
@@ -133,11 +133,13 @@ def register_push_device(payload: PushRegistration, db: Session = Depends(get_db
     # Re-registering must not switch off a signed-in administrator's alerts.
     admin_user_id = db.scalar(select(PushDevice.admin_user_id).where(
         same_phone, PushDevice.admin_user_id.is_not(None)).limit(1))
+    agent_user_id = db.scalar(select(PushDevice.agent_user_id).where(
+        same_phone, PushDevice.agent_user_id.is_not(None)).limit(1))
     db.execute(delete(PushDevice).where(same_phone))
     db.add(PushDevice(
         device_id=payload.device_id, token=payload.token,
         unit_key=keys.get("unit", ""), ward_key=keys.get("ward", ""), lga_key=keys.get("lga", ""),
-        inec_alerts=payload.inec_alerts, admin_user_id=admin_user_id,
+        inec_alerts=payload.inec_alerts, admin_user_id=admin_user_id, agent_user_id=agent_user_id,
         chat_rooms=payload.chat_rooms, chat_quiet=payload.chat_quiet,
     ))
     db.commit()
@@ -150,7 +152,7 @@ def link_admin_device(device_id: str, current_user: User = Depends(require_admin
     device = db.scalar(select(PushDevice).where(PushDevice.device_id == device_id))
     if device is None:
         raise HTTPException(404, "This phone has not turned on notifications.")
-    device.admin_user_id = current_user.id
+    device.admin_user_id, device.agent_user_id = current_user.id, None
     db.commit()
     return {"status": "linked"}
 
@@ -160,6 +162,26 @@ def unlink_admin_device(device_id: str, current_user: User = Depends(require_adm
     device = db.scalar(select(PushDevice).where(PushDevice.device_id == device_id))
     if device is not None:
         device.admin_user_id = None
+        db.commit()
+    return {"status": "unlinked"}
+
+
+@router.put("/devices/{device_id}/agent")
+def link_agent_device(device_id: str, current_user: User = Depends(require_role("agent")), db: Session = Depends(get_db)):
+    """Send this agent's chat replies to this phone."""
+    device = db.scalar(select(PushDevice).where(PushDevice.device_id == device_id))
+    if device is None:
+        raise HTTPException(404, "This phone has not turned on notifications.")
+    device.agent_user_id, device.admin_user_id = current_user.id, None
+    db.commit()
+    return {"status": "linked"}
+
+
+@router.delete("/devices/{device_id}/agent")
+def unlink_agent_device(device_id: str, current_user: User = Depends(require_role("agent")), db: Session = Depends(get_db)):
+    device = db.scalar(select(PushDevice).where(PushDevice.device_id == device_id))
+    if device is not None and device.agent_user_id == current_user.id:
+        device.agent_user_id = None
         db.commit()
     return {"status": "unlinked"}
 

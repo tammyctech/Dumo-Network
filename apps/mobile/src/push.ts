@@ -68,6 +68,15 @@ export async function setAdminAlerts(api: string, deviceId: string, token: strin
   } catch { /* Retried the next time the sign-in is renewed. */ }
 }
 
+// While an agent is signed in, chat replies from the admin reach this phone.
+export async function setAgentAlerts(api: string, deviceId: string, token: string, on: boolean) {
+  try {
+    await fetch(api + "/api/notifications/devices/" + encodeURIComponent(deviceId) + "/agent", {
+      method: on ? "PUT" : "DELETE", headers: { Authorization: "Bearer " + token },
+    });
+  } catch { /* Retried the next time the sign-in is renewed. */ }
+}
+
 export type PushPermission = "granted" | "ask" | "blocked" | "unsupported";
 
 export async function pushPermission(): Promise<PushPermission> {

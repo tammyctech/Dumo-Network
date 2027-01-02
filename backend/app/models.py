@@ -1021,6 +1021,24 @@ class PushDevice(Base):
     chat_quiet: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     # Set while an administrator is signed in on this phone, so it also gets admin alerts.
     admin_user_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # The same for a signed-in agent, so chat replies reach this phone.
+    agent_user_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
+
+
+class DirectMessage(Base):
+    """One line of the private chat between an agent and the administrators."""
+    __tablename__ = "direct_messages"
+    __table_args__ = (Index("ix_direct_messages_agent", "agent_id", "id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    agent_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    sender_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    from_admin: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

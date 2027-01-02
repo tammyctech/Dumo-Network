@@ -21,6 +21,7 @@ SYMBOLS = {
     "urgent": "🟡", "security": "🔴", "incident": "🔴", "resolved": "🟢",
     "admin_result": "🗳️", "admin_incident": "🔴", "admin_application": "👤", "admin_sheet": "🗳️", "admin_unit": "📍",
     "inec_down": "🔴", "inec_up": "🟢", "inec_slow": "🟡", "inec_news": "📰", "community": "💬",
+    "admin_message": "💬", "agent_message": "💬",
 }
 
 
@@ -59,6 +60,9 @@ def deliver(bind, message: dict, check_receipts: bool = False) -> dict:
             elif message["scope"] == "admins":
                 query = query.join(User, User.id == PushDevice.admin_user_id).where(
                     User.role == "admin", User.is_active.is_(True))
+            elif message["scope"] == "agent":
+                query = query.join(User, User.id == PushDevice.agent_user_id).where(
+                    User.id == int(message["scope_key"]), User.is_active.is_(True))
             elif message["scope"] != "everyone":
                 return report
             if message["kind"] in ("inec_down", "inec_up", "inec_news", "inec_slow"):

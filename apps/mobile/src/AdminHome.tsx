@@ -7,11 +7,12 @@ import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 import AdminAppearance from "./AdminAppearance";
 import AdminSections, { AdminSection } from "./AdminSections";
+import { AdminChat } from "./DirectChat";
 
 type Props = { api: string; token: string; dark: boolean; start?: AdminSection | "activity" | null; onBack: () => void; onSignOut: () => void };
 type Activity = { polling_unit_id: number; polling_unit_name: string; polling_unit_code: string; lga: string; ward: string; active_devices: number };
 type Announcement = { id: number; title: string; scope: string; read_count: number };
-type Screen = "home" | "messages" | "activity" | AdminSection | "appearance";
+type Screen = "home" | "messages" | "activity" | AdminSection | "appearance" | "chat";
 type Channel = "push" | "sms" | "email";
 type Summary = {
   election: { name: string; election_date: string } | null;
@@ -22,7 +23,7 @@ type Icon = keyof typeof Feather.glyphMap;
 const TEAL = C.primary;
 const NAVY = C.header;
 const RED = "#B4303E";
-const TITLES: Record<Screen, string> = { home: "Control Centre", submit: "Submit Result", elections: "Elections", news: "INEC News", link: "Push a Link", results: "Results", incidents: "Incident Reports", agents: "Agents", coverage: "Coverage", accounts: "Accounts", messages: "Messages", activity: "Unit Activity", appearance: "Appearance & Guide" };
+const TITLES: Record<Screen, string> = { home: "Control Centre", submit: "Submit Result", elections: "Elections", news: "INEC News", link: "Push a Link", results: "Results", incidents: "Incident Reports", agents: "Agents", coverage: "Coverage", accounts: "Accounts", messages: "Messages", activity: "Unit Activity", appearance: "Appearance & Guide", chat: "Agent Chat" };
 const MENU: { key: Screen; icon: Icon; label: string; note: string }[] = [
   { key: "submit", icon: "plus-circle", label: "Submit Result", note: "File a result for any polling unit" },
   { key: "elections", icon: "calendar", label: "Elections", note: "Choose the election users see" },
@@ -33,6 +34,7 @@ const MENU: { key: Screen; icon: Icon; label: string; note: string }[] = [
   { key: "coverage", icon: "map", label: "Coverage", note: "Units with results and agents" },
   { key: "agents", icon: "users", label: "Agents", note: "Applications, assignments and links" },
   { key: "accounts", icon: "shield", label: "Accounts", note: "Deactivate agents, add administrators" },
+  { key: "chat", icon: "message-circle", label: "Agent Chat", note: "Private messages with your agents" },
   { key: "messages", icon: "send", label: "Messages", note: "Push notifications, SMS and email" },
   { key: "appearance", icon: "sliders", label: "Appearance & Guide", note: "Colours, fonts and guide videos" },
   { key: "activity", icon: "activity", label: "Unit Activity", note: "Where the app is in use now" },
@@ -60,6 +62,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
   useEffect(() => { if (start) setScreen(start); }, [start]);
   const [channel, setChannel] = useState<Channel>("push");
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [unread, setUnread] = useState(0);
   const [activity, setActivity] = useState<Activity[]>([]);
   const [history, setHistory] = useState<Announcement[]>([]);
   const [search, setSearch] = useState("");
@@ -92,6 +95,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
   }, [api]);
 
   const load = useCallback(async () => {
+    void request("/api/messages/unread").then(d => setUnread(d.count || 0)).catch(() => {});
     const elections = await request("/api/admin/elections").then(d => d.elections).catch(() => null);
     const active = elections?.find((item: { is_active: boolean }) => item.is_active) || null;
     // Each figure is fetched on its own, so one failure leaves a dash and not an empty screen.
@@ -198,7 +202,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
       <Pressable onPress={() => screen === "home" ? onBack() : open("home")} accessibilityRole="button" accessibilityLabel={screen === "home" ? "Back to app" : "Back to overview"} hitSlop={8} style={s.back}><Feather name="arrow-left" size={21} color="#FFFFFF" /></Pressable>
       <View style={{ flex: 1 }}><Text style={s.eyebrow}>POLLEYE ADMIN</Text><Text style={s.heading}>{TITLES[screen]}</Text></View>
     </View>
-    {screen === "submit" ? <AdminSections api={api} token={token} dark={dark} section="submit" /> : <ScrollView key={screen} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled"
+    {screen === "submit" ? <AdminSections api={api} token={token} dark={dark} section="submit" /> : screen === "chat" ? <AdminChat api={api} token={token} dark={dark} /> : <ScrollView key={screen} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled"
       refreshControl={screen === "home" || screen === "activity" ? <RefreshControl refreshing={refreshing} colors={[TEAL]} onRefresh={() => { setRefreshing(true); void load().finally(() => setRefreshing(false)); }} /> : undefined}>
       {error ? <View style={s.error}><Text style={s.errorText}>{error}</Text></View> : null}
       {message ? <View style={s.success}><Text style={s.successText}>{message}</Text></View> : null}
@@ -226,12 +230,13 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
           {stat("Agent Applications", summary.applications, "user-plus", "agents", true)}
           {stat("Active Devices", String(devices), "smartphone", "activity")}
         </View>
-        {([["ELECTION DAY", ["submit", "results", "incidents", "coverage", "activity"]], ["PEOPLE", ["agents", "accounts"]], ["COMMUNICATION", ["messages", "news", "link"]], ["SETTINGS", ["elections", "appearance"]]] as const).map(([heading, keys]) => <React.Fragment key={heading}>
+        {([["ELECTION DAY", ["submit", "results", "incidents", "coverage", "activity"]], ["PEOPLE", ["agents", "accounts"]], ["COMMUNICATION", ["chat", "messages", "news", "link"]], ["SETTINGS", ["elections", "appearance"]]] as const).map(([heading, keys]) => <React.Fragment key={heading}>
         <Text style={[s.section, { color: colors.muted }]}>{heading}</Text>
         <View style={[card, s.menu]}>
           {MENU.filter(item => (keys as readonly string[]).includes(item.key)).map((item, index) => <Pressable key={item.key} accessibilityRole="button" onPress={() => open(item.key)} style={({ pressed }) => [s.menuRow, index > 0 && { borderTopWidth: 1, borderTopColor: colors.line }, pressed && s.pressed]}>
             <View style={[s.iconBox, { backgroundColor: colors.tint }]}><Feather name={item.icon} size={17} color={TEAL} /></View>
             <View style={{ flex: 1 }}><Text style={[s.menuLabel, { color: colors.ink }]}>{item.label}</Text><Text style={[s.small, { color: colors.muted }]}>{item.note}</Text></View>
+            {item.key === "chat" && unread ? <View style={[s.count, { backgroundColor: colors.tint }]}><Text style={s.countText}>{unread}</Text></View> : null}
             <Feather name="chevron-right" size={18} color={colors.muted} />
           </Pressable>)}
         </View>

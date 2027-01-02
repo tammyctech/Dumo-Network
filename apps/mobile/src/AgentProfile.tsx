@@ -4,8 +4,9 @@ import { ActivityIndicator, BackHandler, Linking, Pressable, RefreshControl, Scr
 import { showDialog } from "./dialog";
 import { Text } from "./text";
 import { Feather } from "@expo/vector-icons";
+import { ChatThread } from "./DirectChat";
 
-type Props = { api: string; dark: boolean; token?: string | null; onBack: () => void; onSignOut: () => void; onSubmit: () => void; onReport: () => void; onCommunity: () => void; onResults: () => void };
+type Props = { api: string; dark: boolean; token?: string | null; onBack: () => void; onSignOut: () => void; onSubmit: () => void; onReport: () => void; onCommunity: () => void; onResults: () => void; startChat?: boolean; onChatClosed?: () => void; onUnlink?: () => Promise<void> };
 type Agent = { id: number; full_name: string; email: string; phone_number?: string | null; role: string; is_active: boolean; must_change_password?: boolean };
 type Assignment = { election: { id: number; name: string; election_date: string }; polling_unit: { id: number; code: string; name: string; lga: string; ward: string; state?: string } };
 type AssignmentsResponse = { assignments?: Assignment[]; active_election?: { id: number; name: string; election_date: string } | null };
@@ -25,7 +26,12 @@ const niceDate = (value: string) => {
 };
 const greeting = () => { const hour = new Date().getHours(); return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"; };
 
-export default function AgentProfile({ api, dark, token, onBack, onSignOut, onSubmit, onReport, onCommunity, onResults }: Props) {
+export default function AgentProfile({ api, dark, token, onBack, onSignOut, onSubmit, onReport, onCommunity, onResults, startChat, onChatClosed, onUnlink }: Props) {
+  const [chat, setChat] = useState(!!startChat);
+  const [unread, setUnread] = useState(0);
+  // A tapped alert can arrive while the dashboard is already open.
+  useEffect(() => { if (startChat) setChat(true); }, [startChat]);
+  const closeChat = useCallback(() => { setChat(false); onChatClosed?.(); }, [onChatClosed]);
   const [agent, setAgent] = useState<Agent | null>(null);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [activeElection, setActiveElection] = useState<AssignmentsResponse["active_election"]>(null);
@@ -65,17 +71,28 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut, onSu
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load your agent details. Check your connection.");
     } finally { setLoading(false); }
-  }, [api]);
+  // The key can arrive a moment after the screen opens from an alert.
+  }, [api, !!token]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    const back = BackHandler.addEventListener("hardwareBackPress", () => { onBack(); return true; });
+    if (chat) return;
+    const check = () => void fetch(api + "/api/messages/unread", { headers: { Authorization: "Bearer " + key.current } })
+      .then(r => r.ok ? r.json() : null).then(d => { if (d) setUnread(d.count || 0); }).catch(() => {});
+    check();
+    const timer = setInterval(check, 20000);
+    return () => clearInterval(timer);
+  }, [api, chat, !!token]);
+  useEffect(() => {
+    const back = BackHandler.addEventListener("hardwareBackPress", () => { if (chat) closeChat(); else onBack(); return true; });
     return () => back.remove();
-  }, [onBack]);
+  }, [onBack, chat, closeChat]);
 
   const signOut = async () => {
     if (signingOut) return;
     setSigningOut(true);
+    // While the key still works, stop chat alerts to this phone.
+    await onUnlink?.();
     try { await fetch(api + "/api/auth/logout", { method: "POST", credentials: "include", headers: key.current ? { Authorization: "Bearer " + key.current } : undefined }); } catch {}
     onSignOut();
   };
@@ -118,10 +135,10 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut, onSu
   return <View style={{ flex: 1, backgroundColor: colors.page }}>
     <StatusBar barStyle="light-content" backgroundColor={C.header} />
     <View style={[s.header, { backgroundColor: C.header, paddingTop: (StatusBar.currentHeight ?? 20) + 10 }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Back to app" onPress={onBack} hitSlop={8} style={s.back}><Feather name="arrow-left" size={21} color="#FFFFFF" /></Pressable>
-      <View style={{ flex: 1 }}><Text style={s.eyebrow}>POLLEYE AGENT</Text><Text style={s.title}>My Dashboard</Text></View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back to app" onPress={chat ? closeChat : onBack} hitSlop={8} style={s.back}><Feather name="arrow-left" size={21} color="#FFFFFF" /></Pressable>
+      <View style={{ flex: 1 }}><Text style={s.eyebrow}>POLLEYE AGENT</Text><Text style={s.title}>{chat ? "Message Admin" : "My Dashboard"}</Text></View>
     </View>
-    <ScrollView contentContainerStyle={s.page} refreshControl={<RefreshControl refreshing={refreshing} colors={[C.primary]} onRefresh={() => void refresh()} />}>
+    {chat ? <ChatThread api={api} token={token} dark={dark} path="/mine" asAdmin={false} /> : <ScrollView contentContainerStyle={s.page} refreshControl={<RefreshControl refreshing={refreshing} colors={[C.primary]} onRefresh={() => void refresh()} />}>
       {error ? <View style={s.errorBox}><Text style={s.errorText}>{error}</Text><Pressable accessibilityRole="button" onPress={() => { setLoading(true); void load(); }}><Text style={s.retry}>Try Again</Text></Pressable></View> : null}
       {loading ? <ActivityIndicator color={C.primary} style={{ padding: 40 }} /> : agent ? <>
         <View>
@@ -150,6 +167,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut, onSu
         {heading("QUICK ACTIONS")}
         <View style={[card, s.menu]}>
           {([
+            ["message-circle", "Message Admin", unread ? unread + (unread === 1 ? " new message" : " new messages") : "Private chat with the administrator", () => setChat(true)],
             ["plus-circle", "Submit Result", "Send your unit's result sheet", onSubmit],
             ["flag", "Report Incident", "Tell us about a problem at your unit", onReport],
             ["users", "Community", "Talk with people in your area", onCommunity],
@@ -170,7 +188,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut, onSu
       <Pressable accessibilityRole="button" disabled={signingOut} onPress={() => showDialog("Sign Out?", "You will need your password to sign in again.", [{ text: "Cancel", style: "cancel" }, { text: "Sign Out", style: "destructive", onPress: () => void signOut() }])} style={[card, s.row, signingOut && { opacity: 0.6 }]}>
         {signingOut ? <ActivityIndicator color={RED} /> : <><Feather name="log-out" size={17} color={RED} /><Text style={s.redText}>Sign Out</Text></>}
       </Pressable>
-    </ScrollView>
+    </ScrollView>}
   </View>;
 }
 

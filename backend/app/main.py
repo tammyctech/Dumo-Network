@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from .database import SessionLocal
 from .models import PollingUnit
 from .services import inec_news, irev_status
+from .routes.messages import router as messages_router
 from .routes.link_push import router as link_push_router
 from .routes.inec_admin import router as inec_admin_router
 from .services.rate_limit import TokenBucketMiddleware
@@ -239,6 +240,7 @@ def get_db():
 # Polling Unit Management
 from .routes.nearby_polling_units import router as nearby_polling_units_router
 app.include_router(inec_admin_router)
+app.include_router(messages_router)
 app.include_router(link_push_router)
 app.include_router(nearby_polling_units_router)
 app.include_router(polling_units.router)
