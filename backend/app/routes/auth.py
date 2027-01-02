@@ -37,6 +37,7 @@ from ..security import (
 )
 from ..services.mfa import consume_recovery, verify_totp
 from ..services.email_service import send_system_email
+from ..services.push_service import push_admins
 
 
 # ==========================================
@@ -542,6 +543,10 @@ def change_password(
         )
 
     if first_login:
+        if current_user.role == "agent":
+            # Opens the Agents section when tapped. Only administrators' phones receive it.
+            push_admins(db, kind="admin_application", title="Agent Completed First Sign-in",
+                        body=f"{current_user.full_name} set a new password and saved an email address.")
         _send_first_login_welcome_email(db, current_user)
 
     return {
