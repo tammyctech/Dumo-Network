@@ -306,21 +306,17 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
           <Text style={s.unofficial}>UNOFFICIAL</Text>
         </View>
         {!data ? <View style={s.stateRow}>{loading ? <ActivityIndicator color={C.primary} /> : <Feather name="wifi-off" size={18} color="#B4303E" />}<Text style={[s.stateText, { color: colors.muted }]}>{loading ? "Loading coverage…" : "Coverage is unavailable. Pull down to retry."}</Text></View> : <>
-          <View style={s.coverageCount}>
-            <Text style={[s.coverageBig, { color: dark ? "#25B7A2" : C.primary }]}>{num(data.submitted_polling_units)}</Text>
-            <Text style={[s.coverageOf, { color: colors.muted }]}>of {num(data.total_polling_units)} polling units reported</Text>
-          </View>
-          <View style={[s.coverageTrack, { backgroundColor: colors.track }]}><View style={[s.coverageFill, { width: (coverage + "%") as `${number}%`, backgroundColor: dark ? "#25B7A2" : C.primary }]} /></View>
-          <Text style={[s.coveragePercent, { color: colors.muted }]}>{coverage === 0 ? "0%" : coverage < 0.1 ? "Under 0.1%" : coverage.toFixed(1) + "%"} covered</Text>
-          <View style={[s.coverageStats, { borderTopColor: colors.border }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={[s.coverageValue, { color: colors.text }]}>{lgasReporting} of {data.lga_results.length || 23}</Text>
-              <Text style={[s.coverageLabel, { color: colors.muted }]}>LGAs with reports</Text>
+          <View style={s.coverageStats}>
+            <View style={{ flex: 1.4 }}>
+              <Text style={[s.coverageValue, { color: colors.text }]}><Text style={[s.coverageBig, { color: dark ? "#25B7A2" : C.primary }]}>{num(data.submitted_polling_units)}</Text> of {num(data.total_polling_units)}</Text>
+              <Text style={[s.coverageLabel, { color: colors.muted }]}>Polling units reported</Text>
+              <View style={[s.coverageTrack, { backgroundColor: colors.track }]}><View style={[s.coverageFill, { width: (coverage + "%") as `${number}%`, backgroundColor: dark ? "#25B7A2" : C.primary }]} /></View>
+              <Text style={[s.coveragePercent, { color: colors.muted }]}>{coverage === 0 ? "0%" : coverage < 0.1 ? "Under 0.1%" : coverage.toFixed(1) + "%"} covered</Text>
             </View>
             <View style={[s.coverageDivider, { backgroundColor: colors.border }]} />
             <View style={{ flex: 1 }}>
-              <Text style={[s.coverageValue, { color: colors.text }]}>{num(reportedVotes)}</Text>
-              <Text style={[s.coverageLabel, { color: colors.muted }]}>Party votes reported</Text>
+              <Text adjustsFontSizeToFit numberOfLines={1} style={[s.coverageBig, { color: colors.text }]}>{num(reportedVotes)}</Text>
+              <Text style={[s.coverageLabel, { color: colors.muted }]}>Votes reported</Text>
             </View>
           </View>
         </>}
@@ -328,8 +324,14 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
 
       <View style={[s.mapPanel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.mapHead}>
-          <Text style={[s.sectionTitle, { color: colors.text }]}>Rivers State Map</Text>
-          <Text style={[s.sectionMeta, { color: colors.muted }]}>Leading party by local government</Text>
+          <View style={{ flex: 1, gap: 1 }}>
+            <Text style={[s.sectionTitle, { color: colors.text }]}>Rivers State Map</Text>
+            <Text style={[s.sectionMeta, { color: colors.muted }]}>Leading party by local government</Text>
+          </View>
+          {!!data && <View style={[s.lgaBadge, { backgroundColor: dark ? "#0F2F33" : colors.soft }]}>
+            <Text style={[s.lgaCount, { color: dark ? "#25B7A2" : C.primary }]}>{lgasReporting} of {data.lga_results.length || 23}</Text>
+            <Text style={[s.lgaLabel, { color: colors.muted }]}>LGAs reported</Text>
+          </View>}
         </View>
         <RiversMap api={api} results={data?.lga_results ?? []} dark={dark} onOpen={onOpenLga} />
         <View style={[s.legend, { borderTopColor: colors.border }]}>
@@ -438,15 +440,13 @@ const s = StyleSheet.create({
   unitName: { color: "#FFFFFF", fontSize: 14, lineHeight: 19, fontFamily: "RobotoBold" },
   coverage: { marginTop: -28, marginHorizontal: 16, padding: 16, borderRadius: 20, borderWidth: 1, elevation: 4, shadowColor: "#0F172A", shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
   coverageHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  coverageCount: { flexDirection: "row", alignItems: "flex-end", flexWrap: "wrap", columnGap: 8, marginTop: 10 },
-  coverageBig: { fontSize: 34, lineHeight: 40, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
-  coverageOf: { fontSize: 13, lineHeight: 28, fontFamily: "Roboto" },
+  coverageBig: { fontSize: 26, lineHeight: 32, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
   coverageTrack: { height: 8, borderRadius: 4, overflow: "hidden", marginTop: 8 },
   coverageFill: { height: 8, borderRadius: 4 },
   coveragePercent: { fontSize: 11, fontFamily: "Roboto", marginTop: 6 },
-  coverageStats: { flexDirection: "row", gap: 14, borderTopWidth: 1, marginTop: 12, paddingTop: 12 },
+  coverageStats: { flexDirection: "row", gap: 14, marginTop: 10 },
   coverageDivider: { width: 1 },
-  coverageValue: { fontSize: 17, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
+  coverageValue: { fontSize: 14, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
   coverageLabel: { fontSize: 12, fontFamily: "Roboto", marginTop: 2 },
   guide: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
   guideTitle: { fontSize: 14, fontFamily: "RobotoBold" },
@@ -456,7 +456,10 @@ const s = StyleSheet.create({
   demoText: { color: "#614916", fontSize: 11, fontFamily: "RobotoBold", letterSpacing: .6 },
   mapPanel: { marginTop: 16, marginHorizontal: 16, borderRadius: 20, borderWidth: 1, padding: 14, elevation: 4, shadowColor: C.header, shadowOpacity: .1, shadowRadius: 14, shadowOffset: { width: 0, height: 5 } },
   section: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 5 },
-  mapHead: { gap: 1 },
+  mapHead: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  lgaBadge: { alignItems: "center", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12 },
+  lgaCount: { fontSize: 14, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
+  lgaLabel: { fontSize: 10, fontFamily: "Roboto" },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   sectionTitle: { fontSize: 17, lineHeight: 23, fontFamily: "RobotoBold", fontWeight: "700", color: C.header },
   sectionMeta: { fontSize: 11, fontFamily: "Roboto" },
