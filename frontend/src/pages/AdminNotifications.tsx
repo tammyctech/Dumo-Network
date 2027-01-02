@@ -121,6 +121,19 @@ export default function AdminNotifications() {
 
   useEffect(() => { void load(); }, [load]);
 
+  async function deleteInApp(id: number, title: string) {
+    if (!window.confirm(`Delete "${title}"? It will be removed from everyone's in-app inbox. Push alerts already delivered cannot be recalled.`)) return;
+    setError(""); setSuccess("");
+    try {
+      const response = await fetch(`${API_URL}/api/notifications/admin/${id}`, { method: "DELETE", headers: headers() });
+      await readApiJson(response, "/api/notifications/admin");
+      setInAppHistory(items => items.filter(item => item.id !== id));
+      setSuccess("Notification deleted.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to delete the notification.");
+    }
+  }
+
   const loadInApp = useCallback(async () => {
     if (!token) return;
     try {
@@ -265,7 +278,7 @@ export default function AdminNotifications() {
 
       <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center justify-between gap-3 border-b p-5"><div><h2 className="font-black text-slate-950">In-app notification history</h2><p className="mt-1 text-xs text-slate-500">Recently created notifications and device read counts.</p></div><button type="button" onClick={()=>void loadInApp()} className="rounded-lg border px-3 py-2 text-xs font-bold">Refresh</button></div>
-        <div className="divide-y">{inAppHistory.map(item=><article key={item.id} className="p-4"><div className="flex flex-wrap items-center justify-between gap-2"><strong>{item.title}</strong><span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold uppercase text-emerald-800">{item.scope}</span></div><p className="mt-1 text-sm text-slate-600">{item.body}</p><p className="mt-2 text-xs text-slate-500">{new Date(item.created_at).toLocaleString("en-NG")} · {item.read_count} device reads</p></article>)}{!inAppHistory.length&&<p className="p-8 text-center text-sm text-slate-500">No in-app notifications have been created yet.</p>}</div>
+        <div className="divide-y">{inAppHistory.map(item=><article key={item.id} className="p-4"><div className="flex flex-wrap items-center justify-between gap-2"><strong>{item.title}</strong><span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold uppercase text-emerald-800">{item.scope}</span></div><p className="mt-1 text-sm text-slate-600">{item.body}</p><p className="mt-2 text-xs text-slate-500">{new Date(item.created_at).toLocaleString("en-NG")} · {item.read_count} device reads</p><button type="button" onClick={()=>void deleteInApp(item.id,item.title)} className="mt-2 rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-700">Delete</button></article>)}{!inAppHistory.length&&<p className="p-8 text-center text-sm text-slate-500">No in-app notifications have been created yet.</p>}</div>
       </section>
 
       <form onSubmit={sendEmail} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">

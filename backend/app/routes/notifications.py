@@ -192,6 +192,22 @@ def list_admin_notification_history(
     }
 
 
+@router.delete("/admin/{notification_id}")
+def delete_admin_notification(
+    notification_id: int,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Remove one notification from history and every in-app inbox."""
+    params = {"id": notification_id}
+    db.execute(text("DELETE FROM notification_reads WHERE event_id=:id"), params)
+    result = db.execute(text("DELETE FROM notification_events WHERE id=:id"), params)
+    if not result.rowcount:
+        raise HTTPException(404, "Notification not found.")
+    db.commit()
+    return {"status": "deleted", "id": notification_id}
+
+
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
 
 
