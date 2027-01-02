@@ -6,6 +6,7 @@ import SubmitResult from "./SubmitResult";
 import { Feather } from "@expo/vector-icons";
 import { WebView } from "react-native-webview";
 import { Text, TextInput } from "./text";
+import { partyLogoUrls } from "./partyLogoUrls";
 
 export type AdminSection = "submit" | "link" | "news" | "elections" | "results" | "coverage" | "incidents" | "agents" | "accounts";
 type Props = { api: string; token: string; dark: boolean; section: AdminSection };
@@ -232,6 +233,49 @@ function Elections({ request, colors }: { request: Request; colors: Colors }) {
   </>;
 }
 
+// Figures first, then parties ranked by votes. Parties with no votes stay folded away.
+function ResultTally({ detail, colors }: { detail: Detail; colors: Colors }) {
+  const [showAll, setShowAll] = useState(false);
+  const number = (value: number | null) => value === null ? "Not given" : value.toLocaleString("en-NG");
+  const ranked = [...detail.party_results].sort((a, b) => b.votes - a.votes || a.party.localeCompare(b.party));
+  const total = ranked.reduce((sum, row) => sum + row.votes, 0);
+  const empty = ranked.filter(row => !row.votes).length;
+  const { accredited_voters: accredited, valid_votes: valid, rejected_votes: rejected } = detail;
+  const warnings = [
+    valid !== null && valid !== total ? `Party votes add up to ${number(total)}, but valid votes are ${number(valid)}.` : "",
+    accredited !== null && (valid ?? total) + (rejected ?? 0) > accredited ? "Votes cast are more than accredited voters." : "",
+  ].filter(Boolean);
+  return <View style={{ marginVertical: 14 }}>
+    <View style={{ flexDirection: "row", gap: 8 }}>
+      {([["Accredited", accredited], ["Valid", valid], ["Rejected", rejected]] as const).map(([label, value]) => <View key={label} style={{ flex: 1, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 10 }}>
+        <Text style={{ color: colors.muted, fontSize: 11 }}>{label}</Text>
+        <Text style={{ color: colors.ink, fontWeight: "700", fontSize: value === null ? 13 : 20 }}>{number(value)}</Text>
+      </View>)}
+    </View>
+    {warnings.map(text => <Text key={text} style={[s.errorText, { marginTop: 10 }]}>{text}</Text>)}
+    {ranked.filter(row => showAll || row.votes > 0).map(row => {
+      const share = total ? row.votes / total * 100 : 0;
+      return <View key={row.party} style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 }}>
+        <View style={{ width: 32, height: 32, borderRadius: 8, backgroundColor: "#fff", borderWidth: 1, borderColor: colors.line, overflow: "hidden" }}>
+          {partyLogoUrls[row.party] ? <Image source={{ uri: partyLogoUrls[row.party] }} resizeMode="contain" style={{ width: 30, height: 30 }} /> : null}
+        </View>
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+            <Text style={{ color: colors.ink, fontWeight: "700" }}>{row.party}</Text>
+            <Text style={{ color: colors.ink, fontWeight: "700" }}>{number(row.votes)}<Text style={{ color: colors.muted, fontSize: 12 }}>  {share.toFixed(1)}%</Text></Text>
+          </View>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.line, marginTop: 6 }}>
+            <View style={{ height: 6, borderRadius: 3, backgroundColor: TEAL, width: `${share}%` }} />
+          </View>
+        </View>
+      </View>;
+    })}
+    {empty ? <Pressable accessibilityRole="button" onPress={() => setShowAll(value => !value)} style={{ paddingVertical: 14 }}>
+      <Text style={s.retry}>{showAll ? "Hide parties with no votes" : `Show ${empty} ${empty === 1 ? "party" : "parties"} with no votes`}</Text>
+    </Pressable> : null}
+  </View>;
+}
+
 function Results({ request, colors, api, token }: { request: Request; colors: Colors; api: string; token: string }) {
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState("pending");
@@ -267,10 +311,7 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
       <Text style={[s.meta, { color: colors.muted }]}>Sent by {detail.agent.full_name} · {when(detail.submitted_at)}</Text>
       <View style={s.row}><Pill value={detail.verification_status} />{detail.is_flagged ? <Pill value="flagged" flagged /> : null}</View>
       <Contact phone={detail.agent.phone_number} name={detail.agent.full_name} />
-      <View style={[s.table, { borderColor: colors.line }]}>
-        {detail.party_results.map(row => <View key={row.party} style={s.line}><Text style={{ color: colors.ink, fontWeight: "700" }}>{row.party}</Text><Text style={{ color: colors.ink }}>{row.votes.toLocaleString("en-NG")}</Text></View>)}
-        {([["Accredited Voters", detail.accredited_voters], ["Valid Votes", detail.valid_votes], ["Rejected Votes", detail.rejected_votes]] as const).map(([label, value]) => <View key={label} style={s.line}><Text style={{ color: colors.muted }}>{label}</Text><Text style={{ color: colors.muted }}>{value ?? "Not given"}</Text></View>)}
-      </View>
+      <ResultTally key={detail.id} detail={detail} colors={colors} />
       {detail.evidence.map(item => <Image key={item.id} source={{ uri: api + item.image_url, headers: { Authorization: "Bearer " + token } }} resizeMode="contain" style={s.sheet} />)}
       {!detail.evidence.length ? <Text style={[s.meta, { color: colors.muted }]}>No result-sheet photo was attached.</Text> : null}
       <TextInput value={notes} onChangeText={setNotes} multiline maxLength={2000} placeholder="Review notes (optional)" placeholderTextColor="#8793a3" style={[s.input, { color: colors.ink, borderColor: colors.line }]} />
