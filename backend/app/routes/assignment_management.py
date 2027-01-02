@@ -143,6 +143,15 @@ class ResetAll(BaseModel):
     limit: int | None = Field(None, ge=1, le=50)
 
 
+@router.get("/agents/reset-status")
+def password_reset_status(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    """Which accounts have already been given a temporary password."""
+    ids = db.scalars(select(AuditLog.record_id).where(
+        AuditLog.action == "ISSUE_TEMPORARY_PASSWORD", AuditLog.table_name == "users",
+        AuditLog.record_id.is_not(None)).distinct()).all()
+    return {"reset_ids": list(ids)}
+
+
 @router.post("/agents/reset-passwords")
 def reset_all_agent_passwords(
     payload: ResetAll,

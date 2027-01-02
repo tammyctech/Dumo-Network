@@ -688,7 +688,14 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const { data, error, notice, busy, load, act } = useAdmin<Account[]>(async () => (await request("/api/admin/users")).users, [request]);
+  const { data: loaded, error, notice, busy, load, act } = useAdmin<{ users: Account[]; resetIds: number[] | null }>(async () => ({
+    users: (await request("/api/admin/users")).users,
+    // null until the server has the status route, so the counts are never guessed.
+    resetIds: await request("/api/admin/assignments/agents/reset-status").then(r => r.reset_ids as number[], () => null),
+  }), [request]);
+  const data = loaded?.users;
+  const [page, setPage] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
   const rows = (data || []).filter(item => (item.full_name + " " + item.email + " " + (item.phone_number || "")).toLowerCase().includes(search.trim().toLowerCase()));
   const field = [s.search, { marginTop: 10, color: colors.ink, borderColor: colors.line }];
   const toggle = (item: Account) => confirm((item.is_active ? "Deactivate " : "Reactivate ") + item.full_name + "?", item.is_active ? "They will be signed out and unable to sign in." : "They will be able to sign in again.", item.is_active ? "Deactivate" : "Reactivate", () =>
@@ -707,7 +714,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
     let result: any;
     setIssued(null);
     while (after !== null) {
-      result = await request("/api/admin/assignments/agents/reset-passwords", "POST", { confirmation: remaining ? "RESET REMAINING PASSWORDS" : "RESET ALL PASSWORDS", after_id: after, limit: 25 });
+      result = await request("/api/admin/assignments/agents/reset-passwords", "POST", { confirmation: remaining ? "RESET REMAINING PASSWORDS" : "RESET ALL PASSWORDS", after_id: after, limit: 50 });
       accounts = [...accounts, ...result.accounts];
       // Shown batch by batch, so a lost connection does not lose the ones already changed.
       setIssued(accounts);
@@ -741,15 +748,50 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
         <View style={s.row}><Button label="Send to This Agent" tone="plain" onPress={() => void Share.share({ message: "PollEye agent sign-in\n" + line(item) })} /></View>
       </View>)}
     </Card> : null}
-    <TextInput value={search} onChangeText={setSearch} placeholder="Search name, email or phone" placeholderTextColor="#8793a3" style={[s.search, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.card }]} />
-    {rows.slice(0, 50).map(item => <Card key={item.id} colors={colors}>
-      <Person name={item.full_name} colors={colors} />
-      <Text style={[s.meta, { color: colors.muted }]}>{item.email}</Text>
-      <View style={s.row}><Pill value={item.role === "admin" ? "verified" : "closed"} label={title(item.role)} />{!item.is_active ? <Pill value="disputed" label="Deactivated" /> : null}</View>
-      <Contact phone={item.phone_number} name={item.full_name} />
-      {item.role === "agent" ? <View style={s.row}><Button label={item.is_active ? "Deactivate" : "Reactivate"} tone={item.is_active ? "red" : "plain"} disabled={busy} onPress={() => toggle(item)} />{item.is_active ? <Button label="New Password" tone="plain" disabled={busy} onPress={() => newPassword(item)} /> : null}</View> : null}
-    </Card>)}
-    {rows.length > 50 ? <Text style={{ color: colors.muted }}>Showing 50 of {rows.length}. Search to narrow the list.</Text> : null}
+    <TextInput value={search} onChangeText={value => { setSearch(value); setPage(0); }} placeholder="Search name, email or phone" placeholderTextColor="#8793a3" style={[s.search, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.card }]} />
+    {(() => {
+      const done = new Set(loaded?.resetIds ?? []);
+      const active = (data || []).filter(item => item.role === "agent" && item.is_active);
+      const reset = active.filter(item => done.has(item.id)).length;
+      const agents = rows.filter(item => item.role === "agent");
+      const pages = Math.max(1, Math.ceil(agents.length / 50));
+      const current = Math.min(page, pages - 1);
+      const cell = { color: colors.ink, fontSize: 12 };
+      return <>
+        {rows.filter(item => item.role === "admin").map(item => <Card key={item.id} colors={colors}>
+          <Person name={item.full_name} colors={colors} />
+          <Text style={[s.meta, { color: colors.muted }]}>Admin · {item.email}</Text>
+          <Contact phone={item.phone_number} name={item.full_name} />
+        </Card>)}
+        {loaded?.resetIds ? <Text style={[s.name, { color: colors.ink }]}>Passwords reset: {reset} · Still to reset: {active.length - reset}</Text> : null}
+        <Card colors={colors}>
+          <View style={[s.line, { gap: 8 }]}>
+            <Text style={[cell, { width: 30, fontWeight: "700" }]}>#</Text>
+            <Text style={[cell, { flex: 1, fontWeight: "700" }]}>Agent</Text>
+            <Text style={[cell, { width: 72, fontWeight: "700" }]}>Password</Text>
+          </View>
+          {agents.slice(current * 50, current * 50 + 50).map((item, index) => <View key={item.id} style={{ borderTopWidth: 1, borderColor: colors.line }}>
+            <Pressable accessibilityRole="button" onPress={() => setPicked(picked === item.id ? null : item.id)} style={[s.line, { gap: 8, paddingVertical: 8 }]}>
+              <Text style={[cell, { width: 30 }]}>{current * 50 + index + 1}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={[cell, { fontWeight: "700" }]}>{item.full_name}</Text>
+                <Text style={[cell, { color: colors.muted }]}>{item.phone_number || item.email}{item.is_active ? "" : " · Deactivated"}</Text>
+              </View>
+              <Text style={[cell, { width: 72 }]}>{!loaded?.resetIds ? "—" : done.has(item.id) ? "Reset" : "Not reset"}</Text>
+            </Pressable>
+            {picked === item.id ? <View style={s.row}>
+              <Button label={item.is_active ? "Deactivate" : "Reactivate"} tone={item.is_active ? "red" : "plain"} disabled={busy} onPress={() => toggle(item)} />
+              {item.is_active ? <Button label="New Password" tone="plain" disabled={busy} onPress={() => newPassword(item)} /> : null}
+            </View> : null}
+          </View>)}
+        </Card>
+        <Text style={{ color: colors.muted, textAlign: "center" }}>{agents.length ? current * 50 + 1 : 0}–{Math.min(agents.length, current * 50 + 50)} of {agents.length} · Page {current + 1} of {pages}</Text>
+        <View style={s.row}>
+          <Button label="Previous" tone="plain" disabled={current === 0} onPress={() => setPage(current - 1)} />
+          <Button label="Next" tone="plain" disabled={current >= pages - 1} onPress={() => setPage(current + 1)} />
+        </View>
+      </>;
+    })()}
   </>;
 }
 
