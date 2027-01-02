@@ -1,5 +1,4 @@
 import { Linking } from "react-native";
-import { showDialog } from "./dialog";
 import * as Updates from "expo-updates";
 
 const LATEST_RELEASE = "https://dumo-network.vercel.app/app-version.json";
@@ -14,17 +13,17 @@ const isNewer = (latest: string, installed: string) => {
 };
 
 // In-app updates only reach the same app version, so a newer APK must be downloaded.
-export async function promptNewApk() {
+export async function findNewApk(): Promise<string | null> {
   const installed = Updates.runtimeVersion;
-  if (!installed) return;
+  if (!installed) return null;
   try {
     const response = await fetch(LATEST_RELEASE);
-    if (!response.ok) return;
+    if (!response.ok) return null;
     const latest = /(\d+\.\d+\.\d+)/.exec((await response.json()).name ?? "")?.[1];
-    if (!latest || !isNewer(latest, installed)) return;
-    showDialog("New Version Available", "Download the new version of PollEye to keep getting updates.", [
-      { text: "Later", style: "cancel" },
-      { text: "Download", onPress: () => { void Linking.openURL(DOWNLOAD); } },
-    ]);
-  } catch {}
+    return latest && isNewer(latest, installed) ? latest : null;
+  } catch {
+    return null;
+  }
 }
+
+export const downloadApk = () => { void Linking.openURL(DOWNLOAD); };

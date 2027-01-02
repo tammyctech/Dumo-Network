@@ -27,7 +27,8 @@ import Home from "./src/Home";
 import Community from "./src/Community";
 import LocationFinder from "./src/LocationFinder";
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../../frontend/src/constants/electionCandidates";
-import { promptNewApk } from "./src/apkUpdate";
+import { downloadApk, findNewApk } from "./src/apkUpdate";
+import UpdateBanner from "./src/UpdateBanner";
 import { PARTY_COLORS } from "../../frontend/src/constants/partyColors";
 import { partyLogoUrls } from "./src/partyLogoUrls";
 
@@ -75,7 +76,8 @@ export default function App() {
     if(next!==tab)setPreviousTab(tab); setTab(next);
   };
   const [darkMode,setDarkMode] = useState(false);
-  useEffect(()=>{void promptNewApk();},[]);
+  const [newApk,setNewApk] = useState<string|null>(null);
+  useEffect(()=>{void findNewApk().then(setNewApk);},[]);
   // Send any result sheets saved while offline: at start, on return to the app and every minute.
   useEffect(()=>{void flush(API);const timer=setInterval(()=>void flush(API),60000);const sub=AppState.addEventListener("change",state=>{if(state==="active")void flush(API);});return()=>{clearInterval(timer);sub.remove();};},[]);
   const [notificationsOpen,setNotificationsOpen] = useState(false);
@@ -356,19 +358,8 @@ export default function App() {
     <Alerts api={API} visible={notificationsOpen} dark={darkMode} alerts={inAppNotifications} updateAvailable={updateAvailable} onClose={()=>setNotificationsOpen(false)} onOpen={alert=>{if(alert.url.startsWith("/results?")){setResultLink(alert.url);return;}if(INEC_KINDS.includes(alert.kind)||alert.image_url){setAlertDetail(alert);return;}if(alert.url.startsWith("https://www.inecnigeria.org/")){void Linking.openURL(alert.url);return;}const next=alert.url==="/results"?"Results":alert.url==="/community"?"Community":null;if(!next)return;setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab(next);}}/>
     <ResultNotice api={API} dark={darkMode} link={resultLink} onClose={()=>setResultLink("")}/>
     <AlertDetail api={API} dark={darkMode} alert={alertDetail} alerts={inAppNotifications} onClose={()=>setAlertDetail(null)}/>
-    <Modal visible={updateAvailable} transparent animationType="fade" onRequestClose={()=>setUpdateAvailable(false)}>
-      <View style={s.updateShade}>
-        <View style={[s.updateCard,darkMode&&s.darkCard]}>
-          <View style={s.updateIcon}><AppIcon name="download-cloud" size={25} color={C.primary}/></View>
-          <Text style={[s.updateTitle,darkMode&&s.darkText]}>Update Available</Text>
-          <Text style={s.updateCopy}>A newer version of PollEye is ready. Update now to get the latest improvements and fixes.</Text>
-          <Pressable disabled={updateBusy} onPress={()=>void installUpdate()} style={s.updatePrimary}>
-            {updateBusy?<ActivityIndicator color="#000000"/>:<Text style={s.updatePrimaryText}>Update Now</Text>}
-          </Pressable>
-          <Pressable disabled={updateBusy} onPress={()=>setUpdateAvailable(false)} style={s.updateLater}><Text style={s.updateLaterText}>Later</Text></Pressable>
-        </View>
-      </View>
-    </Modal>
+    {newApk?<UpdateBanner dark={darkMode} title="New version available" note={"PollEye "+newApk+" is ready to download"} action="Download" onPress={downloadApk} onClose={()=>setNewApk(null)}/>
+      :updateAvailable?<UpdateBanner dark={darkMode} title="Update available" note="PollEye will restart to apply it" action="Update" busy={updateBusy} onPress={()=>void installUpdate()} onClose={()=>setUpdateAvailable(false)}/>:null}
     <DialogHost dark={darkMode}/>
   </SafeAreaView>;
 }
