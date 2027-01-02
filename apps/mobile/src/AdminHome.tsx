@@ -1,15 +1,17 @@
+import { C } from "./brand";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as ImagePicker from "expo-image-picker";
 import { ActivityIndicator, BackHandler, Image, KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
 import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
+import AdminAppearance from "./AdminAppearance";
 import AdminSections, { AdminSection } from "./AdminSections";
 
 type Props = { api: string; token: string; dark: boolean; start?: AdminSection | "activity" | null; onBack: () => void; onSignOut: () => void };
 type Activity = { polling_unit_id: number; polling_unit_name: string; polling_unit_code: string; lga: string; ward: string; active_devices: number };
 type Announcement = { id: number; title: string; scope: string; read_count: number };
-type Screen = "home" | "messages" | "activity" | AdminSection;
+type Screen = "home" | "messages" | "activity" | AdminSection | "appearance";
 type Channel = "push" | "sms" | "email";
 type Summary = {
   election: { name: string; election_date: string } | null;
@@ -17,10 +19,10 @@ type Summary = {
 };
 type Icon = keyof typeof Feather.glyphMap;
 
-const TEAL = "#0F766E";
-const NAVY = "#132440";
+const TEAL = C.primary;
+const NAVY = C.header;
 const RED = "#B4303E";
-const TITLES: Record<Screen, string> = { home: "Control Centre", submit: "Submit Result", elections: "Elections", results: "Results", incidents: "Incident Reports", agents: "Agents", coverage: "Coverage", accounts: "Accounts", messages: "Messages", activity: "Unit Activity" };
+const TITLES: Record<Screen, string> = { home: "Control Centre", submit: "Submit Result", elections: "Elections", results: "Results", incidents: "Incident Reports", agents: "Agents", coverage: "Coverage", accounts: "Accounts", messages: "Messages", activity: "Unit Activity", appearance: "Appearance & Guide" };
 const MENU: { key: Screen; icon: Icon; label: string; note: string }[] = [
   { key: "submit", icon: "plus-circle", label: "Submit Result", note: "File a result for any polling unit" },
   { key: "elections", icon: "calendar", label: "Elections", note: "Choose the election users see" },
@@ -30,6 +32,7 @@ const MENU: { key: Screen; icon: Icon; label: string; note: string }[] = [
   { key: "agents", icon: "users", label: "Agents", note: "Applications, assignments and links" },
   { key: "accounts", icon: "shield", label: "Accounts", note: "Deactivate agents, add administrators" },
   { key: "messages", icon: "send", label: "Messages", note: "Push notifications, SMS and email" },
+  { key: "appearance", icon: "sliders", label: "Appearance & Guide", note: "Colours, fonts and guide videos" },
   { key: "activity", icon: "activity", label: "Unit Activity", note: "Where the app is in use now" },
 ];
 const niceDate = (value: string) => {
@@ -160,7 +163,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
 
   const colors = dark
     ? { page: "#0b1220", card: "#172235", ink: "#edf3fa", muted: "#aab8ca", line: "#29384d", tint: "#12332f" }
-    : { page: "#F5F6F7", card: "#FFFFFF", ink: NAVY, muted: "#64748b", line: "#E6EBEF", tint: "#E7F3F1" };
+    : { page: C.background, card: "#FFFFFF", ink: NAVY, muted: "#64748b", line: "#E6EBEF", tint: "#E7F3F1" };
   const card = [s.card, { backgroundColor: colors.card, borderColor: colors.line }];
   const field = [s.input, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.page }];
   const units = activity.filter(item => (item.polling_unit_name + " " + item.polling_unit_code + " " + item.ward + " " + item.lga).toLowerCase().includes(search.trim().toLowerCase()));
@@ -221,7 +224,8 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
             <View style={[s.count, { backgroundColor: colors.tint }]}><Text style={s.countText}>{item.active_devices}</Text></View>
           </View>)}
         </View> : <Text style={[s.empty, { color: colors.muted }]}>No recent activity found.</Text>}
-      </> : screen === "messages" ? <>
+      </> : screen === "appearance" ? <AdminAppearance api={api} token={token} dark={dark} />
+      : screen === "messages" ? <>
         <View style={[s.segment, { backgroundColor: colors.card, borderColor: colors.line }]}>
           {([["push", "Push"], ["sms", "SMS"], ["email", "Email"]] as const).map(([value, label]) => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: channel === value }} onPress={() => { setChannel(value); setMessage(""); setError(""); }} style={[s.segmentItem, channel === value && { backgroundColor: TEAL }]}>
             <Text style={[s.segmentText, { color: channel === value ? "#FFFFFF" : colors.muted }]}>{label}</Text>

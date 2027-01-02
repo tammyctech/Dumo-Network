@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useEffect, useRef, useState } from "react";
 import { BackHandler, Linking, Platform, Pressable, StatusBar, View } from "react-native";
 import { showDialog } from "./dialog";
@@ -87,7 +88,7 @@ export default function Dashboard({ api, dark, onTheme, onExit, onSignedOut }: P
   const leaving = useRef(false);
   const [covered, setCovered] = useState(false);
   const [failed, setFailed] = useState(false);
-  const background = dark ? "#0b1526" : "#F5F6F7";
+  const background = dark ? "#0b1526" : C.background;
 
   useEffect(() => {
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -136,8 +137,8 @@ export default function Dashboard({ api, dark, onTheme, onExit, onSignedOut }: P
       {(covered || failed) && <View style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: background, alignItems: "center", justifyContent: "center", gap: 14, padding: 24 }}>
         {failed && <>
           <Text style={{ color: dark ? "#edf3fa" : "#000000", textAlign: "center" }}>The dashboard could not be loaded. Check your internet connection.</Text>
-          <Pressable onPress={() => { setFailed(false); web.current?.reload(); }} style={{ backgroundColor: "#0F766E", borderRadius: 12, paddingHorizontal: 24, paddingVertical: 14 }}><Text style={{ color: "#ffffff", fontWeight: "800" }}>Try Again</Text></Pressable>
-          <Pressable onPress={onExit} style={{ padding: 12 }}><Text style={{ color: "#0F766E", fontWeight: "800" }}>Back to PollEye Home</Text></Pressable>
+          <Pressable onPress={() => { setFailed(false); web.current?.reload(); }} style={{ backgroundColor: C.primary, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 14 }}><Text style={{ color: "#ffffff", fontWeight: "800" }}>Try Again</Text></Pressable>
+          <Pressable onPress={onExit} style={{ padding: 12 }}><Text style={{ color: C.primary, fontWeight: "800" }}>Back to PollEye Home</Text></Pressable>
         </>}
       </View>}
     </View>

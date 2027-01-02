@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image, Modal, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
@@ -59,7 +60,7 @@ const stamp = (value: string) => {
 };
 
 export default function Alerts({ api, visible, dark, alerts, updateAvailable, onClose, onOpen }: Props) {
-  const page = dark ? "#0b1220" : "#F5F6F7";
+  const page = dark ? "#0b1220" : C.background;
   const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E3E9E6" };
   const ink = { color: dark ? "#edf3fa" : "#0f1d19" };
   const muted = { color: dark ? "#aab8ca" : "#55625d" };
@@ -114,7 +115,7 @@ export default function Alerts({ api, visible, dark, alerts, updateAvailable, on
   const tab = (key: Section, label: string) => {
     const active = section === key;
     const count = current.filter(alert => sectionOf(alert.kind) === key).length;
-    return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => setSection(key)} style={[s.tab, active && { backgroundColor: "#0F766E" }]}>
+    return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => setSection(key)} style={[s.tab, active && { backgroundColor: C.primary }]}>
       <Text style={[s.tabText, { color: active ? "#FFFFFF" : muted.color }]}>{label}{count ? "  " + count : ""}</Text>
     </Pressable>;
   };
@@ -122,8 +123,8 @@ export default function Alerts({ api, visible, dark, alerts, updateAvailable, on
   return <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
     <View style={[s.page, { backgroundColor: page }]}>
       <StatusBar barStyle="light-content" />
-      <View style={[s.head, { backgroundColor: dark ? page : "#132440" }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} style={[s.back, card, !dark && { backgroundColor: "#132440", borderColor: "#33476b" }]}>
+      <View style={[s.head, { backgroundColor: dark ? page : C.header }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} style={[s.back, card, !dark && { backgroundColor: C.header, borderColor: "#33476b" }]}>
           <Feather name="chevron-left" size={24} color={dark ? ink.color : "#FFFFFF"} />
         </Pressable>
         <Text style={[s.heading, ink, !dark && { color: "#FFFFFF" }]}>Recent Alerts</Text>
@@ -174,7 +175,7 @@ const s = StyleSheet.create({
   kind: { fontSize: 11, letterSpacing: 0.6, fontFamily: "RobotoBold" },
   time: { fontSize: 11 },
   photo: { width: "100%", height: 150, borderRadius: 12, marginTop: 6 },
-  more: { fontSize: 13, color: "#0F766E", fontFamily: "RobotoBold", marginTop: 2 },
+  more: { fontSize: 13, color: C.primary, fontFamily: "RobotoBold", marginTop: 2 },
   title: { fontSize: 15, lineHeight: 21, fontFamily: "RobotoBold" },
   body: { fontSize: 13, lineHeight: 19 },
   empty: { alignItems: "center", gap: 8, paddingTop: 80 },

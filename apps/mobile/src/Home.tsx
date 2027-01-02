@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
@@ -10,6 +11,7 @@ import RiversMap, { type MapLga } from "./RiversMap";
 import { partyLogoUrls } from "./partyLogoUrls";
 import CandidateDetail from "./CandidateDetail";
 import InecStatus from "./InecStatus";
+import VoterGuide from "./VoterGuide";
 import StatusDot, { overallStatus, type ServiceStatus } from "./StatusDot";
 
 function InecDot({ api }: { api: string }) {
@@ -84,7 +86,7 @@ function PartyEmblem({ party, dark, size = 34 }: { party: string; dark: boolean;
   if (uri && !failed) {
     return <Image source={{ uri }} onError={() => setFailed(true)} resizeMode="contain" style={{ width: size, height: size, borderRadius: 9, borderWidth: 1, borderColor: dark ? "#40516a" : "#E3E8ED", backgroundColor: "#FFFFFF" }} />;
   }
-  return <View style={{ width: size, height: size, borderRadius: 9, borderWidth: 1, borderColor: dark ? "#40516a" : "#E3E8ED", backgroundColor: dark ? "#26364D" : "#F2F5F7", alignItems: "center", justifyContent: "center" }}><Text style={{ color: dark ? "#EDF3FA" : "#132440", fontSize: 10, fontFamily: "RobotoBold" }}>{code}</Text></View>;
+  return <View style={{ width: size, height: size, borderRadius: 9, borderWidth: 1, borderColor: dark ? "#40516a" : "#E3E8ED", backgroundColor: dark ? "#26364D" : "#F2F5F7", alignItems: "center", justifyContent: "center" }}><Text style={{ color: dark ? "#EDF3FA" : C.header, fontSize: 10, fontFamily: "RobotoBold" }}>{code}</Text></View>;
 }
 
 export default function Home({ isAdmin, api, dark, data, loading, error, onRetry, refreshing, onRefresh, onSubmit, onReport, onResults, onOpenLga, onLocate, onAlerts, header }: Props) {
@@ -96,6 +98,7 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
   const [scopeAttempt, setScopeAttempt] = useState(0);
   const [showZeroVoteParties, setShowZeroVoteParties] = useState(false);
   const [inecOpen, setInecOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [pickedCandidate, setPickedCandidate] = useState<string | null>(null);
 
   useEffect(() => {
@@ -154,7 +157,7 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
 
   const colors = dark
     ? { bg: "#0B1220", surface: "#172235", border: "#29384D", text: "#EDF3FA", muted: "#AAB8CA", soft: "#26364D", track: "#26384F" }
-    : { bg: "#F5F6F7", surface: "#FFFFFF", border: "#E6EBEF", text: "#132440", muted: "#637184", soft: "#F2F5F7", track: "#E8EDF1" };
+    : { bg: C.background, surface: "#FFFFFF", border: "#E6EBEF", text: C.header, muted: "#637184", soft: "#F2F5F7", track: "#E8EDF1" };
 
   const relevantUnits = useMemo(() => {
     const units = scopeUnits ?? [];
@@ -244,7 +247,7 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
   };
 
   return <View style={{ flex: 1, backgroundColor: colors.bg }}>
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 20 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#0F766E" colors={["#0F766E"]} />}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 20 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.primary} colors={[C.primary]} />}>
       {header}
       <View style={s.hero}>
         {beforeElection ? <View>
@@ -290,21 +293,21 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
           <Text style={s.unofficial}>UNOFFICIAL</Text>
         </View>
         {demoData && <Text style={s.demoInline}>Demo Data</Text>}
-        {tallyLoading ? <View style={s.stateRow}><ActivityIndicator color="#0F766E" /><Text style={[s.stateText, { color: colors.muted }]}>Loading {scopeTitle.toLowerCase()} results…</Text></View>
+        {tallyLoading ? <View style={s.stateRow}><ActivityIndicator color={C.primary} /><Text style={[s.stateText, { color: colors.muted }]}>Loading {scopeTitle.toLowerCase()} results…</Text></View>
           : tallyError ? <Pressable accessibilityRole="button" onPress={() => { if (selectedScope === "state") onRetry(); else setScopeAttempt(value => value + 1); }} style={s.stateRow}><Feather name="wifi-off" size={18} color="#B4303E" /><Text style={[s.stateText, { color: colors.muted }]}>Offline — area results unavailable. Pull down to retry.</Text></Pressable>
           : selectedScope !== "state" && !hasAssignedUnit ? <View style={s.emptyState}><Text style={[s.emptyText, { color: colors.muted }]}>Choose a polling unit to view your unit, ward and LGA tallies.</Text><Pressable onPress={onLocate} style={s.locateButton}><Text style={s.locateButtonText}>Select Polling Unit</Text></Pressable></View>
           : !positiveParties.length ? <Text style={[s.emptyText, { color: colors.muted }]}>No party votes have been reported for this area yet.</Text>
           : <>
-            {tiedParties.length > 0 && <View style={[s.leaderBlock, { backgroundColor: isTie ? colors.soft : dark ? "#0F766E" : "#F5F6F7" }, !dark && !isTie && { borderWidth: 1, borderColor: colors.border }]}>
+            {tiedParties.length > 0 && <View style={[s.leaderBlock, { backgroundColor: isTie ? colors.soft : dark ? C.primary : C.background }, !dark && !isTie && { borderWidth: 1, borderColor: colors.border }]}>
               <Text style={[s.leaderEyebrow, { color: isTie || !dark ? colors.muted : "#FFFFFF" }]}>{isTie ? "TIED STANDINGS" : "LEADING CANDIDATE · UNOFFICIAL"}</Text>
               {isTie ? <View style={s.tieList}>{tiedParties.map(row => <Pressable key={row.party} accessibilityRole="button" onPress={() => setPickedCandidate(row.party)} style={s.tieItem}><PartyEmblem party={row.party} dark={dark} size={38} /><View style={{ flex: 1 }}><Text style={[s.leaderParty, { color: colors.text }]}>{partyLabel(row.party)}</Text><Text style={[s.leaderCandidate, { color: colors.muted }]}>{candidateFor(row.party)}</Text></View><Text style={[s.leaderVotes, { color: colors.text }]}>{num(row.votes)}</Text></Pressable>)}</View>
                 : <Pressable accessibilityRole="button" accessibilityHint="Opens candidate details" onPress={() => setPickedCandidate(tiedParties[0].party)} style={s.leaderContent}><PartyEmblem party={tiedParties[0].party} dark={false} size={48} /><View style={{ flex: 1 }}><Text style={[s.leaderParty, !dark && { color: colors.text }]}>{partyLabel(tiedParties[0].party)}</Text><Text style={[s.leaderCandidate, !dark && { color: colors.text }]}>{candidateFor(tiedParties[0].party)}</Text><Text style={[s.leaderShare, !dark && { color: colors.muted }]}>{(tiedParties[0].votes / totalVotes * 100).toFixed(1)}% of reported votes</Text></View><Text style={[s.leaderVotes, !dark && { color: colors.text }]}>{num(tiedParties[0].votes)}</Text></Pressable>}
             </View>}
             <View style={s.partyList}>{otherParties.map(renderPartyRow)}</View>
           </>}
-        {zeroParties.length > 0 && <Pressable accessibilityRole="button" accessibilityState={{ expanded: showZeroVoteParties }} onPress={() => setShowZeroVoteParties(value => !value)} style={s.seeAll}><Text style={s.linkText}>{showZeroVoteParties ? "Hide Zero-vote Parties" : "See All Parties (" + zeroParties.length + ")"}</Text><Feather name={showZeroVoteParties ? "chevron-up" : "chevron-down"} size={16} color="#0F766E" /></Pressable>}
+        {zeroParties.length > 0 && <Pressable accessibilityRole="button" accessibilityState={{ expanded: showZeroVoteParties }} onPress={() => setShowZeroVoteParties(value => !value)} style={s.seeAll}><Text style={s.linkText}>{showZeroVoteParties ? "Hide Zero-vote Parties" : "See All Parties (" + zeroParties.length + ")"}</Text><Feather name={showZeroVoteParties ? "chevron-up" : "chevron-down"} size={16} color={C.primary} /></Pressable>}
         {showZeroVoteParties && <View style={s.partyList}>{zeroParties.map(renderPartyRow)}</View>}
-        <Pressable accessibilityRole="button" onPress={onResults} style={s.textLink}><Text style={s.linkText}>Open Full Candidate Standings <Feather name="arrow-right" size={14} color="#0F766E" /></Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={onResults} style={s.textLink}><Text style={s.linkText}>Open Full Candidate Standings <Feather name="arrow-right" size={14} color={C.primary} /></Text></Pressable>
         {!!error && !!data && selectedScope === "state" && <Text style={[s.offlineNote, { color: colors.muted }]}>Offline — showing the last available figures.</Text>}
         </View>
       </View>
@@ -319,15 +322,26 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
           <Feather name="chevron-right" size={22} color={colors.muted} />
         </Pressable>
       </View>
+      <View style={{ paddingHorizontal: 16, marginTop: 10 }}>
+        <Pressable accessibilityRole="button" onPress={() => setGuideOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.7 }]}>
+          <Feather name="book-open" size={22} color={C.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 14, fontWeight: "800", color: colors.text }}>Read Voter's Guide</Text>
+            <Text style={{ fontSize: 12, color: colors.muted }}>Before, during and after voting</Text>
+          </View>
+          <Feather name="chevron-right" size={22} color={colors.muted} />
+        </Pressable>
+      </View>
+      <VoterGuide api={api} dark={dark} visible={guideOpen} onClose={() => setGuideOpen(false)} />
       <InecStatus api={api} dark={dark} visible={inecOpen} onClose={() => setInecOpen(false)} onAlerts={() => { setInecOpen(false); onAlerts(); }} />
       {/* Shown to everyone: statewide for the admin and for people without a polling unit. */}
       <View style={s.section}>
         <View style={[s.reportsCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.sectionHead}>
           <Text style={[s.sectionTitle, { color: colors.text }]}>{statewide ? "Latest Across The State" : "Latest In " + selectedUnit.lga}</Text>
-          <Pressable accessibilityRole="button" onPress={onResults} style={s.allResults}><Text style={s.linkText}>All Results <Feather name="arrow-right" size={14} color="#0F766E" /></Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={onResults} style={s.allResults}><Text style={s.linkText}>All Results <Feather name="arrow-right" size={14} color={C.primary} /></Text></Pressable>
         </View>
-        {(statewide ? !data && loading : scopeUnits === null || (scopeLoading && !latestReports.length)) ? <View style={s.stateRow}><ActivityIndicator color="#0F766E" /><Text style={[s.stateText, { color: colors.muted }]}>Loading latest reports…</Text></View>
+        {(statewide ? !data && loading : scopeUnits === null || (scopeLoading && !latestReports.length)) ? <View style={s.stateRow}><ActivityIndicator color={C.primary} /><Text style={[s.stateText, { color: colors.muted }]}>Loading latest reports…</Text></View>
           : (statewide ? !data && !!error : !!scopeError && !latestReports.length) ? <Text style={[s.emptyText, { color: colors.muted }]}>Reports are unavailable while offline.</Text>
           : latestReports.length ? latestReports.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => onOpenLga(item.lga)} style={[s.reportRow, { borderColor: colors.border }]}>
             <View style={{ flex: 1, gap: 4 }}>
@@ -354,7 +368,7 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
 }
 
 const s = StyleSheet.create({
-  hero: { backgroundColor: "#132440", paddingHorizontal: 18, paddingTop: 2, paddingBottom: 40, gap: 14 },
+  hero: { backgroundColor: C.header, paddingHorizontal: 18, paddingTop: 2, paddingBottom: 40, gap: 14 },
   heroEyebrow: { color: "#8FA3BA", fontSize: 11, fontFamily: "RobotoBold", letterSpacing: 2, marginBottom: -8 },
   heroTitle: { color: "#FFFFFF", fontSize: 20, lineHeight: 26, fontFamily: "RobotoBold" },
   countRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
@@ -365,11 +379,11 @@ const s = StyleSheet.create({
   heroUnit: { flex: 1, color: "#C9D5E3", fontSize: 12, lineHeight: 18, fontFamily: "Roboto" },
   demoPill: { alignSelf: "flex-start", backgroundColor: "#F3DDAA", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5, marginTop: 3 },
   demoText: { color: "#614916", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: .6 },
-  mapPanel: { marginTop: -24, marginHorizontal: 18, borderRadius: 18, borderWidth: 1, padding: 14, elevation: 4, shadowColor: "#132440", shadowOpacity: .1, shadowRadius: 14, shadowOffset: { width: 0, height: 5 } },
+  mapPanel: { marginTop: -24, marginHorizontal: 18, borderRadius: 18, borderWidth: 1, padding: 14, elevation: 4, shadowColor: C.header, shadowOpacity: .1, shadowRadius: 14, shadowOffset: { width: 0, height: 5 } },
   section: { paddingHorizontal: 16, paddingTop: 22, paddingBottom: 5 },
   mapHead: { gap: 1 },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
-  sectionTitle: { fontSize: 19, lineHeight: 25, fontFamily: "RobotoBold", fontWeight: "700", color: "#132440" },
+  sectionTitle: { fontSize: 19, lineHeight: 25, fontFamily: "RobotoBold", fontWeight: "700", color: C.header },
   sectionMeta: { fontSize: 11, fontFamily: "Roboto" },
   legend: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 14, rowGap: 4, paddingTop: 10, marginTop: 10, borderTopWidth: 1 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 22 },
@@ -377,7 +391,7 @@ const s = StyleSheet.create({
   legendText: { fontSize: 10, fontFamily: "RobotoBold" },
   segmentWrap: { flexDirection: "row", padding: 3, borderRadius: 12, borderWidth: 1, marginTop: 12, gap: 2 },
   segment: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 3, borderRadius: 9 },
-  segmentActive: { backgroundColor: "#0F766E" },
+  segmentActive: { backgroundColor: C.primary },
   segmentText: { fontSize: 10, fontFamily: "RobotoBold", textAlign: "center" },
   reportsCard: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 14 },
   tallyCard: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingBottom: 14, marginTop: 14 },
@@ -406,10 +420,10 @@ const s = StyleSheet.create({
   barFill: { height: 5, borderRadius: 5 },
   seeAll: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" },
   textLink: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
-  linkText: { color: "#0F766E", fontSize: 12, fontFamily: "RobotoBold" },
+  linkText: { color: C.primary, fontSize: 12, fontFamily: "RobotoBold" },
   emptyText: { fontSize: 13, lineHeight: 20, marginTop: 14 },
   emptyState: { paddingVertical: 8 },
-  locateButton: { minHeight: 44, borderRadius: 10, backgroundColor: "#0F766E", paddingHorizontal: 14, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", marginTop: 10 },
+  locateButton: { minHeight: 44, borderRadius: 10, backgroundColor: C.primary, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", marginTop: 10 },
   locateButtonText: { color: "#FFFFFF", fontSize: 12, fontFamily: "RobotoBold" },
   stateRow: { minHeight: 66, flexDirection: "row", alignItems: "center", gap: 10 },
   stateText: { flex: 1, fontSize: 12, lineHeight: 18 },
@@ -424,7 +438,7 @@ const s = StyleSheet.create({
   reportVotes: { fontSize: 10, fontFamily: "Roboto" },
   flagged: { fontSize: 10, color: "#B4303E", fontFamily: "RobotoBold" },
   actionDock: { minHeight: 78, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, borderTopWidth: 1, flexDirection: "row", alignItems: "center", gap: 10 },
-  submitButton: { flex: 1, minHeight: 54, borderRadius: 13, backgroundColor: "#0F766E", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 8 },
+  submitButton: { flex: 1, minHeight: 54, borderRadius: 13, backgroundColor: C.primary, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 8 },
   submitDisabled: { backgroundColor: "#849B9A", flexDirection: "column", gap: 0, paddingVertical: 4 },
   submitText: { color: "#FFFFFF", fontSize: 13, fontFamily: "RobotoBold" },
   opensText: { color: "#FFFFFF", fontSize: 9, fontFamily: "RobotoBold", marginTop: 1 },

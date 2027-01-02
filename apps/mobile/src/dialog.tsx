@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useEffect, useState } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -37,15 +38,15 @@ export function DialogHost({ dark }: { dark: boolean }) {
     <View style={s.backdrop}>
       <View accessibilityRole="alert" style={[s.card, dark && s.cardDark]}>
         <View style={[s.icon, { backgroundColor: destructive ? (dark ? "#3a1d24" : "#fdecee") : (dark ? "#183d35" : "#e7f5ec") }]}>
-          <Feather name={destructive ? "alert-triangle" : "info"} size={24} color={destructive ? "#B4303E" : "#0F766E"} />
+          <Feather name={destructive ? "alert-triangle" : "info"} size={24} color={destructive ? "#B4303E" : C.primary} />
         </View>
-        <Text style={[s.title, { color: dark ? "#edf3fa" : "#132440" }]}>{current.title}</Text>
+        <Text style={[s.title, { color: dark ? "#edf3fa" : C.header }]}>{current.title}</Text>
         {current.message ? <Text style={[s.message, { color: dark ? "#aab8ca" : "#5F6B66" }]}>{current.message}</Text> : null}
         <View style={[s.actions, stacked && { flexDirection: "column" }]}>
           {current.buttons.map((button, index) => {
             const cancel = button.style === "cancel";
             return <Pressable key={index} accessibilityRole="button" onPress={() => close(button)}
-              style={({ pressed }) => [s.button, !stacked && { flex: 1 }, cancel ? [s.cancel, dark && s.cancelDark] : { backgroundColor: button.style === "destructive" ? "#B4303E" : "#0F766E" }, pressed && { opacity: 0.75 }]}>
+              style={({ pressed }) => [s.button, !stacked && { flex: 1 }, cancel ? [s.cancel, dark && s.cancelDark] : { backgroundColor: button.style === "destructive" ? "#B4303E" : C.primary }, pressed && { opacity: 0.75 }]}>
               <Text style={[s.buttonText, { color: cancel ? (dark ? "#c5d3e5" : "#40536b") : "#FFFFFF" }]}>{button.text ?? "OK"}</Text>
             </Pressable>;
           })}

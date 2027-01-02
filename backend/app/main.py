@@ -318,6 +318,8 @@ app.include_router(ward_routes.router)
 # Import ward registers and polling-unit records.
 # Access restrictions are enforced by the import router.
 
+from .routes import app_config
+app.include_router(app_config.router)
 app.include_router(import_routes.router)
 app.include_router(agent_routes.router)
 

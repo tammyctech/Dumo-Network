@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Modal, Pressable, ScrollView, View } from "react-native";
@@ -84,7 +85,7 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
         <View style={{flex:1}}><T t={t} bold>{u.name}</T><T t={t} size={12} muted>{u.code} · {u.ward} · {u.lga}</T></View>
         <View style={{alignItems:"flex-end",gap:4}}>
           {distance!==undefined&&<T t={t} color={t.green} bold>{distance<1000?distance+" m":(distance/1000).toFixed(1)+" km"}</T>}
-          {isDraft?<View style={{flexDirection:"row",alignItems:"center",gap:4}}><AppIcon name="check-circle" size={16} color="#0F766E"/><T t={t} size={12} bold color="#0F766E">Selected</T></View>:<T t={t} size={11} muted>Tap to select</T>}
+          {isDraft?<View style={{flexDirection:"row",alignItems:"center",gap:4}}><AppIcon name="check-circle" size={16} color={C.primary}/><T t={t} size={12} bold color={C.primary}>Selected</T></View>:<T t={t} size={11} muted>Tap to select</T>}
         </View>
       </View>
     </Pressable>;
@@ -92,10 +93,10 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
 
   return <Screen t={t}>
     {onBack&&<Pressable accessibilityRole="button" onPress={onBack} style={{flexDirection:"row",alignItems:"center",gap:7,paddingVertical:8,alignSelf:"flex-start"}}><AppIcon name="arrow-left" size={18} color={t.text}/><T t={t} bold>Back</T></Pressable>}
-    <T t={t} size={11} bold color="#0F766E">POLLING UNIT LOCATOR</T>
+    <T t={t} size={11} bold color={C.primary}>POLLING UNIT LOCATOR</T>
     <T t={t} size={28} bold>Find My Polling Unit</T>
     {saved&&!changing ? <Card t={t}>
-      <T t={t} size={12} bold color="#0F766E">YOUR SAVED POLLING UNIT</T>
+      <T t={t} size={12} bold color={C.primary}>YOUR SAVED POLLING UNIT</T>
       <T t={t} size={19} bold>{saved.name}</T>
       <T t={t} muted>{saved.code}</T>
       <View style={{height:1,backgroundColor:t.border,marginVertical:12}}/>
@@ -104,14 +105,14 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
       <T t={t} size={12} muted style={{marginTop:8}}>LOCAL GOVERNMENT AREA</T>
       <T t={t} bold>{saved.lga}</T>
       <Pressable accessibilityRole="button" onPress={()=>{setChanging(true);setError("");}} style={{alignSelf:"flex-start",flexDirection:"row",alignItems:"center",gap:6,marginTop:18,paddingVertical:6}}>
-        <T t={t} bold color="#0F766E">Change Unit</T>
-        <AppIcon name="arrow-right" size={15} color="#0F766E"/>
+        <T t={t} bold color={C.primary}>Change Unit</T>
+        <AppIcon name="arrow-right" size={15} color={C.primary}/>
       </Pressable>
     </Card> : <>
       <T t={t} muted>Choose a polling unit to save it for use throughout PollEye. You can use GPS or search by unit, ward or LGA.</T>
       {!!error&&<Notice t={t} tone="error">{error}</Notice>}
       <Card t={t}>
-        <View style={{flexDirection:"row",alignItems:"center",gap:10}}><AppIcon name="navigation" size={22} color="#0F766E"/><View style={{flex:1}}><T t={t} bold>Find Units Near Me</T><T t={t} size={12} muted>Location is used to calculate nearby units.</T></View></View>
+        <View style={{flexDirection:"row",alignItems:"center",gap:10}}><AppIcon name="navigation" size={22} color={C.primary}/><View style={{flex:1}}><T t={t} bold>Find Units Near Me</T><T t={t} size={12} muted>Location is used to calculate nearby units.</T></View></View>
         <Button t={t} title="Use My Current Location" busy={busy} onPress={()=>void locate()}/>
         {!locationAvailable()&&<Notice t={t} tone="warn">Native GPS requires the next APK rebuild. Manual search remains available in this version.</Notice>}
         {nearby&&<View style={{marginTop:12}}>
@@ -125,13 +126,13 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
       <Card t={t}>
         <T t={t} bold>Choose Manually</T>
         <T t={t} size={12} muted>Select your LGA, then your ward, then your polling unit.</T>
-        {loading?<ActivityIndicator color="#0F766E" style={{marginTop:12}}/>:<><T t={t} size={12} bold color="#0F766E" style={{marginTop:12}}>STEP 1 · SELECT LGA</T>
+        {loading?<ActivityIndicator color={C.primary} style={{marginTop:12}}/>:<><T t={t} size={12} bold color={C.primary} style={{marginTop:12}}>STEP 1 · SELECT LGA</T>
           <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select LGA",options:lgas,value:selectedLga,onSelect:value=>{setSelectedLga(value);setSelectedWard("");setDraftUnit(null);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><T t={t} bold color={selectedLga?t.text:t.muted}>{selectedLga||"Choose a Local Government Area"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
-          {!!selectedLga&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color="#0F766E">STEP 2 · SELECT WARD</T>
+          {!!selectedLga&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color={C.primary}>STEP 2 · SELECT WARD</T>
             <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Ward",options:wards,value:selectedWard,onSelect:value=>{setSelectedWard(value);setDraftUnit(null);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><T t={t} bold color={selectedWard?t.text:t.muted}>{selectedWard||"Choose a Ward"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
             {!!selectedWard&&<T t={t} size={12} muted style={{marginTop:6}}>{wardNumber(selectedWard)?"Ward "+wardNumber(selectedWard):"Ward"}</T>}
           </>}
-          {!!selectedWard&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color="#0F766E">STEP 3 · SELECT POLLING UNIT</T>
+          {!!selectedWard&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color={C.primary}>STEP 3 · SELECT POLLING UNIT</T>
             <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Polling Unit",options:manualUnits.map(u=>u.name+" · "+u.code),value:draftUnit?draftUnit.name+" · "+draftUnit.code:"",onSelect:value=>{const unit=manualUnits.find(u=>u.name+" · "+u.code===value);if(unit)setDraftUnit(unit);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between",opacity:saving?0.6:1}}><View style={{flex:1}}>{draftUnit?<><T t={t} bold>{draftUnit.name}</T><T t={t} size={12} muted>{draftUnit.code}</T></>:<T t={t} color={t.muted}>Choose a Polling Unit</T>}</View><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
             {!manualUnits.length&&<T t={t} muted>No polling units are listed for this ward.</T>}
           </>}
@@ -144,17 +145,17 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
               <View style={{width:40,height:4,borderRadius:3,backgroundColor:t.border,alignSelf:"center",marginBottom:14}}/><T t={t} bold size={18}>{dropdown?.title}</T>
               <ScrollView style={{marginTop:10}}>
                 {dropdown?.options.map(option=><Pressable key={option} onPress={()=>{dropdown.onSelect(option);setDropdown(null);}} style={{paddingVertical:13,borderBottomWidth:1,borderBottomColor:t.border}}>
-                  <>{dropdown.title==="Select Polling Unit"?<><T t={t} bold>{option.split(" · ")[0]}</T><T t={t} size={12} muted>{option.split(" · ").slice(1).join(" · ")}</T></>:dropdown.title==="Select Ward"?<><T t={t} bold color={dropdown.value===option?"#0F766E":t.text}>{option}</T><T t={t} size={12} muted>{wardNumber(option)?"Ward "+wardNumber(option):"Ward"}</T></>:<T t={t} bold color={dropdown.value===option?"#0F766E":t.text}>{option}</T>}</>
+                  <>{dropdown.title==="Select Polling Unit"?<><T t={t} bold>{option.split(" · ")[0]}</T><T t={t} size={12} muted>{option.split(" · ").slice(1).join(" · ")}</T></>:dropdown.title==="Select Ward"?<><T t={t} bold color={dropdown.value===option?C.primary:t.text}>{option}</T><T t={t} size={12} muted>{wardNumber(option)?"Ward "+wardNumber(option):"Ward"}</T></>:<T t={t} bold color={dropdown.value===option?C.primary:t.text}>{option}</T>}</>
                 </Pressable>)}
                 {!dropdown?.options.length&&<T t={t} muted style={{paddingVertical:14}}>No options available.</T>}
               </ScrollView>
             </Pressable>
           </Pressable>
         </Modal>
-        {saved&&changing&&<Pressable onPress={()=>setChanging(false)} style={{alignSelf:"flex-start",marginTop:12}}><T t={t} bold color="#0F766E">Cancel Change</T></Pressable>}
+        {saved&&changing&&<Pressable onPress={()=>setChanging(false)} style={{alignSelf:"flex-start",marginTop:12}}><T t={t} bold color={C.primary}>Cancel Change</T></Pressable>}
       </Card>
       {draftUnit&&<View style={{marginTop:16,padding:14,borderRadius:12,borderWidth:1,borderColor:t.green,backgroundColor:t.greenSoft}}>
-        <T t={t} size={12} bold color="#0F766E">VERIFY YOUR POLLING UNIT</T>
+        <T t={t} size={12} bold color={C.primary}>VERIFY YOUR POLLING UNIT</T>
         <T t={t} size={18} bold style={{marginTop:6}}>{draftUnit.name}</T>
         <T t={t} size={12} muted>Polling unit code</T>
         <T t={t} bold>{draftUnit.code}</T>
@@ -165,6 +166,6 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
         <Button t={t} title="Save Polling Unit" busy={saving} onPress={()=>void save(draftUnit)}/>
       </View>}
     </>}
-    {onAgentSignIn&&<Pressable accessibilityRole="button" onPress={onAgentSignIn} style={{minHeight:44,alignItems:"center",justifyContent:"center",marginTop:8}}><T t={t} size={13} bold color="#0F766E">Agent Sign In</T></Pressable>}
+    {onAgentSignIn&&<Pressable accessibilityRole="button" onPress={onAgentSignIn} style={{minHeight:44,alignItems:"center",justifyContent:"center",marginTop:8}}><T t={t} size={13} bold color={C.primary}>Agent Sign In</T></Pressable>}
   </Screen>;
 }

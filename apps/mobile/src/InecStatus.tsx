@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Switch, View } from "react-native";
@@ -49,7 +50,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
     AsyncStorage.setItem(INEC_ALERTS_KEY, value ? "on" : "off").catch(() => {});
   };
 
-  const page = dark ? "#0b1220" : "#F5F6F7";
+  const page = dark ? "#0b1220" : C.background;
   const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E3E9E6" };
   const ink = { color: dark ? "#edf3fa" : "#0f1d19" };
   const muted = { color: dark ? "#aab8ca" : "#55625d" };
@@ -65,8 +66,8 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
   return <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
     <View style={[s.page, { backgroundColor: page }]}>
       <StatusBar barStyle="light-content" />
-      <View style={[s.head, { backgroundColor: dark ? page : "#132440" }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} style={[s.back, card, !dark && { backgroundColor: "#132440", borderColor: "#33476b" }]}>
+      <View style={[s.head, { backgroundColor: dark ? page : C.header }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} style={[s.back, card, !dark && { backgroundColor: C.header, borderColor: "#33476b" }]}>
           <Feather name="chevron-left" size={24} color={dark ? ink.color : "#FFFFFF"} />
         </Pressable>
         <Text style={[s.heading, ink, !dark && { color: "#FFFFFF" }]}>INEC Status</Text>
@@ -81,7 +82,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
         </View>
 
         <View style={[s.card, s.row, card]}>
-          <View style={[s.bell, { backgroundColor: dark ? "#183d35" : "#E6F4EC" }]}><Feather name="bell" size={22} color="#0F766E" /></View>
+          <View style={[s.bell, { backgroundColor: dark ? "#183d35" : "#E6F4EC" }]}><Feather name="bell" size={22} color={C.primary} /></View>
           <View style={{ flex: 1 }}>
             <Text style={[s.name, ink]}>Alert Me</Text>
             <Text style={[s.sub, muted]}>When INEC is down, back or has news</Text>
@@ -89,7 +90,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
           <Switch accessibilityLabel="Alert me when INEC is down, back or has news" value={alertMe} onValueChange={toggle} trackColor={{ true: "#0F8A5F", false: "#9aa5b1" }} thumbColor="#FFFFFF" />
         </View>
 
-        {!services.length ? (failed ? null : <ActivityIndicator color="#0F766E" style={{ marginTop: 20 }} />)
+        {!services.length ? (failed ? null : <ActivityIndicator color={C.primary} style={{ marginTop: 20 }} />)
           : <View style={[s.card, card, { paddingVertical: 2 }]}>
             {services.map((item, index) => <View key={item.key} style={[s.service, index > 0 && { borderTopWidth: 1, borderTopColor: card.borderColor }]}>
               <View style={s.dot}><StatusDot status={item.status} size={13} /></View>
@@ -103,7 +104,7 @@ export default function InecStatus({ api, dark, visible, onClose, onAlerts }: Pr
             </View>)}
           </View>}
         <Pressable accessibilityRole="button" onPress={onAlerts} style={[s.card, s.row, card]}>
-          <View style={[s.bell, { backgroundColor: dark ? "#183d35" : "#E6F4EC" }]}><Feather name="bell" size={22} color="#0F766E" /></View>
+          <View style={[s.bell, { backgroundColor: dark ? "#183d35" : "#E6F4EC" }]}><Feather name="bell" size={22} color={C.primary} /></View>
           <View style={{ flex: 1 }}>
             <Text style={[s.name, ink]}>Recent Alerts</Text>
             <Text style={[s.sub, muted]}>Read every alert again</Text>

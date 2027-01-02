@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useEffect, useState } from "react";
 import { Image, Linking, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -12,7 +13,7 @@ type Service = { key: string; name: string; status: ServiceStatus; response_ms?:
 type Props = { api: string; dark: boolean; alert: Alert | null; alerts: Alert[]; onClose: () => void };
 
 const LABELS: Record<ServiceStatus, string> = { working: "Working", slow: "Slow", down: "Not Responding", unknown: "Could Not Check" };
-const COLORS: Record<ServiceStatus, string> = { working: "#0F766E", slow: "#A16207", down: "#B42318", unknown: "#5B6B73" };
+const COLORS: Record<ServiceStatus, string> = { working: C.primary, slow: "#A16207", down: "#B42318", unknown: "#5B6B73" };
 
 const stamp = (value: string) => new Date(value).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -51,11 +52,11 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
     : "The service is loading again. You can try it now.";
   const link = alert.url.startsWith(INEC_SITE) ? alert.url : "";
 
-  const page = dark ? "#0b1220" : "#F5F6F7";
+  const page = dark ? "#0b1220" : C.background;
   const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E6EBEF" };
-  const ink = { color: dark ? "#edf3fa" : "#132440" };
+  const ink = { color: dark ? "#edf3fa" : C.header };
   const muted = { color: dark ? "#aab8ca" : "#5B6B73" };
-  const pill = news ? ["INEC NEWS", "#0F766E"] : !status ? ["UPDATE", "#0F766E"] : down ? ["DOWN", "#B42318"] : slow ? ["SLOW", "#A16207"] : ["BACK", "#0F766E"];
+  const pill = news ? ["INEC NEWS", C.primary] : !status ? ["UPDATE", C.primary] : down ? ["DOWN", "#B42318"] : slow ? ["SLOW", "#A16207"] : ["BACK", C.primary];
 
   const share = () => {
     Share.share({ message: [alert.title, alert.body, link, "Shared from PollEye. PollEye is not INEC."].filter(Boolean).join("\n") }).catch(() => {});
@@ -64,7 +65,7 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
   return <Modal visible animationType="slide" onRequestClose={onClose}>
     <View style={{ flex: 1, backgroundColor: page }}>
       <StatusBar barStyle="light-content" />
-      <View style={[s.head, { backgroundColor: dark ? page : "#132440" }]}>
+      <View style={[s.head, { backgroundColor: dark ? page : C.header }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} style={s.back}>
           <Feather name="chevron-left" size={24} color="#FFFFFF" />
         </Pressable>
@@ -101,8 +102,8 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
         {link ? <Pressable accessibilityRole="button" onPress={() => void Linking.openURL(link)} style={s.primary}>
           <Text style={s.primaryText}>Read It on INEC's Website</Text>
         </Pressable> : null}
-        <Pressable accessibilityRole="button" onPress={share} style={[s.secondary, card, { borderColor: "#0F766E" }]}>
-          <Text style={[s.secondaryText, { color: dark ? "#25B7A2" : "#0F766E" }]}>Share</Text>
+        <Pressable accessibilityRole="button" onPress={share} style={[s.secondary, card, { borderColor: C.primary }]}>
+          <Text style={[s.secondaryText, { color: dark ? "#25B7A2" : C.primary }]}>Share</Text>
         </Pressable>
         {news || status ? <Text style={[s.note, muted]}>{news ? "PollEye is not INEC. This is from INEC's website." : "Checked by PollEye, not INEC. A failed check does not prove it is down for everyone."}</Text> : null}
       </ScrollView>
@@ -125,7 +126,7 @@ const s = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, minHeight: 30 },
   name: { flex: 1, fontSize: 13, fontFamily: "RobotoBold" },
   value: { fontSize: 13, fontFamily: "RobotoBold" },
-  primary: { minHeight: 48, borderRadius: 13, backgroundColor: "#0F766E", alignItems: "center", justifyContent: "center" },
+  primary: { minHeight: 48, borderRadius: 13, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
   primaryText: { color: "#FFFFFF", fontSize: 14, fontFamily: "RobotoBold" },
   secondary: { minHeight: 48, borderRadius: 13, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   secondaryText: { fontSize: 14, fontFamily: "RobotoBold" },

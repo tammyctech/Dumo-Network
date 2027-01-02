@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Text, TextInput } from "./text";
@@ -108,16 +109,16 @@ const s = StyleSheet.create({
   card: { backgroundColor: "#fff", borderRadius: 20, padding: 22, borderWidth: 1, borderColor: "#e2e8f0" },
   cardDark: { backgroundColor: "#172235", borderColor: "#29384d" },
   eyebrow: { fontSize: 11, fontWeight: "700", letterSpacing: 1.5, color: "#728096" },
-  title: { marginTop: 8, fontSize: 26, fontFamily: "RobotoBold", fontWeight: "700", color: "#132440" },
+  title: { marginTop: 8, fontSize: 26, fontFamily: "RobotoBold", fontWeight: "700", color: C.header },
   copy: { marginTop: 6, fontSize: 13, lineHeight: 20, color: "#728096" },
   error: { marginTop: 14, padding: 12, borderRadius: 10, backgroundColor: "#fff1f2", borderWidth: 1, borderColor: "#fecdd3" },
   errorText: { color: "#9f1239", fontSize: 13 },
   label: { marginTop: 16, marginBottom: 6, fontSize: 13, fontWeight: "700", color: "#334155" },
-  input: { height: 50, borderWidth: 1, borderColor: "#cbd5e1", borderRadius: 10, paddingHorizontal: 14, color: "#132440", backgroundColor: "#fff" },
+  input: { height: 50, borderWidth: 1, borderColor: "#cbd5e1", borderRadius: 10, paddingHorizontal: 14, color: C.header, backgroundColor: "#fff" },
   inputDark: { backgroundColor: "#0b1220", borderColor: "#29384d", color: "#edf3fa" },
   show: { position: "absolute", right: 0, top: 0, height: 50, paddingHorizontal: 14, justifyContent: "center" },
-  button: { marginTop: 22, height: 50, borderRadius: 10, backgroundColor: "#0F766E", alignItems: "center", justifyContent: "center" },
+  button: { marginTop: 22, height: 50, borderRadius: 10, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#fff", fontWeight: "800", fontSize: 15 },
   secondary: { marginTop: 8, height: 44, alignItems: "center", justifyContent: "center" },
-  link: { color: "#0F766E", fontWeight: "700" },
+  link: { color: C.primary, fontWeight: "700" },
 });

@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, BackHandler, Image, Modal, Pressable, Share, View } from "react-native";
 import { formatVoters, lgaVoters, unitVoters, wardVoters } from "../../../frontend/src/constants/registeredVoters";
@@ -17,7 +18,7 @@ const aggregate = (units: Unit[]): Party[] => { const totals = new Map<string, n
 // LGA, ward and polling-unit screens, laid out like the website's pages.
 export default function GeographyScreens({ api, dark, electionId, electionName, place, onChange, onBack }: Props) {
   const base = theme(dark);
-  const t: Theme = { ...base, page: dark ? "#0b1220" : "#F5F6F7", green: dark ? "#25b7a2" : "#0F766E" };
+  const t: Theme = { ...base, page: dark ? "#0b1220" : C.background, green: dark ? "#25b7a2" : C.primary };
   const [data, setData] = useState<Geography | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -148,7 +149,7 @@ function ResultCard({ t, parties, registered, accredited, rejected }: { t: Theme
           <T t={t} bold>{p.party}</T>
           {!tied && p.votes === top && <View style={{ borderRadius: 8, paddingHorizontal: 7, backgroundColor: t.greenSoft }}><T t={t} size={11} bold color={t.green}>Leading</T></View>}
         </View>
-        <View style={{ height: 6, borderRadius: 6, backgroundColor: t.soft, overflow: "hidden" }}><View style={{ height: 6, borderRadius: 6, width: `${total ? p.votes / total * 100 : 0}%`, backgroundColor: "#0F766E" }} /></View>
+        <View style={{ height: 6, borderRadius: 6, backgroundColor: t.soft, overflow: "hidden" }}><View style={{ height: 6, borderRadius: 6, width: `${total ? p.votes / total * 100 : 0}%`, backgroundColor: C.primary }} /></View>
       </View>
       <View style={{ alignItems: "flex-end", minWidth: 54 }}><T t={t} bold>{num(p.votes)}</T><T t={t} size={11} muted>{total ? (p.votes / total * 100).toFixed(1) : "0.0"}%</T></View>
     </View>)}

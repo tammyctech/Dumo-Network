@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -79,7 +80,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
   const tied = rows.length > 1 && rows[0].votes === rows[1].votes;
   const shown = showAll ? rows : rows.slice(0, 5);
 
-  const ink = { color: dark ? "#edf3fa" : "#132440" };
+  const ink = { color: dark ? "#edf3fa" : C.header };
   const muted = { color: dark ? "#aab8ca" : "#64748b" };
   const card = { backgroundColor: dark ? "#172235" : "#ffffff", borderColor: dark ? "#29384d" : "#e5eaf0" };
   const soft = dark ? "#101a2b" : "#f1f5f7";
@@ -98,7 +99,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
 
   const waiting = scope !== "state" && !!lga && !current;
 
-  return <ScrollView contentContainerStyle={[s.page, { backgroundColor: dark ? "#0b1220" : "#F5F6F7" }]} keyboardShouldPersistTaps="handled">
+  return <ScrollView contentContainerStyle={[s.page, { backgroundColor: dark ? "#0b1220" : C.background }]} keyboardShouldPersistTaps="handled">
     <View style={s.head}>
       <View style={{ flex: 1 }}>
         <Text style={[s.title, ink]}>{name}</Text>
@@ -113,10 +114,10 @@ export default function Results({ api, dark, data, loading, error, parties, cand
       </Pressable>)}
     </View>
 
-    {loading && !data ? <ActivityIndicator color="#0F766E" style={s.wait} />
+    {loading && !data ? <ActivityIndicator color={C.primary} style={s.wait} />
       : error && !data ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{error}</Text><Pressable onPress={onRetry} style={s.button}><Text style={s.buttonText}>Retry</Text></Pressable></View>
       : scope !== "state" && !lga ? <View style={[s.card, card]}><Text style={[s.body, muted]}>Choose a local government from the State tab.</Text></View>
-      : waiting ? (areaError ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{areaError}</Text></View> : <ActivityIndicator color="#0F766E" style={s.wait} />)
+      : waiting ? (areaError ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{areaError}</Text></View> : <ActivityIndicator color={C.primary} style={s.wait} />)
       : <>
         <View style={[s.card, card]}>
           {scope === "unit" ? <Text style={[s.section, ink]}>{reported ? "Result Submitted" : "Result Not Submitted"}</Text> : null}
@@ -165,7 +166,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
           <TextInput value={query} onChangeText={setQuery} placeholder="Search" placeholderTextColor={muted.color} style={[s.search, ink, { borderColor: card.borderColor }]} />
           {items.map((item, index) => <Pressable key={item.key} accessibilityRole="button" onPress={item.open} style={({ pressed }) => [s.row, index > 0 && line, pressed && { opacity: 0.6 }]}>
             <View style={{ flex: 1 }}><Text style={[s.rowName, ink]}>{item.name}</Text>{item.sub ? <Text style={[s.small, muted]}>{item.sub}</Text> : null}</View>
-            <Text style={[s.small, item.done ? { color: "#0F766E" } : muted]}>{scope === "ward" ? (item.done ? "Submitted" : "Awaiting") : num(item.done) + " / " + num(item.all)}</Text>
+            <Text style={[s.small, item.done ? { color: C.primary } : muted]}>{scope === "ward" ? (item.done ? "Submitted" : "Awaiting") : num(item.done) + " / " + num(item.all)}</Text>
             <Feather name="chevron-right" size={17} color={muted.color} />
           </Pressable>)}
           {!items.length && <Text style={[s.body, muted]}>Nothing matches this search.</Text>}
@@ -186,7 +187,7 @@ const s = StyleSheet.create({
   badgeText: { fontSize: 11, fontFamily: "RobotoBold", color: "#B4303E" },
   tabs: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 13 },
   tab: { flex: 1, minHeight: 40, borderRadius: 9, alignItems: "center", justifyContent: "center" },
-  tabOn: { backgroundColor: "#0F766E" },
+  tabOn: { backgroundColor: C.primary },
   tabText: { fontSize: 13, fontFamily: "RobotoBold" },
   wait: { marginTop: 40 },
   card: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 8 },
@@ -203,11 +204,11 @@ const s = StyleSheet.create({
   leadText: { fontSize: 11, color: "#0F6B45", fontFamily: "RobotoBold" },
   figures: { alignItems: "flex-end", minWidth: 56 },
   more: { minHeight: 40, alignItems: "center", justifyContent: "center" },
-  moreText: { color: "#0F766E", fontSize: 13, fontFamily: "RobotoBold" },
+  moreText: { color: C.primary, fontSize: 13, fontFamily: "RobotoBold" },
   sheet: { width: "100%", height: 360, borderRadius: 10 },
   search: { minHeight: 46, borderWidth: 1, borderRadius: 11, paddingHorizontal: 12, fontSize: 14 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 52, paddingVertical: 8 },
   rowName: { fontSize: 13, fontFamily: "RobotoBold" },
-  button: { minHeight: 48, borderRadius: 13, backgroundColor: "#0F766E", flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
+  button: { minHeight: 48, borderRadius: 13, backgroundColor: C.primary, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#ffffff", fontSize: 14, fontFamily: "RobotoBold" },
 });

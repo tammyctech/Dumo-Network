@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Image, Linking, Pressable, Share, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
@@ -22,7 +23,7 @@ type Assignment = { id: number; agent: { id: number; full_name: string; email: s
 type Request = (path: string, method?: string, body?: unknown) => Promise<any>;
 type Colors = { card: string; ink: string; muted: string; line: string };
 
-const TEAL = "#0F766E";
+const TEAL = C.primary;
 const RED = "#B4303E";
 const title = (value: string) => value.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 const when = (value: string) => {
@@ -50,7 +51,7 @@ export default function AdminSections({ api, token, dark, section }: Props) {
   }, [api]);
   const colors: Colors = dark
     ? { card: "#172235", ink: "#edf3fa", muted: "#aab8ca", line: "#29384d" }
-    : { card: "#FFFFFF", ink: "#132440", muted: "#64748b", line: "#E6EBEF" };
+    : { card: "#FFFFFF", ink: C.header, muted: "#64748b", line: "#E6EBEF" };
   const shared = { request, colors };
   if (section === "submit") return <SubmitResult api={api} adminToken={token} dark={dark} />;
   if (section === "elections") return <Elections {...shared} />;
@@ -469,7 +470,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
 const s = StyleSheet.create({
   contact: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 38, borderWidth: 1, borderColor: TEAL, borderRadius: 20, paddingHorizontal: 14 },
   contactText: { color: TEAL, fontSize: 12, fontWeight: "800" },
-  play: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 56, borderRadius: 12, backgroundColor: "#132440", marginTop: 10 },
+  play: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 56, borderRadius: 12, backgroundColor: C.header, marginTop: 10 },
   playText: { color: "#FFFFFF", fontWeight: "800" },
   video: { height: 240, marginTop: 10, borderRadius: 12, overflow: "hidden", backgroundColor: "#000000" },
   track: { height: 7, borderRadius: 4, backgroundColor: "#E6EBEF", overflow: "hidden", marginTop: 8 },

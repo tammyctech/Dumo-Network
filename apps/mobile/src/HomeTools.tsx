@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
@@ -85,7 +86,7 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
     <View style={s.grid}>
       {(["ready", "safety"] as const).map(key => {
         const ready = key === "ready";
-        return <Pressable key={key} accessibilityRole="button" onPress={() => setOpen(key)} style={({ pressed }) => [s.tile, { backgroundColor: ready ? "#0F766E" : "#B42318" }, pressed && { opacity: 0.8 }]}>
+        return <Pressable key={key} accessibilityRole="button" onPress={() => setOpen(key)} style={({ pressed }) => [s.tile, { backgroundColor: ready ? C.primary : "#B42318" }, pressed && { opacity: 0.8 }]}>
           <Feather name={ready ? "check-circle" : "phone"} size={20} color="#FFFFFF" />
           <Text style={s.tileTitle}>{ready ? "Am I Ready?" : "Safety"}</Text>
           <Text style={s.tileSub}>{ready ? readyCount + " of " + CHECKS.length + " \u00b7 " + (readyCount === CHECKS.length ? "Complete" : "Not complete") : "Call 112 and family"}</Text>
@@ -95,9 +96,9 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
     <View style={[s.list, { backgroundColor: colors.surface }]}>
       {TILES.filter(tile => tile.key !== "ready" && tile.key !== "safety").map((tile, index) =>
         <Pressable key={tile.key} accessibilityRole="button" onPress={() => tile.key === "share" ? share(shareText) : setOpen(tile.key as Tool)} style={({ pressed }) => [s.item, index > 0 && { borderTopWidth: 1, borderTopColor: colors.border }, pressed && { opacity: 0.7 }]}>
-          <Feather name={tile.icon} size={20} color={dark ? "#25B7A2" : "#0F766E"} />
+          <Feather name={tile.icon} size={20} color={dark ? "#25B7A2" : C.primary} />
           <View style={{ flex: 1 }}>
-            <Text style={[s.itemTitle, { color: dark ? colors.text : "#132440" }]}>{tile.title}</Text>
+            <Text style={[s.itemTitle, { color: dark ? colors.text : C.header }]}>{tile.title}</Text>
             <Text style={[s.itemSub, soft]}>{tile.sub}</Text>
           </View>
           <Feather name="chevron-right" size={22} color={colors.muted} />
@@ -115,7 +116,7 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
             {open === "ready" && <>
               <Text style={[s.note, soft]}>{CHECKS.filter(item => done.includes(item)).length} of {CHECKS.length} ready</Text>
               {CHECKS.map(item => <Pressable key={item} accessibilityRole="checkbox" accessibilityState={{ checked: done.includes(item) }} onPress={() => toggle(item)} style={row}>
-                <Feather name={done.includes(item) ? "check-square" : "square"} size={22} color={done.includes(item) ? "#0F766E" : colors.muted} />
+                <Feather name={done.includes(item) ? "check-square" : "square"} size={22} color={done.includes(item) ? C.primary : colors.muted} />
                 <Text style={[s.rowText, body]}>{item}</Text>
               </Pressable>)}
             </>}
@@ -139,18 +140,18 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
               <Pressable accessibilityRole="button" onPress={() => { Linking.openURL("tel:112").catch(() => {}); }} style={[s.button, { backgroundColor: "#B4303E" }]}>
                 <Feather name="phone" size={18} color="#FFFFFF" /><Text style={s.buttonText}>Call 112</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => share(unit ? "I am at " + unit.name + ", " + unit.ward + ", " + unit.lga + ". Please check on me." : "I am at my polling unit. Please check on me.")} style={[s.button, { backgroundColor: "#0F766E" }]}>
+              <Pressable accessibilityRole="button" onPress={() => share(unit ? "I am at " + unit.name + ", " + unit.ward + ", " + unit.lga + ". Please check on me." : "I am at my polling unit. Please check on me.")} style={[s.button, { backgroundColor: C.primary }]}>
                 <Feather name="send" size={18} color="#FFFFFF" /><Text style={s.buttonText}>Tell My Family Where I Am</Text>
               </Pressable>
             </>}
-            {open === "help" && (!unit ? <Pressable accessibilityRole="button" onPress={() => { setOpen(null); onLocate(); }} style={[s.button, { backgroundColor: "#0F766E" }]}><Text style={s.buttonText}>Select Polling Unit</Text></Pressable>
+            {open === "help" && (!unit ? <Pressable accessibilityRole="button" onPress={() => { setOpen(null); onLocate(); }} style={[s.button, { backgroundColor: C.primary }]}><Text style={s.buttonText}>Select Polling Unit</Text></Pressable>
               : failed ? <Text style={[s.note, soft]}>Could not load your ward. Check your connection and try again.</Text>
-              : !waiting ? <ActivityIndicator color="#0F766E" />
+              : !waiting ? <ActivityIndicator color={C.primary} />
               : !waiting.length ? <Text style={[s.note, soft]}>Every unit in {unit.ward} has a reported result.</Text>
               : <>
                 <Text style={[s.note, soft]}>{waiting.length} units in {unit.ward} have no result yet.</Text>
                 {waiting.map(item => <View key={item.id} style={row}>
-                  <Feather name="map-pin" size={18} color="#0F766E" />
+                  <Feather name="map-pin" size={18} color={C.primary} />
                   <View style={{ flex: 1 }}><Text style={[s.rowText, body]}>{item.name}</Text><Text style={[s.note, soft]}>{item.code}</Text></View>
                 </View>)}
               </>)}

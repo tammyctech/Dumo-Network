@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Text } from "./text";
@@ -17,7 +18,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Pr
   const [signingOut, setSigningOut] = useState(false);
   const colors = dark
     ? { page: "#0b1220", card: "#172235", border: "#29384d", text: "#edf3fa", muted: "#aab8ca", soft: "#1c3b32" }
-    : { page: "#F5F6F7", card: "#ffffff", border: "#dce8df", text: "#132440", muted: "#5F6B66", soft: "#e7f5ec" };
+    : { page: C.background, card: "#ffffff", border: "#dce8df", text: C.header, muted: "#5F6B66", soft: "#e7f5ec" };
   const headers = token ? { Authorization: "Bearer " + token } : undefined;
 
   const load = useCallback(async () => {
@@ -58,7 +59,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Pr
 
   const Info = ({ icon, label, value }: { icon: keyof typeof Feather.glyphMap; label: string; value: string }) => (
     <View style={[s.infoRow, { borderBottomColor: colors.border }]}>
-      <View style={[s.infoIcon, { backgroundColor: colors.soft }]}><Feather name={icon} size={17} color="#0F766E" /></View>
+      <View style={[s.infoIcon, { backgroundColor: colors.soft }]}><Feather name={icon} size={17} color={C.primary} /></View>
       <View style={{ flex: 1 }}>
         <Text style={[s.label, { color: colors.muted }]}>{label}</Text>
         <Text style={[s.value, { color: colors.text }]}>{value || "Not provided"}</Text>
@@ -72,11 +73,11 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Pr
         <Feather name="arrow-left" size={19} color={colors.text}/>
         <Text style={[s.backText,{color:colors.text}]}>Back</Text>
       </Pressable>
-      <View style={[s.avatar, { backgroundColor: colors.soft }]}><Feather name="user" size={30} color="#0F766E" /></View>
+      <View style={[s.avatar, { backgroundColor: colors.soft }]}><Feather name="user" size={30} color={C.primary} /></View>
       <Text style={[s.title, { color: dark ? colors.text : "#FFFFFF" }]}>Agent Profile</Text>
       <Text style={[s.subtitle, { color: dark ? colors.muted : "#C9D5E3" }]}>Your PollEye account and assigned polling location.</Text>
     </View>
-    {loading ? <View style={s.loading}><ActivityIndicator size="large" color="#0F766E" /><Text style={{ color: colors.muted, marginTop: 10 }}>Loading your agent details…</Text></View> : error ? <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.border }]}><Text style={[s.error, { color: dark ? "#fca5a5" : "#b42318" }]}>{error}</Text><Pressable onPress={() => void load()} style={s.retry}><Feather name="refresh-cw" size={16} color="#0F766E"/><Text style={s.retryText}>Try Again</Text></Pressable></View> : <>
+    {loading ? <View style={s.loading}><ActivityIndicator size="large" color={C.primary} /><Text style={{ color: colors.muted, marginTop: 10 }}>Loading your agent details…</Text></View> : error ? <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.border }]}><Text style={[s.error, { color: dark ? "#fca5a5" : "#b42318" }]}>{error}</Text><Pressable onPress={() => void load()} style={s.retry}><Feather name="refresh-cw" size={16} color={C.primary}/><Text style={s.retryText}>Try Again</Text></Pressable></View> : <>
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <View style={s.cardHeading}><Text style={[s.cardTitle, { color: colors.text }]}>Personal Details</Text><View style={s.status}><View style={s.statusDot}/><Text style={s.statusText}>{agent?.is_active ? "Active Account" : "Inactive Account"}</Text></View></View>
         <Info icon="user" label="Full Name" value={agent?.full_name || ""}/>
@@ -95,7 +96,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Pr
           <Info icon="flag" label="State" value={unit.state || "Rivers"}/>
         </> : <Text style={[s.empty, { color: colors.muted }]}>{uniqueUnits.length > 1 ? "More than one polling unit is linked to this account. Please contact an administrator to confirm your assignment." : "No polling unit has been assigned to this account yet. Please contact an administrator."}</Text>}
         <View style={[s.electionBox, { backgroundColor: colors.soft }]}>
-          <Feather name="calendar" size={17} color="#0F766E"/>
+          <Feather name="calendar" size={17} color={C.primary}/>
           <View style={{ flex: 1 }}>
             <Text style={[s.label, { color: colors.muted }]}>Active Election</Text>
             <Text style={[s.electionName, { color: colors.text }]}>{activeElection?.name || "No active election"}</Text>
@@ -113,7 +114,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut }: Pr
 const s = StyleSheet.create({
   page: { padding: 16, paddingBottom: 36, gap: 14 },
   heading: { alignItems: "center", paddingVertical: 16 },
-  headingNavy: { backgroundColor: "#132440", borderRadius: 20, paddingHorizontal: 16 },
+  headingNavy: { backgroundColor: C.header, borderRadius: 20, paddingHorizontal: 16 },
   backButton: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 8 },
   backText: { fontSize: 13, fontFamily: "RobotoBold" },
   avatar: { width: 66, height: 66, borderRadius: 23, alignItems: "center", justifyContent: "center", marginBottom: 12 },
@@ -124,7 +125,7 @@ const s = StyleSheet.create({
   cardHeading: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 },
   cardTitle: { fontSize: 16, fontFamily: "RobotoBold", marginBottom: 8 },
   status: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#e8f6ee", borderRadius: 20, paddingHorizontal: 9, paddingVertical: 6 },
-  statusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#0F766E" },
+  statusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.primary },
   statusText: { color: "#087443", fontSize: 10, fontFamily: "RobotoBold" },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   infoIcon: { width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center" },
@@ -135,9 +136,9 @@ const s = StyleSheet.create({
   empty: { fontSize: 13, lineHeight: 20, paddingVertical: 8 },
   error: { fontSize: 13, lineHeight: 20 },
   retry: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 14 },
-  retryText: { color: "#0F766E", fontFamily: "RobotoBold" },
+  retryText: { color: C.primary, fontFamily: "RobotoBold" },
   notice: { flexDirection: "row", gap: 10, backgroundColor: "#fff7df", padding: 13, borderRadius: 12 },
   noticeText: { flex: 1, color: "#775500", fontSize: 12, lineHeight: 18 },
-  signOut: { backgroundColor: "#0F766E", borderRadius: 13, minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 },
+  signOut: { backgroundColor: C.primary, borderRadius: 13, minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 },
   signOutText: { color: "#fff", fontSize: 14, fontFamily: "RobotoBold" },
 });
