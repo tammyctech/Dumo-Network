@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from .database import SessionLocal
 from .models import PollingUnit
+from .routes import check_in
 from .services import inec_news, irev_status
 from .routes.messages import router as messages_router
 from .routes.irev_timing import router as irev_timing_router
@@ -295,6 +296,7 @@ app.include_router(user_management.router)
 
 # Assignment Management
 app.include_router(assignment_management.router)
+app.include_router(check_in.router)
 
 # Dashboard Statistics
 app.include_router(dashboard_statistics.router)

@@ -1,5 +1,6 @@
 import { pretty } from "./names";
 import { C } from "./brand";
+import CheckIn from "./CheckIn";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Linking, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
@@ -141,6 +142,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut, onSu
       <View style={{ flex: 1 }}><Text style={s.eyebrow}>POLLEYE AGENT</Text><Text style={s.title}>{chat ? "Message Admin" : "My Dashboard"}</Text></View>
     </View>
     {chat ? <ChatThread api={api} token={token} dark={dark} path="/mine" asAdmin={false} /> : <ScrollView contentContainerStyle={s.page} refreshControl={<RefreshControl refreshing={refreshing} colors={[C.primary]} onRefresh={() => void refresh()} />}>
+      {uniqueUnits.length ? <CheckIn api={api} token={token} /> : null}
       {error ? <View style={s.errorBox}><Text style={s.errorText}>{error}</Text><Pressable accessibilityRole="button" onPress={() => { setLoading(true); void load(); }}><Text style={s.retry}>Try Again</Text></Pressable></View> : null}
       {loading ? <ActivityIndicator color={C.primary} style={{ padding: 40 }} /> : agent ? <>
         <ProfileCard dark={dark} name={agent.full_name} detail={agent.email} role={agent.is_active ? "Polling unit agent" : "Inactive account"} />

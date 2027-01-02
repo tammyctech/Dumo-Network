@@ -1042,3 +1042,15 @@ class DirectMessage(Base):
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AgentCheckIn(Base):
+    """An agent's own statement that they are at their polling unit."""
+    __tablename__ = "agent_check_ins"
+    __table_args__ = (UniqueConstraint("election_id", "agent_id", "polling_unit_id", name="uq_agent_check_in"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    election_id: Mapped[int] = mapped_column(ForeignKey("elections.id", ondelete="CASCADE"), nullable=False, index=True)
+    agent_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    polling_unit_id: Mapped[int] = mapped_column(ForeignKey("polling_units.id", ondelete="CASCADE"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
