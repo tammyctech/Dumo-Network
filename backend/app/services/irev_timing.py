@@ -64,6 +64,20 @@ def duration(seconds: float) -> str:
     return f"{int(seconds // 60)} min {int(seconds % 60)} s"
 
 
+def connection_reason(error: Exception) -> str:
+    """A few plain words for why a page could not be reached."""
+    text = str(error).lower()
+    if "name or service" in text or "getaddrinfo" in text or "name resolution" in text or "no address" in text:
+        return "address not found"
+    if "certificate" in text or "ssl" in text or "tls" in text:
+        return "security certificate error"
+    if "refused" in text:
+        return "server refused"
+    if "reset" in text or "disconnected" in text:
+        return "server closed the connection"
+    return type(error).__name__
+
+
 def time_page(client: httpx.Client, url: str, *, sample_only: bool = False) -> tuple[float, str, bytes]:
     """Seconds taken, what went wrong ("" if nothing) and what came back."""
     started = time.monotonic()
@@ -87,8 +101,8 @@ def time_page(client: httpx.Client, url: str, *, sample_only: bool = False) -> t
                         break
     except httpx.TimeoutException:
         problem = "timed out"
-    except httpx.HTTPError:
-        problem = "could not connect"
+    except httpx.HTTPError as error:
+        problem = "could not connect: " + connection_reason(error)
     return time.monotonic() - started, problem, body
 
 
