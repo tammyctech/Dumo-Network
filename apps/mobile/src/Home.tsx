@@ -256,7 +256,7 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
 
   const renderPartyRow = (row: Party) => {
     const share = totalVotes ? row.votes / totalVotes * 100 : 0;
-    const color = "#5CC8BB";
+    const color = partyColor(row.party);
     const barWidth = (Math.max(0, Math.min(100, share)) + "%") as `${number}%`;
     return <Pressable key={row.party} accessibilityRole="button" accessibilityHint="Opens candidate details" onPress={() => setPickedCandidate(row.party)} style={[s.partyRow, { borderBottomColor: colors.border }]}>
       <PartyEmblem party={row.party} dark={dark} size={34} />
