@@ -127,9 +127,10 @@ export default function App() {
 
           <Route
             path="/"
-            element={<LandingPage />}
+            element={<PublicAppHome />}
           />
           <Route path="/public-app" element={<PublicAppHome />} />
+          <Route path="/welcome" element={<LandingPage />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/public-results" element={<PublicResults />} />
 
