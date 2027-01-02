@@ -136,6 +136,13 @@ function Chips({ options, value, onChange, colors }: { options: string[]; value:
 
 function Elections({ request, colors }: { request: Request; colors: Colors }) {
   const { data, error, notice, busy, load, act } = useAdmin<Election[]>(async () => (await request("/api/admin/elections")).elections, [request]);
+  const phrase = "CLEAR ELECTION RESULTS";
+  const [clearing, setClearing] = useState<number | null>(null);
+  const [typed, setTyped] = useState("");
+  const startClear = (id: number | null) => { setClearing(id); setTyped(""); };
+  const clear = async (id: number) => {
+    if (await act(() => request("/api/admin/elections/" + id + "/results", "DELETE", { confirmation: typed }))) startClear(null);
+  };
   return <>
     <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
     {data?.map(item => <Card key={item.id} colors={colors}>
@@ -144,6 +151,14 @@ function Elections({ request, colors }: { request: Request; colors: Colors }) {
       {item.is_active
         ? <View style={s.badge}><Feather name="check-circle" size={13} color={TEAL} /><Text style={s.badgeText}>Active: Shown to All Users</Text></View>
         : <Button label="Make Active" disabled={busy} onPress={() => confirm("Change Active Election?", item.name + " will be shown to every user on the app and website.", "Make Active", () => void act(() => request("/api/admin/elections/" + item.id + "/activate", "PUT")))} />}
+      {clearing === item.id ? <>
+        <Text style={[s.meta, { color: colors.ink }]}>This permanently removes all submitted results, party votes, reviews, flags and result-sheet evidence for {item.name}. Type {phrase} to continue.</Text>
+        <TextInput accessibilityLabel={"Type " + phrase} value={typed} onChangeText={setTyped} autoCapitalize="characters" autoCorrect={false} editable={!busy} placeholder={phrase} placeholderTextColor={colors.muted} style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 10, color: colors.ink }} />
+        <View style={s.row}>
+          <Button label="Cancel" tone="plain" disabled={busy} onPress={() => startClear(null)} />
+          <Button label={busy ? "Clearing…" : "Permanently Clear Data"} tone="red" disabled={busy || typed !== phrase} onPress={() => void clear(item.id)} />
+        </View>
+      </> : <Button label="Clear Live Data" tone="red" disabled={busy} onPress={() => startClear(item.id)} />}
     </Card>)}
     {data && !data.length ? <Text style={{ color: colors.muted }}>No elections yet.</Text> : null}
   </>;
