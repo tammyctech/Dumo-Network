@@ -1,6 +1,6 @@
 import { C } from "./brand";
 import React, { useEffect, useState } from "react";
-import { Image, Linking, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, View } from "react-native";
+import { Image, Linking, Modal, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Text } from "./text";
 import { imageUri, type Alert } from "./Alerts";
@@ -58,9 +58,6 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
   const muted = { color: dark ? "#aab8ca" : "#5B6B73" };
   const pill = news ? ["INEC NEWS", C.primary] : !status ? ["UPDATE", C.primary] : down ? ["DOWN", "#B42318"] : slow ? ["SLOW", "#A16207"] : ["BACK", C.primary];
 
-  const share = () => {
-    Share.share({ message: [alert.title, alert.body, link, "Shared from PollEye. PollEye is not INEC."].filter(Boolean).join("\n") }).catch(() => {});
-  };
 
   return <Modal visible animationType="slide" onRequestClose={onClose}>
     <View style={{ flex: 1, backgroundColor: page }}>
@@ -102,9 +99,6 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
         {link ? <Pressable accessibilityRole="button" onPress={() => void Linking.openURL(link)} style={s.primary}>
           <Text style={s.primaryText}>{link.includes("inecnigeria.org") || link.includes("inecnews.com") ? "Read It on INEC's Website" : "Open the Source Link"}</Text>
         </Pressable> : null}
-        <Pressable accessibilityRole="button" onPress={share} style={[s.secondary, card, { borderColor: C.primary }]}>
-          <Text style={[s.secondaryText, { color: dark ? "#25B7A2" : C.primary }]}>Share</Text>
-        </Pressable>
         {news || status ? <Text style={[s.note, muted]}>{news ? "PollEye is not INEC. This is from INEC's website." : "Checked by PollEye, not INEC. A failed check does not prove it is down for everyone."}</Text> : null}
       </ScrollView>
     </View>

@@ -1,7 +1,7 @@
 import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, BackHandler, Image, Modal, Pressable, Share, View } from "react-native";
+import { ActivityIndicator, BackHandler, Image, Modal, Pressable, View } from "react-native";
 import { formatVoters, lgaVoters, unitVoters, wardVoters } from "../../../frontend/src/constants/registeredVoters";
 import { Button, Card, Input, Notice, PartyLogo, Screen, T, num, theme, type Theme } from "./ui";
 
@@ -59,7 +59,6 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
       {unit.result_status === "submitted" ? <>
         <ResultCard t={t} parties={unit.party_totals} registered={unitVoters(place.lga, ward.name, unit.code)} accredited={unit.accredited_voters ?? undefined} rejected={unit.rejected_votes ?? undefined} />
         <Evidence t={t} api={api} electionId={electionId} unitId={unit.id} />
-        <Button t={t} outline title="Share This Result" onPress={() => void Share.share({ message: `PollEye (unofficial): ${pretty(unit.name)}, ${unit.code}\n${unit.party_totals.filter(p => p.votes > 0).map(p => `${p.party} ${num(p.votes)}`).join(", ")}` })} />
       </> : <Card t={t}><T t={t} muted>No result yet. Registered voters: {formatVoters(unitVoters(place.lga, ward.name, unit.code))}</T></Card>}
     </>}
   </Screen>;

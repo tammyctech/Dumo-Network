@@ -39,7 +39,6 @@ const TILES = [
   { key: "rights", icon: "book-open", title: "Your Rights", sub: "At the polling unit" },
   { key: "safety", icon: "phone", title: "Safety", sub: "112 and family" },
   { key: "help", icon: "map-pin", title: "Help Nearby", sub: "Units with no result" },
-  { key: "share", icon: "share", title: "Share Result", sub: "For WhatsApp status" },
 ] as const;
 
 export default function HomeTools({ api, dark, colors, electionId, shareText, unit, candidates, onLocate }: Props) {
@@ -98,7 +97,7 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
     </View>
     <View style={[s.list, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       {TILES.filter(tile => tile.key !== "ready" && tile.key !== "safety").map((tile, index) =>
-        <Pressable key={tile.key} accessibilityRole="button" onPress={() => tile.key === "share" ? share(shareText) : setOpen(tile.key as Tool)} style={({ pressed }) => [s.item, index > 0 && { borderTopWidth: 1, borderTopColor: colors.border }, pressed && { opacity: 0.7 }]}>
+        <Pressable key={tile.key} accessibilityRole="button" onPress={() => setOpen(tile.key as Tool)} style={({ pressed }) => [s.item, index > 0 && { borderTopWidth: 1, borderTopColor: colors.border }, pressed && { opacity: 0.7 }]}>
           <View style={[s.iconBox, { backgroundColor: dark ? "#0F2F33" : colors.soft }]}><Feather name={tile.icon} size={18} color={dark ? "#25B7A2" : C.primary} /></View>
           <View style={{ flex: 1 }}>
             <Text style={[s.itemTitle, { color: dark ? colors.text : C.header }]}>{tile.title}</Text>

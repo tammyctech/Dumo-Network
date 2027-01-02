@@ -1,13 +1,12 @@
 import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 import { partyLogoUrls } from "./partyLogoUrls";
 import CandidateDetail from "./CandidateDetail";
-import { shareAsImage } from "./shareImage";
 import { partyColor } from "./partyColors";
 import Turnout from "./Turnout";
 import ResultsAnalysis from "./ResultsAnalysis";
@@ -51,7 +50,6 @@ export default function Results({ api, dark, data, loading, error, parties, cand
   const [areaError, setAreaError] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [view, setView] = useState<"Overview" | "Areas" | "Analysis">(initialLga ? "Areas" : "Overview");
-  const picture = useRef<View>(null);
   const [sheet, setSheet] = useState<number | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
 
@@ -127,10 +125,6 @@ export default function Results({ api, dark, data, loading, error, parties, cand
     : null;
   const items = list?.items.filter(item => match(item.name + " " + item.sub)) ?? [];
 
-  const share = async () => {
-    if (await shareAsImage(picture.current, "Share result")) return;
-    Share.share({ message: ["PollEye (unofficial) - " + name, num(reported) + " of " + num(total) + " polling units reported", ...rows.slice(0, 6).map(row => label(row.party) + ": " + num(row.votes)), "Only INEC declares official results."].join("\n") }).catch(() => {});
-  };
 
   const waiting = scope !== "state" && !!lga && !current;
 
@@ -140,7 +134,6 @@ export default function Results({ api, dark, data, loading, error, parties, cand
         <Text style={[s.title, ink]}>{name}</Text>
         <Text style={[s.small, muted]}>{(scope === "lga" ? "Local government · " : scope === "ward" ? "Ward in " + lga + " · " : scope === "unit" ? "Polling unit · " : "") + (data?.election?.name ?? "Rivers State Election")}</Text>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Share result" onPress={share} style={s.shareIcon}><Feather name="share-2" size={19} color={ink.color} /></Pressable>
       <View style={s.badge}><Text style={[s.badgeText, dark && { color: "#f29aa4" }]}>UNOFFICIAL</Text></View>
     </View>
 
@@ -351,19 +344,6 @@ export default function Results({ api, dark, data, loading, error, parties, cand
 
         <Text style={[s.small, muted, { textAlign: "center" }]}>Only INEC declares official results.</Text>
       </>}
-    {/* Drawn off screen, and only used to make the shared picture. */}
-    <View ref={picture} collapsable={false} style={s.picture}>
-      <Text style={s.pictureBrand}>PollEye · Unofficial result</Text>
-      <Text style={s.pictureTitle}>{name}</Text>
-      <Text style={s.pictureSmall}>{data?.election?.name ?? "Rivers State Election"}</Text>
-      {!rows.length ? <Text style={s.pictureParty}>No votes reported yet.</Text> : null}
-      {rows.slice(0, 6).map((row, index) => <View key={row.party} style={{ gap: 4 }}>
-        <View style={s.coverageLine}><Text style={s.pictureParty}>{label(row.party)}</Text><Text style={s.pictureParty}>{num(row.votes)} ({(row.votes / votes * 100).toFixed(1)}%)</Text></View>
-        <View style={[s.track, { backgroundColor: "#E5EAF0" }]}><View style={[s.fill, { width: `${row.votes / votes * 100}%`, backgroundColor: partyColor(row.party) }]} /></View>
-      </View>)}
-      <Text style={s.pictureSmall}>{num(votes)} votes · {num(reported)} of {num(total)} polling units reported</Text>
-      <Text style={s.pictureSmall}>As of {new Date().toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}. Only INEC declares official results.</Text>
-    </View>
     <CandidateDetail api={api} dark={dark} electionId={electionId} electionName={data?.election?.name} party={picked} candidateRoster={candidateRoster} onClose={() => setPicked(null)} />
   </ScrollView>;
 }

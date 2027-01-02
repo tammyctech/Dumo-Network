@@ -603,7 +603,6 @@ type Link = { id: number; url: string; is_active: boolean; expires_at: string; a
 function ApplicationLinks({ request, colors }: { request: Request; colors: Colors }) {
   const { data, error, notice, busy, load, act } = useAdmin<Link[]>(() => request("/api/admin/agent-application-links"), [request]);
   const live = data?.filter(item => item.is_active && new Date(item.expires_at).getTime() > Date.now()) || [];
-  const share = (url: string) => void Share.share({ message: "Apply to be a PollEye polling-unit agent: " + url });
   return <>
     <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
     <Button label="Create New Link (30 Days)" disabled={busy} onPress={() => void act(() => request("/api/admin/agent-application-links", "POST", { expires_in_days: 30 }), "Link created.")} />
@@ -611,7 +610,6 @@ function ApplicationLinks({ request, colors }: { request: Request; colors: Color
       <Text selectable style={[s.body, { color: colors.ink, marginTop: 0 }]}>{item.url}</Text>
       <Text style={[s.meta, { color: colors.muted }]}>{item.application_count} application(s) · Expires {when(item.expires_at)}</Text>
       <View style={s.row}>
-        <Button label="Share" onPress={() => share(item.url)} />
         <Button label="Close Link" tone="red" disabled={busy} onPress={() => confirm("Close This Link?", "Nobody will be able to apply with it any more.", "Close Link", () => void act(() => request("/api/admin/agent-application-links/" + item.id + "/close", "PATCH")), true)} />
       </View>
     </Card>)}
