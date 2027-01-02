@@ -8,6 +8,7 @@ from app.models import (
     AgentAssignment,
     Election,
     PollingUnit,
+    PublicResultReport,
     ResultSubmission,
     User,
     Ward,
@@ -163,6 +164,9 @@ def polling_unit_coverage(
     units = db.scalars(query.order_by(PollingUnit.lga, PollingUnit.ward, PollingUnit.code)).all()
     reported = set(db.scalars(select(ResultSubmission.polling_unit_id).where(
         ResultSubmission.election_id == election.id))) if election else set()
+    public = set(db.scalars(select(PublicResultReport.polling_unit_id).where(
+        PublicResultReport.election_id == election.id,
+        PublicResultReport.verification_status.not_in(["rejected", "held"])))) if election else set()
     agents: dict[int, list[dict]] = {}
     for unit_id, name, phone in db.execute(
         select(AgentAssignment.polling_unit_id, User.full_name, User.phone_number)
@@ -174,18 +178,20 @@ def polling_unit_coverage(
     areas: dict[str, dict] = {}
     for unit in units:
         name = unit.ward if lga else unit.lga
-        area = areas.setdefault(name, {"name": name, "units": 0, "reported": 0, "no_agent": 0})
+        area = areas.setdefault(name, {"name": name, "units": 0, "reported": 0, "public_only": 0, "no_agent": 0})
         area["units"] += 1
-        area["reported"] += unit.id in reported
+        area["reported"] += unit.id in reported or unit.id in public
+        area["public_only"] += unit.id in public and unit.id not in reported
         area["no_agent"] += unit.id not in agents
 
     return {
         "election": election.name if election else None,
-        "totals": {key: sum(area[key] for area in areas.values()) for key in ("units", "reported", "no_agent")},
+        "totals": {key: sum(area[key] for area in areas.values()) for key in ("units", "reported", "public_only", "no_agent")},
         "areas": [] if lga and ward else list(areas.values()),
         "polling_units": [
             {"id": unit.id, "code": unit.code, "name": unit.name,
-             "reported": unit.id in reported, "agents": agents.get(unit.id, [])}
+             "reported": unit.id in reported or unit.id in public,
+             "public_sheet": unit.id in public, "agents": agents.get(unit.id, [])}
             for unit in units
         ] if lga and ward else [],
     }

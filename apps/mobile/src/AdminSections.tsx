@@ -468,8 +468,8 @@ function ApplicationLinks({ request, colors }: { request: Request; colors: Color
   </>;
 }
 
-type Area = { name: string; units: number; reported: number; no_agent: number };
-type CoverageData = { election: string | null; totals: Omit<Area, "name">; areas: Area[]; polling_units: { id: number; code: string; name: string; reported: boolean; agents: { full_name: string; phone_number: string | null }[] }[] };
+type Area = { name: string; units: number; reported: number; public_only: number; no_agent: number };
+type CoverageData = { election: string | null; totals: Omit<Area, "name">; areas: Area[]; polling_units: { id: number; code: string; name: string; reported: boolean; public_sheet: boolean; agents: { full_name: string; phone_number: string | null }[] }[] };
 function Coverage({ request, colors }: { request: Request; colors: Colors }) {
   const [lga, setLga] = useState("");
   const [ward, setWard] = useState("");
@@ -486,7 +486,7 @@ function Coverage({ request, colors }: { request: Request; colors: Colors }) {
   }, [lga, up]);
   // Never show the previous area's figures under a new heading while loading.
   const shown = data && data.key === lga + "/" + ward ? data : null;
-  const units = (shown?.polling_units || []).filter(unit => filter === "all" ? true : filter === "no_result" ? !unit.reported : !unit.agents.length);
+  const units = (shown?.polling_units || []).filter(unit => filter === "all" ? true : filter === "no_result" ? !unit.reported : filter === "public" ? unit.public_sheet : !unit.agents.length);
   return <>
     {lga ? <Pressable onPress={up} style={s.backRow}><Feather name="arrow-left" size={16} color={TEAL} /><Text style={s.retry}>{ward ? lga : "All LGAs"}</Text></Pressable> : null}
     <Status error={error} notice="" loading={!shown} onRetry={() => void load()} />
@@ -494,20 +494,21 @@ function Coverage({ request, colors }: { request: Request; colors: Colors }) {
       <Text style={[s.name, { color: colors.ink }]}>{ward || lga || "Rivers State"}</Text>
       <Text style={[s.meta, { color: colors.muted }]}>{shown.election || "No active election"}</Text>
       <Text style={[s.body, { color: colors.ink }]}>{shown.totals.reported.toLocaleString("en-NG")} of {shown.totals.units.toLocaleString("en-NG")} units have sent a result</Text>
+      <Text style={[s.meta, { color: colors.muted }]}>{shown.totals.public_only.toLocaleString("en-NG")} covered by the public only</Text>
       <View style={s.track}><View style={[s.fill, { width: ((shown.totals.units ? shown.totals.reported / shown.totals.units : 0) * 100 + "%") as `${number}%` }]} /></View>
       <Text style={[s.meta, { color: shown.totals.no_agent ? RED : colors.muted }]}>{shown.totals.no_agent.toLocaleString("en-NG")} without an agent</Text>
     </Card> : null}
     {shown?.areas.map(area => <Pressable key={area.name} accessibilityRole="button" onPress={() => { if (lga) setWard(area.name); else setLga(area.name); }}><Card colors={colors}>
       <View style={s.line}><Text style={[s.name, { color: colors.ink, flex: 1 }]}>{area.name}</Text><Text style={[s.name, { color: colors.ink }]}>{area.reported}/{area.units}</Text></View>
       <View style={s.track}><View style={[s.fill, { width: ((area.units ? area.reported / area.units : 0) * 100 + "%") as `${number}%` }]} /></View>
-      <Text style={[s.meta, { color: area.no_agent ? RED : colors.muted }]}>{area.no_agent} without an agent</Text>
+      <Text style={[s.meta, { color: area.no_agent ? RED : colors.muted }]}>{area.public_only} public only · {area.no_agent} without an agent</Text>
     </Card></Pressable>)}
     {ward && shown ? <>
-      <Chips options={["all", "no_result", "no_agent"]} value={filter} onChange={setFilter} colors={colors} />
+      <Chips options={["all", "no_result", "public", "no_agent"]} value={filter} onChange={setFilter} colors={colors} />
       {units.map(unit => <Card key={unit.id} colors={colors}>
         <Text style={[s.name, { color: colors.ink }]}>{unit.name}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{unit.code}</Text>
-        <View style={s.row}><Pill value={unit.reported ? "resolved" : "waiting"} label={unit.reported ? "Result Sent" : "No Result"} /></View>
+        <View style={s.row}><Pill value={unit.reported ? "resolved" : "waiting"} label={unit.reported ? "Result Sent" : "No Result"} />{unit.public_sheet ? <Pill value="resolved" label="Public Sheet" /> : null}</View>
         {unit.agents.map(agent => <View key={agent.full_name + agent.phone_number}><Text style={[s.meta, { color: colors.ink }]}>{agent.full_name}</Text><Contact phone={agent.phone_number} name={agent.full_name} /></View>)}
         {!unit.agents.length ? <Text style={[s.meta, { color: RED }]}>No agent assigned</Text> : null}
       </Card>)}
