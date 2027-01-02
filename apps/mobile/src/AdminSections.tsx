@@ -707,7 +707,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
     let result: any;
     setIssued(null);
     while (after !== null) {
-      result = await request("/api/admin/assignments/agents/reset-passwords", "POST", { confirmation: "RESET ALL PASSWORDS", after_id: after, limit: 10 });
+      result = await request("/api/admin/assignments/agents/reset-passwords", "POST", { confirmation: "RESET ALL PASSWORDS", after_id: after, limit: 25 });
       accounts = [...accounts, ...result.accounts];
       // Shown batch by batch, so a lost connection does not lose the ones already changed.
       setIssued(accounts);
