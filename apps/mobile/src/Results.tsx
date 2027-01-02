@@ -134,17 +134,12 @@ export default function Results({ api, dark, data, loading, error, parties, cand
           {scope === "unit" ? <Text style={s.heroStrong}>{reported ? "Result submitted" : "Result not submitted"}</Text> : null}
           <Text style={s.heroSmall}>Total votes reported</Text>
           <Text style={s.big}>{num(votes)}</Text>
-          {votes > 0 ? <>
-            <View accessibilityLabel="Share of votes by party" style={s.stack}>{rows.map((row, index) => <View key={row.party} style={{ flex: row.votes, backgroundColor: tone(index) }} />)}</View>
-            <Text style={s.heroStrong}>{tied ? "The top parties are tied" : rows.length > 1 ? label(rows[0].party) + " leads " + label(rows[1].party) + " by " + num(rows[0].votes - rows[1].votes) + " votes" : label(rows[0].party) + " has all reported votes"}</Text>
-          </> : null}
-          {scope !== "unit" ? <View style={s.coverage}>
-            <View style={s.coverageTop}><Text style={s.heroSmall}>{num(reported)} of {num(total)} {total === 1 ? "polling unit" : "polling units"} reported</Text><Text style={s.heroStrong}>{(total ? Math.min(100, reported / total * 100) : 0).toFixed(1)}%</Text></View>
-            <View style={[s.track, { backgroundColor: "rgba(255,255,255,0.18)" }]}><View style={[s.fill, { width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: "#ffffff" }]} /></View>
-          </View> : null}
+          {scope !== "unit" ? <Text style={s.heroStrong}>{num(reported)} of {num(total)} polling {total === 1 ? "unit" : "units"} reported</Text> : null}
           {scope === "state" && data?.last_updated ? <Text style={s.heroSmall}>Updated {new Date(data.last_updated).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}</Text> : null}
         </View>
 
+        {(() => {
+          const standings = <>
         <View style={[s.card, card]}>
           <Text style={[s.section, ink]}>Party standings</Text>
           {!rows.length && <Text style={[s.body, muted]}>No votes reported yet.</Text>}
@@ -169,6 +164,8 @@ export default function Results({ api, dark, data, loading, error, parties, cand
           {rows.length > 5 && <Pressable onPress={() => setShowAll(!showAll)} style={s.more}><Text style={s.moreText}>{showAll ? "Show Fewer" : "See All " + rows.length + " parties"}</Text></Pressable>}
         </View>
 
+          </>;
+          const detail = <>
         {scope === "unit" && <View style={[s.card, card]}>
           <Text style={[s.section, ink]}>Result Sheet</Text>
           {unit?.evidence_ids?.length ? unit.evidence_ids.map(id => <Image key={id} source={{ uri: api + "/api/public/result-evidence/" + id + "/sheet" }} resizeMode="contain" style={[s.sheet, { backgroundColor: soft }]} />)
@@ -177,26 +174,18 @@ export default function Results({ api, dark, data, loading, error, parties, cand
 
         {list && <View style={[s.card, card]}>
           <Text style={[s.section, ink]}>{list.title}</Text>
-          {scope !== "ward" ? <View style={s.stats}>
-            {([["With results", list.items.filter(item => item.done > 0).length], ["Complete", list.items.filter(item => item.all > 0 && item.done >= item.all).length], ["Awaiting", list.items.filter(item => !item.done).length]] as const).map(([title, value]) => <View key={title} style={[s.stat, { backgroundColor: soft }]}><Text style={[s.statValue, ink]}>{num(value)}</Text><Text style={[s.small, muted]}>{title}</Text></View>)}
-          </View> : null}
           <TextInput value={query} onChangeText={setQuery} placeholder="Search" placeholderTextColor={muted.color} style={[s.search, ink, { borderColor: card.borderColor }]} />
-          {items.map((item, index) => { const percent = item.all ? Math.min(100, item.done / item.all * 100) : 0; return <Pressable key={item.key} accessibilityRole="button" onPress={item.open} style={({ pressed }) => [s.row, index > 0 && line, pressed && { opacity: 0.6 }]}>
-            <View style={{ flex: 1, gap: 4 }}>
-              <View style={s.rowTop}>
-                <Text style={[s.rowName, ink, { flex: 1 }]}>{pretty(item.name)}</Text>
-                <Text style={[s.rowName, item.done ? { color: C.primary } : muted]}>{scope === "ward" ? (item.done ? "Submitted" : "Awaiting") : percent.toFixed(0) + "%"}</Text>
-              </View>
-              {item.sub ? <Text style={[s.small, muted]}>{item.sub}</Text> : null}
-              {scope !== "ward" ? <>
-                <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${percent}%`, backgroundColor: C.primary }]} /></View>
-                <Text style={[s.small, muted]}>{num(item.done)} of {num(item.all)} polling units reported</Text>
-              </> : null}
-            </View>
+          {items.map((item, index) => <Pressable key={item.key} accessibilityRole="button" onPress={item.open} style={({ pressed }) => [s.row, index > 0 && line, pressed && { opacity: 0.6 }]}>
+            <View style={{ flex: 1, gap: 2 }}><Text style={[s.rowName, ink]}>{pretty(item.name)}</Text>{item.sub ? <Text style={[s.small, muted]}>{item.sub}</Text> : null}</View>
+            <Text style={[s.small, item.done ? { color: C.primary, fontFamily: "RobotoBold" } : muted]}>{scope === "ward" ? (item.done ? "Submitted" : "Awaiting") : num(item.done) + " of " + num(item.all) + " units"}</Text>
             <Feather name="chevron-right" size={17} color={muted.color} />
-          </Pressable>; })}
+          </Pressable>)}
           {!items.length && <Text style={[s.body, muted]}>Nothing matches this search.</Text>}
         </View>}
+
+          </>;
+          return scope === "state" ? <>{standings}{detail}</> : <>{detail}{standings}</>;
+        })()}
 
         <Pressable accessibilityRole="button" onPress={share} style={s.button}><Feather name="share-2" size={17} color="#ffffff" /><Text style={s.buttonText}>Share Result</Text></Pressable>
         <Text style={[s.small, muted, { textAlign: "center" }]}>Only INEC declares official results.</Text>
@@ -221,9 +210,6 @@ const s = StyleSheet.create({
   hero: { borderRadius: 20, padding: 18, gap: 8 },
   heroSmall: { fontSize: 12, lineHeight: 17, color: "#C5D1E0", flexShrink: 1 },
   heroStrong: { fontSize: 13, lineHeight: 19, color: "#ffffff", fontFamily: "RobotoBold" },
-  stack: { flexDirection: "row", height: 12, borderRadius: 6, overflow: "hidden", gap: 2 },
-  coverage: { gap: 6, marginTop: 6, paddingTop: 10, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.18)" },
-  coverageTop: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
   rank: { width: 16, fontSize: 13, textAlign: "center", fontFamily: "RobotoBold" },
   section: { fontSize: 15, fontFamily: "RobotoBold" },
   body: { fontSize: 13, lineHeight: 19 },
@@ -239,10 +225,6 @@ const s = StyleSheet.create({
   sheet: { width: "100%", height: 360, borderRadius: 10 },
   search: { minHeight: 46, borderWidth: 1, borderRadius: 11, paddingHorizontal: 12, fontSize: 14 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 52, paddingVertical: 8 },
-  rowTop: { flexDirection: "row", alignItems: "center", gap: 8 },
-  stats: { flexDirection: "row", gap: 8 },
-  stat: { flex: 1, borderRadius: 12, paddingVertical: 10, alignItems: "center" },
-  statValue: { fontSize: 18, fontFamily: "RobotoBold" },
   rowName: { fontSize: 13, fontFamily: "RobotoBold" },
   button: { minHeight: 48, borderRadius: 13, backgroundColor: C.primary, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#ffffff", fontSize: 14, fontFamily: "RobotoBold" },
