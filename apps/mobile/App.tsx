@@ -89,7 +89,7 @@ export default function App() {
   const [adminToken,setAdminToken] = useState<string|null>(null);
   const [adminDashboard,setAdminDashboard] = useState(false);
   const [firstLogin,setFirstLogin] = useState<{token:string;email:string}|null>(null);
-  const [adminStart,setAdminStart] = useState<"results"|"incidents"|"agents"|"activity"|"chat"|null>(null);
+  const [adminStart,setAdminStart] = useState<"results"|"incidents"|"agents"|"activity"|"chat"|"irev"|null>(null);
   const [agentChat,setAgentChat] = useState(false);
   const [chatOpen,setChatOpen] = useState(false);
   const [place,setPlace] = useState<Place|null>(null);
@@ -276,7 +276,7 @@ export default function App() {
   },[refreshInAppNotifications]);
   const [alertDetail,setAlertDetail]=useState<InAppAlert|null>(null);
   // INEC pushes open their own screen; anything else opens the list.
-  useEffect(()=>onPushTap(data=>{const section=data.kind==="admin_unit"?"activity":data.kind==="admin_result"||data.kind==="admin_sheet"?"results":data.kind==="admin_incident"?"incidents":data.kind==="admin_application"?"agents":data.kind==="admin_message"?"chat":null;if(section){setAdminStart(section);setAdminDashboard(true);return;}if(data.kind==="agent_message"){setAgentChat(true);setNotificationsOpen(false);setPlace(null);setSigningIn(false);setWorkspace(true);return;}if(data.kind==="community"){setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab("Community");}else if(data.title&&(INEC_KINDS.includes(data.kind??"")||data.image_url))setAlertDetail({id:0,kind:data.kind!,title:data.title,body:data.body??"",url:data.url??"",image_url:data.image_url??"",created_at:data.created_at??new Date().toISOString()});else setNotificationsOpen(true);}),[]);
+  useEffect(()=>onPushTap(data=>{const section=data.kind==="admin_unit"?"activity":data.kind==="admin_result"||data.kind==="admin_sheet"?"results":data.kind==="admin_incident"?"incidents":data.kind==="admin_application"?"agents":data.kind==="admin_message"?"chat":data.kind==="admin_irev"?"irev":null;if(section){setAdminStart(section);setAdminDashboard(true);return;}if(data.kind==="agent_message"){setAgentChat(true);setNotificationsOpen(false);setPlace(null);setSigningIn(false);setWorkspace(true);return;}if(data.kind==="community"){setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab("Community");}else if(data.title&&(INEC_KINDS.includes(data.kind??"")||data.image_url))setAlertDetail({id:0,kind:data.kind!,title:data.title,body:data.body??"",url:data.url??"",image_url:data.image_url??"",created_at:data.created_at??new Date().toISOString()});else setNotificationsOpen(true);}),[]);
   const markNotificationsRead=async()=>{
     const unread=inAppNotifications.filter(item=>!item.is_read).map(item=>item.id);
     if(!unread.length)return;

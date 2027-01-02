@@ -19,6 +19,8 @@ from .database import SessionLocal
 from .models import PollingUnit
 from .services import inec_news, irev_status
 from .routes.messages import router as messages_router
+from .routes.irev_timing import router as irev_timing_router
+from .services import irev_timing
 from .routes.link_push import router as link_push_router
 from .routes.inec_admin import router as inec_admin_router
 from .services.rate_limit import TokenBucketMiddleware
@@ -174,6 +176,27 @@ async def stop_irev_status_scheduler() -> None:
         task.cancel()
 
 
+async def _irev_timing_scheduler() -> None:
+    while True:
+        await asyncio.sleep(30)
+        try:
+            await asyncio.to_thread(irev_timing.run_if_due)
+        except Exception:
+            logging.getLogger(__name__).warning("IReV timing check failed", exc_info=True)
+
+
+@app.on_event("startup")
+async def start_irev_timing_scheduler() -> None:
+    app.state.irev_timing_task = asyncio.create_task(_irev_timing_scheduler())
+
+
+@app.on_event("shutdown")
+async def stop_irev_timing_scheduler() -> None:
+    task = getattr(app.state, "irev_timing_task", None)
+    if task:
+        task.cancel()
+
+
 @app.get("/api/public/inec-status")
 def public_inec_status():
     return irev_status.monitor.summary()
@@ -241,6 +264,7 @@ def get_db():
 from .routes.nearby_polling_units import router as nearby_polling_units_router
 app.include_router(inec_admin_router)
 app.include_router(messages_router)
+app.include_router(irev_timing_router)
 app.include_router(link_push_router)
 app.include_router(nearby_polling_units_router)
 app.include_router(polling_units.router)

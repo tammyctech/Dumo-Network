@@ -8,11 +8,12 @@ import { Text, TextInput } from "./text";
 import AdminAppearance from "./AdminAppearance";
 import AdminSections, { AdminSection } from "./AdminSections";
 import { AdminChat } from "./DirectChat";
+import AdminIrev from "./AdminIrev";
 
-type Props = { api: string; token: string; dark: boolean; start?: AdminSection | "activity" | "chat" | null; onBack: () => void; onSignOut: () => void };
+type Props = { api: string; token: string; dark: boolean; start?: AdminSection | "activity" | "chat" | "irev" | null; onBack: () => void; onSignOut: () => void };
 type Activity = { polling_unit_id: number; polling_unit_name: string; polling_unit_code: string; lga: string; ward: string; active_devices: number };
 type Announcement = { id: number; title: string; scope: string; read_count: number };
-type Screen = "home" | "messages" | "activity" | AdminSection | "appearance" | "chat";
+type Screen = "home" | "messages" | "activity" | AdminSection | "appearance" | "chat" | "irev";
 type Channel = "push" | "sms" | "email";
 type Summary = {
   election: { name: string; election_date: string } | null;
@@ -23,7 +24,7 @@ type Icon = keyof typeof Feather.glyphMap;
 const TEAL = C.primary;
 const NAVY = C.header;
 const RED = "#B4303E";
-const TITLES: Record<Screen, string> = { home: "Control Centre", submit: "Submit Result", elections: "Elections", news: "INEC News", link: "Push a Link", results: "Results", incidents: "Incident Reports", agents: "Agents", coverage: "Coverage", accounts: "Accounts", messages: "Messages", activity: "Unit Activity", appearance: "Appearance & Guide", chat: "Agent Chat" };
+const TITLES: Record<Screen, string> = { home: "Control Centre", submit: "Submit Result", elections: "Elections", news: "INEC News", link: "Push a Link", results: "Results", incidents: "Incident Reports", agents: "Agents", coverage: "Coverage", accounts: "Accounts", messages: "Messages", activity: "Unit Activity", appearance: "Appearance & Guide", chat: "Agent Chat", irev: "IReV Checks" };
 const MENU: { key: Screen; icon: Icon; label: string; note: string }[] = [
   { key: "submit", icon: "plus-circle", label: "Submit Result", note: "File a result for any polling unit" },
   { key: "elections", icon: "calendar", label: "Elections", note: "Choose the election users see" },
@@ -34,6 +35,7 @@ const MENU: { key: Screen; icon: Icon; label: string; note: string }[] = [
   { key: "coverage", icon: "map", label: "Coverage", note: "Units with results and agents" },
   { key: "agents", icon: "users", label: "Agents", note: "Applications, assignments and links" },
   { key: "accounts", icon: "shield", label: "Accounts", note: "Deactivate agents, add administrators" },
+  { key: "irev", icon: "clock", label: "IReV Checks", note: "Page loading times, every 5 minutes" },
   { key: "chat", icon: "message-circle", label: "Agent Chat", note: "Private messages with your agents" },
   { key: "messages", icon: "send", label: "Messages", note: "Push notifications, SMS and email" },
   { key: "appearance", icon: "sliders", label: "Appearance & Guide", note: "Colours, fonts and guide videos" },
@@ -230,7 +232,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
           {stat("Agent Applications", summary.applications, "user-plus", "agents", true)}
           {stat("Active Devices", String(devices), "smartphone", "activity")}
         </View>
-        {([["ELECTION DAY", ["submit", "results", "incidents", "coverage", "activity"]], ["PEOPLE", ["agents", "accounts"]], ["COMMUNICATION", ["chat", "messages", "news", "link"]], ["SETTINGS", ["elections", "appearance"]]] as const).map(([heading, keys]) => <React.Fragment key={heading}>
+        {([["ELECTION DAY", ["submit", "results", "incidents", "coverage", "activity", "irev"]], ["PEOPLE", ["agents", "accounts"]], ["COMMUNICATION", ["chat", "messages", "news", "link"]], ["SETTINGS", ["elections", "appearance"]]] as const).map(([heading, keys]) => <React.Fragment key={heading}>
         <Text style={[s.section, { color: colors.muted }]}>{heading}</Text>
         <View style={[card, s.menu]}>
           {MENU.filter(item => (keys as readonly string[]).includes(item.key)).map((item, index) => <Pressable key={item.key} accessibilityRole="button" onPress={() => open(item.key)} style={({ pressed }) => [s.menuRow, index > 0 && { borderTopWidth: 1, borderTopColor: colors.line }, pressed && s.pressed]}>
@@ -287,7 +289,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
             </View>)}
           </View>
         </> : null}
-      </> : <AdminSections api={api} token={token} dark={dark} section={screen} />}
+      </> : screen === "irev" ? <AdminIrev api={api} token={token} dark={dark} /> : <AdminSections api={api} token={token} dark={dark} section={screen} />}
     </ScrollView>}
   </KeyboardAvoidingView>;
 }

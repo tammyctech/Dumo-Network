@@ -21,7 +21,7 @@ SYMBOLS = {
     "urgent": "🟡", "security": "🔴", "incident": "🔴", "resolved": "🟢",
     "admin_result": "🗳️", "admin_incident": "🔴", "admin_application": "👤", "admin_sheet": "🗳️", "admin_unit": "📍",
     "inec_down": "🔴", "inec_up": "🟢", "inec_slow": "🟡", "inec_news": "📰", "community": "💬",
-    "admin_message": "💬", "agent_message": "💬",
+    "admin_message": "💬", "admin_irev": "⏱️", "agent_message": "💬",
 }
 
 
