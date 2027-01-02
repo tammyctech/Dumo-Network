@@ -306,18 +306,15 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
           <Text style={s.unofficial}>UNOFFICIAL</Text>
         </View>
         {!data ? <View style={s.stateRow}>{loading ? <ActivityIndicator color={C.primary} /> : <Feather name="wifi-off" size={18} color="#B4303E" />}<Text style={[s.stateText, { color: colors.muted }]}>{loading ? "Loading coverage…" : "Coverage is unavailable. Pull down to retry."}</Text></View> : <>
-          <View style={s.coverageStats}>
-            <View style={{ flex: 1.4 }}>
-              <Text style={[s.coverageValue, { color: colors.text }]}><Text style={[s.coverageBig, { color: dark ? "#25B7A2" : C.primary }]}>{num(data.submitted_polling_units)}</Text> of {num(data.total_polling_units)}</Text>
-              <Text style={[s.coverageLabel, { color: colors.muted }]}>Polling units reported</Text>
-              <View style={[s.coverageTrack, { backgroundColor: colors.track }]}><View style={[s.coverageFill, { width: (coverage + "%") as `${number}%`, backgroundColor: dark ? "#25B7A2" : C.primary }]} /></View>
-              <Text style={[s.coveragePercent, { color: colors.muted }]}>{coverage === 0 ? "0%" : coverage < 0.1 ? "Under 0.1%" : coverage.toFixed(1) + "%"} covered</Text>
-            </View>
-            <View style={[s.coverageDivider, { backgroundColor: colors.border }]} />
-            <View style={{ flex: 1 }}>
-              <Text adjustsFontSizeToFit numberOfLines={1} style={[s.coverageBig, { color: colors.text }]}>{num(reportedVotes)}</Text>
-              <Text style={[s.coverageLabel, { color: colors.muted }]}>Votes reported</Text>
-            </View>
+          <View style={s.coverageLine}>
+            <Text style={[s.coverageValue, { color: colors.text }]}><Text style={[s.coverageBig, { color: dark ? "#25B7A2" : C.primary }]}>{num(data.submitted_polling_units)}</Text> of {num(data.total_polling_units)}</Text>
+            <Text style={[s.coverageLabel, s.coverageBeside, { color: colors.muted }]}>polling units reported</Text>
+          </View>
+          <View style={[s.coverageTrack, { backgroundColor: colors.track }]}><View style={[s.coverageFill, { width: (coverage + "%") as `${number}%`, backgroundColor: dark ? "#25B7A2" : C.primary }]} /></View>
+          <Text style={[s.coveragePercent, { color: colors.muted }]}>{coverage === 0 ? "0%" : coverage < 0.1 ? "Under 0.1%" : coverage.toFixed(1) + "%"} covered</Text>
+          <View style={[s.coverageLine, s.coverageVotes, { borderTopColor: colors.border }]}>
+            <Text style={[s.coverageBig, { color: colors.text }]}>{num(reportedVotes)}</Text>
+            <Text style={[s.coverageLabel, s.coverageBeside, { color: colors.muted }]}>votes reported</Text>
           </View>
         </>}
       </View>
@@ -444,8 +441,9 @@ const s = StyleSheet.create({
   coverageTrack: { height: 8, borderRadius: 4, overflow: "hidden", marginTop: 8 },
   coverageFill: { height: 8, borderRadius: 4 },
   coveragePercent: { fontSize: 11, fontFamily: "Roboto", marginTop: 6 },
-  coverageStats: { flexDirection: "row", gap: 14, marginTop: 10 },
-  coverageDivider: { width: 1 },
+  coverageLine: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10 },
+  coverageBeside: { flex: 1, marginTop: 0 },
+  coverageVotes: { borderTopWidth: 1, paddingTop: 10 },
   coverageValue: { fontSize: 14, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
   coverageLabel: { fontSize: 12, fontFamily: "Roboto", marginTop: 2 },
   guide: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
