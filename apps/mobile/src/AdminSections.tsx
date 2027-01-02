@@ -408,7 +408,7 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
 }
 
 type Sheet = { id: number; polling_unit: Unit; accredited_voters: number; valid_votes: number; rejected_votes: number; party_results: Record<string, number>; submitted_at: string; ai_flag?: string | null; verification_status: string };
-// Sheets sent in by the public. Only those held by the AI check need a decision.
+// Sheets sent in by the public. They count in the totals only once an administrator approves them.
 function PublicSheets({ request, colors, api, token }: { request: Request; colors: Colors; api: string; token: string }) {
   const [open, setOpen] = useState<number | null>(null);
   const { data, error, load } = useAdmin<Sheet[]>(async () => (await request("/api/public-result-reports/recent")).reports, [request]);
@@ -418,7 +418,7 @@ function PublicSheets({ request, colors, api, token }: { request: Request; color
       <Pressable accessibilityRole="button" onPress={() => setOpen(open === item.id ? null : item.id)}>
         <Text style={[s.name, { color: colors.ink }]}>{pretty(item.polling_unit.name)}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
-        <Text style={[s.meta, { color: colors.muted }]}>{when(item.submitted_at)} · {item.verification_status === "held" ? "Held, not public" : item.verification_status === "rejected" ? "Rejected" : "Unverified"}</Text>
+        <Text style={[s.meta, { color: colors.muted }]}>{when(item.submitted_at)} · {item.verification_status === "held" ? "Held, not public" : item.verification_status === "rejected" ? "Rejected" : item.verification_status === "counted" ? "Counted" : "Waiting for approval"}</Text>
         {item.ai_flag && item.ai_flag !== "none" ? <Pill value={"AI check: " + item.ai_flag.replace(/_/g, " ")} flagged /> : null}
       </Pressable>
       {open === item.id ? <>
@@ -427,10 +427,10 @@ function PublicSheets({ request, colors, api, token }: { request: Request; color
           {([["Accredited Voters", item.accredited_voters], ["Valid Votes", item.valid_votes], ["Rejected Votes", item.rejected_votes]] as const).map(([label, value]) => <View key={label} style={s.line}><Text style={{ color: colors.muted }}>{label}</Text><Text style={{ color: colors.muted }}>{value}</Text></View>)}
         </View>
         <Image source={{ uri: api + "/api/public-result-reports/" + item.id + "/review-sheet", headers: { Authorization: "Bearer " + token } }} resizeMode="contain" style={s.sheet} />
-        {item.verification_status === "unverified" ? <Button label="Add to Result Record" onPress={() => showDialog("Add This Result?", "Check that the figures and polling unit match the sheet. It will count in all totals.", [{ text: "Cancel", style: "cancel" }, { text: "Add", onPress: () => void request("/api/public-result-reports/" + item.id + "/count", "POST").then(() => load()).catch(error => showDialog("Not Added", error instanceof Error ? error.message : "Please try again.")) }])} /> : null}
-        {item.verification_status === "counted" ? <Text style={[s.meta, { color: TEAL }]}>Added to the result record</Text> : null}
+        {item.verification_status === "unverified" ? <Button label="Approve and Count" onPress={() => showDialog("Count This Result?", "Check that the figures and polling unit match the sheet. It will count in all totals and replace any earlier result for this unit.", [{ text: "Cancel", style: "cancel" }, { text: "Approve", onPress: () => void request("/api/public-result-reports/" + item.id + "/count", "POST").then(() => load()).catch(error => showDialog("Not Added", error instanceof Error ? error.message : "Please try again.")) }])} /> : null}
+        {item.verification_status === "counted" ? <Text style={[s.meta, { color: TEAL }]}>Approved and counted in the totals</Text> : null}
         {item.verification_status === "held" ? <View style={s.row}>
-          <Button label="Approve" onPress={() => void request("/api/public-result-reports/" + item.id + "/review?approve=true", "POST").finally(() => load())} />
+          <Button label="Approve and Count" onPress={() => void request("/api/public-result-reports/" + item.id + "/review?approve=true", "POST").finally(() => load())} />
           <Button label="Reject" tone="plain" onPress={() => void request("/api/public-result-reports/" + item.id + "/review?approve=false", "POST").finally(() => load())} />
         </View> : null}
       </> : null}

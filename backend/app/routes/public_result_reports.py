@@ -271,25 +271,21 @@ def get_review_sheet(report_id: int, db: Session = Depends(get_db), _=Depends(re
 
 
 @router.post("/{report_id}/review")
-def review_held_report(report_id: int, approve: bool = Query(...), db: Session = Depends(get_db), _=Depends(require_admin)):
-    report = db.get(PublicResultReport, report_id)
+def review_held_report(report_id: int, approve: bool = Query(...), db: Session = Depends(get_db), admin=Depends(require_admin)):
+    report = db.scalar(select(PublicResultReport).where(PublicResultReport.id == report_id).with_for_update())
     if report is None or report.verification_status != "held":
         raise HTTPException(404, "No held report was found.")
-    report.verification_status = "unverified" if approve else "rejected"
     if approve:
+        # An approved sheet goes straight into the totals.
+        _add_to_record(db, report, admin)
         _announce(db, db.get(PollingUnit, report.polling_unit_id))
+    else:
+        report.verification_status = "rejected"
     db.commit()
     return {"verification_status": report.verification_status}
 
 
-@router.post("/{report_id}/count")
-def count_public_report(report_id: int, db: Session = Depends(get_db), admin=Depends(require_admin)):
-    """An administrator adds a checked public sheet to the result record."""
-    report = db.scalar(select(PublicResultReport).where(PublicResultReport.id == report_id).with_for_update())
-    if report is None:
-        raise HTTPException(404, "Result sheet not found.")
-    if report.verification_status != "unverified":
-        raise HTTPException(409, "Only an unverified sheet can be counted. It may already be counted, held or rejected.")
+def _add_to_record(db: Session, report: PublicResultReport, admin) -> ResultSubmission:
     latest = db.scalar(select(func.max(ResultSubmission.version)).where(
         ResultSubmission.election_id == report.election_id,
         ResultSubmission.polling_unit_id == report.polling_unit_id))
@@ -306,6 +302,18 @@ def count_public_report(report_id: int, db: Session = Depends(get_db), admin=Dep
     db.add(AuditLog(user_id=admin.id, action="COUNT_PUBLIC_RESULT_SHEET", table_name="public_result_reports",
                     record_id=report.id, old_data=None, new_data=None))
     report.verification_status = "counted"
+    return submission
+
+
+@router.post("/{report_id}/count")
+def count_public_report(report_id: int, db: Session = Depends(get_db), admin=Depends(require_admin)):
+    """An administrator adds a checked public sheet to the result record."""
+    report = db.scalar(select(PublicResultReport).where(PublicResultReport.id == report_id).with_for_update())
+    if report is None:
+        raise HTTPException(404, "Result sheet not found.")
+    if report.verification_status != "unverified":
+        raise HTTPException(409, "Only an unverified sheet can be counted. It may already be counted, held or rejected.")
+    submission = _add_to_record(db, report, admin)
     db.commit()
     return {"submission_id": submission.id}
 

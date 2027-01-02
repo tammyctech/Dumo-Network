@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 from fastapi import HTTPException
 
 from app.models import PartyResult, ResultEvidence, ResultSubmission
-from app.routes.public_result_reports import count_public_report
+from app.routes.public_result_reports import count_public_report, review_held_report
 
 
 def report(status):
@@ -27,3 +27,13 @@ class CountPublicReportTests(unittest.TestCase):
         db.scalar.side_effect = [sheet]
         with self.assertRaises(HTTPException):
             count_public_report(4, db=db, admin=SimpleNamespace(id=7))
+
+    def test_approving_a_held_sheet_counts_it(self):
+        sheet = report("held")
+        db = MagicMock()
+        db.scalar.side_effect = [sheet, None]
+        db.get.return_value = SimpleNamespace(code="32/01/01/001", name="Unit", lga="Bonny")
+        db.execute.return_value.scalar_one.return_value = 1
+        review_held_report(4, approve=True, db=db, admin=SimpleNamespace(id=7))
+        self.assertTrue(any(isinstance(call.args[0], ResultSubmission) for call in db.add.call_args_list))
+        self.assertEqual(sheet.verification_status, "counted")
