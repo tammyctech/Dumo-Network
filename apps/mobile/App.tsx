@@ -1,3 +1,4 @@
+import ResultNotice from "./src/ResultNotice";
 import { pretty } from "./src/names";
 import { C } from "./src/brand";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -276,8 +277,9 @@ export default function App() {
     return()=>{clearInterval(timer);subscription.remove();};
   },[refreshInAppNotifications]);
   const [alertDetail,setAlertDetail]=useState<InAppAlert|null>(null);
+  const [resultLink,setResultLink]=useState("");
   // INEC pushes open their own screen; anything else opens the list.
-  useEffect(()=>onPushTap(data=>{const section=data.kind==="admin_unit"?"activity":data.kind==="admin_result"||data.kind==="admin_sheet"?"results":data.kind==="admin_incident"?"incidents":data.kind==="admin_application"?"agents":data.kind==="admin_message"?"chat":data.kind==="admin_irev"?"irev":null;if(section){setAdminStart(section);setAdminDashboard(true);return;}if(data.kind==="agent_message"){setAgentChat(true);setNotificationsOpen(false);setPlace(null);setSigningIn(false);setWorkspace(true);return;}if(data.kind==="community"){setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab("Community");}else if(data.title&&(INEC_KINDS.includes(data.kind??"")||data.image_url))setAlertDetail({id:0,kind:data.kind!,title:data.title,body:data.body??"",url:data.url??"",image_url:data.image_url??"",created_at:data.created_at??new Date().toISOString()});else setNotificationsOpen(true);}),[]);
+  useEffect(()=>onPushTap(data=>{const section=data.kind==="admin_unit"?"activity":data.kind==="admin_result"||data.kind==="admin_sheet"?"results":data.kind==="admin_incident"?"incidents":data.kind==="admin_application"?"agents":data.kind==="admin_message"?"chat":data.kind==="admin_irev"?"irev":null;if(section){setAdminStart(section);setAdminDashboard(true);return;}if(data.url?.startsWith("/results?")){setResultLink(data.url);return;}if(data.kind==="agent_message"){setAgentChat(true);setNotificationsOpen(false);setPlace(null);setSigningIn(false);setWorkspace(true);return;}if(data.kind==="community"){setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab("Community");}else if(data.title&&(INEC_KINDS.includes(data.kind??"")||data.image_url))setAlertDetail({id:0,kind:data.kind!,title:data.title,body:data.body??"",url:data.url??"",image_url:data.image_url??"",created_at:data.created_at??new Date().toISOString()});else setNotificationsOpen(true);}),[]);
   const markNotificationsRead=async()=>{
     const unread=inAppNotifications.filter(item=>!item.is_read).map(item=>item.id);
     if(!unread.length)return;
@@ -348,7 +350,8 @@ export default function App() {
       </>}
     </View>
     {signingIn&&!firstLogin&&<SignIn api={API} dark={darkMode} onSignedIn={openWorkspace} onClose={()=>setSigningIn(false)}/>}
-    <Alerts api={API} visible={notificationsOpen} dark={darkMode} alerts={inAppNotifications} updateAvailable={updateAvailable} onClose={()=>setNotificationsOpen(false)} onOpen={alert=>{if(INEC_KINDS.includes(alert.kind)||alert.image_url){setAlertDetail(alert);return;}if(alert.url.startsWith("https://www.inecnigeria.org/")){void Linking.openURL(alert.url);return;}const next=alert.url==="/results"?"Results":alert.url==="/community"?"Community":null;if(!next)return;setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab(next);}}/>
+    <Alerts api={API} visible={notificationsOpen} dark={darkMode} alerts={inAppNotifications} updateAvailable={updateAvailable} onClose={()=>setNotificationsOpen(false)} onOpen={alert=>{if(alert.url.startsWith("/results?")){setResultLink(alert.url);return;}if(INEC_KINDS.includes(alert.kind)||alert.image_url){setAlertDetail(alert);return;}if(alert.url.startsWith("https://www.inecnigeria.org/")){void Linking.openURL(alert.url);return;}const next=alert.url==="/results"?"Results":alert.url==="/community"?"Community":null;if(!next)return;setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab(next);}}/>
+    <ResultNotice api={API} dark={darkMode} link={resultLink} onClose={()=>setResultLink("")}/>
     <AlertDetail api={API} dark={darkMode} alert={alertDetail} alerts={inAppNotifications} onClose={()=>setAlertDetail(null)}/>
     <Modal visible={updateAvailable} transparent animationType="fade" onRequestClose={()=>setUpdateAvailable(false)}>
       <View style={s.updateShade}>

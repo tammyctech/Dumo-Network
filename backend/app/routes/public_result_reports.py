@@ -28,12 +28,12 @@ router = APIRouter(prefix="/api/public-result-reports", tags=["Public Result She
 logger = logging.getLogger(__name__)
 
 
-def _announce(db: Session, unit: PollingUnit) -> None:
+def _announce(db: Session, unit: PollingUnit, report_id: int | None = None) -> None:
     """Tell every phone that a public sheet has arrived. Sent when the record is committed."""
     create_notification_event(
         db, title="Public result uploaded",
         body=f"A result sheet was uploaded for {unit.code} - {unit.name}, {unit.lga}. Not yet verified.",
-        kind="result", url="/results")
+        kind="result", url=f"/results?sheet={report_id}" if report_id else "/results")
 
 
 def _clean_image(content: bytes, extension: str) -> bytes:
@@ -224,7 +224,8 @@ async def submit_public_report(
         db.add(report)
         # A held sheet stays hidden, so it is announced only if an administrator approves it.
         if not suspect:
-            _announce(db, unit)
+            db.flush()
+            _announce(db, unit, report.id)
         db.commit()
         db.refresh(report)
         reasons = _reasons(report, unit)
@@ -276,6 +277,57 @@ def list_public_reports(
         }
         for row in rows
     ]}
+
+
+STATUS_WORDS = {"verified": "Verified", "disputed": "Disputed", "counted": "Approved by an administrator",
+                "under_review": "Under review", "correction_requested": "Correction requested"}
+
+
+@router.get("/notice")
+def result_notice(result: int | None = Query(None, gt=0), sheet: int | None = Query(None, gt=0),
+                  db: Session = Depends(get_db)):
+    """The figures and sheet behind a "result uploaded" notification. Public, and never says who sent it."""
+    if sheet:
+        record = db.get(PublicResultReport, sheet)
+        if record is None or record.verification_status in ("held", "rejected"):
+            raise HTTPException(404, "Result not found.")
+        parties = record.party_results
+        sheets = [f"/api/public-result-reports/{record.id}/sheet"]
+    else:
+        record = db.get(ResultSubmission, result) if result else None
+        if record is None:
+            raise HTTPException(404, "Result not found.")
+        parties = {row.party: row.votes for row in db.scalars(
+            select(PartyResult).where(PartyResult.submission_id == record.id))}
+        sheets = [f"/api/public-result-reports/notice/photo/{photo}" for photo in db.scalars(
+            select(ResultEvidence.id).where(
+                ResultEvidence.submission_id == record.id, ResultEvidence.image_data.is_not(None)
+            ).order_by(ResultEvidence.id))]
+    unit = db.get(PollingUnit, record.polling_unit_id)
+    election = db.get(Election, record.election_id)
+    if unit is None or election is None or unit.state.lower() != "rivers":
+        raise HTTPException(404, "Result not found.")
+    return {
+        "election": election.name,
+        "status": STATUS_WORDS.get(record.verification_status, "Not yet verified"),
+        "submitted_at": record.submitted_at.isoformat(),
+        "polling_unit": {"code": unit.code, "name": unit.name, "ward": unit.ward, "lga": unit.lga},
+        "accredited_voters": record.accredited_voters,
+        "valid_votes": record.valid_votes,
+        "rejected_votes": record.rejected_votes,
+        "party_results": [{"party": party, "votes": votes}
+                          for party, votes in sorted(parties.items(), key=lambda item: -item[1])],
+        "sheets": sheets,
+    }
+
+
+@router.get("/notice/photo/{evidence_id}")
+def result_notice_photo(evidence_id: int, db: Session = Depends(get_db)):
+    """The sheet an agent or administrator sent with a result."""
+    photo = db.scalar(select(ResultEvidence.image_data).where(ResultEvidence.id == evidence_id))
+    if not photo:
+        raise HTTPException(404, "Result-sheet image is unavailable.")
+    return Response(content=photo, media_type="image/png" if photo.startswith(b"\x89PNG") else "image/jpeg")
 
 
 @router.get("/recent")
@@ -330,7 +382,7 @@ def review_held_report(report_id: int, approve: bool = Query(...), db: Session =
     if approve:
         # An approved sheet goes straight into the totals.
         _add_to_record(db, report, admin)
-        _announce(db, db.get(PollingUnit, report.polling_unit_id))
+        _announce(db, db.get(PollingUnit, report.polling_unit_id), getattr(report, "id", None))
     else:
         report.verification_status = "rejected"
     db.commit()

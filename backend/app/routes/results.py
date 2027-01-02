@@ -269,7 +269,7 @@ def submit_election_result(
             title="Polling-unit result submitted",
             body=f"New result for {polling_unit.code} - {polling_unit.name}, {polling_unit.lga}. Unofficial.",
             kind="result",
-            url="/results",
+            url=f"/results?result={submission.id}",
         )
         db.commit()
         db.refresh(submission)
