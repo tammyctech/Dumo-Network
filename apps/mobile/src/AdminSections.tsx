@@ -697,6 +697,14 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
     showDialog("New Password", "Temporary password: " + result.temporary_password + "\nIt is shown only once. They will choose their own after signing in.", [{ text: "Close" }, { text: "Share", onPress: () => void Share.share({ message: "PollEye agent sign-in\nPhone: " + (item.phone_number || item.email) + "\nTemporary password: " + result.temporary_password }) }]);
     return result;
   }, "Password created."));
+  // Held only while this screen is open; the server keeps no readable copy.
+  const [issued, setIssued] = useState<{ name: string; phone: string | null; email: string; temporary_password: string }[] | null>(null);
+  const line = (item: { name: string; phone: string | null; email: string; temporary_password: string }) => item.name + "\nSign in: " + (item.phone || item.email) + "\nTemporary password: " + item.temporary_password;
+  const resetAll = () => confirm("Reset All Agent Passwords?", "Every agent gets a new password and is signed out. Old passwords stop working at once. Administrators are not changed. You must send each agent the new password.", "Reset All", () => void act(async () => {
+    const result = await request("/api/admin/assignments/agents/reset-passwords", "POST", { confirmation: "RESET ALL PASSWORDS" });
+    setIssued(result.accounts);
+    return result;
+  }, "Passwords reset. Share the list before leaving this screen."), true);
   const create = () => confirm("Add Administrator?", name.trim() + " will have full control of PollEye.", "Add", () => void act(async () => {
     const result = await request("/api/admin/users/admins", "POST", { full_name: name.trim(), email: email.trim(), phone_number: phone.trim() || null });
     showDialog("Administrator Added", "Temporary password: " + result.temporary_password + "\nIt is shown only once.", [{ text: "Close" }, { text: "Share", onPress: () => void Share.share({ message: "PollEye admin sign-in\nEmail: " + result.email + "\nTemporary password: " + result.temporary_password }) }]);
@@ -711,6 +719,16 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
       <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email address" placeholderTextColor="#8793a3" style={field} />
       <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Phone number (optional)" placeholderTextColor="#8793a3" style={field} />
       <View style={s.row}><Button label="Create Account" disabled={busy || name.trim().length < 2 || !email.includes("@")} onPress={create} /></View>
+    </Card> : null}
+    <Button label={busy ? "Please wait…" : "Reset All Agent Passwords"} tone="red" disabled={busy} onPress={resetAll} />
+    {issued ? <Card colors={colors}>
+      <Text style={[s.name, { color: colors.ink }]}>New Passwords ({issued.length})</Text>
+      <Text style={[s.meta, { color: colors.muted }]}>Shown only now. Share or save this list before you leave.</Text>
+      {issued.length ? <View style={s.row}><Button label="Share Full List" onPress={() => void Share.share({ message: "PollEye agent passwords\n\n" + issued.map(line).join("\n\n") })} /></View> : null}
+      {issued.map(item => <View key={item.email} style={{ marginTop: 12 }}>
+        <Text style={[s.meta, { color: colors.ink }]} selectable>{line(item)}</Text>
+        <View style={s.row}><Button label="Send to This Agent" tone="plain" onPress={() => void Share.share({ message: "PollEye agent sign-in\n" + line(item) })} /></View>
+      </View>)}
     </Card> : null}
     <TextInput value={search} onChangeText={setSearch} placeholder="Search name, email or phone" placeholderTextColor="#8793a3" style={[s.search, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.card }]} />
     {rows.slice(0, 50).map(item => <Card key={item.id} colors={colors}>

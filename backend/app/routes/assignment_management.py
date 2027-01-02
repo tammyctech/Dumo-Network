@@ -119,6 +119,42 @@ def require_admin(
 # LIST ASSIGNMENTS
 # ==========================================
 
+# No look-alike characters, because agents type these by hand.
+PASSWORD_ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
+RESET_PHRASE = "RESET ALL PASSWORDS"
+
+
+def _set_temporary_password(db: Session, agent: User, admin: User) -> str:
+    password = "".join(secrets.choice(PASSWORD_ALPHABET) for _ in range(10))
+    agent.hashed_password = hash_password(password)
+    agent.must_change_password = True
+    agent.session_version += 1
+    db.add(AuditLog(user_id=admin.id, action="ISSUE_TEMPORARY_PASSWORD", table_name="users",
+                    record_id=agent.id, old_data=None, new_data=None))
+    return password
+
+
+class ResetAll(BaseModel):
+    confirmation: str = Field(max_length=40)
+
+
+@router.post("/agents/reset-passwords")
+def reset_all_agent_passwords(
+    payload: ResetAll,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    """A new, different password for every active agent. Administrators are never touched."""
+    if payload.confirmation != RESET_PHRASE:
+        raise HTTPException(400, "Confirm the reset first.")
+    agents = db.scalars(select(User).where(User.role == "agent", User.is_active.is_(True))
+                        .order_by(User.full_name, User.id)).all()
+    accounts = [{"name": agent.full_name, "phone": agent.phone_number, "email": agent.email,
+                 "temporary_password": _set_temporary_password(db, agent, admin)} for agent in agents]
+    db.commit()
+    return {"accounts": accounts}
+
+
 @router.post("/agents/{agent_id}/temporary-password")
 def issue_temporary_password(
     agent_id: int,
@@ -128,14 +164,7 @@ def issue_temporary_password(
     agent = db.get(User, agent_id)
     if agent is None or agent.role != "agent" or not agent.is_active:
         raise HTTPException(404, "Active agent not found.")
-    # No look-alike characters, because agents type this by hand.
-    alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
-    password = "".join(secrets.choice(alphabet) for _ in range(10))
-    agent.hashed_password = hash_password(password)
-    agent.must_change_password = True
-    agent.session_version += 1
-    db.add(AuditLog(user_id=admin.id, action="ISSUE_TEMPORARY_PASSWORD", table_name="users",
-                    record_id=agent.id, old_data=None, new_data=None))
+    password = _set_temporary_password(db, agent, admin)
     db.commit()
     return {"temporary_password": password}
 
