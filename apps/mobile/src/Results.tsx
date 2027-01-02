@@ -1,5 +1,5 @@
 import { pretty } from "./names";
-import { C } from "./brand";
+import { C, SHADOW } from "./brand";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -191,7 +191,7 @@ const s = StyleSheet.create({
   tabOn: { backgroundColor: C.primary },
   tabText: { fontSize: 13, fontFamily: "RobotoBold" },
   wait: { marginTop: 40 },
-  card: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 8 },
+  card: { ...SHADOW, borderWidth: 1, borderRadius: 16, padding: 14, gap: 8 },
   big: { fontSize: 30, fontFamily: "RobotoBold" },
   section: { fontSize: 15, fontFamily: "RobotoBold" },
   body: { fontSize: 13, lineHeight: 19 },

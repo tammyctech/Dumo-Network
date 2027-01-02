@@ -1,5 +1,5 @@
 import { pretty } from "./names";
-import { C } from "./brand";
+import { C, SHADOW } from "./brand";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, BackHandler, Image, Modal, Pressable, Share, View } from "react-native";
 import { formatVoters, lgaVoters, unitVoters, wardVoters } from "../../../frontend/src/constants/registeredVoters";
@@ -97,7 +97,7 @@ function Summary({ t, eyebrow, title, sub, reported, total, registered, votes }:
       <T t={t} size={22} bold style={{ marginTop: 3 }}>{title}</T>
       {sub ? <T t={t} size={12} muted style={{ marginTop: 3 }}>{sub}</T> : null}
     </View>
-    <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: 16, backgroundColor: t.card, padding: 14, gap: 10 }}>
+    <View style={{ ...SHADOW, borderWidth: 1, borderColor: t.border, borderRadius: 16, backgroundColor: t.card, padding: 14, gap: 10 }}>
       {votes !== undefined ? <>
         <T t={t} size={18} bold color={reported ? t.green : undefined}>{reported ? "Result Submitted" : "Result Not Submitted"}</T>
         {reported ? <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>

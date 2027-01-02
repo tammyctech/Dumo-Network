@@ -1,5 +1,5 @@
 import { pretty } from "./names";
-import { C } from "./brand";
+import { C, SHADOW } from "./brand";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
@@ -378,7 +378,7 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
       </View>
 
       <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="INEC Status" onPress={() => setInecOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="INEC Status" onPress={() => setInecOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 7, ...SHADOW, backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}>
           <InecSummary api={api} color={colors.text} muted={colors.muted} />
           <Feather name="chevron-right" size={22} color={colors.muted} />
         </Pressable>
@@ -440,7 +440,7 @@ const s = StyleSheet.create({
   unitIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: C.primary },
   unitLabel: { color: "#8FA3BA", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: 1.4 },
   unitName: { color: "#FFFFFF", fontSize: 14, lineHeight: 19, fontFamily: "RobotoBold" },
-  coverage: { marginTop: -28, marginHorizontal: 16, padding: 16, borderRadius: 20, borderWidth: 1, elevation: 4, shadowColor: "#0F172A", shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
+  coverage: { ...SHADOW, marginTop: -28, marginHorizontal: 16, padding: 16, borderRadius: 20, borderWidth: 1 },
   coverageHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   coverageBig: { fontSize: 26, lineHeight: 32, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
   coverageTrack: { height: 8, borderRadius: 4, overflow: "hidden", marginTop: 8 },
@@ -452,13 +452,13 @@ const s = StyleSheet.create({
   coverageBeside: { flex: 1, marginTop: 0 },
   coverageValue: { fontSize: 14, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
   coverageLabel: { fontSize: 12, fontFamily: "Roboto", marginTop: 2 },
-  guide: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
+  guide: { ...SHADOW, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
   guideTitle: { fontSize: 14, fontFamily: "RobotoBold" },
   unitChip: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.06)" },
   heroUnit: { color: "#C9D5E3", fontSize: 12, lineHeight: 17, fontFamily: "Roboto" },
   demoPill: { alignSelf: "flex-start", backgroundColor: "#F3DDAA", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5, marginTop: 3 },
   demoText: { color: "#614916", fontSize: 11, fontFamily: "RobotoBold", letterSpacing: .6 },
-  mapPanel: { marginTop: 16, marginHorizontal: 16, borderRadius: 20, borderWidth: 1, padding: 14, elevation: 4, shadowColor: C.header, shadowOpacity: .1, shadowRadius: 14, shadowOffset: { width: 0, height: 5 } },
+  mapPanel: { ...SHADOW, marginTop: 16, marginHorizontal: 16, borderRadius: 20, borderWidth: 1, padding: 14 },
   section: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 5 },
   mapHead: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   lgaBadge: { alignItems: "center", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12 },
@@ -475,8 +475,8 @@ const s = StyleSheet.create({
   segment: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 3, borderRadius: 9 },
   segmentActive: { backgroundColor: C.primary },
   segmentText: { fontSize: 11, fontFamily: "RobotoBold", textAlign: "center" },
-  reportsCard: { elevation: 1, shadowColor: "#0F172A", shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 14 },
-  tallyCard: { elevation: 1, shadowColor: "#0F172A", shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingBottom: 14, marginTop: 14 },
+  reportsCard: { ...SHADOW, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 14 },
+  tallyCard: { ...SHADOW, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingBottom: 14, marginTop: 14 },
   tallyHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 14 },
   tallyTitle: { fontSize: 18, fontFamily: "RobotoBold", flex: 1 },
   unofficial: { color: "#B4303E", fontSize: 11, fontFamily: "RobotoBold", letterSpacing: .8 },

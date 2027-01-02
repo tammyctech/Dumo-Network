@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 import { showDialog } from "./dialog";
-import { applyBrand, Brand, C, DEFAULT_BRAND } from "./brand";
+import { applyBrand, Brand, C, DEFAULT_BRAND, SHADOW } from "./brand";
 
 type Video = { title: string; url: string };
 type Props = { api: string; token: string; dark: boolean };
@@ -11,7 +11,7 @@ type Props = { api: string; token: string; dark: boolean };
 const SWATCHES = {
   primary: ["#0F766E", "#1D4ED8", "#6D28D9", "#B4303E", "#15803D", "#9A3412"],
   header: ["#132440", "#0F172A", "#134E4A", "#3B0764", "#450A0A", "#1F2937"],
-  background: ["#E4E8ED", "#FFFFFF", "#F2F7F5", "#F4F6FC", "#FAF7F2", "#F3F4F6"],
+  background: ["#F2F4F5", "#FFFFFF", "#F2F7F5", "#F4F6FC", "#FAF7F2", "#F3F4F6"],
 };
 const FONTS: [Brand["font"], string][] = [["roboto", "Roboto"], ["system", "Phone Default"], ["serif", "Serif"], ["condensed", "Condensed"]];
 const SIZES: [number, string][] = [[0.93, "Small"], [1, "Normal"], [1.08, "Large"]];
@@ -107,7 +107,7 @@ export default function AdminAppearance({ api, token, dark }: Props) {
 }
 
 const s = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 12 },
+  card: { ...SHADOW, borderWidth: 1, borderRadius: 14, padding: 16, gap: 12 },
   title: { fontSize: 17, fontFamily: "RobotoBold" },
   label: { fontSize: 13, fontFamily: "RobotoBold" },
   note: { fontSize: 12, lineHeight: 18 },

@@ -1,4 +1,4 @@
-import { C } from "./brand";
+import { C, SHADOW } from "./brand";
 import React, { useEffect, useState } from "react";
 import { Image, Linking, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -117,7 +117,7 @@ const s = StyleSheet.create({
   heading: { flex: 1, color: "#FFFFFF", fontSize: 19, fontFamily: "RobotoBold" },
   list: { padding: 16, paddingBottom: 32, gap: 12 },
   photo: { width: "100%", borderRadius: 16 },
-  card: { borderWidth: 1, borderRadius: 16, padding: 15, gap: 8 },
+  card: { ...SHADOW, borderWidth: 1, borderRadius: 16, padding: 15, gap: 8 },
   pill: { alignSelf: "flex-start", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { color: "#FFFFFF", fontSize: 11, fontFamily: "RobotoBold" },
   title: { fontSize: 19, lineHeight: 26, fontFamily: "RobotoBold" },

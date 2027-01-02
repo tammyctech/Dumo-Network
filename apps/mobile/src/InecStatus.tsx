@@ -1,4 +1,4 @@
-import { C } from "./brand";
+import { C, SHADOW } from "./brand";
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Switch, View } from "react-native";
@@ -123,7 +123,7 @@ const s = StyleSheet.create({
   back: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   heading: { fontSize: 19, fontFamily: "RobotoBold" },
   list: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40, gap: 12 },
-  card: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
+  card: { ...SHADOW, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 14 },
   dot: { width: 40, alignItems: "center", justifyContent: "center" },
   state: { fontSize: 12, fontFamily: "RobotoBold", marginTop: 2 },

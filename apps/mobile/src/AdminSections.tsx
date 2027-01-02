@@ -1,5 +1,5 @@
 import { pretty } from "./names";
-import { C } from "./brand";
+import { C, SHADOW } from "./brand";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Image, Linking, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
@@ -720,7 +720,7 @@ const s = StyleSheet.create({
   fill: { height: 7, backgroundColor: "#5CC8BB" },
   pill: { borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { fontSize: 11, fontWeight: "700" },
-  card: { borderRadius: 14, padding: 16, borderWidth: 1, elevation: 1, shadowColor: "#0F172A", shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  card: { ...SHADOW, borderRadius: 14, padding: 16, borderWidth: 1 },
   name: { fontSize: 16, lineHeight: 22, fontWeight: "700" },
   meta: { fontSize: 13, lineHeight: 19, marginTop: 4 },
   body: { fontSize: 13, lineHeight: 20, marginTop: 8 },

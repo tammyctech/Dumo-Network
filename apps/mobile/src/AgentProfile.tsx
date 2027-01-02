@@ -1,5 +1,5 @@
 import { pretty } from "./names";
-import { C } from "./brand";
+import { C, SHADOW } from "./brand";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Linking, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
@@ -201,12 +201,12 @@ const s = StyleSheet.create({
   page: { padding: 16, paddingBottom: 40, gap: 12 },
   greeting: { fontSize: 20, fontWeight: "700" },
   small: { fontSize: 12, lineHeight: 17, marginTop: 2 },
-  banner: { borderRadius: 14, padding: 18 },
+  banner: { ...SHADOW, borderRadius: 14, padding: 18 },
   bannerEyebrow: { color: "#CDEDE8", fontSize: 10, fontWeight: "700", letterSpacing: 1.5 },
   bannerTitle: { color: "#FFFFFF", fontSize: 17, lineHeight: 23, fontWeight: "700", marginTop: 6 },
   bannerMeta: { color: "#E2F4F1", fontSize: 12, marginTop: 3 },
   section: { fontSize: 11, fontWeight: "700", letterSpacing: 1.5, marginTop: 8, marginLeft: 4 },
-  card: { borderRadius: 14, borderWidth: 1, padding: 16 },
+  card: { ...SHADOW, borderRadius: 14, borderWidth: 1, padding: 16 },
   unitName: { fontSize: 16, lineHeight: 22, fontWeight: "700" },
   state: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 12, padding: 12, marginTop: 12 },
   stateText: { flex: 1, fontSize: 13, fontWeight: "700" },

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { C } from "./brand";
+import { C, SHADOW } from "./brand";
 import { Text, TextInput } from "./text";
 
 // Private chat between an agent and the administrators.
@@ -147,7 +147,7 @@ const s = StyleSheet.create({
   error: { color: "#9f1239", fontSize: 12, paddingHorizontal: 16, paddingVertical: 4 },
   top: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 11, borderBottomWidth: 1 },
   search: { minHeight: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 13, fontSize: 14 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 14, padding: 14 },
+  row: { ...SHADOW, flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 14, padding: 14 },
   name: { fontSize: 14, fontWeight: "700" },
   small: { fontSize: 12, lineHeight: 17, marginTop: 2 },
   badge: { minWidth: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },

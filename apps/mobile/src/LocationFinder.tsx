@@ -1,5 +1,5 @@
 import { pretty } from "./names";
-import { C } from "./brand";
+import { C, SHADOW } from "./brand";
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, View } from "react-native";
@@ -99,7 +99,7 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
   return <Screen t={t}>
     {onBack&&<Pressable accessibilityRole="button" onPress={onBack} style={{flexDirection:"row",alignItems:"center",gap:7,paddingVertical:8,alignSelf:"flex-start"}}><AppIcon name="arrow-left" size={18} color={t.text}/><T t={t} bold>Back</T></Pressable>}
     {saved&&!changing ? <>
-      <View style={{borderRadius:20,overflow:"hidden",borderWidth:1,borderColor:t.border,backgroundColor:t.card,elevation:3}}>
+      <View style={{borderRadius:20,overflow:"hidden",borderWidth:1,borderColor:t.border,backgroundColor:t.card,...SHADOW}}>
         <View style={{backgroundColor:C.header,padding:18,gap:12}}>
           <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10}}>
             <View style={{width:44,height:44,borderRadius:14,backgroundColor:C.primary,alignItems:"center",justifyContent:"center"}}><Feather name="map-pin" size={21} color="#FFFFFF"/></View>

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { C } from "./brand";
+import { C, SHADOW } from "./brand";
 import { Text, TextInput } from "./text";
 
 // How long the IReV pages take to open, reported to administrators every five minutes.
@@ -86,7 +86,7 @@ export default function AdminIrev({ api, token, dark }: { api: string; token: st
 }
 
 const s = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 14, padding: 16 },
+  card: { ...SHADOW, borderWidth: 1, borderRadius: 14, padding: 16 },
   name: { fontSize: 14, fontWeight: "700" },
   small: { fontSize: 12, lineHeight: 17, marginTop: 2 },
   button: { minHeight: 48, borderWidth: 1, borderRadius: 12, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", marginTop: 12 },

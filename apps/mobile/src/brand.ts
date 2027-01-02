@@ -3,8 +3,10 @@ import * as Updates from "expo-updates";
 
 // The colours and font the administrator chooses. Every screen reads them from C.
 export type Brand = { primary: string; header: string; background: string; font: "roboto" | "system" | "serif" | "condensed"; textScale: number };
-export const DEFAULT_BRAND: Brand = { primary: "#0F766E", header: "#132440", background: "#E4E8ED", font: "roboto", textScale: 1 };
+export const DEFAULT_BRAND: Brand = { primary: "#0F766E", header: "#132440", background: "#F2F4F5", font: "roboto", textScale: 1 };
 export const C: Brand = { ...DEFAULT_BRAND };
+// The one shadow every card casts.
+export const SHADOW = { elevation: 2, shadowColor: "#0F172A", shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 3 } };
 
 const STORE_NAME = "polleye.brand.v1";
 const API = process.env.EXPO_PUBLIC_API_URL || "https://dumo-network.vercel.app";
@@ -13,8 +15,8 @@ const clean = (value: Partial<Brand> | null | undefined): Brand => {
   const next = { ...DEFAULT_BRAND };
   if (!value) return next;
   for (const key of ["primary", "header", "background"] as const) if (/^#[0-9A-Fa-f]{6}$/.test(String(value[key]))) next[key] = String(value[key]);
-  // The first, brighter default counts as no choice, so those phones get the new one.
-  if (next.background.toUpperCase() === "#F5F6F7") next.background = DEFAULT_BRAND.background;
+  // Earlier defaults count as no choice, so phones that saved them get the new one.
+  if (["#F5F6F7", "#E4E8ED"].includes(next.background.toUpperCase())) next.background = DEFAULT_BRAND.background;
   if (["roboto", "system", "serif", "condensed"].includes(String(value.font))) next.font = value.font as Brand["font"];
   const scale = Number(value.textScale);
   if (scale >= 0.9 && scale <= 1.15) next.textScale = scale;
