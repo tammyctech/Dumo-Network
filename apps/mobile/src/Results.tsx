@@ -160,21 +160,6 @@ export default function Results({ api, dark, data, loading, error, parties, cand
       })}
     </View>
 
-    {view === "Areas" && (scope === "ward" || scope === "unit") ? <View style={{ gap: 8 }}>
-      {([
-        ["Local government", lgas.map(item => ({ key: item.lga, name: item.lga, on: item.lga.toLowerCase() === lga.toLowerCase(), pick: () => { setLga(item.lga); setWardId(0); setUnitId(0); } }))],
-        ["Ward", (current?.wards ?? []).map(item => ({ key: String(item.id), name: pretty(item.name), on: item.id === ward?.id, pick: () => { setWardId(item.id); setUnitId(0); } }))],
-        ["Polling unit", scope === "unit" ? (ward?.units ?? []).map(item => ({ key: String(item.id), name: pretty(item.name), on: item.id === unit?.id, pick: () => { setWardId(ward!.id); setUnitId(item.id); } })) : []],
-      ] as const).map(([title, options]) => options.length ? <View key={title} style={{ gap: 4 }}>
-        <Text style={[s.small, muted]}>{title}</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          {[...options].sort((a, b) => Number(b.on) - Number(a.on)).map(option => <Pressable key={option.key} accessibilityRole="button" accessibilityState={{ selected: option.on }} onPress={option.pick} style={[card, { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, minHeight: 36, justifyContent: "center" }, option.on && { backgroundColor: C.primary, borderColor: C.primary }]}>
-            <Text style={[s.small, ink, option.on && { color: "#FFFFFF", fontFamily: "RobotoBold" }]}>{option.name}</Text>
-          </Pressable>)}
-        </ScrollView>
-      </View> : null)}
-    </View> : null}
-
     {loading && !data ? <ActivityIndicator color={C.primary} style={s.wait} />
       : error && !data ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{error}</Text><Pressable onPress={onRetry} style={s.button}><Text style={s.buttonText}>Retry</Text></Pressable></View>
       : scope !== "state" && !lga ? <View style={[s.card, card]}><Text style={[s.body, muted]}>Choose a local government from the LGA tab.</Text></View>
