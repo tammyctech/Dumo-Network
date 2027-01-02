@@ -60,6 +60,13 @@ function photoBody(item: Queued) {
   body.append("file", { uri: item.photo, name: item.type === "image/png" ? "result-sheet.png" : "result-sheet.jpg", type: item.type } as unknown as Blob);
   return body;
 }
+// The photo with its unit, so a copy already held for that unit is refused early.
+function unitPhotoBody(item: Queued) {
+  const body = photoBody(item);
+  body.append("election_id", String(item.fields.election_id));
+  body.append("polling_unit_id", String(item.fields.polling_unit_id));
+  return body;
+}
 async function refuse(item: Queued, response: Response, fallback: string) {
   const detail = await response.json().then(b => b.detail).catch(() => null);
   await change(items => items.map(other => other.id === item.id ? { ...other, error: typeof detail === "string" ? detail : fallback } : other));
@@ -81,7 +88,7 @@ async function sendAgent(api: string, item: Queued, token: string) {
   const auth = { Authorization: "Bearer " + token, Accept: "application/json" };
   let id = item.submissionId;
   if (!id) {
-    const check = await fetch(api + "/api/results/check-photo", { method: "POST", headers: auth, body: photoBody(item) });
+    const check = await fetch(api + "/api/results/check-photo", { method: "POST", headers: auth, body: unitPhotoBody(item) });
     if (check.status === 409) { await refuse(item, check, "This photo has already been submitted."); return true; }
     const f = item.fields;
     const response = await fetch(api + "/api/results/submit", { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({

@@ -55,6 +55,43 @@ def _pixel_hash(content: bytes) -> str:
         return hashlib.sha256(f"{image.size}".encode() + image.convert("RGB").tobytes()).hexdigest()
 
 
+def _thumbnail(content: bytes) -> tuple[float, bytes]:
+    with Image.open(BytesIO(content)) as image:
+        return image.width / image.height, image.convert("L").resize((64, 64), Image.Resampling.BOX).tobytes()
+
+
+def _same_picture(first: tuple[float, bytes], second: tuple[float, bytes]) -> bool:
+    """One picture saved twice, at another size or quality. A new photograph differs far more."""
+    if abs(first[0] - second[0]) > 0.02:
+        return False
+    return sum(abs(a - b) for a, b in zip(first[1], second[1])) / len(first[1]) <= 2.5
+
+
+def _copy_at_unit(db: Session, clean: bytes, election_id: int, polling_unit_id: int,
+                  submission_id: int | None = None) -> bool:
+    """Whether a copy of this picture is already held for this unit, by the public, an agent or an admin."""
+    public = db.scalars(select(PublicResultReport.image_data).where(
+        PublicResultReport.election_id == election_id,
+        PublicResultReport.polling_unit_id == polling_unit_id,
+        PublicResultReport.verification_status != "rejected",
+        PublicResultReport.image_data.is_not(None)))
+    signed = select(ResultEvidence.image_data).join(
+        ResultSubmission, ResultSubmission.id == ResultEvidence.submission_id).where(
+        ResultSubmission.election_id == election_id,
+        ResultSubmission.polling_unit_id == polling_unit_id,
+        ResultEvidence.image_data.is_not(None))
+    if submission_id is not None:
+        signed = signed.where(ResultSubmission.id != submission_id)
+    new = _thumbnail(clean)
+    for stored in [*public, *db.scalars(signed)]:
+        try:
+            if _same_picture(new, _thumbnail(stored)):
+                return True
+        except Exception:
+            continue  # An unreadable old photo cannot be compared.
+    return False
+
+
 @router.get("/options")
 def public_options(db: Session = Depends(get_db)):
     elections = db.scalars(
@@ -151,7 +188,8 @@ async def submit_public_report(
     clean = _clean_image(content, extension)
     image_hash = _pixel_hash(clean)
     if db.scalar(select(PublicResultReport.id).where(PublicResultReport.image_hash == image_hash)) \
-            or db.scalar(select(ResultEvidence.id).where(ResultEvidence.image_data == clean).limit(1)):
+            or db.scalar(select(ResultEvidence.id).where(ResultEvidence.image_data == clean).limit(1)) \
+            or _copy_at_unit(db, clean, election_id, unit.id):
         raise HTTPException(409, DUPLICATE_MESSAGE)
     flag = await run_in_threadpool(screen_photo, clean)
     suspect = flag not in (None, "none", "not_checked")

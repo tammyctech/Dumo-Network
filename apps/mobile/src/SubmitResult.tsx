@@ -219,6 +219,7 @@ export default function SubmitResult({ api, dark, onLocate, adminToken, agentTok
       if (owner && !agentToken) { await keep(); return; }
       if (isAdmin || owner) {
         body.append("file", file);
+        body.append("election_id", electionId); body.append("polling_unit_id", String(unit.id));
         const id = await submitAsAdmin(counts, body);
         setPending(null);
         setDone({ reference: id, unit, accredited, valid, rejected, votes: counts, photo: photo.uri });

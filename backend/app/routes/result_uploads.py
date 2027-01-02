@@ -5,6 +5,7 @@ from fastapi import (
     APIRouter,
     Depends,
     File,
+    Form,
     HTTPException,
     UploadFile,
     status,
@@ -23,7 +24,7 @@ from ..models import (
     PublicResultReport,
 )
 from ..security import get_current_user
-from .public_result_reports import DUPLICATE_MESSAGE, _clean_image, _pixel_hash
+from .public_result_reports import DUPLICATE_MESSAGE, _clean_image, _copy_at_unit, _pixel_hash
 
 
 router = APIRouter(
@@ -152,12 +153,16 @@ async def check_result_photo(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    election_id: int | None = Form(None),
+    polling_unit_id: int | None = Form(None),
 ):
     """Asked before the figures are sent, so a repeated sheet saves nothing."""
     if not current_user.is_active or current_user.role not in {"agent", "admin"}:
         raise HTTPException(status_code=403, detail="Active agent or administrator access required.")
     clean, _ = await _read_photo(file)
-    if _photo_used(db, clean):
+    # A direct call, as in tests, leaves the unused form defaults in place.
+    unit_known = isinstance(election_id, int) and isinstance(polling_unit_id, int)
+    if _photo_used(db, clean) or (unit_known and _copy_at_unit(db, clean, election_id, polling_unit_id)):
         raise HTTPException(409, DUPLICATE_MESSAGE)
     return {"ok": True}
 
@@ -244,7 +249,8 @@ async def upload_result_sheet(
     # A retry after a lost reply gets the photo already saved. Any other repeat is refused.
     saved_id = db.scalar(select(ResultEvidence.id).where(
         ResultEvidence.submission_id == submission.id, ResultEvidence.image_data == clean).limit(1))
-    if saved_id is None and _photo_used(db, clean):
+    if saved_id is None and (_photo_used(db, clean) or _copy_at_unit(
+            db, clean, submission.election_id, submission.polling_unit_id, submission.id)):
         raise HTTPException(409, DUPLICATE_MESSAGE)
     if saved_id is not None:
         return {
