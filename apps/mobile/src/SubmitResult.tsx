@@ -1,3 +1,4 @@
+import { C } from "./brand";
 import { pretty } from "./names";
 import React, { useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -61,6 +62,7 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
   const [taken, setTaken] = useState<Set<number>>(new Set());
   const [saved, setSaved] = useState<Unit | null>(null);
   const [picking, setPicking] = useState(false);
+  const [find, setFind] = useState("");
 
   useEffect(() => {
     if (!electionId) return;
@@ -132,7 +134,7 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
     finally { setBusy(false); }
   };
 
-  const choose = (next: Unit) => { setUnit(next); setPicking(false); setNearby(null); go(0); };
+  const choose = (next: Unit) => { setUnit(next); setPicking(false); setNearby(null); setFind(""); go(0); };
 
   const choosePhoto = async (camera: boolean) => {
     setError("");
@@ -245,15 +247,33 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
   if (unit && (already || picking)) {
     const close = (nearby ?? []).filter(item => !taken.has(item.id));
     const sameWard = units.filter(item => item.lga === unit.lga && item.ward === unit.ward && item.id !== unit.id && !taken.has(item.id) && !close.some(near => near.id === item.id));
+    const term = find.trim().toLowerCase();
+    const shown = term ? sameWard.filter(item => (item.name + " " + pretty(item.name) + " " + item.code).toLowerCase().includes(term)) : sameWard;
     return <Screen t={t}>
-      <T t={t} size={22} bold>{already ? "Result Already Submitted" : "Choose a Polling Unit"}</T>
+      <Steps t={t} current={1} />
+      <View style={{ gap: 4 }}>
+        <T t={t} size={20} bold>{already ? "Result Already Submitted" : "Choose a Polling Unit"}</T>
+        <T t={t} size={13} muted>Only units with no result yet are listed.</T>
+      </View>
       {already && <Notice t={t} tone="warn">A result for {pretty(unit.name)} ({unit.code}) has already been submitted. Choose a polling unit near you that has no result yet.</Notice>}
       {alert}
-      {locationAvailable() && <Button t={t} title="Find Units Near Me" busy={busy} onPress={() => void locate()} />}
-      {nearby && (close.length ? <><T t={t} bold>Near you, no result yet</T>{close.slice(0, 10).map(item => <UnitRow key={item.id} t={t} unit={item} selected={false} distance={item.distance_m} onPress={() => choose(item)} />)}</>
-        : <T t={t} muted>No unit without a result was found within 500 metres.</T>)}
-      {sameWard.length > 0 && <><T t={t} bold>In {pretty(unit.ward)}, no result yet</T>{sameWard.slice(0, 30).map(item => <UnitRow key={item.id} t={t} unit={item} selected={false} onPress={() => choose(item)} />)}</>}
-      {!sameWard.length && !close.length && <T t={t} muted>Every unit listed for {pretty(unit.ward)} already has a result.</T>}
+      {locationAvailable() && <Pressable accessibilityRole="button" disabled={busy} onPress={() => void locate()} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 14, padding: 14, borderRadius: 18, backgroundColor: C.header }, pressed && { opacity: 0.85 }]}>
+        <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" }}>
+          {busy ? <ActivityIndicator color="#FFFFFF" /> : <Feather name="navigation" size={19} color="#FFFFFF" />}
+        </View>
+        <View style={{ flex: 1 }}>
+          <T t={t} size={15} bold color="#FFFFFF">Find Units Near Me</T>
+          <T t={t} size={12} color="#A9B8D0">Uses your location, within 500 metres</T>
+        </View>
+        <Feather name="chevron-right" size={20} color="#A9B8D0" />
+      </Pressable>}
+      {nearby && (close.length ? <UnitList t={t} title="Near You" count={Math.min(close.length, 10)}>{close.slice(0, 10).map((item, position) => <UnitRow key={item.id} t={t} unit={item} first={!position} distance={item.distance_m} onPress={() => choose(item)} />)}</UnitList>
+        : <T t={t} size={13} muted>No unit without a result was found within 500 metres.</T>)}
+      {sameWard.length > 0 ? <>
+        <Input t={t} value={find} onChangeText={setFind} placeholder="Search by name or PU code" />
+        {shown.length ? <UnitList t={t} title={pretty(unit.ward) + " Ward"} count={shown.length}>{shown.map((item, position) => <UnitRow key={item.id} t={t} unit={item} first={!position} onPress={() => choose(item)} />)}</UnitList>
+          : <T t={t} size={13} muted>No unit matches your search.</T>}
+      </> : !close.length && <T t={t} muted>Every unit listed for {pretty(unit.ward)} already has a result.</T>}
       {saved && unit.id !== saved.id && <Button t={t} title="Back to My Polling Unit" onPress={() => choose(saved)} />}
     </Screen>;
   }
@@ -267,7 +287,7 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
       {locationAvailable() && <Card t={t}>
         <T t={t} size={11} bold color={t.green}>UNITS NEAR ME</T>
         <Button t={t} title="Find Units Near Me" busy={busy} onPress={() => void locate()} />
-        {nearby && (nearby.length ? nearby.slice(0, 10).map(item => <UnitRow key={item.id} t={t} unit={item} selected={false} distance={item.distance_m} onPress={() => { setLga(item.lga); setWard(item.ward); choose(units.find(known => known.id === item.id) ?? item); }} />)
+        {nearby && (nearby.length ? nearby.slice(0, 10).map((item, position) => <UnitRow key={item.id} t={t} unit={item} first={!position} distance={item.distance_m} onPress={() => { setLga(item.lga); setWard(item.ward); choose(units.find(known => known.id === item.id) ?? item); }} />)
           : <T t={t} muted>No mapped unit was found within 500 metres. Choose it below.</T>)}
       </Card>}
       <Card t={t}>
@@ -420,9 +440,24 @@ function Steps({ t, current }: { t: Theme; current: number }) {
   </View>;
 }
 
-function UnitRow({ t, unit, selected, distance, onPress }: { t: Theme; unit: Unit; selected: boolean; distance?: number; onPress: () => void }) {
-  return <Pressable onPress={onPress} style={{ padding: 12, borderRadius: 14, borderWidth: selected ? 2 : 1, borderColor: selected ? t.green : t.border, backgroundColor: selected ? t.greenSoft : t.card }}>
-    <T t={t} bold>{pretty(unit.name)}</T><T t={t} size={12} muted>{unitLine(unit)}</T>
-    {distance !== undefined && <T t={t} size={12} bold color={t.green}>{distance < 1000 ? `${distance} m away` : `${(distance / 1000).toFixed(1)} km away`}</T>}
+// One card holding a titled list of units, so the ward is not repeated on every row.
+function UnitList({ t, title, count, children }: { t: Theme; title: string; count: number; children: React.ReactNode }) {
+  return <View style={{ borderRadius: 18, borderWidth: 1, borderColor: t.border, backgroundColor: t.card, paddingHorizontal: 14 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: t.border }}>
+      <T t={t} size={14} bold style={{ flex: 1 }}>{title}</T>
+      <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20, backgroundColor: t.greenSoft }}><T t={t} size={12} bold color={t.green}>{count + (count === 1 ? " unit" : " units")}</T></View>
+    </View>
+    {children}
+  </View>;
+}
+
+function UnitRow({ t, unit, first, distance, onPress }: { t: Theme; unit: Unit; first?: boolean; distance?: number; onPress: () => void }) {
+  return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13, borderTopWidth: first ? 0 : 1, borderTopColor: t.border }, pressed && { opacity: 0.6 }]}>
+    <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: t.greenSoft, alignItems: "center", justifyContent: "center" }}><T t={t} size={12} bold color={t.green}>{unit.code.split("/").pop() ?? ""}</T></View>
+    <View style={{ flex: 1, gap: 2 }}>
+      <T t={t} bold>{pretty(unit.name)}</T>
+      <T t={t} size={12} muted>{distance === undefined ? unit.code : unit.code + " · " + (distance < 1000 ? `${distance} m away` : `${(distance / 1000).toFixed(1)} km away`)}</T>
+    </View>
+    <Feather name="chevron-right" size={18} color={t.muted} />
   </Pressable>;
 }

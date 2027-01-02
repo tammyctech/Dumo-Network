@@ -27,6 +27,7 @@ export function pretty(value?: string | null): string {
     const inner = words(bracket[2]).join(" ");
     if (!inner || outer.includes(" " + inner + " ")) text = bracket[1];
   }
+  text = text.replace(/\s*\(\s*/g, " (").replace(/\s*\)/g, ")").trim();
   // Names already written in mixed case are left as they are.
   if (/[a-z]/.test(text)) return text;
   let first = true;
