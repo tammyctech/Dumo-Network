@@ -1,12 +1,13 @@
 import { pretty } from "./names";
 import { C } from "./brand";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 import { partyLogoUrls } from "./partyLogoUrls";
 import CandidateDetail from "./CandidateDetail";
+import { shareAsImage } from "./shareImage";
 import ResultsAnalysis from "./ResultsAnalysis";
 
 type Party = { party: string; votes: number };
@@ -50,6 +51,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
   const [areaError, setAreaError] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [view, setView] = useState<"Overview" | "Areas" | "Analysis">(initialLga ? "Areas" : "Overview");
+  const picture = useRef<View>(null);
   const [picked, setPicked] = useState<string | null>(null);
 
   // Start from the user's saved polling unit, unless an LGA was picked on the map.
@@ -105,7 +107,8 @@ export default function Results({ api, dark, data, loading, error, parties, cand
     : null;
   const items = list?.items.filter(item => match(item.name + " " + item.sub)) ?? [];
 
-  const share = () => {
+  const share = async () => {
+    if (await shareAsImage(picture.current, "Share result")) return;
     Share.share({ message: ["PollEye (unofficial) - " + name, num(reported) + " of " + num(total) + " polling units reported", ...rows.slice(0, 6).map(row => label(row.party) + ": " + num(row.votes)), "Only INEC declares official results."].join("\n") }).catch(() => {});
   };
 
@@ -258,6 +261,19 @@ export default function Results({ api, dark, data, loading, error, parties, cand
 
         <Text style={[s.small, muted, { textAlign: "center" }]}>Only INEC declares official results.</Text>
       </>}
+    {/* Drawn off screen, and only used to make the shared picture. */}
+    <View ref={picture} collapsable={false} style={s.picture}>
+      <Text style={s.pictureBrand}>PollEye · Unofficial result</Text>
+      <Text style={s.pictureTitle}>{name}</Text>
+      <Text style={s.pictureSmall}>{data?.election?.name ?? "Rivers State Election"}</Text>
+      {!rows.length ? <Text style={s.pictureParty}>No votes reported yet.</Text> : null}
+      {rows.slice(0, 6).map((row, index) => <View key={row.party} style={{ gap: 4 }}>
+        <View style={s.coverageLine}><Text style={s.pictureParty}>{label(row.party)}</Text><Text style={s.pictureParty}>{num(row.votes)} ({(row.votes / votes * 100).toFixed(1)}%)</Text></View>
+        <View style={[s.track, { backgroundColor: "#E5EAF0" }]}><View style={[s.fill, { width: `${row.votes / votes * 100}%`, backgroundColor: tone(index) }]} /></View>
+      </View>)}
+      <Text style={s.pictureSmall}>{num(votes)} votes · {num(reported)} of {num(total)} polling units reported</Text>
+      <Text style={s.pictureSmall}>As of {new Date().toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}. Only INEC declares official results.</Text>
+    </View>
     <CandidateDetail api={api} dark={dark} electionId={electionId} electionName={data?.election?.name} party={picked} candidateRoster={candidateRoster} onClose={() => setPicked(null)} />
   </ScrollView>;
 }
@@ -289,6 +305,11 @@ const s = StyleSheet.create({
   result: { flexDirection: "row", alignItems: "center" },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
   tile: { width: "48.5%", borderWidth: 1, borderRadius: 12, padding: 12, gap: 2 },
+  picture: { position: "absolute", left: -10000, top: 0, width: 360, padding: 20, gap: 12, backgroundColor: "#ffffff" },
+  pictureBrand: { fontSize: 13, fontFamily: "RobotoBold", color: "#B4303E" },
+  pictureTitle: { fontSize: 24, lineHeight: 30, fontFamily: "RobotoBold", color: "#132440" },
+  pictureParty: { fontSize: 15, fontFamily: "RobotoBold", color: "#132440" },
+  pictureSmall: { fontSize: 12, lineHeight: 17, color: "#475569" },
   rank: { width: 16, fontSize: 13, textAlign: "center", fontFamily: "RobotoBold" },
   section: { fontSize: 15, fontFamily: "RobotoBold" },
   body: { fontSize: 13, lineHeight: 19 },
