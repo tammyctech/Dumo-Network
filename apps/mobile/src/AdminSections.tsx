@@ -378,17 +378,17 @@ function Incidents({ request, colors, api, token }: { request: Request; colors: 
 
 // Opens WhatsApp for one agent at a time. The administrator taps send, so nothing is sent automatically.
 function MessageAgents({ assignments, colors }: { assignments: Assignment[]; colors: Colors }) {
-  const [message, setMessage] = useState("Hello {name}, you are assigned to:\n{assignment}\nPollEye is ready for election monitoring. Download the Android app here: https://dumo-network.vercel.app/polleye.apk");
-  const [queue, setQueue] = useState<{ name: string; number: string; places: string[] }[] | null>(null);
+  const [message, setMessage] = useState("Hello {name}, your details were submitted as a party agent of NDC. You were assigned to:\n\n{assignment}\n\nDownload the PollEye Android app: https://dumo-network.vercel.app/polleye.apk\n\nSign in with your phone number {phone} and your password. Forgot your password? Reset it with your email: https://dumo-network.vercel.app/forgot-password\n\nFrom Dumo Youth Network");
+  const [queue, setQueue] = useState<{ name: string; number: string; phone: string; places: string[] }[] | null>(null);
   const [index, setIndex] = useState(0);
   const start = () => {
     // An agent with several units gets one message listing all of them.
-    const unique = new Map<string, { name: string; number: string; places: string[] }>();
+    const unique = new Map<string, { name: string; number: string; phone: string; places: string[] }>();
     assignments.forEach(({ agent, polling_unit: unit }) => {
       const digits = (agent.phone_number || "").replace(/\D/g, "");
       if (!digits) return;
       const number = digits.startsWith("0") ? "234" + digits.slice(1) : digits;
-      const entry = unique.get(number) || { name: agent.full_name, number, places: [] };
+      const entry = unique.get(number) || { name: agent.full_name, number, phone: agent.phone_number || "", places: [] };
       entry.places.push(`Polling unit: ${unit.name} (${unit.code})\nWard: ${unit.ward}\nLGA: ${unit.lga}`);
       unique.set(number, entry);
     });
@@ -398,7 +398,7 @@ function MessageAgents({ assignments, colors }: { assignments: Assignment[]; col
   const current = queue?.[index];
   const send = () => {
     if (!current) return;
-    const text = message.split("{name}").join(current.name).split("{assignment}").join(current.places.join("\n\n"));
+    const text = message.split("{name}").join(current.name).split("{assignment}").join(current.places.join("\n\n")).split("{phone}").join(current.phone);
     void Linking.openURL("https://wa.me/" + current.number + "?text=" + encodeURIComponent(text))
       .then(() => setIndex(value => value + 1))
       .catch(() => showDialog("Could Not Open WhatsApp", current.number));
