@@ -1,7 +1,9 @@
 """Let an administrator browse INEC releases and choose which to push."""
+import logging
 import re
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -16,7 +18,9 @@ from .notifications import create_notification_event
 
 router = APIRouter(prefix="/api/admin/inec-news", tags=["INEC news"])
 ARCHIVE = "https://wp1.inecnigeria.org/chairman-news-and-events/"
-HOSTS = {"inecnigeria.org", "www.inecnigeria.org", "wp1.inecnigeria.org"}
+# INEC's current news portal, as linked from its homepage.
+FEED = "https://inecnews.com/feed/"
+HOSTS = {"inecnews.com", "www.inecnews.com", "inecnigeria.org", "www.inecnigeria.org", "wp1.inecnigeria.org"}
 
 
 def _allowed(url: str) -> bool:
@@ -74,9 +78,12 @@ def list_inec_news(
         if source == "latest":
             found = inec_news.fetch()
         else:
-            address = ARCHIVE if page == 1 else f"{ARCHIVE}page/{page}/"
-            found = archive_headlines(inec_news._get(address))
+            feed = ElementTree.fromstring(inec_news._get(f"{FEED}?paged={page}").strip())
+            found = [(item.findtext("link", "").strip(), " ".join(item.findtext("title", "").split()))
+                     for item in feed.iter("item")]
+            found = [(url, title) for url, title in found if title and _allowed(url)]
     except Exception as error:
+        logging.getLogger(__name__).warning("INEC %s page %s failed: %r", source, page, error)
         raise HTTPException(502, "Could not read INEC's website. Please try again.") from error
     if not found:
         raise HTTPException(502, "No headlines found on this INEC page.")

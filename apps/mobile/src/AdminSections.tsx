@@ -7,7 +7,7 @@ import { Feather } from "@expo/vector-icons";
 import { WebView } from "react-native-webview";
 import { Text, TextInput } from "./text";
 
-export type AdminSection = "submit" | "news" | "elections" | "results" | "coverage" | "incidents" | "agents" | "accounts";
+export type AdminSection = "submit" | "link" | "news" | "elections" | "results" | "coverage" | "incidents" | "agents" | "accounts";
 type Props = { api: string; token: string; dark: boolean; section: AdminSection };
 
 type Election = { id: number; name: string; election_date: string; is_active: boolean };
@@ -54,6 +54,7 @@ export default function AdminSections({ api, token, dark, section }: Props) {
     : { card: "#FFFFFF", ink: C.header, muted: "#64748b", line: "#E6EBEF" };
   const shared = { request, colors };
   if (section === "submit") return <SubmitResult api={api} adminToken={token} dark={dark} />;
+  if (section === "link") return <PushLink {...shared} api={api} />;
   if (section === "news") return <InecNews {...shared} />;
   if (section === "elections") return <Elections {...shared} />;
   if (section === "results") return <Results {...shared} api={api} token={token} />;
@@ -133,6 +134,46 @@ function Chips({ options, value, onChange, colors }: { options: string[]; value:
   return <View style={s.row}>{options.map(option => <Pressable key={option} accessibilityRole="button" accessibilityState={{ selected: value === option }} onPress={() => onChange(option)} style={[s.chip, { borderColor: value === option ? TEAL : colors.line, backgroundColor: value === option ? TEAL : colors.card }]}>
     <Text style={{ color: value === option ? "#FFFFFF" : colors.ink, fontSize: 12, fontWeight: "700" }}>{title(option)}</Text>
   </Pressable>)}</View>;
+}
+
+function PushLink({ request, colors, api }: { request: Request; colors: Colors; api: string }) {
+  const empty = { title: "", body: "", image_url: "" };
+  const [url, setUrl] = useState("");
+  const [draft, setDraft] = useState(empty);
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const input = { borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 10, color: colors.ink };
+  const run = async (task: () => Promise<void>) => {
+    setBusy(true); setError(""); setNotice("");
+    try { await task(); } catch (e) { setError(e instanceof Error ? e.message : "Please try again."); }
+    finally { setBusy(false); }
+  };
+  const fetchLink = () => run(async () => {
+    setLoaded(true);
+    setDraft(await request("/api/admin/link-push/preview", "POST", { url: url.trim() }));
+  });
+  const send = () => run(async () => {
+    const result = await request("/api/admin/link-push", "POST", { ...draft, url: url.trim() });
+    setUrl(""); setDraft(empty); setLoaded(false); setNotice(result.message);
+  });
+  return <>
+    <TextInput accessibilityLabel="Link" value={url} editable={!busy} autoCapitalize="none" autoCorrect={false} placeholder="Paste a link (https://…)" placeholderTextColor={colors.muted} style={input}
+      onChangeText={value => { setUrl(value); setDraft(empty); setLoaded(false); }} />
+    <Button label={busy ? "Please wait…" : "Get Details"} disabled={busy || !url.trim()} onPress={() => void fetchLink()} />
+    {error ? <View style={s.error}><Text style={s.errorText}>{error}</Text></View> : null}
+    {notice ? <View style={s.success}><Text style={s.successText}>{notice}</Text></View> : null}
+    {loaded && !busy ? <Card colors={colors}>
+      {draft.image_url ? <>
+        <Image source={{ uri: draft.image_url }} style={{ width: "100%", height: 180, borderRadius: 10 }} resizeMode="cover" />
+        <Button label="Remove Picture" tone="plain" onPress={() => setDraft({ ...draft, image_url: "" })} />
+      </> : null}
+      <TextInput accessibilityLabel="Title" value={draft.title} maxLength={120} placeholder="Title" placeholderTextColor={colors.muted} style={input} onChangeText={title => setDraft({ ...draft, title })} />
+      <TextInput accessibilityLabel="Text" value={draft.body} maxLength={2000} multiline placeholder="Text" placeholderTextColor={colors.muted} style={[input, { minHeight: 90, textAlignVertical: "top" }]} onChangeText={body => setDraft({ ...draft, body })} />
+      <Button label="Push to Users" disabled={draft.title.trim().length < 2 || draft.body.trim().length < 2} onPress={() => confirm("Send to All Users?", "Check that this is true before sending: " + draft.title, "Send", () => void send())} />
+    </Card> : null}
+  </>;
 }
 
 type Release = { url: string; title: string; sent: boolean };

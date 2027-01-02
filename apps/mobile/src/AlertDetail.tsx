@@ -50,7 +50,7 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
     ? "Results or news from this service may not open for now. Wait a while and try again. We will tell you when it is back."
     : slow ? "Pages from this service may take longer to open. Give them time before trying again."
     : "The service is loading again. You can try it now.";
-  const link = alert.url.startsWith(INEC_SITE) ? alert.url : "";
+  const link = alert.url.startsWith("https://") ? alert.url : "";
 
   const page = dark ? "#0b1220" : C.background;
   const card = { backgroundColor: dark ? "#172235" : "#FFFFFF", borderColor: dark ? "#29384d" : "#E6EBEF" };
