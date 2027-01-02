@@ -103,6 +103,19 @@ export default function Results({ api, dark, data, loading, error, parties, cand
 
   const go = (next: Scope) => { setScope(next); setQuery(""); setShowAll(false); };
 
+  // LGA, Ward and Unit open on the agent's assigned unit or the unit the user chose.
+  const openTab = async (key: "state" | "lga" | "ward" | "unit") => {
+    setView(key === "state" ? "Overview" : "Areas");
+    if (key === "state") { go("state"); return; }
+    let mine: { id?: number; lga?: string } | null = null;
+    try { mine = JSON.parse(await AsyncStorage.getItem("polleye.community.polling-unit.v1") || "null"); } catch {}
+    if (mine?.lga) { setLga(String(mine.lga)); setWardId(0); setUnitId(Number(mine.id) || 0); go(key); return; }
+    if (key === "lga") { go("state"); return; }
+    // No chosen unit yet: start with a local government that has results.
+    if (!lga) setLga((lgas.find(item => item.submitted_polling_units > 0) ?? lgas[0])?.lga ?? "");
+    go(key);
+  };
+
   const name = scope === "state" ? "Rivers State" : scope === "lga" ? lga || "Local Government" : scope === "ward" ? pretty(ward?.name) || "Ward" : pretty(unit?.name) || "Polling Unit";
   const reported = scope === "state" ? data?.submitted_polling_units ?? 0 : scope === "lga" ? current?.submitted_polling_units ?? 0 : scope === "ward" ? ward?.submitted_polling_units ?? 0 : unit?.result_status === "submitted" ? 1 : 0;
   const total = scope === "state" ? data?.total_polling_units ?? 0 : scope === "lga" ? current?.total_polling_units ?? 0 : scope === "ward" ? ward?.total_polling_units ?? 0 : 1;
@@ -140,11 +153,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
     <View style={[s.tabs, { backgroundColor: dark ? soft : "#FFFFFF" }]}>
       {([["state", "Statewide"], ["lga", "LGA"], ["ward", "Ward"], ["unit", "Unit"]] as const).map(([key, title]) => {
         const on = key === "state" ? view === "Overview" : view === "Areas" && (key === "lga" ? scope === "state" || scope === "lga" : scope === key);
-        return <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => {
-          setView(key === "state" ? "Overview" : "Areas");
-          // Ward and unit need a local government: start with one that has results.
-          if ((key === "ward" || key === "unit") && !lga) setLga((lgas.find(item => item.submitted_polling_units > 0) ?? lgas[0])?.lga ?? "");
-          go(key === "ward" || key === "unit" ? key : "state");
+        return <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { void openTab(key);
         }} style={[s.tab, on && s.tabOn]}>
           <Text style={[s.tabText, ink, on && { color: "#ffffff" }]}>{title}</Text>
         </Pressable>;
@@ -153,7 +162,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
 
     {view === "Areas" && (scope === "ward" || scope === "unit") ? <View style={{ gap: 8 }}>
       {([
-        ["Local government", lgas.map(item => ({ key: item.lga, name: item.lga, on: item.lga.toLowerCase() === lga.toLowerCase(), pick: () => { setLga(item.lga); setArea(null); setWardId(0); setUnitId(0); } }))],
+        ["Local government", lgas.map(item => ({ key: item.lga, name: item.lga, on: item.lga.toLowerCase() === lga.toLowerCase(), pick: () => { setLga(item.lga); setWardId(0); setUnitId(0); } }))],
         ["Ward", (current?.wards ?? []).map(item => ({ key: String(item.id), name: pretty(item.name), on: item.id === ward?.id, pick: () => { setWardId(item.id); setUnitId(0); } }))],
         ["Polling unit", scope === "unit" ? (ward?.units ?? []).map(item => ({ key: String(item.id), name: pretty(item.name), on: item.id === unit?.id, pick: () => { setWardId(ward!.id); setUnitId(item.id); } })) : []],
       ] as const).map(([title, options]) => options.length ? <View key={title} style={{ gap: 4 }}>
