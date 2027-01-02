@@ -136,6 +136,9 @@ def _set_temporary_password(db: Session, agent: User, admin: User) -> str:
 
 class ResetAll(BaseModel):
     confirmation: str = Field(max_length=40)
+    # Hashing is slow, so the app asks for a few agents at a time.
+    after_id: int = Field(0, ge=0)
+    limit: int | None = Field(None, ge=1, le=50)
 
 
 @router.post("/agents/reset-passwords")
@@ -147,12 +150,15 @@ def reset_all_agent_passwords(
     """A new, different password for every active agent. Administrators are never touched."""
     if payload.confirmation != RESET_PHRASE:
         raise HTTPException(400, "Confirm the reset first.")
-    agents = db.scalars(select(User).where(User.role == "agent", User.is_active.is_(True))
-                        .order_by(User.full_name, User.id)).all()
+    agents = db.scalars(select(User).where(User.role == "agent", User.is_active.is_(True),
+                                           User.id > payload.after_id)
+                        .order_by(User.id).limit(payload.limit)).all()
     accounts = [{"name": agent.full_name, "phone": agent.phone_number, "email": agent.email,
                  "temporary_password": _set_temporary_password(db, agent, admin)} for agent in agents]
+    more = payload.limit is not None and len(agents) == payload.limit
+    next_after_id = agents[-1].id if more else None
     db.commit()
-    return {"accounts": accounts}
+    return {"accounts": accounts, "next_after_id": next_after_id}
 
 
 @router.post("/agents/{agent_id}/temporary-password")

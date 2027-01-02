@@ -702,8 +702,17 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
   const [issued, setIssued] = useState<{ name: string; phone: string | null; email: string; temporary_password: string }[] | null>(null);
   const line = (item: { name: string; phone: string | null; email: string; temporary_password: string }) => item.name + "\nSign in: " + (item.phone || item.email) + "\nTemporary password: " + item.temporary_password;
   const resetAll = () => confirm("Reset All Agent Passwords?", "Every agent gets a new password and is signed out. Old passwords stop working at once. Administrators are not changed. You must send each agent the new password.", "Reset All", () => void act(async () => {
-    const result = await request("/api/admin/assignments/agents/reset-passwords", "POST", { confirmation: "RESET ALL PASSWORDS" });
-    setIssued(result.accounts);
+    let after: number | null = 0;
+    let accounts: NonNullable<typeof issued> = [];
+    let result: any;
+    setIssued(null);
+    while (after !== null) {
+      result = await request("/api/admin/assignments/agents/reset-passwords", "POST", { confirmation: "RESET ALL PASSWORDS", after_id: after, limit: 10 });
+      accounts = [...accounts, ...result.accounts];
+      // Shown batch by batch, so a lost connection does not lose the ones already changed.
+      setIssued(accounts);
+      after = result.next_after_id ?? null;
+    }
     return result;
   }, "Passwords reset. Share the list before leaving this screen."), true);
   const create = () => confirm("Add Administrator?", name.trim() + " will have full control of PollEye.", "Add", () => void act(async () => {
