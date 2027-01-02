@@ -1,6 +1,6 @@
 import { C } from "./brand";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, Image, Linking, Pressable, Share, StyleSheet, View } from "react-native";
+import { ActivityIndicator, BackHandler, Image, Linking, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
 import SubmitResult from "./SubmitResult";
 import { Feather } from "@expo/vector-icons";
@@ -47,7 +47,7 @@ export default function AdminSections({ api, token, dark, section }: Props) {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed. Please try again.");
+    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed (error " + response.status + "). Please try again.");
     return data;
   }, [api]);
   const colors: Colors = dark
@@ -95,7 +95,7 @@ function useAdmin<T>(fetcher: () => Promise<T>, deps: unknown[]) {
 
 function Status({ error, notice, loading, onRetry }: { error: string; notice: string; loading: boolean; onRetry: () => void }) {
   return <>
-    {error ? <View style={s.error}><Text style={s.errorText}>{error}</Text><Pressable onPress={onRetry}><Text style={s.retry}>Try Again</Text></Pressable></View> : null}
+    {error ? <View style={s.error}><Feather name="alert-circle" size={22} color="#9f1239" /><Text style={s.errorText}>{error}</Text><Pressable onPress={onRetry}><Text style={s.retry}>Try Again</Text></Pressable></View> : null}
     {notice ? <View style={s.success}><Text style={s.successText}>{notice}</Text></View> : null}
     {loading && !error ? <ActivityIndicator color={TEAL} style={{ padding: 24 }} /> : null}
   </>;
@@ -127,14 +127,14 @@ const Card = ({ colors, children }: { colors: Colors; children: React.ReactNode 
 function Button({ label, onPress, tone = "teal", disabled }: { label: string; onPress: () => void; tone?: "teal" | "red" | "plain"; disabled?: boolean }) {
   const color = tone === "red" ? RED : TEAL;
   return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.button, { borderColor: color, backgroundColor: tone === "teal" ? TEAL : "transparent" }, disabled && { opacity: 0.5 }]}>
-    <Text style={{ color: tone === "teal" ? "#FFFFFF" : color, fontWeight: "800", fontSize: 12 }}>{label}</Text>
+    <Text style={{ color: tone === "teal" ? "#FFFFFF" : color, fontWeight: "700", fontSize: 12 }}>{label}</Text>
   </Pressable>;
 }
 
 function Chips({ options, value, onChange, colors }: { options: string[]; value: string; onChange: (v: string) => void; colors: Colors }) {
-  return <View style={s.row}>{options.map(option => <Pressable key={option} accessibilityRole="button" accessibilityState={{ selected: value === option }} onPress={() => onChange(option)} style={[s.chip, { borderColor: value === option ? TEAL : colors.line, backgroundColor: value === option ? TEAL : colors.card }]}>
+  return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>{options.map(option => <Pressable key={option} accessibilityRole="button" accessibilityState={{ selected: value === option }} onPress={() => onChange(option)} style={[s.chip, { borderColor: value === option ? TEAL : colors.line, backgroundColor: value === option ? TEAL : colors.card }]}>
     <Text style={{ color: value === option ? "#FFFFFF" : colors.ink, fontSize: 12, fontWeight: "700" }}>{title(option)}</Text>
-  </Pressable>)}</View>;
+  </Pressable>)}</ScrollView>;
 }
 
 function PushLink({ request, colors, api }: { request: Request; colors: Colors; api: string }) {
@@ -163,7 +163,7 @@ function PushLink({ request, colors, api }: { request: Request; colors: Colors; 
     <TextInput accessibilityLabel="Link" value={url} editable={!busy} autoCapitalize="none" autoCorrect={false} placeholder="Paste a link (https://…)" placeholderTextColor={colors.muted} style={input}
       onChangeText={value => { setUrl(value); setDraft(empty); setLoaded(false); }} />
     <Button label={busy ? "Please wait…" : "Get Details"} disabled={busy || !url.trim()} onPress={() => void fetchLink()} />
-    {error ? <View style={s.error}><Text style={s.errorText}>{error}</Text></View> : null}
+    {error ? <View style={s.error}><Feather name="alert-circle" size={22} color="#9f1239" /><Text style={s.errorText}>{error}</Text></View> : null}
     {notice ? <View style={s.success}><Text style={s.successText}>{notice}</Text></View> : null}
     {loaded && !busy ? <Card colors={colors}>
       {draft.image_url ? <>
@@ -369,12 +369,19 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
     {filter === "totals" ? <Collation request={request} colors={colors} /> : filter === "public" ? <PublicSheets request={request} colors={colors} api={api} token={token} /> : <>
     <Status error={list.error} notice={list.notice} loading={!list.data} onRetry={() => void list.load()} />
     {rows.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => setOpen(item.id)}><Card colors={colors}>
-      <Text style={[s.name, { color: colors.ink }]}>{item.polling_unit.name}</Text>
-      <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
-      <View style={s.row}><Pill value={item.verification_status} />{item.is_flagged ? <Pill value="flagged" flagged /> : null}</View>
-      <Text style={[s.meta, { color: colors.muted }]}>{when(item.submitted_at)}</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={[s.name, { color: colors.ink }]}>{item.polling_unit.name}</Text>
+          <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
+        </View>
+        <Feather name="chevron-right" size={20} color={colors.muted} />
+      </View>
+      <View style={[s.row, { alignItems: "center" }]}>
+        <Pill value={item.verification_status} />{item.is_flagged ? <Pill value="flagged" flagged /> : null}
+        <Text style={{ color: colors.muted, fontSize: 12, marginLeft: "auto" }}>{when(item.submitted_at)}</Text>
+      </View>
     </Card></Pressable>)}
-    {list.data && !rows.length ? <Text style={{ color: colors.muted }}>No results in this list.</Text> : null}
+    {list.data && !rows.length ? <View style={s.empty}><Feather name="inbox" size={30} color={colors.muted} /><Text style={{ color: colors.muted }}>No results in this list.</Text></View> : null}
     <View style={s.row}>
       {page > 1 ? <Button label="Newer" tone="plain" onPress={() => setPage(page - 1)} /> : null}
       {list.data?.has_more ? <Button label="Older" tone="plain" onPress={() => setPage(page + 1)} /> : null}
@@ -688,23 +695,24 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
 
 const s = StyleSheet.create({
   contact: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 38, borderWidth: 1, borderColor: TEAL, borderRadius: 20, paddingHorizontal: 14 },
-  contactText: { color: TEAL, fontSize: 12, fontWeight: "800" },
+  contactText: { color: TEAL, fontSize: 12, fontWeight: "700" },
   play: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 56, borderRadius: 12, backgroundColor: C.header, marginTop: 10 },
-  playText: { color: "#FFFFFF", fontWeight: "800" },
+  playText: { color: "#FFFFFF", fontWeight: "700" },
   video: { height: 240, marginTop: 10, borderRadius: 12, overflow: "hidden", backgroundColor: "#000000" },
   track: { height: 7, borderRadius: 4, backgroundColor: "#E6EBEF", overflow: "hidden", marginTop: 8 },
   fill: { height: 7, backgroundColor: "#5CC8BB" },
   pill: { borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
-  pillText: { fontSize: 11, fontWeight: "800" },
-  card: { borderRadius: 18, padding: 16, borderWidth: 1 },
-  name: { fontSize: 15, fontWeight: "800" },
-  meta: { fontSize: 12, lineHeight: 18, marginTop: 3 },
+  pillText: { fontSize: 11, fontWeight: "700" },
+  card: { borderRadius: 14, padding: 16, borderWidth: 1, elevation: 1, shadowColor: "#0F172A", shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  name: { fontSize: 16, lineHeight: 22, fontWeight: "700" },
+  meta: { fontSize: 13, lineHeight: 19, marginTop: 4 },
   body: { fontSize: 13, lineHeight: 20, marginTop: 8 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
-  chip: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 13, paddingVertical: 8 },
+  chip: { borderWidth: 1, borderRadius: 10, minHeight: 38, paddingHorizontal: 14, justifyContent: "center" },
+  empty: { alignItems: "center", gap: 8, paddingVertical: 40 },
   button: { minHeight: 42, borderWidth: 1, borderRadius: 10, paddingHorizontal: 15, alignItems: "center", justifyContent: "center", marginTop: 4 },
   badge: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12 },
-  badgeText: { color: TEAL, fontSize: 12, fontWeight: "800" },
+  badgeText: { color: TEAL, fontSize: 12, fontWeight: "700" },
   table: { borderTopWidth: 1, marginTop: 12 },
   line: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 7 },
   sheet: { width: "100%", height: 420, marginTop: 10 },
@@ -712,9 +720,9 @@ const s = StyleSheet.create({
   search: { minHeight: 46, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, fontSize: 13 },
   option: { borderTopWidth: 1, paddingVertical: 10 },
   backRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6 },
-  error: { backgroundColor: "#fff1f2", padding: 12, borderRadius: 10, gap: 6 },
-  errorText: { color: "#9f1239", fontSize: 12 },
-  retry: { color: TEAL, fontWeight: "800", fontSize: 13 },
+  error: { backgroundColor: "#fff1f2", borderWidth: 1, borderColor: "#fecdd3", padding: 16, borderRadius: 14, gap: 10, alignItems: "center" },
+  errorText: { color: "#9f1239", fontSize: 13, textAlign: "center" },
+  retry: { color: TEAL, fontWeight: "700", fontSize: 13 },
   success: { backgroundColor: "#ecfdf5", padding: 12, borderRadius: 10 },
   successText: { color: "#047857", fontWeight: "700", fontSize: 12 },
 });

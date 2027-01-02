@@ -684,7 +684,6 @@ class IrevComparison(Base):
     imported_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     source_file_path: Mapped[str] = mapped_column(String(500), nullable=False)
     source_filename: Mapped[str] = mapped_column(String(255), nullable=False)
-    ai_flag: Mapped[str | None] = mapped_column(String(30), nullable=True)
     accredited_voters: Mapped[int] = mapped_column(Integer, nullable=False)
     valid_votes: Mapped[int] = mapped_column(Integer, nullable=False)
     rejected_votes: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -715,6 +714,7 @@ class PublicResultReport(Base):
     valid_votes: Mapped[int] = mapped_column(Integer, nullable=False)
     rejected_votes: Mapped[int] = mapped_column(Integer, nullable=False)
     party_results: Mapped[dict] = mapped_column(JSON, nullable=False)
+    ai_flag: Mapped[str | None] = mapped_column(String(30), nullable=True)
     verification_status: Mapped[str] = mapped_column(String(30), default="unverified", nullable=False)
     submitted_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False, index=True

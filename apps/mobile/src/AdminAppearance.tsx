@@ -107,7 +107,7 @@ export default function AdminAppearance({ api, token, dark }: Props) {
 }
 
 const s = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 18, padding: 16, gap: 12 },
+  card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 12 },
   title: { fontSize: 16, fontFamily: "RobotoBold" },
   label: { fontSize: 13, fontFamily: "RobotoBold" },
   note: { fontSize: 12, lineHeight: 18 },
