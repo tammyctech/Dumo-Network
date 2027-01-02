@@ -279,11 +279,11 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
         {!beforeElection || preview ? <ElectionDay api={api} electionId={data?.election?.id} over={today.getTime() > validElectionDay.getTime()} reported={data?.submitted_polling_units} total={data?.total_polling_units} unit={selectedUnit} onSubmit={onSubmit} onReport={onReport} onLocate={onLocate} /> : <View style={s.countRow}>
           <View style={{ flex: 1, gap: 6 }}>
             <Text style={s.heroEyebrow}>COUNTDOWN</Text>
-            <Text style={s.heroTitle}>{activeElectionName}</Text>
-            <Text style={s.heroDate}>{validElectionDay.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</Text>
+            <Text style={s.heroTitle}>{data?.election ? activeElectionName : "Loading election…"}</Text>
+            <Text style={s.heroDate}>{data?.election ? validElectionDay.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : " "}</Text>
           </View>
           <View style={s.dayBox}>
-            <Text style={s.heroDays}>{daysUntil}</Text>
+            <Text style={s.heroDays}>{data?.election ? daysUntil : "—"}</Text>
             <Text style={s.heroDaysLabel}>{daysUntil === 1 ? "DAY" : "DAYS"}</Text>
           </View>
         </View>}

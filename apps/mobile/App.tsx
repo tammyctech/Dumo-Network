@@ -80,6 +80,8 @@ export default function App() {
   const [notificationsOpen,setNotificationsOpen] = useState(false);
   const [data,setData] = useState<Overview|null>(null);
   const [loading,setLoading] = useState(true);
+  // Show the last election seen at once, until fresh figures arrive.
+  useEffect(()=>{void AsyncStorage.getItem("polleye.overview.v1").then(raw=>{if(raw)setData(current=>current??JSON.parse(raw) as Overview);}).catch(()=>{});},[]);
   const [refreshing,setRefreshing] = useState(false);
   const [error,setError] = useState("");
   const [query,setQuery] = useState("");
@@ -234,7 +236,7 @@ export default function App() {
   const [updateAvailable,setUpdateAvailable] = useState(false);
   const [updateBusy,setUpdateBusy] = useState(false);
   const load = useCallback(async () => {
-    try { const response = await fetch(API+"/api/public/election-overview",{headers:{Accept:"application/json"}}); if(!response.ok) throw new Error("Live figures are temporarily unavailable."); const next = await response.json() as Overview; setData(next); setError(""); }
+    try { const response = await fetch(API+"/api/public/election-overview",{headers:{Accept:"application/json"}}); if(!response.ok) throw new Error("Live figures are temporarily unavailable."); const next = await response.json() as Overview; setData(next); setError(""); void AsyncStorage.setItem("polleye.overview.v1", JSON.stringify(next)).catch(() => {}); }
     catch(e){setError(e instanceof Error?e.message:"Could not connect to PollEye.");}
     finally{setLoading(false);}
   },[]);
