@@ -446,6 +446,14 @@ export default function AgentResults() {
     setSubmitting(true);
 
     try {
+      // A repeated sheet is refused here, before any figures are saved.
+      const photo = new FormData();
+      photo.append("file", resultSheet);
+      const check = await fetch(`${API_URL}/api/results/check-photo`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: photo });
+      if (check.status === 409) {
+        throw new Error(await getApiError(check));
+      }
+
       const response = await fetch(`${API_URL}/api/results/submit`, {
         method: "POST",
         headers: {

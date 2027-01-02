@@ -176,6 +176,9 @@ export default function SubmitResult({ api, dark, onLocate, adminToken, agentTok
   const submitAsAdmin = async (counts: Record<string, number>, body: FormData) => {
     let id = pending;
     if (id === null) {
+      // A repeated sheet is refused here, before any figures are saved.
+      const check = await fetch(api + "/api/results/check-photo", { method: "POST", headers: { Authorization: "Bearer " + key.current }, body });
+      if (check.status === 409) throw new Error(await problem(check));
       const saved = await signed("/api/results/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ election_id: Number(electionId), polling_unit_id: unit!.id, accredited_voters: Number(accredited), valid_votes: Number(valid), rejected_votes: Number(rejected), party_results: Object.entries(counts).map(([party, votes]) => ({ party, votes })) }) });
       id = saved.submission_id as number;
       setPending(id);

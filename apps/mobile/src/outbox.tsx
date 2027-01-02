@@ -81,6 +81,8 @@ async function sendAgent(api: string, item: Queued, token: string) {
   const auth = { Authorization: "Bearer " + token, Accept: "application/json" };
   let id = item.submissionId;
   if (!id) {
+    const check = await fetch(api + "/api/results/check-photo", { method: "POST", headers: auth, body: photoBody(item) });
+    if (check.status === 409) { await refuse(item, check, "This photo has already been submitted."); return true; }
     const f = item.fields;
     const response = await fetch(api + "/api/results/submit", { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({
       election_id: Number(f.election_id), polling_unit_id: Number(f.polling_unit_id), accredited_voters: Number(f.accredited_voters), valid_votes: Number(f.valid_votes), rejected_votes: Number(f.rejected_votes),

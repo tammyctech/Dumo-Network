@@ -3,6 +3,7 @@ import unittest
 from datetime import datetime, timezone
 from io import BytesIO
 
+from fastapi import HTTPException
 from PIL import Image
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
@@ -12,7 +13,7 @@ from starlette.datastructures import Headers, UploadFile
 from app.database import Base
 from app.models import AgentAssignment, Election, PollingUnit, ResultSubmission, User
 from app.routes.result_details import view_result_evidence
-from app.routes.result_uploads import submissions_missing_photos, upload_result_sheet
+from app.routes.result_uploads import check_result_photo, submissions_missing_photos, upload_result_sheet
 
 
 class ResultPhotoStorageTests(unittest.TestCase):
@@ -63,6 +64,27 @@ class ResultPhotoStorageTests(unittest.TestCase):
             response = view_result_evidence(submission.id, saved["evidence_id"], db, agent)
             self.assertEqual(response.media_type, "image/png")
             self.assertTrue(response.body.startswith(b"\x89PNG"))
+
+            def sheet():
+                return UploadFile(file=BytesIO(picture.getvalue()), filename="sheet.png",
+                                  headers=Headers({"content-type": "image/png"}))
+
+            # Sending it again to the same result, after a lost reply, adds nothing.
+            again = asyncio.run(upload_result_sheet(submission.id, sheet(), db, agent))
+            self.assertEqual(again["evidence_id"], saved["evidence_id"])
+
+            # The same picture is refused before any figures are sent, and on another result.
+            other = ResultSubmission(
+                election_id=election.id, polling_unit_id=unit.id, agent_id=agent.id,
+                accredited_voters=10, valid_votes=10, rejected_votes=0, version=2,
+            )
+            db.add(other)
+            db.commit()
+            for attempt in (check_result_photo(sheet(), db, agent),
+                            upload_result_sheet(other.id, sheet(), db, agent)):
+                with self.assertRaises(HTTPException) as repeated:
+                    asyncio.run(attempt)
+                self.assertEqual(repeated.exception.status_code, 409)
         engine.dispose()
 
 

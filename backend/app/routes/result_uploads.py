@@ -20,9 +20,10 @@ from ..models import (
     AgentAssignment,
     Election,
     PollingUnit,
+    PublicResultReport,
 )
 from ..security import get_current_user
-from .public_result_reports import _clean_image
+from .public_result_reports import DUPLICATE_MESSAGE, _clean_image, _pixel_hash
 
 
 router = APIRouter(
@@ -78,6 +79,87 @@ def submissions_missing_photos(
         for submission, election, unit in db.execute(query).all()
         if not _has_photo(db, submission.id)
     ][:50]}
+
+
+async def _read_photo(file: UploadFile) -> tuple[bytes, str]:
+    """Check an uploaded sheet photo and return it as it will be stored."""
+    # Check the declared image type.
+    if file.content_type not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail="Only JPEG and PNG images are allowed.",
+        )
+
+    # Read at most the maximum size plus one byte.
+    content = await file.read(MAX_FILE_SIZE + 1)
+
+    if not content:
+        raise HTTPException(
+            status_code=400,
+            detail="The uploaded file is empty.",
+        )
+
+    if len(content) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="Image must not exceed 5 MB.",
+        )
+
+    # Check the actual file signature.
+    if file.content_type == "image/jpeg":
+        valid_signature = content.startswith(b"\xff\xd8\xff")
+    else:
+        valid_signature = content.startswith(b"\x89PNG\r\n\x1a\n")
+
+    if not valid_signature:
+        raise HTTPException(
+            status_code=400,
+            detail="File contents do not match the selected image type.",
+        )
+
+    # Decode the image to reject malformed image data.
+    try:
+        from io import BytesIO
+        from PIL import Image
+
+        with Image.open(BytesIO(content)) as image:
+            image.verify()
+
+    except Exception:
+        raise HTTPException(
+            status_code=400,
+            detail="The uploaded image is invalid or corrupted.",
+        )
+
+    # Re-encode to drop camera location data.
+    extension = ALLOWED_IMAGE_TYPES[file.content_type]
+    clean = _clean_image(content, extension)
+    return clean, extension
+
+
+def _photo_used(db: Session, clean: bytes) -> bool:
+    """Whether this exact picture is already on a result or a public sheet."""
+    return bool(
+        db.scalar(select(ResultEvidence.id).where(ResultEvidence.image_data == clean).limit(1))
+        or db.scalar(select(PublicResultReport.id).where(
+            PublicResultReport.image_hash == _pixel_hash(clean),
+            PublicResultReport.verification_status != "rejected").limit(1))
+    )
+
+
+@router.post("/check-photo")
+async def check_result_photo(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Asked before the figures are sent, so a repeated sheet saves nothing."""
+    if not current_user.is_active or current_user.role not in {"agent", "admin"}:
+        raise HTTPException(status_code=403, detail="Active agent or administrator access required.")
+    clean, _ = await _read_photo(file)
+    if _photo_used(db, clean):
+        raise HTTPException(409, DUPLICATE_MESSAGE)
+    return {"ok": True}
 
 
 @router.post(
@@ -157,57 +239,20 @@ async def upload_result_sheet(
             detail="Only Rivers State results are supported.",
         )
 
-    # 6. Check the declared image type.
-    if file.content_type not in ALLOWED_IMAGE_TYPES:
-        raise HTTPException(
-            status_code=400,
-            detail="Only JPEG and PNG images are allowed.",
-        )
+    clean, extension = await _read_photo(file)
 
-    # 7. Read at most the maximum size plus one byte.
-    content = await file.read(MAX_FILE_SIZE + 1)
-
-    if not content:
-        raise HTTPException(
-            status_code=400,
-            detail="The uploaded file is empty.",
-        )
-
-    if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=413,
-            detail="Image must not exceed 5 MB.",
-        )
-
-    # 8. Check the actual file signature.
-    if file.content_type == "image/jpeg":
-        valid_signature = content.startswith(b"\xff\xd8\xff")
-    else:
-        valid_signature = content.startswith(b"\x89PNG\r\n\x1a\n")
-
-    if not valid_signature:
-        raise HTTPException(
-            status_code=400,
-            detail="File contents do not match the selected image type.",
-        )
-
-    # 9. Decode the image to reject malformed image data.
-    try:
-        from io import BytesIO
-        from PIL import Image
-
-        with Image.open(BytesIO(content)) as image:
-            image.verify()
-
-    except Exception:
-        raise HTTPException(
-            status_code=400,
-            detail="The uploaded image is invalid or corrupted.",
-        )
-
-    # 10. Re-encode to drop camera location data, under a random filename.
-    extension = ALLOWED_IMAGE_TYPES[file.content_type]
-    clean = _clean_image(content, extension)
+    # A retry after a lost reply gets the photo already saved. Any other repeat is refused.
+    saved_id = db.scalar(select(ResultEvidence.id).where(
+        ResultEvidence.submission_id == submission.id, ResultEvidence.image_data == clean).limit(1))
+    if saved_id is None and _photo_used(db, clean):
+        raise HTTPException(409, DUPLICATE_MESSAGE)
+    if saved_id is not None:
+        return {
+            "message": "This photo is already saved with this result.",
+            "evidence_id": saved_id,
+            "submission_id": submission.id,
+            "data_type": "unofficial_agent_submitted",
+        }
 
     # 11. Keep the photo in the database so restarts and redeploys keep it.
     try:

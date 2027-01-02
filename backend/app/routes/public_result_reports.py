@@ -141,7 +141,8 @@ async def submit_public_report(
     content, extension = _read_image(file, max_size=50 * 1024 * 1024)
     clean = _clean_image(content, extension)
     image_hash = _pixel_hash(clean)
-    if db.scalar(select(PublicResultReport.id).where(PublicResultReport.image_hash == image_hash)):
+    if db.scalar(select(PublicResultReport.id).where(PublicResultReport.image_hash == image_hash)) \
+            or db.scalar(select(ResultEvidence.id).where(ResultEvidence.image_data == clean).limit(1)):
         raise HTTPException(409, DUPLICATE_MESSAGE)
     flag = await run_in_threadpool(screen_photo, clean)
     suspect = flag not in (None, "none", "not_checked")
