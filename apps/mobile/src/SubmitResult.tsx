@@ -4,13 +4,14 @@ import { ActivityIndicator, BackHandler, Image, Pressable, View } from "react-na
 import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { currentPosition, locationAvailable } from "./location";
+import { enqueue, flush, OutboxNotice } from "./outbox";
 import { Button, Card, Input, Notice, PartyLogo, Screen, Select, T, num, theme, type Theme } from "./ui";
 
 type Unit = { id: number; code: string; name: string; lga: string; ward: string };
 type Nearby = Unit & { distance_m: number };
 type Party = { acronym: string; name: string };
 type Election = { id: number; name: string };
-type Done = { reference: number | null; unit: Unit; accredited: string; valid: string; rejected: string; votes: Record<string, number>; photo: string };
+type Done = { reference: number | null; unit: Unit; accredited: string; valid: string; rejected: string; votes: Record<string, number>; photo: string; queued?: boolean };
 
 async function problem(response: Response) {
   try {
@@ -90,6 +91,8 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
     setLoading(true); setError("");
     fetch(api + "/api/public-result-reports/options")
       .then(async r => { if (!r.ok) throw new Error(await problem(r)); return r.json(); })
+      .then(d => { void AsyncStorage.setItem("polleye.submit.options.v1", JSON.stringify(d)); return d; })
+      .catch(async caught => { const saved = await AsyncStorage.getItem("polleye.submit.options.v1"); if (!saved) throw caught; return JSON.parse(saved); })
       .then(d => { if (!active) return; setElections(d.elections || []); if (d.elections?.length === 1) setElectionId(String(d.elections[0].id)); setUnits(d.polling_units || []); setParties(d.parties || []); })
       .catch(() => { if (active) setError("Result submission is temporarily unavailable. Check your internet connection."); })
       .finally(() => { if (active) setLoading(false); });
@@ -192,14 +195,27 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
       const result = await response.json();
       setDone({ reference: result.id ?? null, unit, accredited, valid, rejected, votes: counts, photo: photo.uri });
     } catch (caught) {
+      if (caught instanceof TypeError && !isAdmin) {
+        try {
+          const counts = Object.fromEntries(parties.map(p => [p.acronym, Number(votes[p.acronym] || 0)]));
+          const kept = await enqueue({
+            label: `${unit.name} (${unit.code})`, photo: photo.uri, type: photo.mimeType === "image/png" ? "image/png" : "image/jpeg",
+            fields: { election_id: electionId, polling_unit_id: String(unit.id), accredited_voters: accredited, valid_votes: valid, rejected_votes: rejected, party_results: JSON.stringify(counts) },
+          });
+          setDone({ reference: null, unit, accredited, valid, rejected, votes: counts, photo: kept, queued: true });
+          void flush(api);
+          return;
+        } catch { /* Saving failed too, so show the network error. */ }
+      }
       setError(caught instanceof TypeError ? "Could not reach the server. Check your internet connection and try again." : caught instanceof Error ? caught.message : "Could not submit this sheet.");
     } finally { setBusy(false); }
   };
 
-  const alert = error ? <Notice t={t} tone="error">{error}</Notice> : null;
+  const alert = <><OutboxNotice t={t} />{error ? <Notice t={t} tone="error">{error}</Notice> : null}</>;
 
   if (done) return <Screen t={t}>
-    <Card t={t}><T t={t} size={48} color={t.green} style={{ textAlign: "center" }}>✓</T><T t={t} size={22} bold style={{ textAlign: "center" }}>Result submitted successfully</T><T t={t} muted style={{ textAlign: "center" }}>{done.reference ? `Submission #${done.reference}. ` : ""}It is unofficial until verified.</T></Card>
+    <Card t={t}><T t={t} size={48} color={t.green} style={{ textAlign: "center" }}>✓</T><T t={t} size={22} bold style={{ textAlign: "center" }}>{done.queued ? "Saved on this phone" : "Result submitted successfully"}</T><T t={t} muted style={{ textAlign: "center" }}>{done.reference ? `Submission #${done.reference}. ` : ""}{done.queued ? "It has not been sent yet. It will send when there is network." : "It is unofficial until verified."}</T></Card>
+    <OutboxNotice t={t} />
     <Card t={t}>
       <T t={t} size={17} bold>{done.unit.name}</T><T t={t} muted>{unitLine(done.unit)}</T>
       <Button t={t} title={viewing ? "Hide Uploaded Result" : "View Uploaded Result"} onPress={() => setViewing(v => !v)} />

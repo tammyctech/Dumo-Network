@@ -18,6 +18,7 @@ import AdminHome from "./src/AdminHome";
 import AgentProfile from "./src/AgentProfile";
 import GeographyScreens, { type Place } from "./src/Geography";
 import SubmitResult from "./src/SubmitResult";
+import { flush } from "./src/outbox";
 import Home from "./src/Home";
 import Community from "./src/Community";
 import LocationFinder from "./src/LocationFinder";
@@ -71,6 +72,8 @@ export default function App() {
   };
   const [darkMode,setDarkMode] = useState(false);
   useEffect(()=>{void promptNewApk();},[]);
+  // Send any result sheets saved while offline: at start, on return to the app and every minute.
+  useEffect(()=>{void flush(API);const timer=setInterval(()=>void flush(API),60000);const sub=AppState.addEventListener("change",state=>{if(state==="active")void flush(API);});return()=>{clearInterval(timer);sub.remove();};},[]);
   const [notificationsOpen,setNotificationsOpen] = useState(false);
   const [data,setData] = useState<Overview|null>(null);
   const [loading,setLoading] = useState(true);
