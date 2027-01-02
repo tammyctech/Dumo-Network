@@ -101,7 +101,7 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
   }, [api, attempt]);
   useEffect(() => {
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (done || step === 0) return false;
+      if (done || step === 0 || (step === 1 && !isAdmin)) return false;
       setError(""); setStep(step - 1); return true;
     });
     return () => back.remove();
@@ -260,8 +260,7 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
   if (step === 0 && isAdmin) {
     const names = (values: string[]) => [...new Set(values)].sort().map(value => ({ id: value, label: value }));
     return <Screen t={t}>
-      <T t={t} size={11} bold color={t.green}>ADMIN RESULT REPORTING</T>
-      <T t={t} size={28} bold>Submit Result</T>
+      <T t={t} size={20} bold>Choose a Polling Unit</T>
       <T t={t} muted>Choose any polling unit, then follow the same steps agents and the public use.</T>
       {alert}
       {locationAvailable() && <Card t={t}>
@@ -290,45 +289,57 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
     </Screen>;
   }
 
-  if (step === 0) {
+  if (step === 0 || step === 1) {
     if (!unit) return <Screen t={t}><ActivityIndicator color={t.green} /></Screen>;
+    const election = elections.find(item => String(item.id) === electionId);
+    const detail = (label: string, value: string) => <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 16, paddingVertical: 11, borderTopWidth: 1, borderTopColor: t.border }}>
+      <T t={t} size={13} muted>{label}</T>
+      <T t={t} size={13} bold style={{ flex: 1, textAlign: "right" }}>{value}</T>
+    </View>;
     return <Screen t={t}>
-      <T t={t} size={11} bold color={t.green}>COMMUNITY RESULT REPORTING</T>
-      <T t={t} size={28} bold>Submit Result</T>
-      <T t={t} muted>Your saved polling unit details are shown below. Confirm they are correct before continuing.</T>
+      <Steps t={t} current={1} />
+      <View>
+        <T t={t} size={20} bold>{isAdmin || unit.id !== saved?.id ? "Confirm Polling Unit" : "Confirm Your Polling Unit"}</T>
+        <T t={t} size={13} muted style={{ marginTop: 4 }}>Check that the result sheet is from this unit.</T>
+      </View>
       {alert}
       <Card t={t}>
-        <T t={t} size={11} bold color={t.green}>{unit.id === saved?.id ? "YOUR SAVED POLLING UNIT" : "SELECTED POLLING UNIT"}</T>
-        <T t={t} size={19} bold>{unit.name}</T>
-        <View style={{ gap: 10, marginTop: 12 }}>
-          <View><T t={t} size={11} muted>PU CODE</T><T t={t} bold>{unit.code}</T></View>
-          <View><T t={t} size={11} muted>WARD</T><T t={t} bold>{unit.ward}</T></View>
-          <View><T t={t} size={11} muted>LOCAL GOVERNMENT AREA</T><T t={t} bold>{unit.lga}</T></View>
+        <View style={{ flexDirection: "row", gap: 12, alignItems: "flex-start", marginBottom: 14 }}>
+          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: t.greenSoft, alignItems: "center", justifyContent: "center" }}><Feather name="map-pin" size={19} color={t.green} /></View>
+          <View style={{ flex: 1 }}>
+            <T t={t} size={11} bold color={t.green}>{unit.id === saved?.id ? "SAVED POLLING UNIT" : "SELECTED POLLING UNIT"}</T>
+            <T t={t} size={16} bold style={{ marginTop: 2 }}>{unit.name}</T>
+          </View>
         </View>
-        <Button t={t} title="Continue" onPress={() => go(1)} />
+        {detail("PU Code", unit.code)}
+        {detail("Ward", unit.ward)}
+        {detail("Local Government", unit.lga)}
+        {elections.length === 1 && election ? detail("Election", election.name) : null}
+        <Pressable accessibilityRole="button" disabled={busy || pending !== null} onPress={() => { setError(""); if (isAdmin) go(0); else setPicking(true); }} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderTopWidth: 1, borderTopColor: t.border, marginBottom: -8, opacity: pending !== null ? 0.4 : 1 }}>
+          <Feather name="repeat" size={15} color={t.green} /><T t={t} size={13} bold color={t.green}>Change Polling Unit</T>
+        </Pressable>
       </Card>
+      {elections.length > 1 ? <Select t={t} label="Election" value={electionId} options={elections.map(e => ({ id: String(e.id), label: e.name }))} onChange={setElectionId} /> : null}
+      {!elections.length ? <Notice t={t} tone="warn">There is no active election open for public result submissions.</Notice> : null}
+      <View>
+        <Button t={t} title="Continue" disabled={!electionId} onPress={() => go(2)} />
+        <T t={t} size={12} muted style={{ textAlign: "center", marginTop: 10 }}>Next, take a photo of the result sheet. Reports stay unofficial until verified.</T>
+      </View>
     </Screen>;
   }
 
-  const titles = ["", "Confirm Polling Unit", "Upload Result Sheet", "Voter Figures", "Party Results"];
+
+
+  const titles = ["", "", "Upload Result Sheet", "Voter Figures", "Party Results"];
   const party = parties[index];
   const nextParty = () => { if (party && !votes[party.acronym]) setVotes(v => ({ ...v, [party.acronym]: "0" })); setIndex(i => Math.min(parties.length - 1, i + 1)); };
   return <Screen t={t}>
-    <T t={t} size={28} bold>Submit Result Sheet</T>
-    <Notice t={t} tone="warn">Enter the figures exactly as shown on the result sheet. Reports are public and marked unverified.</Notice>
+    <Steps t={t} current={step} />
     {alert}
     <Card t={t}>
-      <T t={t} size={11} bold color={t.green}>STEP {step} OF 4</T><T t={t} size={20} bold>{titles[step]}</T>
-      <View style={{ flexDirection: "row", gap: 5, marginTop: 8 }}>{[1, 2, 3, 4].map(n => <View key={n} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: n <= step ? t.green : t.border }} />)}</View>
-      <Pressable disabled={busy || pending !== null} onPress={() => { setError(""); if (isAdmin) go(0); else setPicking(true); }} style={{ minHeight: 40, justifyContent: "center" }}><T t={t} bold color={t.green}>Change Polling Unit</T></Pressable>
-
-      {step === 1 && <>
-        <Select t={t} label="Election" value={electionId} options={elections.map(e => ({ id: String(e.id), label: e.name }))} onChange={setElectionId} />
-        {!elections.length && <T t={t} muted style={{ marginTop: 8 }}>There is no active election open for public result submissions.</T>}
-        <Notice t={t} tone="ok">{unit?.name}{"\n"}{unit ? unitLine(unit) : ""}</Notice>
-        <Button t={t} title="Next: Upload Result Sheet" disabled={!electionId || !unit} onPress={() => go(2)} />
-      </>}
-
+      <T t={t} size={18} bold>{titles[step]}</T>
+      <T t={t} size={12} muted style={{ marginTop: 2 }}>{unit?.name} · {unit?.code}</T>
+      {step > 2 ? <T t={t} size={12} muted>Enter the figures exactly as shown on the result sheet.</T> : null}
       {step === 2 && <>
         <T t={t} muted>Fit the whole sheet in the photo. Hold steady, in good light. Only take a photo when it is safe.</T>
         <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
@@ -396,6 +407,16 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
       </>}
     </Card>
   </Screen>;
+}
+
+// Where the sender is: Unit, Photo, Figures, Votes. "current" runs from 1 to 4.
+function Steps({ t, current }: { t: Theme; current: number }) {
+  return <View accessibilityLabel={"Step " + current + " of 4"} style={{ flexDirection: "row", gap: 8 }}>
+    {["Unit", "Photo", "Figures", "Votes"].map((label, position) => <View key={label} style={{ flex: 1, gap: 6 }}>
+      <View style={{ height: 5, borderRadius: 3, backgroundColor: position < current ? t.green : t.border }} />
+      <T t={t} size={11} bold={position === current - 1} muted={position !== current - 1} style={{ textAlign: "center" }}>{label}</T>
+    </View>)}
+  </View>;
 }
 
 function UnitRow({ t, unit, selected, distance, onPress }: { t: Theme; unit: Unit; selected: boolean; distance?: number; onPress: () => void }) {
