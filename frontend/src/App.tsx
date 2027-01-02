@@ -3,9 +3,8 @@ import {
   Navigate,
   Route,
   Routes,
-  useLocation,
 } from "react-router-dom";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect } from "react";
 
 // Authentication
 import { AuthProvider } from "./context/AuthContext";
@@ -16,7 +15,6 @@ import AdminRoute from "./components/AdminRoute";
 import SiteVisitTracker from "./components/SiteVisitTracker";
 import SeoMetadata from "./components/SeoMetadata";
 import ScrollToTop from "./components/ScrollToTop";
-import BrandLogo from "./components/BrandLogo";
 
 // Shared application layout
 const AppLayout = lazy(() => import("./layouts/AppLayout"));
@@ -71,25 +69,8 @@ const AdminCoordinateImport = lazy(() => import("./pages/AdminCoordinateImport")
 const BulkImport = lazy(() => import("./pages/BulkImport"));
 
 
-function RouteLoadingBoundary({ splash, children }: { splash: boolean; children: React.ReactNode }) {
-  const { pathname } = useLocation();
-  const isGeography = /^\/live-results\/lga\//.test(pathname);
-  return <>
-    {splash && !isGeography && <LoadingScreen />}
-    <Suspense fallback={isGeography ? null : <LoadingScreen />}>{children}</Suspense>
-  </>;
-}
-
-// The loading screen stays at least this long when the site is first opened.
-const SPLASH_MS = 2000;
-
 export default function App() {
-  const [splash, setSplash] = useState(true);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setSplash(false), SPLASH_MS);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     let frame: number | undefined;
@@ -118,7 +99,7 @@ export default function App() {
         <SeoMetadata />
         <SiteVisitTracker />
         <AuthProvider>
-          <RouteLoadingBoundary splash={splash}>
+          <Suspense fallback={null}>
             <Routes>
 
           {/* ============================================
@@ -288,36 +269,9 @@ export default function App() {
           />
 
             </Routes>
-          </RouteLoadingBoundary>
+          </Suspense>
         </AuthProvider>
       </BrowserRouter>
     </>
-  );
-}
-
-function LoadingScreen() {
-  return (
-    <main
-      role="status"
-      aria-live="polite"
-      className="app-loading-screen fixed inset-0 z-[200] flex min-h-screen items-center justify-center px-5"
-    >
-      <div className="flex flex-col items-center text-center">
-        <BrandLogo alt="PollEye" className="h-16 w-64 max-w-[75vw] object-contain" />
-        <p className="app-loading-subtitle mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-800">
-          Election Monitoring System
-        </p>
-        <div
-          className="app-loading-track mt-6 h-1.5 w-48 overflow-hidden rounded-full bg-emerald-100"
-          role="progressbar"
-          aria-label="Loading application"
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <span className="loading-progress block h-full w-full origin-left rounded-full bg-emerald-700" />
-        </div>
-        <span className="sr-only">Loading application…</span>
-      </div>
-    </main>
   );
 }
