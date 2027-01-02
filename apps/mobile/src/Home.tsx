@@ -321,7 +321,8 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
         </Pressable>
       </View>
       <InecStatus api={api} dark={dark} visible={inecOpen} onClose={() => setInecOpen(false)} onAlerts={() => { setInecOpen(false); onAlerts(); }} />
-      {hasAssignedUnit && <View style={s.section}>
+      {/* Shown to everyone: statewide for the admin and for people without a polling unit. */}
+      <View style={s.section}>
         <View style={[s.reportsCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={s.sectionHead}>
           <Text style={[s.sectionTitle, { color: colors.text }]}>{statewide ? "Latest Across The State" : "Latest In " + selectedUnit.lga}</Text>
@@ -343,7 +344,7 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
           </Pressable>)
           : <Text style={[s.emptyText, { color: colors.muted }]}>{statewide ? "No results have been uploaded in the state yet." : "No reports have been submitted in your LGA yet."}</Text>}
         </View>
-      </View>}
+      </View>
       <HomeTools api={api} dark={dark} colors={colors} electionId={data?.election?.id} unit={selectedUnit} candidates={candidateRoster} onLocate={onLocate}
         shareText={["PollEye (unofficial) - " + scopeTitle, ...positiveParties.slice(0, 5).map(row => partyLabel(row.party) + ": " + num(row.votes)), positiveParties.length ? "Only INEC declares official results." : "No results reported yet. Only INEC declares official results."].join("\n")} />
       {onStaffSignIn ? <Pressable accessibilityRole="button" onPress={onStaffSignIn} style={{ minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 8 }}>

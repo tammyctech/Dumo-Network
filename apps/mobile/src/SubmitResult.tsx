@@ -239,6 +239,12 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
       <T t={t} size={28} bold>Submit Result</T>
       <T t={t} muted>Choose any polling unit, then follow the same steps agents and the public use.</T>
       {alert}
+      {locationAvailable() && <Card t={t}>
+        <T t={t} size={11} bold color={t.green}>UNITS NEAR ME</T>
+        <Button t={t} title="Find Units Near Me" busy={busy} onPress={() => void locate()} />
+        {nearby && (nearby.length ? nearby.slice(0, 10).map(item => <UnitRow key={item.id} t={t} unit={item} selected={false} distance={item.distance_m} onPress={() => { setLga(item.lga); setWard(item.ward); choose(units.find(known => known.id === item.id) ?? item); }} />)
+          : <T t={t} muted>No mapped unit was found within 500 metres. Choose it below.</T>)}
+      </Card>}
       <Card t={t}>
         <T t={t} size={11} bold color={t.green}>CHOOSE POLLING UNIT</T>
         <Select t={t} label="LGA" value={lga} options={names(units.map(item => item.lga))} onChange={value => { setLga(value); setWard(""); setUnit(null); }} />
