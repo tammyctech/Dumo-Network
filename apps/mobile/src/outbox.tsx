@@ -95,7 +95,7 @@ async function sendAgent(api: string, item: Queued, token: string) {
     // Remember the figures are in, so a failed photo does not send them again.
     await change(items => items.map(other => other.id === item.id ? { ...other, submissionId: id } : other));
   }
-  const response = await fetch(api + "/api/result-uploads/" + id + "/upload", { method: "POST", headers: auth, body: photoBody(item) });
+  const response = await fetch(api + "/api/results/" + id + "/upload", { method: "POST", headers: auth, body: photoBody(item) });
   if (response.ok) await remove(item);
   else if (REFUSED.includes(response.status)) await refuse(item, response, "The figures were saved, but the photo was not accepted.");
   else return false;

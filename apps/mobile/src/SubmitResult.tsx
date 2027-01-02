@@ -168,7 +168,7 @@ export default function SubmitResult({ api, dark, onLocate, adminToken, agentTok
       id = saved.submission_id as number;
       setPending(id);
     }
-    try { await signed("/api/result-uploads/" + id + "/upload", { method: "POST", body }); }
+    try { await signed("/api/results/" + id + "/upload", { method: "POST", body }); }
     catch (caught) { throw new Error("The figures were saved, but the photo was not uploaded. Tap Submit again to retry the photo. " + (caught instanceof Error && !(caught instanceof TypeError) ? caught.message : "")); }
     return id;
   };
