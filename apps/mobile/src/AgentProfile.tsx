@@ -5,6 +5,7 @@ import { ActivityIndicator, BackHandler, Linking, Pressable, RefreshControl, Scr
 import { showDialog } from "./dialog";
 import { Text } from "./text";
 import { Feather } from "@expo/vector-icons";
+import ProfileCard from "./ProfileCard";
 import { ChatThread } from "./DirectChat";
 
 type Props = { api: string; dark: boolean; token?: string | null; onBack: () => void; onSignOut: () => void; onSubmit: () => void; onReport: () => void; onCommunity: () => void; onResults: () => void; startChat?: boolean; onChatClosed?: () => void; onUnlink?: () => Promise<void> };
@@ -142,10 +143,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut, onSu
     {chat ? <ChatThread api={api} token={token} dark={dark} path="/mine" asAdmin={false} /> : <ScrollView contentContainerStyle={s.page} refreshControl={<RefreshControl refreshing={refreshing} colors={[C.primary]} onRefresh={() => void refresh()} />}>
       {error ? <View style={s.errorBox}><Text style={s.errorText}>{error}</Text><Pressable accessibilityRole="button" onPress={() => { setLoading(true); void load(); }}><Text style={s.retry}>Try Again</Text></Pressable></View> : null}
       {loading ? <ActivityIndicator color={C.primary} style={{ padding: 40 }} /> : agent ? <>
-        <View>
-          <Text style={[s.greeting, { color: colors.text }]}>{greeting()}, {agent.full_name.split(" ")[0]}</Text>
-          <Text style={[s.small, { color: colors.muted }]}>{agent.is_active ? "Active polling unit agent" : "Inactive account"}</Text>
-        </View>
+        <ProfileCard dark={dark} name={agent.full_name} detail={agent.email} role={agent.is_active ? "Polling unit agent" : "Inactive account"} />
         <View style={[s.banner, { backgroundColor: C.primary }]}>
           <Text style={s.bannerEyebrow}>ACTIVE ELECTION</Text>
           <Text style={s.bannerTitle}>{activeElection?.name || "No Active Election"}</Text>
@@ -178,7 +176,7 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut, onSu
 
         {heading("MY ACCOUNT")}
         <View style={[card, s.menu]}>
-          {([["Full Name", agent.full_name], ["Email", agent.email], ["Phone", agent.phone_number || ""], ["Agent ID", String(agent.id)]] as const).map(([label, value], index) => line(label, value, index))}
+          {([["Phone", agent.phone_number || ""], ["Agent ID", String(agent.id)]] as const).map(([label, value], index) => line(label, value, index))}
         </View>
         {agent.must_change_password ? <View style={s.notice}><Feather name="alert-circle" size={18} color="#9a6700" /><Text style={s.noticeText}>Your account requires a password update. Please contact your administrator for the approved password-change process.</Text></View> : null}
 
