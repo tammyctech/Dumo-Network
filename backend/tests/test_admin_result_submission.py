@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from unittest.mock import patch
 
 from fastapi import HTTPException
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -113,6 +113,9 @@ class AdminResultSubmissionTests(unittest.TestCase):
             submission = db.get(ResultSubmission, result.submission_id)
             self.assertEqual(submission.agent_id, admin.id)
             self.assertEqual(submission.polling_unit_id, unit.id)
+            self.assertEqual(
+                db.execute(text("SELECT scope FROM notification_events WHERE kind='result'")).scalars().all(),
+                ["everyone"])
 
             correction = submit_election_result(payload, db, admin)
             correction_row = db.get(ResultSubmission, correction.submission_id)

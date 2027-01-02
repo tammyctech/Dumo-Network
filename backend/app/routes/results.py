@@ -272,10 +272,8 @@ def submit_election_result(
         create_notification_event(
             db,
             title="Polling-unit result submitted",
-            body=f"New result submitted for {polling_unit.code} - {polling_unit.name}.",
+            body=f"New result for {polling_unit.code} - {polling_unit.name}, {polling_unit.lga}. Unofficial.",
             kind="result",
-            scope="unit",
-            scope_key=str(polling_unit.id),
             url="/results",
         )
         db.commit()

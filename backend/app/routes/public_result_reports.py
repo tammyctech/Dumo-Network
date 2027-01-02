@@ -19,10 +19,19 @@ from ..political_parties import REGISTERED_PARTY_ACRONYMS, REGISTERED_POLITICAL_
 from ..security import require_admin
 from ..services.photo_screening import screen_photo
 from ..services.push_service import push_admins
+from .notifications import create_notification_event
 from .irev_comparisons import _read_image
 
 router = APIRouter(prefix="/api/public-result-reports", tags=["Public Result Sheet Reports"])
 logger = logging.getLogger(__name__)
+
+
+def _announce(db: Session, unit: PollingUnit) -> None:
+    """Tell every phone that a public sheet has arrived. Sent when the record is committed."""
+    create_notification_event(
+        db, title="Public result uploaded",
+        body=f"A result sheet was uploaded for {unit.code} - {unit.name}, {unit.lga}. Not yet verified.",
+        kind="result", url="/results")
 
 
 def _clean_image(content: bytes, extension: str) -> bytes:
@@ -165,6 +174,9 @@ async def submit_public_report(
             verification_status="held" if suspect else "unverified",
         )
         db.add(report)
+        # A held sheet stays hidden, so it is announced only if an administrator approves it.
+        if not suspect:
+            _announce(db, unit)
         db.commit()
         db.refresh(report)
         push_admins(db, kind="admin_sheet", title="Public Result Sheet",
@@ -264,6 +276,8 @@ def review_held_report(report_id: int, approve: bool = Query(...), db: Session =
     if report is None or report.verification_status != "held":
         raise HTTPException(404, "No held report was found.")
     report.verification_status = "unverified" if approve else "rejected"
+    if approve:
+        _announce(db, db.get(PollingUnit, report.polling_unit_id))
     db.commit()
     return {"verification_status": report.verification_status}
 
