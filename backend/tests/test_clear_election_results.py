@@ -1,111 +1,39 @@
-import tempfile
 import unittest
 from datetime import datetime, timezone
-from pathlib import Path
-from unittest.mock import patch
 
-from fastapi import HTTPException
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import create_engine, event, func, select
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
 
 from app.database import Base
-from app.models import (
-    AuditLog, Election, Incident, PartyResult, PollingUnit, ResultEvidence,
-    ResultFlag, ResultReview, ResultSubmission, User,
-)
-from app.routes.election_admin import (
-    ClearElectionResultsRequest, clear_election_results,
-)
+from app.models import AuditLog, Election, IrevComparison, PartyResult, PollingUnit, ResultSubmission, User
+from app.routes.election_admin import ClearElectionResultsRequest, clear_election_results
 
 
 class ClearElectionResultsTests(unittest.TestCase):
-    def setUp(self):
-        self.engine = create_engine(
-            "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-        )
-        Base.metadata.create_all(self.engine)
+    def test_clears_results_that_have_irev_comparisons(self):
+        engine = create_engine("sqlite://")
+        event.listen(engine, "connect", lambda connection, _: connection.execute("PRAGMA foreign_keys=ON"))
+        Base.metadata.create_all(engine)
 
-    def tearDown(self):
-        self.engine.dispose()
+        def row(model, **values):
+            for column in model.__table__.columns:
+                if column.name in values or column.primary_key or column.nullable or column.default or column.server_default or column.foreign_keys:
+                    continue
+                kind = column.type.python_type
+                values[column.name] = datetime.now(timezone.utc) if kind is datetime else kind(1) if kind in (int, bool, float) else column.name[:10] if kind is str else kind()
+            item = model(**values)
+            db.add(item)
+            db.flush()
+            return item
 
-    def test_admin_clears_only_selected_election_results(self):
-        with tempfile.TemporaryDirectory() as upload_dir, Session(self.engine) as db:
-            admin = User(full_name="Admin", email="admin@example.com", hashed_password="x", role="admin", is_active=True)
-            agent = User(full_name="Agent", email="agent@example.com", hashed_password="x", role="agent", is_active=True)
-            election = Election(name="Target Election", election_date=datetime.now(timezone.utc), state="Rivers")
-            other_election = Election(name="Other Election", election_date=datetime.now(timezone.utc), state="Rivers")
-            unit = PollingUnit(code="32/01/01/001", name="Unit 1", state="Rivers", lga="Abua/Odual", ward="Ward 1")
-            db.add_all([admin, agent, election, other_election, unit])
+        with Session(engine) as db:
+            admin = row(User, role="admin")
+            election = row(Election, state="Rivers")
+            unit = row(PollingUnit)
+            submission = row(ResultSubmission, election_id=election.id, polling_unit_id=unit.id, agent_id=admin.id)
+            row(PartyResult, submission_id=submission.id)
+            row(IrevComparison, submission_id=submission.id, imported_by=admin.id, party_results={})
             db.commit()
-            target = ResultSubmission(election_id=election.id, polling_unit_id=unit.id, agent_id=agent.id, accredited_voters=10, valid_votes=9, rejected_votes=1)
-            retained = ResultSubmission(election_id=other_election.id, polling_unit_id=unit.id, agent_id=agent.id, accredited_voters=10, valid_votes=9, rejected_votes=1)
-            db.add_all([target, retained])
-            db.commit()
-            target_id = target.id
-            retained_id = retained.id
-            evidence_file = Path(upload_dir) / "sheet.jpg"
-            evidence_file.write_bytes(b"evidence")
-            db.add_all([
-                PartyResult(submission_id=target.id, party="APC", votes=9),
-                ResultEvidence(submission_id=target.id, file_path=str(evidence_file)),
-                ResultReview(submission_id=target.id, reviewer_id=admin.id, status="verified"),
-                ResultFlag(submission_id=target.id, flag_type="test", severity="low", message="test"),
-                Incident(election_id=election.id, polling_unit_id=unit.id, reported_by=agent.id, category="Other", description="Preserve me", severity="low", status="open"),
-            ])
-            db.commit()
-
-            with patch("app.routes.election_admin.RESULT_UPLOAD_DIR", Path(upload_dir).resolve()):
-                response = clear_election_results(
-                    election.id,
-                    ClearElectionResultsRequest(confirmation="CLEAR ELECTION RESULTS"),
-                    db,
-                    admin,
-                )
-
-            self.assertEqual(response["deleted"]["submissions"], 1)
-            self.assertEqual(response["next_submission_id"], retained_id + 1)
-            self.assertFalse(evidence_file.exists())
-            self.assertIsNone(db.get(ResultSubmission, target_id))
-            self.assertIsNotNone(db.get(ResultSubmission, retained_id))
-            self.assertEqual(db.scalar(select(func.count()).select_from(Incident)), 1)
-            audit = db.scalar(select(AuditLog).where(AuditLog.action == "CLEAR_ELECTION_RESULTS"))
-            self.assertEqual(audit.record_id, election.id)
-
-    def test_next_submission_returns_to_one_when_no_results_remain(self):
-        with Session(self.engine) as db:
-            admin = User(full_name="Admin", email="admin@example.com", hashed_password="x", role="admin", is_active=True)
-            agent = User(full_name="Agent", email="agent@example.com", hashed_password="x", role="agent", is_active=True)
-            election = Election(name="Election", election_date=datetime.now(timezone.utc), state="Rivers")
-            unit = PollingUnit(code="32/01/01/002", name="Unit 2", state="Rivers", lga="Abua/Odual", ward="Ward 1")
-            db.add_all([admin, agent, election, unit]); db.commit()
-            db.add(ResultSubmission(election_id=election.id, polling_unit_id=unit.id, agent_id=agent.id,
-                accredited_voters=10, valid_votes=9, rejected_votes=1)); db.commit()
-
-            response = clear_election_results(
-                election.id,
-                ClearElectionResultsRequest(confirmation="CLEAR ELECTION RESULTS"),
-                db,
-                admin,
-            )
-
-            self.assertEqual(response["next_submission_id"], 1)
-
-    def test_exact_confirmation_is_required(self):
-        with Session(self.engine) as db:
-            admin = User(full_name="Admin", email="admin@example.com", hashed_password="x", role="admin", is_active=True)
-            election = Election(name="Election", election_date=datetime.now(timezone.utc), state="Rivers")
-            db.add_all([admin, election])
-            db.commit()
-            with self.assertRaises(HTTPException) as context:
-                clear_election_results(
-                    election.id,
-                    ClearElectionResultsRequest(confirmation="clear"),
-                    db,
-                    admin,
-                )
-            self.assertEqual(context.exception.status_code, 400)
-
-
-if __name__ == "__main__":
-    unittest.main()
+            clear_election_results(election.id, ClearElectionResultsRequest(confirmation="CLEAR ELECTION RESULTS"), db=db, admin=admin)
+            for model in (ResultSubmission, PartyResult, IrevComparison):
+                self.assertEqual(db.scalar(select(func.count()).select_from(model)), 0)

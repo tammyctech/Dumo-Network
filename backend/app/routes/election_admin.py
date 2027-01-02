@@ -3,7 +3,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import delete, func, select, text, update
+from sqlalchemy import update, delete, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -14,7 +14,9 @@ from ..models import (
     PollingUnit,
     AgentAssignment,
     AuditLog,
+    IrevComparison,
     PartyResult,
+    PublicResultReport,
     ResultEvidence,
     ResultFlag,
     ResultReview,
@@ -289,12 +291,22 @@ def clear_election_results(
         counts["flags"] = db.execute(
             delete(ResultFlag).where(ResultFlag.submission_id.in_(submission_ids))
         ).rowcount or 0
+        # These point at the results, so they must go first.
+        db.execute(
+            delete(IrevComparison).where(IrevComparison.submission_id.in_(submission_ids))
+        )
         db.execute(
             delete(ResultEvidence).where(ResultEvidence.submission_id.in_(submission_ids))
         )
         db.execute(
             delete(ResultSubmission).where(ResultSubmission.id.in_(submission_ids))
         )
+
+    # Public sheets are kept. Ones added to the record can be added again.
+    db.execute(update(PublicResultReport).where(
+        PublicResultReport.election_id == election_id,
+        PublicResultReport.verification_status == "counted",
+    ).values(verification_status="unverified"))
 
     # DELETE does not rewind PostgreSQL sequences. Flush the removals first,
     # then align the sequence with the highest submission that still exists.
