@@ -12,6 +12,7 @@ const STAGES = [
   { title: "Vote in Private", note: "Mark your ballot where no one can see your choice." },
   { title: "Cast Your Ballot", note: "Drop your folded ballot into the ballot box." },
   { title: "Watch the Count", note: "Stay calm and watch. Then look for the posted result sheet." },
+  { title: "Snap and Upload", note: "Take a clear photo of the result sheet and send it on PollEye." },
 ];
 
 export default function VotingScene({ dark }: { dark: boolean }) {

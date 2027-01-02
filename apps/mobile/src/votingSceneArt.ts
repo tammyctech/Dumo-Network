@@ -95,6 +95,18 @@ function drawing(stage: number, accent: string) {
     <rect x="137" y="119" width="82" height="10" rx="4" fill="#334155"/><rect x="163" y="121" width="30" height="3" rx="1.5" fill="#0f172a"/>
     ${label(178, 148, "BALLOT BOX", 8)}
     ${person("officer", 268, 178, { vest: true, flip: true, scale: 0.94 })}`;
+  if (stage === 5) return `
+    <rect x="22" y="40" width="88" height="104" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="66" cy="40" r="4" fill="#dc2626"/>
+    ${label(66, 57, "RESULT SHEET", 8.5)}
+    ${[0, 1, 2, 3].map(i => `<rect x="34" y="${68 + i * 16}" width="14" height="6" rx="3" fill="#94a3b8"/><rect x="54" y="${68 + i * 16}" width="${44 - i * 8}" height="6" rx="3" fill="${accent}"/>`).join("")}
+    <path d="M22 40 h14 M22 40 v14 M110 40 h-14 M110 40 v14 M22 144 h14 M22 144 v-14 M110 144 h-14 M110 144 v-14" stroke="#f59e0b" stroke-width="4" fill="none"/>
+    ${person("ibim", 150, 178, { arm: "reach", flip: true })}
+    <g><rect x="112" y="92" width="24" height="40" rx="5" fill="#111827"/><rect x="115" y="97" width="18" height="28" rx="2" fill="#e2e8f0"/><rect x="118" y="101" width="12" height="16" fill="#fff" stroke="${accent}"/><circle cx="124" cy="129" r="2" fill="#6b7280"/></g>
+    <rect class="flash" x="0" y="0" width="320" height="200" fill="#fff"/>
+    <path class="send" d="M124 86 Q158 20 222 58" stroke="${accent}" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="6 9"/>
+    <g class="float"><rect x="222" y="44" width="80" height="58" rx="14" fill="${accent}"/><path d="M262 56 v24 M252 66 l10 -10 l10 10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${label(262, 95, "PollEye", 11, "#fff")}</g>
+    <g class="pop"><circle cx="298" cy="44" r="12" fill="#16a34a"/><path d="M292 44 l4 5 l8 -9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+    `;
   return `
     <rect x="112" y="34" width="96" height="108" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="160" cy="34" r="4" fill="#dc2626"/>
     ${label(160, 52, "RESULT SHEET", 9)}
@@ -123,6 +135,10 @@ const STYLE = `
   .float{animation:hop 2s ease-in-out infinite}
   .drop{animation:drop 2.2s ease-in infinite}
   .tally{transform-origin:left;animation:grow 3.6s ease-out infinite backwards}
+  .flash{opacity:0;animation:flash 2.4s ease-out infinite}
+  .send{animation:send .8s linear infinite}
+  @keyframes flash{0%,30%,48%,100%{opacity:0}36%{opacity:.85}}
+  @keyframes send{to{stroke-dashoffset:-15}}
   .cloud{animation:drift 9s ease-in-out infinite alternate}
   @keyframes in{from{opacity:0}}
   @keyframes breathe{50%{transform:translateY(-1.6px)}}
