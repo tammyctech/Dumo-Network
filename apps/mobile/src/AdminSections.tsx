@@ -686,12 +686,16 @@ const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(part
 function Accounts({ request, colors }: { request: Request; colors: Colors }) {
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<Account | null>(null);
+  const [view, setView] = useState("by location");
+  const [places, setPlaces] = useState<{ agent: number; lga: string; ward: string; unit: string }[] | null>(null);
+  const [openLga, setOpenLga] = useState("");
+  const [openWard, setOpenWard] = useState("");
   // Polling units by agent; the list still works if this cannot be loaded.
   const [units, setUnits] = useState<Record<number, string[]>>({});
   useEffect(() => { let active = true; request("/api/admin/assignments").then(r => {
     const found: Record<number, string[]> = {};
     for (const a of r.assignments) (found[a.agent.id] ??= []).push(pretty(a.polling_unit.name) + " (" + a.polling_unit.code + ")\n" + pretty(a.polling_unit.ward) + ", " + a.polling_unit.lga);
-    if (active) setUnits(found);
+    if (active) { setUnits(found); setPlaces(r.assignments.map((a: any) => ({ agent: a.agent.id, lga: a.polling_unit.lga, ward: pretty(a.polling_unit.ward), unit: pretty(a.polling_unit.name) + " (" + a.polling_unit.code + ")" }))); }
   }).catch(() => {}); return () => { active = false; }; }, [request]);
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
@@ -714,22 +718,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
     setName(""); setEmail(""); setPhone(""); setAdding(false);
     return result;
   }, "Administrator added."));
-  return <>
-    <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
-    <Button label={adding ? "Cancel" : "Add Administrator"} tone={adding ? "plain" : "teal"} onPress={() => setAdding(!adding)} />
-    {adding ? <Card colors={colors}>
-      <TextInput value={name} onChangeText={setName} placeholder="Full name" placeholderTextColor="#8793a3" style={field} />
-      <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email address" placeholderTextColor="#8793a3" style={field} />
-      <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Phone number (optional)" placeholderTextColor="#8793a3" style={field} />
-      <View style={s.row}><Button label="Create Account" disabled={busy || name.trim().length < 2 || !email.includes("@")} onPress={create} /></View>
-    </Card> : null}
-    <TextInput value={search} onChangeText={value => { setSearch(value); setPage(0); }} placeholder="Search name, email or phone" placeholderTextColor="#8793a3" style={[s.search, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.card }]} />
-    {(() => {
-      const pages = Math.max(1, Math.ceil(rows.length / 10));
-      const current = Math.min(page, pages - 1);
-      return <>
-    <View style={{ backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.line, overflow: "hidden" }}>
-      {rows.slice(current * 10, current * 10 + 10).map((item, index) => <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={"Details for " + item.full_name} onPress={() => setPicked(item)}
+  const agentRow = (item: Account, index: number, key?: string) => <Pressable key={key ?? item.id} accessibilityRole="button" accessibilityLabel={"Details for " + item.full_name} onPress={() => setPicked(item)}
         style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderTopWidth: index ? 1 : 0, borderColor: colors.line, opacity: pressed ? 0.6 : 1 })}>
         <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: TEAL, alignItems: "center", justifyContent: "center" }}>
           <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>{initials(item.full_name)}</Text>
@@ -741,7 +730,53 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
         </View>
         {item.role === "admin" ? <Pill value="verified" label="Admin" /> : null}
         <Feather name="chevron-right" size={18} color={colors.muted} />
-      </Pressable>)}
+      </Pressable>;
+  return <>
+    <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
+    <Button label={adding ? "Cancel" : "Add Administrator"} tone={adding ? "plain" : "teal"} onPress={() => setAdding(!adding)} />
+    {adding ? <Card colors={colors}>
+      <TextInput value={name} onChangeText={setName} placeholder="Full name" placeholderTextColor="#8793a3" style={field} />
+      <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email address" placeholderTextColor="#8793a3" style={field} />
+      <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Phone number (optional)" placeholderTextColor="#8793a3" style={field} />
+      <View style={s.row}><Button label="Create Account" disabled={busy || name.trim().length < 2 || !email.includes("@")} onPress={create} /></View>
+    </Card> : null}
+    <TextInput value={search} onChangeText={value => { setSearch(value); setPage(0); }} placeholder="Search name, email or phone" placeholderTextColor="#8793a3" style={[s.search, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.card }]} />
+    <Chips options={["by location", "list"]} value={view} onChange={setView} colors={colors} />
+    {view === "by location" && !search.trim() ? (() => {
+      if (!places || !data) return <Text style={{ color: colors.muted }}>Loading locations…</Text>;
+      const byId = new Map(data.filter(item => item.role === "agent").map(item => [item.id, item]));
+      const known = places.filter(place => byId.has(place.agent));
+      const assigned = new Set(known.map(place => place.agent));
+      const all = [...known, ...[...byId.keys()].filter(id => !assigned.has(id)).map(agent => ({ agent, lga: "Not Assigned", ward: "No ward", unit: "No polling unit" }))];
+      const group = <T,>(list: T[], by: (item: T) => string) => {
+        const found = new Map<string, T[]>();
+        for (const item of list) found.set(by(item), [...(found.get(by(item)) ?? []), item]);
+        return [...found].sort((x, y) => x[0].localeCompare(y[0], undefined, { numeric: true }));
+      };
+      const heading = (label: string, list: typeof all, open: boolean, indent: number, press: () => void) => <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={press}
+        style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 14, paddingRight: 14, paddingLeft: 14 + indent }}>
+        <Feather name={open ? "chevron-down" : "chevron-right"} size={18} color={TEAL} />
+        <Text style={{ flex: 1, color: colors.ink, fontWeight: "700" }}>{label}</Text>
+        <Text style={{ color: colors.muted, fontSize: 12 }}>{new Set(list.map(place => place.agent)).size} agents</Text>
+      </Pressable>;
+      return <View style={{ backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.line, overflow: "hidden" }}>
+        {group(all, place => place.lga).map(([lga, inLga]) => <View key={lga} style={{ borderBottomWidth: 1, borderColor: colors.line }}>
+          {heading(lga, inLga, openLga === lga, 0, () => { setOpenLga(openLga === lga ? "" : lga); setOpenWard(""); })}
+          {openLga === lga ? group(inLga, place => place.ward).map(([ward, inWard]) => <View key={ward}>
+            {heading(ward, inWard, openWard === ward, 18, () => setOpenWard(openWard === ward ? "" : ward))}
+            {openWard === ward ? group(inWard, place => place.unit).map(([unit, inUnit]) => <View key={unit}>
+              <Text style={{ color: TEAL, fontSize: 12, fontWeight: "700", paddingLeft: 50, paddingRight: 14, paddingTop: 8 }}>{unit}</Text>
+              {inUnit.map(place => agentRow(byId.get(place.agent)!, 0, unit + place.agent))}
+            </View>) : null}
+          </View>) : null}
+        </View>)}
+      </View>;
+    })() : (() => {
+      const pages = Math.max(1, Math.ceil(rows.length / 10));
+      const current = Math.min(page, pages - 1);
+      return <>
+    <View style={{ backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.line, overflow: "hidden" }}>
+      {rows.slice(current * 10, current * 10 + 10).map((item, index) => agentRow(item, index))}
     </View>
         <Text style={{ color: colors.muted, textAlign: "center" }}>{Math.min(rows.length, current * 10 + 10)} of {rows.length}</Text>
         <View style={s.row}>
