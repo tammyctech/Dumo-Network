@@ -682,6 +682,7 @@ function Coverage({ request, colors }: { request: Request; colors: Colors }) {
 }
 
 type Account = { id: number; full_name: string; email: string; phone_number: string | null; role: string; is_active: boolean };
+const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
 function Accounts({ request, colors }: { request: Request; colors: Colors }) {
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<Account | null>(null);
@@ -727,18 +728,21 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
       const pages = Math.max(1, Math.ceil(rows.length / 10));
       const current = Math.min(page, pages - 1);
       return <>
-    {rows.slice(current * 10, current * 10 + 10).map(item => <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={"Details for " + item.full_name} onPress={() => setPicked(item)} style={({ pressed }) => pressed && { opacity: 0.7 }}>
-      <Card colors={colors}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <View style={{ flex: 1, gap: 6 }}>
-            <Person name={item.full_name} colors={colors} />
-            <Text style={[s.meta, { color: colors.muted }]}>{item.phone_number || item.email}</Text>
-            <View style={s.row}><Pill value={item.role === "admin" ? "verified" : "closed"} label={title(item.role)} /><Pill value={item.is_active ? "verified" : "disputed"} label={item.is_active ? "Active" : "Deactivated"} /></View>
-          </View>
-          <Feather name="chevron-right" size={20} color={colors.muted} />
+    <View style={{ backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.line, overflow: "hidden" }}>
+      {rows.slice(current * 10, current * 10 + 10).map((item, index) => <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={"Details for " + item.full_name} onPress={() => setPicked(item)}
+        style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderTopWidth: index ? 1 : 0, borderColor: colors.line, opacity: pressed ? 0.6 : 1 })}>
+        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: TEAL, alignItems: "center", justifyContent: "center" }}>
+          <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>{initials(item.full_name)}</Text>
+          <View style={{ position: "absolute", right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: colors.card, backgroundColor: item.is_active ? "#22C55E" : "#DC2626" }} />
         </View>
-      </Card>
-    </Pressable>)}
+        <View style={{ flex: 1 }}>
+          <Text numberOfLines={1} style={{ color: colors.ink, fontWeight: "700", fontSize: 15 }}>{item.full_name}</Text>
+          <Text numberOfLines={1} style={{ color: colors.muted, fontSize: 13 }}>{item.phone_number || item.email}{item.is_active ? "" : " · Deactivated"}</Text>
+        </View>
+        {item.role === "admin" ? <Pill value="verified" label="Admin" /> : null}
+        <Feather name="chevron-right" size={18} color={colors.muted} />
+      </Pressable>)}
+    </View>
         <Text style={{ color: colors.muted, textAlign: "center" }}>{Math.min(rows.length, current * 10 + 10)} of {rows.length}</Text>
         <View style={s.row}>
           <Button label="Previous" tone="plain" disabled={current === 0} onPress={() => setPage(current - 1)} />
@@ -748,21 +752,38 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
     })()}
     <Modal visible={!!picked} transparent animationType="slide" onRequestClose={() => setPicked(null)}>
       <Pressable accessibilityLabel="Close details" onPress={() => setPicked(null)} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.45)" }} />
-      {picked ? <View style={{ height: "50%", backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 10 }}>
+      {picked ? <View style={{ height: "55%", backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 10 }}>
         <View style={{ alignSelf: "center", width: 44, height: 5, borderRadius: 3, backgroundColor: colors.line }} />
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 36, gap: 14 }}>
-          <Person name={picked.full_name} colors={colors} />
-          {([["Role", title(picked.role)], ["Status", picked.is_active ? "Active" : "Deactivated"], ["Phone", picked.phone_number || "Not provided"], ["Email", picked.email],
-            ...(picked.role === "agent" ? [["Polling unit", units[picked.id]?.join("\n\n") || "None shown"]] : [])]).map(([label, value]) => <View key={label} style={{ borderBottomWidth: 1, borderColor: colors.line, paddingBottom: 8 }}>
-              <Text style={[s.meta, { color: colors.muted }]}>{label}</Text>
-              <Text selectable style={{ color: colors.ink, fontWeight: "700" }}>{value}</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 }}>
+          <View style={{ flex: 1 }}>
+            <Person name={picked.full_name} colors={colors} />
+          </View>
+          <Pill value={picked.is_active ? "verified" : "disputed"} label={title(picked.role) + " · " + (picked.is_active ? "Active" : "Deactivated")} />
+        </View>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20 }}>
+          {([["phone", "Phone", picked.phone_number || "Not provided"], ["mail", "Email", picked.email],
+            ...(picked.role === "agent" ? [["map-pin", "Polling unit", units[picked.id]?.join("\n\n") || "None shown"]] : [])] as [React.ComponentProps<typeof Feather>["name"], string, string][]).map(([icon, label, value]) => <View key={label} style={{ flexDirection: "row", gap: 14, paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.line }}>
+              <Feather name={icon} size={18} color={TEAL} style={{ marginTop: 8 }} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: colors.muted, fontSize: 12 }}>{label}</Text>
+                <Text selectable style={{ color: colors.ink, fontWeight: "700" }}>{value}</Text>
+              </View>
             </View>)}
-          <Contact phone={picked.phone_number} name={picked.full_name} />
-          {picked.role === "agent" ? <View style={s.row}>
-            <Button label={picked.is_active ? "Deactivate" : "Reactivate"} tone={picked.is_active ? "red" : "plain"} disabled={busy} onPress={() => { setPicked(null); toggle(picked); }} />
-            {picked.is_active ? <Button label="New Password" tone="plain" disabled={busy} onPress={() => { setPicked(null); newPassword(picked); }} /> : null}
-          </View> : null}
         </ScrollView>
+        <View style={{ flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 28 }}>
+          {([
+            ...(picked.phone_number ? [
+              ["phone", "Call", TEAL, () => void Linking.openURL("tel:" + picked.phone_number).catch(() => {})],
+              ["message-circle", "WhatsApp", TEAL, () => void Linking.openURL("https://wa.me/" + picked.phone_number!.replace(/\D/g, "").replace(/^0/, "234")).catch(() => {})],
+            ] : []),
+            ...(picked.role === "agent" && picked.is_active ? [["key", "Password", TEAL, () => { setPicked(null); newPassword(picked); }]] : []),
+            ...(picked.role === "agent" ? [[picked.is_active ? "user-x" : "user-check", picked.is_active ? "Deactivate" : "Reactivate", picked.is_active ? "#DC2626" : TEAL, () => { setPicked(null); toggle(picked); }]] : []),
+          ] as [React.ComponentProps<typeof Feather>["name"], string, string, () => void][]).map(([icon, label, tint, press]) => <Pressable key={label} accessibilityRole="button" disabled={busy} onPress={press}
+            style={({ pressed }) => ({ flex: 1, alignItems: "center", gap: 4, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: colors.line, opacity: pressed || busy ? 0.5 : 1 })}>
+            <Feather name={icon} size={20} color={tint} />
+            <Text numberOfLines={1} style={{ color: tint, fontSize: 11, fontWeight: "700" }}>{label}</Text>
+          </Pressable>)}
+        </View>
       </View> : null}
     </Modal>
   </>;
