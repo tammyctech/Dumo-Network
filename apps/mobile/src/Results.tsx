@@ -117,6 +117,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
         <Text style={[s.title, ink]}>{name}</Text>
         <Text style={[s.small, muted]}>{(scope === "lga" ? "Local government · " : scope === "ward" ? "Ward in " + lga + " · " : scope === "unit" ? "Polling unit · " : "") + (data?.election?.name ?? "Rivers State Election")}</Text>
       </View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Share result" onPress={share} style={s.shareIcon}><Feather name="share-2" size={19} color={ink.color} /></Pressable>
       <View style={s.badge}><Text style={[s.badgeText, dark && { color: "#f29aa4" }]}>UNOFFICIAL</Text></View>
     </View>
 
@@ -131,6 +132,39 @@ export default function Results({ api, dark, data, loading, error, parties, cand
       : scope !== "state" && !lga ? <View style={[s.card, card]}><Text style={[s.body, muted]}>Choose a local government from the State tab.</Text></View>
       : waiting ? (areaError ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{areaError}</Text></View> : <ActivityIndicator color={C.primary} style={s.wait} />)
       : view === "Analysis" ? <ResultsAnalysis api={api} electionId={electionId} lgas={lgas} dark={dark} onOpen={next => { setLga(next); setArea(null); setWardId(0); setUnitId(0); setView("Areas"); go("lga"); }} />
+      : view === "Overview" ? <>
+        {(() => {
+          const details = (party: string) => ({ candidate: candidateRoster.find(item => code(item[1]) === code(party))?.[0], logo: partyLogoUrls[code(party)], share: votes ? (rows.find(row => row.party === party)?.votes ?? 0) / votes * 100 : 0 });
+          const first = rows[0];
+          const ahead = first && !tied ? details(first.party) : null;
+          const others = ahead ? rows.slice(1) : rows;
+          const early = total > 0 && reported / total < 0.5;
+          return <>
+            {ahead ? <Pressable accessibilityRole="button" accessibilityHint="Opens candidate details" onPress={() => setPicked(first.party)} style={[s.card, card]}>
+              <Text style={[s.small, muted]}>Leading</Text>
+              <View style={s.leaderTop}>
+                {ahead.logo ? <Image source={{ uri: ahead.logo }} resizeMode="contain" style={s.logo} /> : null}
+                <View style={{ flex: 1 }}><Text style={[s.leaderName, ink]}>{ahead.candidate ?? label(first.party)}</Text><Text style={[s.small, muted]}>{label(first.party)}</Text></View>
+              </View>
+              <View style={s.coverageLine}><Text style={[s.big, ink]}>{num(first.votes)}</Text><Text style={[s.leaderName, ink]}>{ahead.share.toFixed(1)}%</Text></View>
+              <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${ahead.share}%`, backgroundColor: C.primary }]} /></View>
+              <Text style={[s.small, muted]}>{rows.length > 1 ? num(first.votes - rows[1].votes) + " votes ahead of " + label(rows[1].party) : "No votes reported for other parties"}</Text>
+            </Pressable> : null}
+            <View style={s.warn}><Text style={s.warnText}>{(early ? "Early count: " : "") + num(reported) + " of " + num(total) + " polling units reported." + (reported < total ? " The lead can change." : "")}</Text></View>
+            <View style={[s.card, card]}>
+              {!rows.length ? <Text style={[s.body, muted]}>No votes reported yet.</Text> : null}
+              {tied ? <Text style={[s.section, ink]}>The top parties are tied</Text> : null}
+              {others.map((row, index) => { const info = details(row.party); return <Pressable key={row.party} accessibilityRole="button" accessibilityHint="Opens candidate details" onPress={() => setPicked(row.party)} style={[s.party, index > 0 && line]}>
+                {info.logo ? <Image source={{ uri: info.logo }} resizeMode="contain" style={s.logo} /> : <View style={[s.logo, { backgroundColor: soft }]} />}
+                <View style={{ flex: 1 }}><Text style={[s.section, ink]}>{label(row.party)}</Text>{info.candidate ? <Text numberOfLines={1} style={[s.small, muted]}>{info.candidate}</Text> : null}</View>
+                <View style={s.figures}><Text style={[s.section, ink]}>{num(row.votes)}</Text><Text style={[s.small, muted]}>{info.share.toFixed(1)}%</Text></View>
+              </Pressable>; })}
+            </View>
+            <Text style={[s.small, muted, { textAlign: "center" }]}>{num(votes)} votes reported{data?.last_updated ? " · updated " + new Date(data.last_updated).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) : ""}</Text>
+          </>;
+        })()}
+        <Text style={[s.small, muted, { textAlign: "center" }]}>Unofficial. Only INEC declares official results.</Text>
+      </>
       : <>
         {view === "Areas" && scope !== "state" ? <Pressable accessibilityRole="button" onPress={() => go(scope === "unit" ? "ward" : scope === "ward" ? "lga" : "state")} style={s.more}><Text style={s.moreText}>{"Back to " + (scope === "unit" ? "polling units" : scope === "ward" ? "wards" : "all local governments")}</Text></Pressable> : null}
         {view === "Areas" && scope === "state" ? null : <View style={[s.card, card]}>
@@ -187,10 +221,9 @@ export default function Results({ api, dark, data, loading, error, parties, cand
         </View>}
 
           </>;
-          return view === "Overview" ? standings : scope === "state" ? detail : <>{detail}{standings}</>;
+          return scope === "state" ? detail : <>{detail}{standings}</>;
         })()}
 
-        <Pressable accessibilityRole="button" onPress={share} style={s.button}><Feather name="share-2" size={17} color="#ffffff" /><Text style={s.buttonText}>Share Result</Text></Pressable>
         <Text style={[s.small, muted, { textAlign: "center" }]}>Only INEC declares official results.</Text>
       </>}
     <CandidateDetail api={api} dark={dark} electionId={electionId} electionName={data?.election?.name} party={picked} candidateRoster={candidateRoster} onClose={() => setPicked(null)} />
@@ -210,6 +243,12 @@ const s = StyleSheet.create({
   wait: { marginTop: 40 },
   card: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 8 },
   big: { fontSize: 38, lineHeight: 46, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
+  shareIcon: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  leaderTop: { flexDirection: "row", alignItems: "center", gap: 10 },
+  leaderName: { fontSize: 19, lineHeight: 25, fontFamily: "RobotoBold" },
+  coverageLine: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
+  warn: { backgroundColor: "#FEF3C7", borderRadius: 12, padding: 12 },
+  warnText: { color: "#7C4A03", fontSize: 13, lineHeight: 19 },
   rank: { width: 16, fontSize: 13, textAlign: "center", fontFamily: "RobotoBold" },
   section: { fontSize: 15, fontFamily: "RobotoBold" },
   body: { fontSize: 13, lineHeight: 19 },
