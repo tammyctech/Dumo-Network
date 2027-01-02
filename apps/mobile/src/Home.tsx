@@ -250,6 +250,10 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
   const tallyError = selectedScope === "state" ? error && !data : !!scopeError;
   const hasAssignedUnit = !!selectedUnit?.id;
 
+  const coverage = data?.total_polling_units ? Math.min(100, data.submitted_polling_units / data.total_polling_units * 100) : 0;
+  const lgasReporting = (data?.lga_results ?? []).filter(item => item.submitted_polling_units > 0).length;
+  const reportedVotes = (data?.party_totals ?? []).reduce((sum, row) => sum + Number(row.votes || 0), 0);
+
   const renderPartyRow = (row: Party) => {
     const share = totalVotes ? row.votes / totalVotes * 100 : 0;
     const color = "#5CC8BB";
@@ -296,12 +300,30 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
         {demoData && <View style={s.demoPill}><Text style={s.demoText}>DEMO DATA</Text></View>}
       </View>
 
-      <View style={[s.actions, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        {([["upload", "Submit", onSubmit], ["flag", "Report", onReport], ["bar-chart-2", "Results", onResults], ["book-open", "Voter's Guide", () => setGuideOpen(true)]] as const).map(([icon, label, press]) =>
-          <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={press} style={({ pressed }) => [s.action, pressed && { opacity: 0.6 }]}>
-            <View style={[s.actionIcon, { backgroundColor: dark ? "#0F2F33" : colors.soft }]}><Feather name={icon} size={20} color={dark ? "#25B7A2" : C.primary} /></View>
-            <Text numberOfLines={1} style={[s.actionText, { color: colors.text }]}>{label}</Text>
-          </Pressable>)}
+      <View style={[s.coverage, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View style={s.coverageHead}>
+          <Text style={[s.sectionTitle, { color: colors.text }]}>Results Coverage</Text>
+          <Text style={s.unofficial}>UNOFFICIAL</Text>
+        </View>
+        {!data ? <View style={s.stateRow}>{loading ? <ActivityIndicator color={C.primary} /> : <Feather name="wifi-off" size={18} color="#B4303E" />}<Text style={[s.stateText, { color: colors.muted }]}>{loading ? "Loading coverage…" : "Coverage is unavailable. Pull down to retry."}</Text></View> : <>
+          <View style={s.coverageCount}>
+            <Text style={[s.coverageBig, { color: dark ? "#25B7A2" : C.primary }]}>{num(data.submitted_polling_units)}</Text>
+            <Text style={[s.coverageOf, { color: colors.muted }]}>of {num(data.total_polling_units)} polling units reported</Text>
+          </View>
+          <View style={[s.coverageTrack, { backgroundColor: colors.track }]}><View style={[s.coverageFill, { width: (coverage + "%") as `${number}%`, backgroundColor: dark ? "#25B7A2" : C.primary }]} /></View>
+          <Text style={[s.coveragePercent, { color: colors.muted }]}>{coverage === 0 ? "0%" : coverage < 0.1 ? "Under 0.1%" : coverage.toFixed(1) + "%"} covered</Text>
+          <View style={[s.coverageStats, { borderTopColor: colors.border }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={[s.coverageValue, { color: colors.text }]}>{lgasReporting} of {data.lga_results.length || 23}</Text>
+              <Text style={[s.coverageLabel, { color: colors.muted }]}>LGAs with reports</Text>
+            </View>
+            <View style={[s.coverageDivider, { backgroundColor: colors.border }]} />
+            <View style={{ flex: 1 }}>
+              <Text style={[s.coverageValue, { color: colors.text }]}>{num(reportedVotes)}</Text>
+              <Text style={[s.coverageLabel, { color: colors.muted }]}>Party votes reported</Text>
+            </View>
+          </View>
+        </>}
       </View>
 
       <View style={[s.mapPanel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -357,6 +379,16 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
           <Feather name="chevron-right" size={22} color={colors.muted} />
         </Pressable>
       </View>
+      <View style={{ paddingHorizontal: 16, marginTop: 10 }}>
+        <Pressable accessibilityRole="button" onPress={() => setGuideOpen(true)} style={({ pressed }) => [s.guide, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.7 }]}>
+          <Feather name="book-open" size={20} color={dark ? "#25B7A2" : C.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={[s.guideTitle, { color: colors.text }]}>Read Voter's Guide</Text>
+            <Text style={[s.coverageLabel, { color: colors.muted }]}>Before, during and after voting</Text>
+          </View>
+          <Feather name="chevron-right" size={20} color={colors.muted} />
+        </Pressable>
+      </View>
       <VoterGuide api={api} dark={dark} visible={guideOpen} onClose={() => setGuideOpen(false)} />
       <InecStatus api={api} dark={dark} visible={inecOpen} onClose={() => setInecOpen(false)} onAlerts={() => { setInecOpen(false); onAlerts(); }} />
       {/* Shown to everyone: statewide for the admin and for people without a polling unit. */}
@@ -404,10 +436,20 @@ const s = StyleSheet.create({
   unitIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: C.primary },
   unitLabel: { color: "#8FA3BA", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: 1.4 },
   unitName: { color: "#FFFFFF", fontSize: 14, lineHeight: 19, fontFamily: "RobotoBold" },
-  actions: { flexDirection: "row", marginTop: -28, marginHorizontal: 16, paddingVertical: 14, paddingHorizontal: 6, borderRadius: 20, borderWidth: 1, elevation: 4, shadowColor: "#0F172A", shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
-  action: { flex: 1, alignItems: "center", gap: 7 },
-  actionIcon: { width: 46, height: 46, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  actionText: { fontSize: 11, fontFamily: "RobotoBold" },
+  coverage: { marginTop: -28, marginHorizontal: 16, padding: 16, borderRadius: 20, borderWidth: 1, elevation: 4, shadowColor: "#0F172A", shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
+  coverageHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  coverageCount: { flexDirection: "row", alignItems: "flex-end", flexWrap: "wrap", columnGap: 8, marginTop: 10 },
+  coverageBig: { fontSize: 34, lineHeight: 40, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
+  coverageOf: { fontSize: 13, lineHeight: 28, fontFamily: "Roboto" },
+  coverageTrack: { height: 8, borderRadius: 4, overflow: "hidden", marginTop: 8 },
+  coverageFill: { height: 8, borderRadius: 4 },
+  coveragePercent: { fontSize: 11, fontFamily: "Roboto", marginTop: 6 },
+  coverageStats: { flexDirection: "row", gap: 14, borderTopWidth: 1, marginTop: 12, paddingTop: 12 },
+  coverageDivider: { width: 1 },
+  coverageValue: { fontSize: 17, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
+  coverageLabel: { fontSize: 12, fontFamily: "Roboto", marginTop: 2 },
+  guide: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
+  guideTitle: { fontSize: 14, fontFamily: "RobotoBold" },
   unitChip: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.06)" },
   heroUnit: { color: "#C9D5E3", fontSize: 12, lineHeight: 17, fontFamily: "Roboto" },
   demoPill: { alignSelf: "flex-start", backgroundColor: "#F3DDAA", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5, marginTop: 3 },
