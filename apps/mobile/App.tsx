@@ -4,7 +4,7 @@ import Results from "./src/Results";
 import Alerts, { type Alert as InAppAlert } from "./src/Alerts";
 import AlertDetail, { INEC_KINDS } from "./src/AlertDetail";
 import { onPushTap, registerForPush, setAdminAlerts, setAgentAlerts } from "./src/push";
-import { useFonts, Roboto_400Regular, Roboto_700Bold } from "@expo-google-fonts/roboto";
+import { useFonts, Roboto_400Regular, Roboto_500Medium } from "@expo-google-fonts/roboto";
 import { ActivityIndicator, Animated, AppState, BackHandler, LayoutAnimation, Linking, Platform, Image, Modal, Pressable, Share, SafeAreaView, ScrollView, StatusBar, StyleSheet, UIManager, View } from "react-native";
 import { DialogHost, showDialog } from "./src/dialog";
 import { Text, TextInput } from "./src/text";
@@ -51,7 +51,7 @@ const palette = ["#008751","#315f9c","#c17a35","#8055a6","#b34c58","#547d91"];
 const colorFor = (name:string) => palette[[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%palette.length];
 
 export default function App() {
-  const [fontsLoaded] = useFonts({ Roboto: Roboto_400Regular, RobotoBold: Roboto_700Bold });
+  const [fontsLoaded] = useFonts({ Roboto: Roboto_400Regular, RobotoBold: Roboto_500Medium });
   useEffect(()=>{if(Platform.OS==="android")UIManager.setLayoutAnimationEnabledExperimental?.(true);},[]);
   const [tab,setTab] = useState<Tab>("Home");
   // The welcome screen is for first-time users (and after an agent or admin signs out).
