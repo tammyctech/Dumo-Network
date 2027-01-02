@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import { C } from "./brand";
 import { Text } from "./text";
 
-type Row = { agent_id: number; name: string; phone: string; unit: string; code: string; lga: string; ward: string; checked_in: boolean };
+type Row = { agent_id: number; name: string; phone: string; unit: string; code: string; lga: string; ward: string; checked_in: boolean; location?: string; distance_m?: number };
 type Data = { election: string; practice: boolean; assigned: number; checked_in: number; agents: Row[] };
 
 export default function AdminReporting({ api, token, dark }: { api: string; token: string; dark: boolean }) {
@@ -46,7 +46,8 @@ export default function AdminReporting({ api, token, dark }: { api: string; toke
         {index === 0 || rows[index - 1].lga !== row.lga || rows[index - 1].ward !== row.ward ? <Text style={{ color: muted, fontSize: 12, fontWeight: "700", marginTop: 6 }}>{row.lga} · {row.ward}</Text> : null}
         <View style={card}>
           <Text style={{ color: ink, fontWeight: "700", fontSize: 15 }}>{row.name}</Text>
-          <Text style={{ color: muted, fontSize: 12 }}>{row.unit} · {row.code}{row.checked_in ? " · Checked in" : ""}</Text>
+          <Text style={{ color: muted, fontSize: 12 }}>{row.unit} · {row.code}</Text>
+          {row.checked_in ? <Text style={{ fontSize: 12, fontWeight: "700", color: row.location === "at_unit" ? C.primary : "#B45309" }}>Checked in · {row.location === "at_unit" ? "At unit" : row.location === "away" ? "About " + ((row.distance_m ?? 0) / 1000).toFixed(1) + " km away" : "Location not confirmed"}</Text> : null}
           {row.phone ? <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>{action("Call", "phone", "tel:" + row.phone)}{action("WhatsApp", "message-circle", whatsapp(row.phone))}</View> : <Text style={{ color: "#B4303E", fontSize: 12 }}>No phone number</Text>}
         </View>
       </React.Fragment>)}

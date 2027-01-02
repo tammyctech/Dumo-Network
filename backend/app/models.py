@@ -1049,6 +1049,10 @@ class AgentCheckIn(Base):
     __tablename__ = "agent_check_ins"
     __table_args__ = (UniqueConstraint("election_id", "agent_id", "polling_unit_id", name="uq_agent_check_in"),)
 
+    # Only the distance is kept, never where the agent was.
+    distance_m: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    accuracy_m: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     election_id: Mapped[int] = mapped_column(ForeignKey("elections.id", ondelete="CASCADE"), nullable=False, index=True)
     agent_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
