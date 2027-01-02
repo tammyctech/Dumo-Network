@@ -124,7 +124,8 @@ def _sheet_url(rows) -> str:
             parts = urlsplit(url)
             host = (parts.hostname or "").lower()
             if parts.scheme == "https" and (host.endswith(".inecelectionresults.ng")
-                                            or host.endswith(".amazonaws.com")):
+                                            or host.endswith(".amazonaws.com")
+                                            or (host.startswith("irev-results.") and host.endswith(".digitaloceanspaces.com"))):
                 return url
     return ""
 
