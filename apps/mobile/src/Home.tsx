@@ -307,7 +307,7 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
         </View>
         {!data ? <View style={s.stateRow}>{loading ? <ActivityIndicator color={C.primary} /> : <Feather name="wifi-off" size={18} color="#B4303E" />}<Text style={[s.stateText, { color: colors.muted }]}>{loading ? "Loading coverage…" : "Coverage is unavailable. Pull down to retry."}</Text></View> : <>
           <View style={s.coverageStats}>
-            <View style={{ flex: 2 }}>
+            <View style={{ flex: 1 }}>
               <View style={s.coverageLine}>
                 <Text style={[s.coverageValue, { color: colors.text }]}><Text style={[s.coverageBig, { color: dark ? "#25B7A2" : C.primary }]}>{num(data.submitted_polling_units)}</Text> of {num(data.total_polling_units)}</Text>
                 <Text style={[s.coverageLabel, s.coverageBeside, { color: colors.muted }]}>Polling units reported</Text>
@@ -316,8 +316,9 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
               <Text style={[s.coveragePercent, { color: colors.muted }]}>{coverage === 0 ? "0%" : coverage < 0.1 ? "Under 0.1%" : coverage.toFixed(1) + "%"} covered</Text>
             </View>
             <View style={[s.coverageDivider, { backgroundColor: colors.border }]} />
-            <View style={{ flex: 1 }}>
-              <Text adjustsFontSizeToFit numberOfLines={1} style={[s.coverageBig, { color: colors.text }]}>{num(reportedVotes)}</Text>
+            {/* Only as wide as the figure, which steps down in size from a million so it never spills out. */}
+            <View style={{ flexShrink: 0, minWidth: 82 }}>
+              <Text numberOfLines={1} style={[s.coverageBig, reportedVotes >= 1000000 && s.coverageMillions, { color: colors.text }]}>{num(reportedVotes)}</Text>
               <Text style={[s.coverageLabel, { color: colors.muted }]}>Votes reported</Text>
             </View>
           </View>
@@ -448,8 +449,9 @@ const s = StyleSheet.create({
   coveragePercent: { fontSize: 11, fontFamily: "Roboto", marginTop: 6 },
   coverageStats: { flexDirection: "row", gap: 14, marginTop: 10 },
   coverageDivider: { width: 1 },
-  coverageLine: { flexDirection: "row", alignItems: "center", gap: 8 },
-  coverageBeside: { flex: 1, marginTop: 0 },
+  coverageLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8 },
+  coverageMillions: { fontSize: 21 },
+  coverageBeside: { flex: 1, minWidth: 58, marginTop: 0 },
   coverageValue: { fontSize: 14, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
   coverageLabel: { fontSize: 12, fontFamily: "Roboto", marginTop: 2 },
   guide: { ...SHADOW, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
