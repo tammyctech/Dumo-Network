@@ -22,10 +22,11 @@ type Icon = keyof typeof Feather.glyphMap;
 const TEAL = C.primary;
 const NAVY = C.header;
 const RED = "#B4303E";
-const TITLES: Record<Screen, string> = { home: "Control Centre", submit: "Submit Result", elections: "Elections", results: "Results", incidents: "Incident Reports", agents: "Agents", coverage: "Coverage", accounts: "Accounts", messages: "Messages", activity: "Unit Activity", appearance: "Appearance & Guide" };
+const TITLES: Record<Screen, string> = { home: "Control Centre", submit: "Submit Result", elections: "Elections", news: "INEC News", results: "Results", incidents: "Incident Reports", agents: "Agents", coverage: "Coverage", accounts: "Accounts", messages: "Messages", activity: "Unit Activity", appearance: "Appearance & Guide" };
 const MENU: { key: Screen; icon: Icon; label: string; note: string }[] = [
   { key: "submit", icon: "plus-circle", label: "Submit Result", note: "File a result for any polling unit" },
   { key: "elections", icon: "calendar", label: "Elections", note: "Choose the election users see" },
+  { key: "news", icon: "file-text", label: "INEC News", note: "Choose releases to send to users" },
   { key: "results", icon: "bar-chart-2", label: "Results", note: "Review and verify submissions" },
   { key: "incidents", icon: "flag", label: "Incident Reports", note: "Follow up on reported problems" },
   { key: "coverage", icon: "map", label: "Coverage", note: "Units with results and agents" },

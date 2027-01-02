@@ -7,7 +7,7 @@ import { Feather } from "@expo/vector-icons";
 import { WebView } from "react-native-webview";
 import { Text, TextInput } from "./text";
 
-export type AdminSection = "submit" | "elections" | "results" | "coverage" | "incidents" | "agents" | "accounts";
+export type AdminSection = "submit" | "news" | "elections" | "results" | "coverage" | "incidents" | "agents" | "accounts";
 type Props = { api: string; token: string; dark: boolean; section: AdminSection };
 
 type Election = { id: number; name: string; election_date: string; is_active: boolean };
@@ -54,6 +54,7 @@ export default function AdminSections({ api, token, dark, section }: Props) {
     : { card: "#FFFFFF", ink: C.header, muted: "#64748b", line: "#E6EBEF" };
   const shared = { request, colors };
   if (section === "submit") return <SubmitResult api={api} adminToken={token} dark={dark} />;
+  if (section === "news") return <InecNews {...shared} />;
   if (section === "elections") return <Elections {...shared} />;
   if (section === "results") return <Results {...shared} api={api} token={token} />;
   if (section === "incidents") return <Incidents {...shared} api={api} token={token} />;
@@ -132,6 +133,32 @@ function Chips({ options, value, onChange, colors }: { options: string[]; value:
   return <View style={s.row}>{options.map(option => <Pressable key={option} accessibilityRole="button" accessibilityState={{ selected: value === option }} onPress={() => onChange(option)} style={[s.chip, { borderColor: value === option ? TEAL : colors.line, backgroundColor: value === option ? TEAL : colors.card }]}>
     <Text style={{ color: value === option ? "#FFFFFF" : colors.ink, fontSize: 12, fontWeight: "700" }}>{title(option)}</Text>
   </Pressable>)}</View>;
+}
+
+type Release = { url: string; title: string; sent: boolean };
+
+function InecNews({ request, colors }: { request: Request; colors: Colors }) {
+  const [source, setSource] = useState("latest");
+  const [page, setPage] = useState(1);
+  const key = source + page;
+  const { data, error, notice, busy, load, act } = useAdmin<{ key: string; items: Release[] }>(async () => ({ key, items: (await request("/api/admin/inec-news?source=" + source + "&page=" + page)).items }), [request, source, page]);
+  // Never show one page's releases under another while loading.
+  const items = data?.key === key ? data.items : null;
+  return <>
+    <Chips options={["latest", "archive"]} value={source} onChange={value => { setSource(value); setPage(1); }} colors={colors} />
+    <Status error={error} notice={notice} loading={!items} onRetry={() => void load()} />
+    {items?.map(item => <Card key={item.url} colors={colors}>
+      <Text style={[s.name, { color: colors.ink }]}>{item.title}</Text>
+      <View style={s.row}>
+        <Button label="Read" tone="plain" onPress={() => void Linking.openURL(item.url)} />
+        <Button label={item.sent ? "Already Sent" : "Push"} disabled={busy || item.sent} onPress={() => confirm("Send to Users?", (source === "archive" ? "This is an old release. " : "") + item.title, "Send", () => void act(() => request("/api/admin/inec-news/push", "POST", { url: item.url, title: item.title })))} />
+      </View>
+    </Card>)}
+    {source === "archive" ? <View style={s.row}>
+      <Button label="Newer" tone="plain" disabled={busy || page === 1} onPress={() => setPage(page - 1)} />
+      <Button label="Older" tone="plain" disabled={busy} onPress={() => setPage(page + 1)} />
+    </View> : null}
+  </>;
 }
 
 function Elections({ request, colors }: { request: Request; colors: Colors }) {
