@@ -69,6 +69,9 @@ export default function VoterGuide({ api, dark, visible, onClose }: { api: strin
         <View style={[s.card, card]}>
           <Text style={[s.title, ink]}>About PollEye</Text>
           <Text style={[s.body, muted]}>PollEye is not INEC and does not declare election winners.</Text>
+          <Pressable accessibilityRole="link" onPress={() => void Linking.openURL("https://dumo-network.vercel.app/privacy")} style={{ paddingVertical: 10 }}>
+            <Text style={[s.body, { color: C.primary, fontFamily: "RobotoBold" }]}>Privacy Policy</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </View>
