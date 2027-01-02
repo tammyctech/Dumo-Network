@@ -2,7 +2,7 @@ import { C } from "./brand";
 import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Text } from "./text";
-import { WebView } from "./webview";
+import { WebView } from "react-native-webview";
 import { partyColor } from "../../../frontend/src/constants/partyColors";
 import boundaries from "./data/riversLgas.json";
 

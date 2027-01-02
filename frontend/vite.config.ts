@@ -121,7 +121,6 @@ export default defineConfig({
 
       // Custom service worker build configuration
       injectManifest: {
-        globIgnores: ["app/**"],
         globPatterns: [
           "**/*.{js,css,html,svg,png,ico,woff2}",
         ],

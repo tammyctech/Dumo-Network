@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, View } from "react-native";
-import { WebView } from "./webview";
+import { WebView } from "react-native-webview";
 import { Text } from "./text";
 import { C } from "./brand";
 import { sceneHtml } from "./votingSceneArt";

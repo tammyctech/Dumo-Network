@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { BackHandler, Linking, Platform, Pressable, StatusBar, View } from "react-native";
 import { showDialog } from "./dialog";
 import { Text } from "./text";
-import { WebView } from "./webview";
+import { WebView } from "react-native-webview";
 
 // Makes the website look like the app: the app's theme and the phone's own font, and no
 // full-screen loaders. Runs before the page draws, and again after it loads.
