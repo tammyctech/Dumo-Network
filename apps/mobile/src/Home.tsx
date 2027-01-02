@@ -12,21 +12,40 @@ import { partyLogoUrls } from "./partyLogoUrls";
 import CandidateDetail from "./CandidateDetail";
 import InecStatus from "./InecStatus";
 import VoterGuide from "./VoterGuide";
-import StatusDot, { overallStatus, type ServiceStatus } from "./StatusDot";
+import StatusDot, { overallStatus, STATUS_COLORS, type ServiceStatus } from "./StatusDot";
 
-function InecDot({ api }: { api: string }) {
-  const [status, setStatus] = useState<ServiceStatus>("unknown");
+type InecService = { name: string; status: ServiceStatus };
+
+// Names the sites that have a problem, worst first.
+const inecSummary = (services: InecService[] | null) => {
+  if (!services) return "Checking INEC servers…";
+  const named = (status: ServiceStatus) => services.filter(item => item.status === status).map(item => item.name);
+  const phrase = (names: string[], what: string) => names.length ? names.join(" and ") + (names.length > 1 ? " are " : " is ") + what : "";
+  const problems = [phrase(named("down"), "down"), phrase(named("slow"), "slow")].filter(Boolean).join(" · ");
+  if (problems) return problems;
+  return services.length && services.every(item => item.status === "working") ? "All INEC Servers Are Currently Active" : "Could not check all INEC servers";
+};
+
+function InecSummary({ api, color, muted }: { api: string; color: string; muted: string }) {
+  const [services, setServices] = useState<InecService[] | null>(null);
   useEffect(() => {
     let active = true;
     const load = () => fetch(api + "/api/public/inec-status")
       .then(response => (response.ok ? response.json() : null))
-      .then(data => { if (active && data?.services) setStatus(overallStatus(data.services.map((item: { status: ServiceStatus }) => item.status))); })
-      .catch(() => { if (active) setStatus("unknown"); });
+      .then(data => { if (active) setServices(data?.services ?? []); })
+      .catch(() => { if (active) setServices([]); });
     load();
     const timer = setInterval(load, 10000);
     return () => { active = false; clearInterval(timer); };
   }, [api]);
-  return <View style={{ width: 24, height: 24, alignItems: "center", justifyContent: "center" }}><StatusDot status={status} size={16} /></View>;
+  const status = overallStatus((services ?? []).map(item => item.status));
+  return <>
+    <View style={{ width: 24, height: 24, alignItems: "center", justifyContent: "center" }}><StatusDot status={status} size={16} /></View>
+    <View style={{ flex: 1 }}>
+      <Text style={{ fontSize: 15, fontFamily: "RobotoBold", color }}>INEC Status</Text>
+      <Text style={{ fontSize: 12, color: status === "down" ? STATUS_COLORS.down : status === "slow" ? "#B45309" : muted }}>{inecSummary(services)}</Text>
+    </View>
+  </>;
 }
 
 type Party = { party: string; votes: number };
@@ -314,11 +333,7 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
 
       <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="INEC Status" onPress={() => setInecOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}>
-          <InecDot api={api} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 15, fontFamily: "RobotoBold", color: colors.text }}>INEC Status</Text>
-            <Text style={{ fontSize: 12, color: colors.muted }}>Is INEC server working?</Text>
-          </View>
+          <InecSummary api={api} color={colors.text} muted={colors.muted} />
           <Feather name="chevron-right" size={22} color={colors.muted} />
         </Pressable>
       </View>
