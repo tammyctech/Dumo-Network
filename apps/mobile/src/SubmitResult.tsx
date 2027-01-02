@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, BackHandler, Image, Pressable, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -22,8 +22,14 @@ async function problem(response: Response) {
 }
 const unitLine = (u: Unit) => `${u.code} · ${u.ward} · ${u.lga}`;
 
-export default function SubmitResult({ api, dark, onLocate }: { api: string; dark: boolean; onLocate: () => void }) {
+// With an adminToken, the same steps file a result for any polling unit under the administrator's account.
+export default function SubmitResult({ api, dark, onLocate, adminToken }: { api: string; dark: boolean; onLocate?: () => void; adminToken?: string | null }) {
   const t = theme(dark);
+  const isAdmin = !!adminToken;
+  const key = useRef(adminToken);
+  key.current = adminToken;
+  // The figures are saved first; if only the photo fails, a retry must not file them twice.
+  const [pending, setPending] = useState<number | null>(null);
   const [elections, setElections] = useState<Election[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
   const [parties, setParties] = useState<Party[]>([]);
@@ -64,19 +70,20 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
   }, [api, electionId, attempt]);
 
   useEffect(() => {
+    if (isAdmin) return;
     let active = true;
     AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw => {
       if (!active) return;
-      if (!raw) { onLocate(); return; }
+      if (!raw) { onLocate?.(); return; }
       try {
         const stored = JSON.parse(raw) as Unit;
         if (stored && Number.isFinite(Number(stored.id)) && stored.code && stored.name && stored.lga && stored.ward) {
           setUnit(stored); setSaved(stored); setUnitSaved(true);
-        } else { onLocate(); }
-      } catch { onLocate(); }
-    }).catch(() => onLocate());
+        } else { onLocate?.(); }
+      } catch { onLocate?.(); }
+    }).catch(() => onLocate?.());
     return () => { active = false; };
-  }, [onLocate]);
+  }, [onLocate, isAdmin]);
 
   useEffect(() => {
     let active = true;
@@ -107,7 +114,7 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
       setError("Could not save your polling unit on this device. Please try again.");
     } finally { setSavingUnit(false); }
   };
-  const reset = () => { setUnit(saved); setPicking(false); setAttempt(value => value + 1); setManual(false); setQuery(""); setNearby(null); setLga(""); setWard(""); setPhoto(null); setAccredited(""); setValid(""); setRejected(""); setVotes({}); setIndex(0); setDone(null); setViewing(false); go(0); };
+  const reset = () => { setUnit(saved); setPicking(false); setAttempt(value => value + 1); setManual(false); setQuery(""); setNearby(null); setLga(""); setWard(""); setPhoto(null); setAccredited(""); setValid(""); setRejected(""); setVotes({}); setIndex(0); setDone(null); setViewing(false); setPending(null); if (isAdmin) { setUnit(null); setLga(""); setWard(""); } go(0); };
 
   const locate = async () => {
     setBusy(true); setError(""); setNearby(null);
@@ -126,7 +133,8 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
     setError("");
     const permission = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) { setError("Allow PollEye to use your camera or photos."); return; }
-    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.7 };
+    // Signed-in uploads are limited to 5 MB.
+    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: isAdmin ? 0.5 : 0.7 };
     const result = camera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
     if (!result.canceled) setPhoto(result.assets[0]);
   };
@@ -141,6 +149,23 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
   };
   const sum = parties.reduce((total, p) => total + (Number(votes[p.acronym]) || 0), 0);
 
+  const signed = async (path: string, init: RequestInit) => {
+    const response = await fetch(api + path, { ...init, headers: { Authorization: "Bearer " + key.current, Accept: "application/json", ...(init.headers || {}) } });
+    if (!response.ok) throw new Error(await problem(response));
+    return response.json();
+  };
+  const submitAsAdmin = async (counts: Record<string, number>, body: FormData) => {
+    let id = pending;
+    if (id === null) {
+      const saved = await signed("/api/results/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ election_id: Number(electionId), polling_unit_id: unit!.id, accredited_voters: Number(accredited), valid_votes: Number(valid), rejected_votes: Number(rejected), party_results: Object.entries(counts).map(([party, votes]) => ({ party, votes })) }) });
+      id = saved.submission_id as number;
+      setPending(id);
+    }
+    try { await signed("/api/result-uploads/" + id + "/upload", { method: "POST", body }); }
+    catch (caught) { throw new Error("The figures were saved, but the photo was not uploaded. Tap Submit again to retry the photo. " + (caught instanceof Error && !(caught instanceof TypeError) ? caught.message : "")); }
+    return id;
+  };
+
   const submit = async () => {
     if (!unit || !electionId || !photo) { setError("Choose an election, polling unit and result-sheet photo."); return; }
     const invalid = figureError() || (parties.some(p => votes[p.acronym] && !/^\d+$/.test(votes[p.acronym])) ? "Enter whole numbers for party votes." : sum !== Number(valid) ? "Party vote totals must add up to valid votes." : "");
@@ -149,11 +174,19 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
     try {
       const counts = Object.fromEntries(parties.map(p => [p.acronym, Number(votes[p.acronym] || 0)]));
       const body = new FormData();
+      const type = photo.mimeType === "image/png" ? "image/png" : "image/jpeg";
+      const file = { uri: photo.uri, name: type === "image/png" ? "result-sheet.png" : "result-sheet.jpg", type } as unknown as Blob;
+      if (isAdmin) {
+        body.append("file", file);
+        const id = await submitAsAdmin(counts, body);
+        setPending(null);
+        setDone({ reference: id, unit, accredited, valid, rejected, votes: counts, photo: photo.uri });
+        return;
+      }
       body.append("election_id", electionId); body.append("polling_unit_id", String(unit.id));
       body.append("accredited_voters", accredited); body.append("valid_votes", valid); body.append("rejected_votes", rejected);
       body.append("party_results", JSON.stringify(counts));
-      const type = photo.mimeType === "image/png" ? "image/png" : "image/jpeg";
-      body.append("file", { uri: photo.uri, name: type === "image/png" ? "result-sheet.png" : "result-sheet.jpg", type } as unknown as Blob);
+      body.append("file", file);
       const response = await fetch(api + "/api/public-result-reports", { method: "POST", body });
       if (!response.ok) throw new Error(await problem(response));
       const result = await response.json();
@@ -181,7 +214,8 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
 
   if (loading) return <Screen t={t}><ActivityIndicator color={t.green} /></Screen>;
 
-  const already = !!unit && taken.has(unit.id);
+  // An administrator may replace a result already on file; the public may not.
+  const already = !isAdmin && !!unit && taken.has(unit.id);
   if (unit && (already || picking)) {
     const close = (nearby ?? []).filter(item => !taken.has(item.id));
     const sameWard = units.filter(item => item.lga === unit.lga && item.ward === unit.ward && item.id !== unit.id && !taken.has(item.id) && !close.some(near => near.id === item.id));
@@ -195,6 +229,33 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
       {sameWard.length > 0 && <><T t={t} bold>In {unit.ward}, no result yet</T>{sameWard.slice(0, 30).map(item => <UnitRow key={item.id} t={t} unit={item} selected={false} onPress={() => choose(item)} />)}</>}
       {!sameWard.length && !close.length && <T t={t} muted>Every unit listed for {unit.ward} already has a result.</T>}
       {saved && unit.id !== saved.id && <Button t={t} title="Back to My Polling Unit" onPress={() => choose(saved)} />}
+    </Screen>;
+  }
+
+  if (step === 0 && isAdmin) {
+    const names = (values: string[]) => [...new Set(values)].sort().map(value => ({ id: value, label: value }));
+    return <Screen t={t}>
+      <T t={t} size={11} bold color={t.green}>ADMIN RESULT REPORTING</T>
+      <T t={t} size={28} bold>Submit Result</T>
+      <T t={t} muted>Choose any polling unit, then follow the same steps agents and the public use.</T>
+      {alert}
+      <Card t={t}>
+        <T t={t} size={11} bold color={t.green}>CHOOSE POLLING UNIT</T>
+        <Select t={t} label="LGA" value={lga} options={names(units.map(item => item.lga))} onChange={value => { setLga(value); setWard(""); setUnit(null); }} />
+        <Select t={t} label="Ward" value={ward} disabled={!lga} options={names(units.filter(item => item.lga === lga).map(item => item.ward))} onChange={value => { setWard(value); setUnit(null); }} />
+        <Select t={t} label="Polling Unit" value={unit ? String(unit.id) : ""} disabled={!ward} options={units.filter(item => item.lga === lga && item.ward === ward).map(item => ({ id: String(item.id), label: item.code + " · " + item.name }))} onChange={value => setUnit(units.find(item => String(item.id) === value) ?? null)} />
+      </Card>
+      {unit && <Card t={t}>
+        <T t={t} size={11} bold color={t.green}>SELECTED POLLING UNIT</T>
+        <T t={t} size={19} bold>{unit.name}</T>
+        <View style={{ gap: 10, marginTop: 12 }}>
+          <View><T t={t} size={11} muted>PU CODE</T><T t={t} bold>{unit.code}</T></View>
+          <View><T t={t} size={11} muted>WARD</T><T t={t} bold>{unit.ward}</T></View>
+          <View><T t={t} size={11} muted>LOCAL GOVERNMENT AREA</T><T t={t} bold>{unit.lga}</T></View>
+        </View>
+        {taken.has(unit.id) && <View style={{ marginTop: 12 }}><Notice t={t} tone="warn">The public has already sent a sheet for this unit.</Notice></View>}
+        <Button t={t} title="Continue" onPress={() => go(1)} />
+      </Card>}
     </Screen>;
   }
 
@@ -228,7 +289,7 @@ export default function SubmitResult({ api, dark, onLocate }: { api: string; dar
     <Card t={t}>
       <T t={t} size={11} bold color={t.green}>STEP {step} OF 4</T><T t={t} size={20} bold>{titles[step]}</T>
       <View style={{ flexDirection: "row", gap: 5, marginTop: 8 }}>{[1, 2, 3, 4].map(n => <View key={n} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: n <= step ? t.green : t.border }} />)}</View>
-      <Pressable disabled={busy} onPress={() => { setError(""); setPicking(true); }} style={{ minHeight: 40, justifyContent: "center" }}><T t={t} bold color={t.green}>Change Polling Unit</T></Pressable>
+      <Pressable disabled={busy || pending !== null} onPress={() => { setError(""); if (isAdmin) go(0); else setPicking(true); }} style={{ minHeight: 40, justifyContent: "center" }}><T t={t} bold color={t.green}>Change Polling Unit</T></Pressable>
 
       {step === 1 && <>
         <Select t={t} label="Election" value={electionId} options={elections.map(e => ({ id: String(e.id), label: e.name }))} onChange={setElectionId} />

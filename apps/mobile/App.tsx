@@ -14,7 +14,6 @@ import { AppIcon } from "./src/ui";
 import * as Updates from "expo-updates";
 import SignIn from "./src/SignIn";
 import AdminHome from "./src/AdminHome";
-import AdminSubmit from "./src/AdminSubmit";
 import AgentProfile from "./src/AgentProfile";
 import GeographyScreens, { type Place } from "./src/Geography";
 import SubmitResult from "./src/SubmitResult";
@@ -320,7 +319,7 @@ export default function App() {
       {tab==="Account"&&<ScrollView contentContainerStyle={{padding:18,gap:12}}><Text style={{fontSize:24,fontWeight:"800",color:darkMode?"#edf3fa":"#132440"}}>Account</Text>{adminToken?<><View style={{padding:16,borderRadius:16,backgroundColor:darkMode?"#172235":"#fff",borderWidth:1,borderColor:darkMode?"#29384d":"#e8edf2"}}><View style={{flexDirection:"row",alignItems:"center",gap:10}}><Feather name="shield" size={22} color="#0F766E"/><View style={{flex:1}}><Text style={{fontSize:16,fontWeight:"800",color:darkMode?"#edf3fa":"#132440"}}>Administrator</Text><Text style={{fontSize:12,color:darkMode?"#aab8ca":"#64748b",marginTop:3}}>Mobile admin tools are available only to your admin account.</Text></View></View><Pressable onPress={()=>setAdminDashboard(true)} style={{marginTop:16,minHeight:48,borderRadius:11,backgroundColor:"#0F766E",flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8}}><Feather name="grid" size={17} color="#fff"/><Text style={{color:"#fff",fontWeight:"800"}}>Open Admin Dashboard</Text></Pressable></View><Pressable onPress={()=>void signOutAdmin()} style={{padding:15,borderRadius:12,backgroundColor:darkMode?"#172235":"#fff",flexDirection:"row",alignItems:"center",gap:10}}><Feather name="log-out" size={18} color="#b4303e"/><Text style={{color:"#b4303e",fontWeight:"700"}}>Sign out</Text></Pressable></>:<Text style={{color:darkMode?"#aab8ca":"#64748b"}}>Sign in to access your account.</Text>}</ScrollView>}
        {tab==="Community"&&<Community api={API} dark={darkMode} token={agentToken} adminToken={adminToken} onRoom={setChatOpen}/>}
       {tab==="Results"&&<Results api={API} dark={darkMode} data={data} loading={loading} error={error} parties={parties} candidateRoster={candidateRoster} lgas={lgas} query={query} setQuery={setQuery} initialLga={resultsLga} onRetry={()=>void load()}/>}
-      {tab==="Submit"&&(adminToken?<ScrollView contentContainerStyle={{padding:16,paddingBottom:40}} keyboardShouldPersistTaps="handled"><AdminSubmit api={API} token={adminToken} dark={darkMode}/></ScrollView>:<SubmitResult api={API} dark={darkMode} onLocate={()=>navigateTab("Locate")}/>)}
+      {tab==="Submit"&&<SubmitResult api={API} dark={darkMode} adminToken={adminToken} onLocate={()=>navigateTab("Locate")}/>}
       {tab==="Locate"&&<LocationFinder api={API} dark={darkMode}/>}
       {tab==="Report"&&<ReportScreen dark={darkMode} onLocate={()=>navigateTab("Locate")}/>}
       </>}

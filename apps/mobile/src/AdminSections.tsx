@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Image, Linking, Pressable, Share, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
-import AdminSubmit from "./AdminSubmit";
+import SubmitResult from "./SubmitResult";
 import { Feather } from "@expo/vector-icons";
 import { WebView } from "react-native-webview";
 import { Text, TextInput } from "./text";
@@ -52,7 +52,7 @@ export default function AdminSections({ api, token, dark, section }: Props) {
     ? { card: "#172235", ink: "#edf3fa", muted: "#aab8ca", line: "#29384d" }
     : { card: "#FFFFFF", ink: "#132440", muted: "#64748b", line: "#E6EBEF" };
   const shared = { request, colors };
-  if (section === "submit") return <AdminSubmit api={api} token={token} dark={dark} />;
+  if (section === "submit") return <SubmitResult api={api} adminToken={token} dark={dark} />;
   if (section === "elections") return <Elections {...shared} />;
   if (section === "results") return <Results {...shared} api={api} token={token} />;
   if (section === "incidents") return <Incidents {...shared} api={api} token={token} />;

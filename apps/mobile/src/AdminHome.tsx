@@ -181,7 +181,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
       <Pressable onPress={() => screen === "home" ? onBack() : open("home")} accessibilityRole="button" accessibilityLabel={screen === "home" ? "Back to app" : "Back to overview"} hitSlop={8} style={s.back}><Feather name="arrow-left" size={21} color="#FFFFFF" /></Pressable>
       <View style={{ flex: 1 }}><Text style={s.eyebrow}>POLLEYE ADMIN</Text><Text style={s.heading}>{TITLES[screen]}</Text></View>
     </View>
-    <ScrollView key={screen} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled"
+    {screen === "submit" ? <AdminSections api={api} token={token} dark={dark} section="submit" /> : <ScrollView key={screen} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled"
       refreshControl={screen === "home" || screen === "activity" ? <RefreshControl refreshing={refreshing} colors={[TEAL]} onRefresh={() => { setRefreshing(true); void load().finally(() => setRefreshing(false)); }} /> : undefined}>
       {error ? <View style={s.error}><Text style={s.errorText}>{error}</Text></View> : null}
       {message ? <View style={s.success}><Text style={s.successText}>{message}</Text></View> : null}
@@ -251,7 +251,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
           </View>
         </> : null}
       </> : <AdminSections api={api} token={token} dark={dark} section={screen} />}
-    </ScrollView>
+    </ScrollView>}
   </KeyboardAvoidingView>;
 }
 
