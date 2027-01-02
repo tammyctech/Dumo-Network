@@ -38,7 +38,6 @@ export default function ElectionDay({ api, electionId, over, reported, total, un
 
   return <View style={{ gap: 10 }}>
     <Text style={{ color: "#FFFFFF", fontSize: 26, fontWeight: "700" }}>{over ? "Collation" : "Election Day"}</Text>
-    {total ? <Text style={{ color: "#C9D5E3", fontSize: 13 }}>{reported ?? 0} of {total} polling units have reported · Unofficial</Text> : null}
     {unit?.id ? <>
       <Text style={{ color: "#FFFFFF", fontSize: 13, lineHeight: 19 }}>{pretty(unit.name)}, {pretty(unit.ward)}{unit.code ? " · " + unit.code : ""}</Text>
       <Text style={{ color: received ? "#5CC8BB" : "#F3DDAA", fontSize: 13, fontWeight: "700" }}>{received ? "A result has been received for this unit" : "No result received for this unit yet"}</Text>
