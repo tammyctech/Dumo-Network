@@ -687,15 +687,23 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<Account | null>(null);
   const [view, setView] = useState("by location");
-  const [places, setPlaces] = useState<{ agent: number; lga: string; ward: string; unit: string }[] | null>(null);
+  const [places, setPlaces] = useState<{ agent: number; unitId?: number; lga: string; ward: string; unit: string }[] | null>(null);
   const [openLga, setOpenLga] = useState("");
   const [openWard, setOpenWard] = useState("");
+  // null until the server answers, so nobody is wrongly shown as not uploaded.
+  const [uploads, setUploads] = useState<Map<number, { submitted_at: string | null; source: string }> | null>(null);
+  useEffect(() => { let active = true; const check = () => request("/api/admin/assignments/uploads").then(r => { if (active) setUploads(new Map(r.uploads.map((u: any) => [u.polling_unit_id, u]))); }).catch(() => {}); void check(); const timer = setInterval(check, 30000); return () => { active = false; clearInterval(timer); }; }, [request]);
+  const uploadText = (unitId?: number) => {
+    const found = unitId ? uploads?.get(unitId) : undefined;
+    if (!found) return "No result yet";
+    return "✓ Result uploaded" + (found.source === "public" ? " by the public" : "") + (found.submitted_at ? " · " + when(found.submitted_at) : "");
+  };
   // Polling units by agent; the list still works if this cannot be loaded.
   const [units, setUnits] = useState<Record<number, string[]>>({});
   useEffect(() => { let active = true; request("/api/admin/assignments").then(r => {
     const found: Record<number, string[]> = {};
     for (const a of r.assignments) (found[a.agent.id] ??= []).push(pretty(a.polling_unit.name) + " (" + a.polling_unit.code + ")\n" + pretty(a.polling_unit.ward) + ", " + a.polling_unit.lga);
-    if (active) { setUnits(found); setPlaces(r.assignments.map((a: any) => ({ agent: a.agent.id, lga: a.polling_unit.lga, ward: pretty(a.polling_unit.ward), unit: pretty(a.polling_unit.name) + " (" + a.polling_unit.code + ")" }))); }
+    if (active) { setUnits(found); setPlaces(r.assignments.map((a: any) => ({ agent: a.agent.id, unitId: a.polling_unit.id, lga: a.polling_unit.lga, ward: pretty(a.polling_unit.ward), unit: pretty(a.polling_unit.name) + " (" + a.polling_unit.code + ")" }))); }
   }).catch(() => {}); return () => { active = false; }; }, [request]);
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
@@ -747,7 +755,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
       const byId = new Map(data.filter(item => item.role === "agent").map(item => [item.id, item]));
       const known = places.filter(place => byId.has(place.agent));
       const assigned = new Set(known.map(place => place.agent));
-      const all = [...known, ...[...byId.keys()].filter(id => !assigned.has(id)).map(agent => ({ agent, lga: "Not Assigned", ward: "No ward", unit: "No polling unit" }))];
+      const all: NonNullable<typeof places> = [...known, ...[...byId.keys()].filter(id => !assigned.has(id)).map(agent => ({ agent, lga: "Not Assigned", ward: "No ward", unit: "No polling unit" }))];
       const group = <T,>(list: T[], by: (item: T) => string) => {
         const found = new Map<string, T[]>();
         for (const item of list) found.set(by(item), [...(found.get(by(item)) ?? []), item]);
@@ -757,7 +765,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
         style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: indent ? 12 : 16, paddingHorizontal: 14, backgroundColor: open && !indent ? "rgba(15,118,110,0.10)" : "transparent" }}>
         <Feather name={open ? "chevron-down" : "chevron-right"} size={18} color={TEAL} />
         <Text style={{ flex: 1, color: colors.ink, fontWeight: "700", fontSize: indent ? 14 : 16 }}>{label}</Text>
-        <Text style={{ minWidth: 30, textAlign: "center", overflow: "hidden", borderRadius: 10, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 8, paddingVertical: 2, color: colors.muted, fontSize: 12 }}>{new Set(list.map(place => place.agent)).size}</Text>
+        <Text style={{ minWidth: 30, textAlign: "center", overflow: "hidden", borderRadius: 10, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 8, paddingVertical: 2, color: colors.muted, fontSize: 12 }}>{uploads ? new Set(list.filter(place => place.unitId && uploads.has(place.unitId)).map(place => place.unitId)).size + " of " + new Set(list.filter(place => place.unitId).map(place => place.unitId)).size + " units in" : new Set(list.map(place => place.agent)).size + " agents"}</Text>
       </Pressable>;
       return <View style={{ backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.line, overflow: "hidden" }}>
         {group(all, place => place.lga).map(([lga, inLga]) => <View key={lga} style={{ borderBottomWidth: 1, borderColor: colors.line }}>
@@ -773,6 +781,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
                   <View style={{ flex: 1 }}>
                     <Text numberOfLines={1} style={{ color: colors.ink, fontWeight: "700", fontSize: 14 }}>{item.full_name}</Text>
                     <Text numberOfLines={2} style={{ color: colors.muted, fontSize: 12 }}>{place.unit}{item.is_active ? "" : " · Deactivated"}</Text>
+                    {uploads && place.unitId ? <Text style={{ color: uploads.has(place.unitId) ? "#16A34A" : colors.muted, fontSize: 12, fontWeight: "700" }}>{uploadText(place.unitId)}</Text> : null}
                   </View>
                   <Feather name="chevron-right" size={16} color={colors.muted} />
                 </Pressable>;
@@ -807,7 +816,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
         </View>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20 }}>
           {([["phone", "Phone", picked.phone_number || "Not provided"], ["mail", "Email", picked.email],
-            ...(picked.role === "agent" ? [["map-pin", "Polling unit", units[picked.id]?.join("\n\n") || "None shown"]] : [])] as [React.ComponentProps<typeof Feather>["name"], string, string][]).map(([icon, label, value]) => <View key={label} style={{ flexDirection: "row", gap: 14, paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.line }}>
+            ...(picked.role === "agent" ? [["map-pin", "Polling unit", units[picked.id]?.join("\n\n") || "None shown"], ...(uploads ? (places ?? []).filter(place => place.agent === picked.id).map((place, index) => ["upload", index ? "Result (unit " + (index + 1) + ")" : "Result", uploadText(place.unitId)]) : [])] : [])] as [React.ComponentProps<typeof Feather>["name"], string, string][]).map(([icon, label, value]) => <View key={label} style={{ flexDirection: "row", gap: 14, paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.line }}>
               <Feather name={icon} size={18} color={TEAL} style={{ marginTop: 8 }} />
               <View style={{ flex: 1 }}>
                 <Text style={{ color: colors.muted, fontSize: 12 }}>{label}</Text>

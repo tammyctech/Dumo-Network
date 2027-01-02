@@ -17,6 +17,7 @@ from app.models import (
     AgentAssignment,
     AuditLog,
     ResultSubmission,
+    PublicResultReport,
     Ward,
 )
 from app.security import get_current_user, hash_password
@@ -141,6 +142,24 @@ class ResetAll(BaseModel):
     # Hashing is slow, so the app asks for a few agents at a time.
     after_id: int = Field(0, ge=0)
     limit: int | None = Field(None, ge=1, le=50)
+
+
+@router.get("/uploads")
+def uploaded_units(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    """The latest result for each polling unit in the active elections."""
+    latest: dict[int, dict] = {}
+    for model, source in ((PublicResultReport, "public"), (ResultSubmission, "agent")):
+        rows = db.execute(
+            select(model.polling_unit_id, model.submitted_at)
+            .join(Election, Election.id == model.election_id)
+            .where(Election.is_active.is_(True), model.verification_status.not_in(["rejected", "held"]))
+            .order_by(model.submitted_at)
+        ).all()
+        for unit_id, sent in rows:
+            # An agent's result takes the place of a public one.
+            latest[unit_id] = {"polling_unit_id": unit_id, "source": source,
+                               "submitted_at": sent.isoformat() if sent else None}
+    return {"uploads": list(latest.values())}
 
 
 @router.get("/agents/reset-status")
