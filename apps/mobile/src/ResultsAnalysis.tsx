@@ -117,7 +117,7 @@ export default function ResultsAnalysis({ api, electionId, lgas, dark, onOpen }:
         <Text style={[s.small, muted]}>{title}</Text><Text style={[s.figure, ink]}>{value}</Text>
       </View>)}
     </View>
-    <Turnout dark={dark} byLga units={areas.flatMap(area => area.wards.flatMap(ward => ward.units.map(unit => ({ ...unit, lga: area.lga, ward: ward.name }))))} />
+    <Turnout dark={dark} units={areas.flatMap(area => area.wards.flatMap(ward => ward.units.map(unit => ({ ...unit, lga: area.lga, ward: ward.name }))))} />
     <Text style={[s.title, ink]}>Figures to check</Text>
     <View style={[s.card, card]}>
       {!flagged.length ? <Text style={[s.small, muted]}>No arithmetic problems found in reported units. This does not verify the results.</Text>

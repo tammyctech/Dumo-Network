@@ -2,10 +2,10 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { Text } from "./text";
 import { C } from "./brand";
-import { pretty } from "./names";
+import { partyColor } from "./partyColors";
 import { formatVoters, unitVoters } from "../../../frontend/src/constants/registeredVoters";
 
-export type TurnoutUnit = { lga: string; ward: string; code: string; result_status: string; accredited_voters?: number | null; valid_votes?: number | null; rejected_votes?: number | null };
+export type TurnoutUnit = { lga: string; ward: string; code: string; result_status: string; accredited_voters?: number | null; valid_votes?: number | null; rejected_votes?: number | null; party_totals?: { party: string; votes: number }[] };
 
 const add = (units: TurnoutUnit[]) => {
   let registered = 0, accredited = 0, cast = 0, counted = 0, overAccredited = 0, overVoted = 0;
@@ -22,19 +22,31 @@ const add = (units: TurnoutUnit[]) => {
 };
 const pct = (part: number, whole: number) => (whole ? (part / whole * 100).toFixed(1) : "0.0") + "%";
 
-export default function Turnout({ units, dark, byLga }: { units: TurnoutUnit[]; dark: boolean; byLga?: boolean }) {
+export default function Turnout({ units, dark, parties }: { units: TurnoutUnit[]; dark: boolean; parties?: boolean }) {
   const ink = { color: dark ? "#edf3fa" : C.header };
   const muted = { color: dark ? "#aab8ca" : "#64748b" };
   const card = { backgroundColor: dark ? "#172235" : "#ffffff", borderColor: dark ? "#29384d" : "#e5eaf0" };
   const all = add(units);
-  const lgas = byLga ? [...new Set(units.map(unit => unit.lga))].map(name => ({ name, ...add(units.filter(unit => unit.lga === name)) })).filter(item => item.counted) : [];
+  // NDC, ADC and APC compared, with shares out of every party's votes.
+  const rows = units.filter(unit => unit.result_status === "submitted").flatMap(unit => unit.party_totals ?? []);
+  const votes = rows.reduce((sum, row) => sum + row.votes, 0);
+  const compared = ["NDC", "ADC", "APC"].map(party => ({ party, votes: rows.filter(row => row.party.trim().toUpperCase() === party).reduce((sum, row) => sum + row.votes, 0) })).sort((a, b) => b.votes - a.votes);
   const bar = (title: string, value: number, of: string, whole: number) => <View style={{ gap: 5 }}>
     <View style={s.line}><Text style={[s.small, ink]}>{title}</Text><Text style={[s.value, ink]}>{formatVoters(value)}</Text></View>
     <View style={[s.track, { backgroundColor: card.borderColor }]}><View style={[s.track, { width: `${Math.min(100, whole ? value / whole * 100 : 0)}%`, backgroundColor: C.primary }]} /></View>
     {of ? <Text style={[s.small, muted]}>{pct(value, whole)} of {of}</Text> : null}
   </View>;
 
-  return <View style={[s.card, card]}>
+  return <>
+    {parties && votes ? <View style={[s.card, card]}>
+      <Text style={[s.title, ink]}>NDC, ADC and APC</Text>
+      {compared.map(row => <View key={row.party} style={{ gap: 5 }}>
+        <View style={s.line}><Text style={[s.small, ink]}>{row.party}</Text><Text style={[s.value, ink]}>{formatVoters(row.votes)} ({pct(row.votes, votes)})</Text></View>
+        <View style={[s.track, { backgroundColor: card.borderColor }]}><View style={[s.track, { width: `${row.votes / votes * 100}%`, backgroundColor: partyColor(row.party) }]} /></View>
+      </View>)}
+      <Text style={[s.small, muted]}>{compared[0].votes > compared[1].votes ? compared[0].party + " ahead of " + compared[1].party + " by " + formatVoters(compared[0].votes - compared[1].votes) : compared[0].votes ? "Tied at the top" : "No votes for these three yet"}</Text>
+    </View> : null}
+    <View style={[s.card, card]}>
     <Text style={[s.title, ink]}>Registered, accredited and votes</Text>
     {!all.counted ? <Text style={[s.small, muted]}>No reported unit has enough figures to compare yet.</Text> : <>
       <Text style={[s.small, muted]}>From {formatVoters(all.counted)} reported polling {all.counted === 1 ? "unit" : "units"} with complete figures.</Text>
@@ -44,12 +56,9 @@ export default function Turnout({ units, dark, byLga }: { units: TurnoutUnit[]; 
       <Text style={[s.small, muted]}>Votes cast are {pct(all.cast, all.registered)} of registered voters.</Text>
       {all.overAccredited ? <Text style={s.warn}>Accredited voters exceed registered voters in {all.overAccredited} {all.overAccredited === 1 ? "unit" : "units"}.</Text> : null}
       {all.overVoted ? <Text style={s.warn}>Votes cast exceed accredited voters in {all.overVoted} {all.overVoted === 1 ? "unit" : "units"}.</Text> : null}
-      {lgas.map(item => <View key={item.name} style={{ borderTopWidth: 1, borderTopColor: card.borderColor, paddingTop: 10, gap: 3 }}>
-        <Text style={[s.value, ink]}>{pretty(item.name)}</Text>
-        <Text style={[s.small, muted]}>Registered {formatVoters(item.registered)} · Accredited {formatVoters(item.accredited)} ({pct(item.accredited, item.registered)}) · Votes {formatVoters(item.cast)}</Text>
-      </View>)}
     </>}
-  </View>;
+    </View>
+  </>;
 }
 
 const s = StyleSheet.create({

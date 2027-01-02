@@ -225,6 +225,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
           </> : <Text style={[s.body, muted]}>No votes reported yet.</Text>}
           <Text style={[s.small, muted]}>{(total && reported / total < 0.5 ? "Early count: " : "") + num(reported) + " of " + num(total) + " polling units reported"}</Text>
         </View>
+        {current ? <Turnout parties dark={dark} units={current.wards.filter(item => (scope as string) === "lga" || item.id === ward?.id).flatMap(item => item.units.filter(one => (scope as string) !== "unit" || one.id === unit?.id).map(one => ({ ...one, lga, ward: item.name })))} /> : null}
         <TextInput value={query} onChangeText={setQuery} placeholder={scope === "lga" ? "Search wards" : "Search polling units"} placeholderTextColor={muted.color} style={[s.search, ink, card]} />
         {items.some(item => item.done) ? <>
           <Text style={[s.section, ink]}>{scope === "lga" ? "Wards with results" : "Polling units with results"}</Text>
@@ -255,6 +256,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
           </Pressable>)}
         </View>
         <View style={s.grid}>{([["Accredited voters", unit?.accredited_voters], ["Rejected votes", unit?.rejected_votes]] as const).map(([title, value]) => <View key={title} style={[s.tile, card]}><Text style={[s.small, muted]}>{title}</Text><Text style={[s.leaderName, ink]}>{value == null ? "—" : num(value)}</Text></View>)}</View>
+        {current ? <Turnout parties dark={dark} units={current.wards.filter(item => (scope as string) === "lga" || item.id === ward?.id).flatMap(item => item.units.filter(one => (scope as string) !== "unit" || one.id === unit?.id).map(one => ({ ...one, lga, ward: item.name })))} /> : null}
         {unit?.evidence_ids?.length ? unit.evidence_ids.map(id => <Pressable key={id} accessibilityRole="imagebutton" accessibilityLabel="Enlarge result sheet" onPress={() => setSheet(id)}><Image source={{ uri: api + "/api/public/result-evidence/" + id + "/sheet" }} resizeMode="contain" style={[s.sheet, { backgroundColor: soft }]} /></Pressable>)
           : <View style={s.warn}><Text style={s.warnText}>No result sheet photo yet, so these figures can’t be checked against the sheet.</Text></View>}
         <Modal visible={sheet !== null} transparent onRequestClose={() => setSheet(null)}>
@@ -326,7 +328,6 @@ export default function Results({ api, dark, data, loading, error, parties, cand
 
         <Text style={[s.small, muted, { textAlign: "center" }]}>Only INEC declares official results.</Text>
       </>}
-    {scope !== "state" && current ? <Turnout dark={dark} units={current.wards.filter(item => scope === "lga" || item.id === ward?.id).flatMap(item => item.units.filter(one => scope !== "unit" || one.id === unit?.id).map(one => ({ ...one, lga, ward: item.name })))} /> : null}
     {/* Drawn off screen, and only used to make the shared picture. */}
     <View ref={picture} collapsable={false} style={s.picture}>
       <Text style={s.pictureBrand}>PollEye · Unofficial result</Text>
