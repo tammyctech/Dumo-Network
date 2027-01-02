@@ -6,7 +6,7 @@ export type Brand = { primary: string; header: string; background: string; font:
 export const DEFAULT_BRAND: Brand = { primary: "#0F766E", header: "#132440", background: "#F5F6F7", font: "roboto", textScale: 1 };
 export const C: Brand = { ...DEFAULT_BRAND };
 
-const KEY = "polleye.brand.v1";
+const STORE_NAME = "polleye.brand.v1";
 const API = process.env.EXPO_PUBLIC_API_URL || "https://dumo-network.vercel.app";
 
 const clean = (value: Partial<Brand> | null | undefined): Brand => {
@@ -19,7 +19,7 @@ const clean = (value: Partial<Brand> | null | undefined): Brand => {
   return next;
 };
 
-export const saveBrand = async (value: Brand | null) => AsyncStorage.setItem(KEY, JSON.stringify(clean(value)));
+export const saveBrand = async (value: Brand | null) => AsyncStorage.setItem(STORE_NAME, JSON.stringify(clean(value)));
 
 // Fetches the latest choice and keeps it for the next time the app opens.
 const syncBrand = async () => {
@@ -30,7 +30,7 @@ const syncBrand = async () => {
 };
 
 export async function loadBrand() {
-  try { Object.assign(C, clean(JSON.parse((await AsyncStorage.getItem(KEY)) || "null"))); } catch {}
+  try { Object.assign(C, clean(JSON.parse((await AsyncStorage.getItem(STORE_NAME)) || "null"))); } catch {}
   void syncBrand();
 }
 
