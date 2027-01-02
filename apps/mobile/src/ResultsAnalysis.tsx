@@ -25,10 +25,16 @@ const tally = (units: Unit[]): Row[] => {
   units.forEach(unit => { if (unit.result_status === "submitted") unit.party_totals?.forEach(row => map.set(row.party, (map.get(row.party) ?? 0) + row.votes)); });
   return [...map].map(([party, votes]) => ({ party, votes })).filter(row => row.votes > 0).sort((a, b) => b.votes - a.votes);
 };
+// Only these parties are compared. Shares are still out of every party's votes.
+const COMPARED = ["NDC", "ADC", "APC"];
+const compare = (units: Unit[]): Row[] => {
+  const rows = tally(units);
+  return COMPARED.map(party => ({ party, votes: rows.filter(row => row.party.trim().toUpperCase() === party).reduce((n, row) => n + row.votes, 0) })).sort((a, b) => b.votes - a.votes);
+};
 const winner = (rows: Row[]) => rows.length && (rows.length < 2 || rows[0].votes > rows[1].votes) ? rows[0].party : "";
 const led = (groups: Unit[][]) => {
   const map = new Map<string, number>();
-  groups.forEach(units => { const party = winner(tally(units)); if (party) map.set(party, (map.get(party) ?? 0) + 1); });
+  groups.forEach(units => { const party = winner(compare(units)); if (party) map.set(party, (map.get(party) ?? 0) + 1); });
   return [...map].sort((a, b) => b[1] - a[1]).map(([party, count]) => party + " " + count).join(", ") || "None yet";
 };
 
@@ -58,8 +64,8 @@ export default function ResultsAnalysis({ api, electionId, lgas, dark, onOpen }:
   const all = areas.flatMap(unitsOf);
   const sent = all.filter(unit => unit.result_status === "submitted");
   if (!sent.length) return <View style={[s.card, card]}><Text style={[s.value, ink]}>Analysis appears once results are reported.</Text></View>;
-  const top = winner(tally(all));
-  const contests = areas.map(area => { const rows = tally(unitsOf(area)); const votes = total(rows); return { name: area.lga, share: votes ? (rows.find(row => row.party === top)?.votes ?? 0) / votes : 0, gap: votes ? (rows[0].votes - (rows[1]?.votes ?? 0)) / votes : null }; }).filter(item => item.gap !== null);
+  const top = winner(compare(all));
+  const contests = areas.map(area => { const rows = compare(unitsOf(area)); const votes = total(tally(unitsOf(area))); return { name: area.lga, share: votes ? (rows.find(row => row.party === top)?.votes ?? 0) / votes : 0, gap: total(rows) ? (rows[0].votes - rows[1].votes) / votes : null }; }).filter(item => item.gap !== null);
   const strongest = [...contests].sort((a, b) => b.share - a.share)[0];
   const closest = [...contests].sort((a, b) => a.gap! - b.gap!)[0];
   const counted = sent.filter(unit => unit.accredited_voters);
@@ -75,23 +81,24 @@ export default function ResultsAnalysis({ api, electionId, lgas, dark, onOpen }:
 
   return <>
     <Text style={[s.title, ink]}>Senatorial districts</Text>
+    <Text style={[s.small, muted]}>Comparing NDC, ADC and APC. Percentages are of all votes, including other parties.</Text>
     {DISTRICTS.map(([district, names]) => {
       const keys = names.map(key);
       const listed = lgas.filter(item => keys.includes(key(item.lga)));
       const mine = areas.filter(area => keys.includes(key(area.lga)));
-      const rows = tally(mine.flatMap(unitsOf));
-      const votes = total(rows);
+      const rows = compare(mine.flatMap(unitsOf));
+      const votes = total(tally(mine.flatMap(unitsOf)));
       const reported = listed.reduce((n, item) => n + item.submitted_polling_units, 0);
       const units = listed.reduce((n, item) => n + item.total_polling_units, 0);
       return <View key={district} style={[s.card, card]}>
         <View style={s.line}><Text style={[s.title, ink]}>{district}</Text>{winner(rows) ? <Text style={[s.badge, { backgroundColor: partyColor(rows[0].party) }]}>{rows[0].party} leads</Text> : null}</View>
         <Text style={[s.small, muted]}>{num(reported)} of {num(units)} polling units reported ({pct(reported, units)})</Text>
-        {rows.slice(0, 3).map(row => <View key={row.party} style={{ gap: 3 }}>
+        {rows.map(row => <View key={row.party} style={{ gap: 3 }}>
           <View style={s.line}><Text style={[s.small, ink]}>{row.party}</Text><Text style={[s.small, ink]}>{num(row.votes)} ({pct(row.votes, votes)})</Text></View>
-          <View style={[s.track, { backgroundColor: card.borderColor }]}><View style={[s.track, { width: `${row.votes / votes * 100}%`, backgroundColor: partyColor(row.party) }]} /></View>
+          <View style={[s.track, { backgroundColor: card.borderColor }]}><View style={[s.track, { width: `${votes ? row.votes / votes * 100 : 0}%`, backgroundColor: partyColor(row.party) }]} /></View>
         </View>)}
-        {rows.length > 1 ? fact("Margin", winner(rows) ? rows[0].party + " by " + num(rows[0].votes - rows[1].votes) : "Tied") : null}
-        {rows.length ? fact("LGAs led", led(mine.map(unitsOf))) : null}
+        {total(rows) ? fact("Margin", winner(rows) ? rows[0].party + " by " + num(rows[0].votes - rows[1].votes) : "Tied") : null}
+        {total(rows) ? fact("LGAs led", led(mine.map(unitsOf))) : null}
         <View style={s.chips}>{listed.map(item => <Pressable key={item.lga} accessibilityRole="button" onPress={() => onOpen(item.lga)} style={[s.chip, { borderColor: item.submitted_polling_units ? C.primary : card.borderColor }]}><Text style={[s.small, item.submitted_polling_units ? ink : muted]}>{pretty(item.lga)}</Text></Pressable>)}</View>
       </View>;
     })}
