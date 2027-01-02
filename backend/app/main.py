@@ -22,6 +22,7 @@ from .services import inec_news, irev_status
 from .routes.messages import router as messages_router
 from .routes.irev_timing import router as irev_timing_router
 from .services import irev_timing
+from .services import election_day
 from .routes.link_push import router as link_push_router
 from .routes.inec_admin import router as inec_admin_router
 from .services.rate_limit import TokenBucketMiddleware
@@ -173,6 +174,27 @@ async def start_irev_status_scheduler() -> None:
 @app.on_event("shutdown")
 async def stop_irev_status_scheduler() -> None:
     task = getattr(app.state, "irev_status_task", None)
+    if task:
+        task.cancel()
+
+
+async def _election_day_scheduler() -> None:
+    while True:
+        await asyncio.sleep(30)
+        try:
+            await asyncio.to_thread(election_day.send_if_due)
+        except Exception:
+            logging.getLogger(__name__).warning("Election day greeting failed", exc_info=True)
+
+
+@app.on_event("startup")
+async def start_election_day_scheduler() -> None:
+    app.state.election_day_task = asyncio.create_task(_election_day_scheduler())
+
+
+@app.on_event("shutdown")
+async def stop_election_day_scheduler() -> None:
+    task = getattr(app.state, "election_day_task", None)
     if task:
         task.cancel()
 
