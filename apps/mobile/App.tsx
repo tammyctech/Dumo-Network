@@ -29,6 +29,7 @@ import LocationFinder from "./src/LocationFinder";
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../../frontend/src/constants/electionCandidates";
 import { downloadApk, findNewApk } from "./src/apkUpdate";
 import UpdateBanner from "./src/UpdateBanner";
+import NewApkCard from "./src/NewApkCard";
 import { PARTY_COLORS } from "../../frontend/src/constants/partyColors";
 import { partyLogoUrls } from "./src/partyLogoUrls";
 
@@ -358,7 +359,7 @@ export default function App() {
     <Alerts api={API} visible={notificationsOpen} dark={darkMode} alerts={inAppNotifications} updateAvailable={updateAvailable} onClose={()=>setNotificationsOpen(false)} onOpen={alert=>{if(alert.url.startsWith("/results?")){setResultLink(alert.url);return;}if(INEC_KINDS.includes(alert.kind)||alert.image_url){setAlertDetail(alert);return;}if(alert.url.startsWith("https://www.inecnigeria.org/")){void Linking.openURL(alert.url);return;}const next=alert.url==="/results"?"Results":alert.url==="/community"?"Community":null;if(!next)return;setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);setTab(next);}}/>
     <ResultNotice api={API} dark={darkMode} link={resultLink} onClose={()=>setResultLink("")}/>
     <AlertDetail api={API} dark={darkMode} alert={alertDetail} alerts={inAppNotifications} onClose={()=>setAlertDetail(null)}/>
-    {newApk?<UpdateBanner dark={darkMode} title="New version available" note={"PollEye "+newApk+" is ready to download"} action="Download" onPress={downloadApk} onClose={()=>setNewApk(null)}/>
+    {newApk?<NewApkCard dark={darkMode} version={newApk} onDownload={downloadApk} onClose={()=>setNewApk(null)}/>
       :updateAvailable?<UpdateBanner dark={darkMode} title="Update available" note="PollEye will restart to apply it" action="Update" busy={updateBusy} onPress={()=>void installUpdate()} onClose={()=>setUpdateAvailable(false)}/>:null}
     <DialogHost dark={darkMode}/>
   </SafeAreaView>;
