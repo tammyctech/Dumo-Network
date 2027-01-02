@@ -778,15 +778,15 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
           <Feather name="arrow-left" size={18} color={TEAL} />
           <Text style={{ color: TEAL, fontWeight: "700" }}>{openWard ? openLga : "All LGAs"}</Text>
         </Pressable> : null}
-        <View style={{ backgroundColor: "#132440", borderRadius: 18, padding: 18, gap: 14 }}>
-          <Text style={{ color: "#A9B8CF", fontSize: 12, fontWeight: "700", letterSpacing: 1 }}>{(openWard || openLga || "Rivers State").toUpperCase()}</Text>
+        <View style={{ backgroundColor: TEAL, borderRadius: 18, padding: 18, gap: 14 }}>
+          <Text style={{ color: "#E6F7F5", fontSize: 12, fontWeight: "700", letterSpacing: 1 }}>{(openWard || openLga || "Rivers State").toUpperCase()}</Text>
           <View style={{ flexDirection: "row" }}>
-            {([["Agents", count(shown)], ["Polling units", units(shown).size], ["Results in", uploads ? inCount(shown) : "—"]] as const).map(([label, value], index) => <View key={label} style={{ flex: 1, paddingLeft: index ? 14 : 0, borderLeftWidth: index ? 1 : 0, borderColor: "rgba(255,255,255,0.14)" }}>
+            {([["Agents", count(shown)], ["Polling units", units(shown).size], ["Results in", uploads ? inCount(shown) : "—"]] as const).map(([label, value], index) => <View key={label} style={{ flex: 1, paddingLeft: index ? 14 : 0, borderLeftWidth: index ? 1 : 0, borderColor: "rgba(255,255,255,0.3)" }}>
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 24 }}>{value.toLocaleString()}</Text>
-              <Text style={{ color: "#A9B8CF", fontSize: 11 }}>{label}</Text>
+              <Text style={{ color: "#E6F7F5", fontSize: 11 }}>{label}</Text>
             </View>)}
           </View>
-          {uploads ? <View style={{ height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.14)", overflow: "hidden" }}><View style={{ height: 5, backgroundColor: "#25B7A2", width: `${units(shown).size ? inCount(shown) / units(shown).size * 100 : 0}%` }} /></View> : null}
+          {uploads ? <View style={{ height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.3)", overflow: "hidden" }}><View style={{ height: 5, backgroundColor: "#FFFFFF", width: `${units(shown).size ? inCount(shown) / units(shown).size * 100 : 0}%` }} /></View> : null}
         </View>
         {openWard ? <View style={box}>
           {group(inWard, place => place.unit).flatMap(([, list]) => list).map((place, index) => {
