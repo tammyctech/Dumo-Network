@@ -1,10 +1,10 @@
 import { C } from "./brand";
-import React, { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Text, TextInput } from "./text";
 
 type Session = { access_token: string; refresh_token: string; token_type?: string };
-type Props = { api: string; dark: boolean; onSignedIn: (session: Session) => void };
+type Props = { api: string; dark: boolean; onSignedIn: (session: Session) => void; onClose: () => void };
 
 async function problem(response: Response, fallback: string) {
   try {
@@ -16,7 +16,11 @@ async function problem(response: Response, fallback: string) {
 
 // Signs in against the same API as the website. The session cookie it returns is
 // shared with the in-app dashboard, so no second sign-in is needed there.
-export default function SignIn({ api, dark, onSignedIn }: Props) {
+export default function SignIn({ api, dark, onSignedIn, onClose }: Props) {
+  // The sheet rises from the bottom and stops a little below the middle of the screen.
+  const height = Math.max(useWindowDimensions().height * 0.48, 390);
+  const slide = useRef(new Animated.Value(height)).current;
+  useEffect(() => { Animated.timing(slide, { toValue: 0, duration: 260, useNativeDriver: true }).start(); }, [slide]);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -70,12 +74,13 @@ export default function SignIn({ api, dark, onSignedIn }: Props) {
 
   const text = dark ? { color: "#edf3fa" } : null;
   const input = [s.input, dark && s.inputDark];
-  return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-    <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-      <View style={[s.card, dark && s.cardDark]}>
-        <Text style={s.eyebrow}>AUTHORISED ACCESS</Text>
+  return <Modal transparent visible animationType="fade" statusBarTranslucent onRequestClose={onClose}>
+    <KeyboardAvoidingView style={s.backdrop} behavior="padding">
+      <Pressable accessibilityLabel="Close sign in" onPress={onClose} style={StyleSheet.absoluteFill} />
+      <Animated.View style={[s.sheet, dark && s.sheetDark, { height, transform: [{ translateY: slide }] }]}>
+        <View style={s.handle} />
+        <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         <Text style={[s.title, text]}>Sign in to PollEye</Text>
-        <Text style={s.copy}>Enter your account details to access the monitoring workspace.</Text>
         {error ? <View style={s.error}><Text style={s.errorText}>{error}</Text></View> : null}
         {forgot ? <>
           {sent ? <Text style={[s.copy, text]}>{sent}</Text> : null}
@@ -99,26 +104,28 @@ export default function SignIn({ api, dark, onSignedIn }: Props) {
         <Pressable onPress={() => { setError(""); setSent(""); if (challenge) { setChallenge(""); setCode(""); } else setForgot(v => !v); }} style={s.secondary}>
           <Text style={s.link}>{challenge || forgot ? "Back to Sign In" : "Forgot Password?"}</Text>
         </Pressable>
-      </View>
-    </ScrollView>
-  </KeyboardAvoidingView>;
+        </ScrollView>
+      </Animated.View>
+    </KeyboardAvoidingView>
+  </Modal>;
 }
 
 const s = StyleSheet.create({
-  page: { flexGrow: 1, justifyContent: "center", padding: 18 },
-  card: { backgroundColor: "#fff", borderRadius: 20, padding: 22, borderWidth: 1, borderColor: "#e2e8f0" },
-  cardDark: { backgroundColor: "#172235", borderColor: "#29384d" },
-  eyebrow: { fontSize: 11, fontWeight: "700", letterSpacing: 1.5, color: "#728096" },
-  title: { marginTop: 8, fontSize: 26, fontFamily: "RobotoBold", fontWeight: "700", color: C.header },
+  backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(10,18,32,0.5)" },
+  sheet: { backgroundColor: "#fff", borderTopLeftRadius: 24, borderTopRightRadius: 24, flexShrink: 1 },
+  sheetDark: { backgroundColor: "#172235" },
+  handle: { width: 42, height: 4, borderRadius: 3, backgroundColor: "#cbd5e1", alignSelf: "center", marginTop: 10 },
+  page: { paddingHorizontal: 22, paddingTop: 12, paddingBottom: 20 },
+  title: { fontSize: 21, fontFamily: "RobotoBold", fontWeight: "700", color: C.header },
   copy: { marginTop: 6, fontSize: 13, lineHeight: 20, color: "#728096" },
   error: { marginTop: 14, padding: 12, borderRadius: 10, backgroundColor: "#fff1f2", borderWidth: 1, borderColor: "#fecdd3" },
   errorText: { color: "#9f1239", fontSize: 13 },
-  label: { marginTop: 16, marginBottom: 6, fontSize: 13, fontWeight: "700", color: "#334155" },
+  label: { marginTop: 12, marginBottom: 6, fontSize: 13, fontWeight: "700", color: "#334155" },
   input: { height: 50, borderWidth: 1, borderColor: "#cbd5e1", borderRadius: 10, paddingHorizontal: 14, color: C.header, backgroundColor: "#fff" },
   inputDark: { backgroundColor: "#0b1220", borderColor: "#29384d", color: "#edf3fa" },
   show: { position: "absolute", right: 0, top: 0, height: 50, paddingHorizontal: 14, justifyContent: "center" },
-  button: { marginTop: 22, height: 50, borderRadius: 10, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
+  button: { marginTop: 16, height: 50, borderRadius: 10, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#fff", fontWeight: "700", fontSize: 15 },
-  secondary: { marginTop: 8, height: 44, alignItems: "center", justifyContent: "center" },
+  secondary: { marginTop: 4, height: 44, alignItems: "center", justifyContent: "center" },
   link: { color: C.primary, fontWeight: "700" },
 });

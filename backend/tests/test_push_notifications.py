@@ -58,6 +58,28 @@ class PushDeliveryTests(unittest.TestCase):
 
         self.assertEqual([m["to"] for m in post.call_args.kwargs["json"]], ["ExpoPushToken[b]"])
 
+    def test_chat_reply_reaches_only_that_agents_phone(self):
+        engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        Base.metadata.create_all(engine)
+        with Session(engine) as db:
+            ada = User(full_name="Ada", email="ada@example.com", hashed_password="x", role="agent", is_active=True)
+            bola = User(full_name="Bola", email="bola@example.com", hashed_password="x", role="agent", is_active=True)
+            db.add_all([ada, bola])
+            db.commit()
+            ada_id = ada.id
+            db.add_all([
+                PushDevice(device_id="phone-ada", token="ExpoPushToken[ada]", agent_user_id=ada.id),
+                PushDevice(device_id="phone-bola", token="ExpoPushToken[bola]", agent_user_id=bola.id),
+                PushDevice(device_id="phone-guest", token="ExpoPushToken[guest]"),
+            ])
+            db.commit()
+        with patch.object(push_service.httpx, "post") as post:
+            post.return_value.json.return_value = {"data": [{"status": "ok", "id": "1"}]}
+            push_service.deliver(engine, {"title": "t", "body": "b", "kind": "agent_message",
+                                          "scope": "agent", "scope_key": str(ada_id)})
+        self.assertEqual([item["to"] for item in post.call_args.kwargs["json"]], ["ExpoPushToken[ada]"])
+        engine.dispose()
+
     def test_admin_alerts_reach_only_active_administrator_phones(self):
         engine = create_engine("sqlite://")
         PushDevice.__table__.create(engine)
