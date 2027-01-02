@@ -5,6 +5,7 @@ import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { currentPosition, locationAvailable } from "./location";
 import { enqueue, flush, OutboxNotice } from "./outbox";
+import { showDialog } from "./dialog";
 import { Button, Card, Input, Notice, PartyLogo, Screen, Select, T, num, theme, type Theme } from "./ui";
 
 type Unit = { id: number; code: string; name: string; lga: string; ward: string };
@@ -190,9 +191,17 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
       body.append("accredited_voters", accredited); body.append("valid_votes", valid); body.append("rejected_votes", rejected);
       body.append("party_results", JSON.stringify(counts));
       body.append("file", file);
-      const response = await fetch(api + "/api/public-result-reports", { method: "POST", body });
+      let response = await fetch(api + "/api/public-result-reports", { method: "POST", body });
+      if (response.status === 428) {
+        const warning = await problem(response);
+        const send = await new Promise<boolean>(resolve => showDialog("Check Your Photo", warning, [{ text: "Retake", style: "cancel", onPress: () => resolve(false) }, { text: "Send Anyway", onPress: () => resolve(true) }]));
+        if (!send) { setError(warning); return; }
+        body.append("confirm_suspect", "true");
+        response = await fetch(api + "/api/public-result-reports", { method: "POST", body });
+      }
       if (!response.ok) throw new Error(await problem(response));
       const result = await response.json();
+      if (result.verification_status === "held") showDialog("Held for Checking", result.message, [{ text: "OK" }]);
       setDone({ reference: result.id ?? null, unit, accredited, valid, rejected, votes: counts, photo: photo.uri });
     } catch (caught) {
       if (caught instanceof TypeError && !isAdmin) {

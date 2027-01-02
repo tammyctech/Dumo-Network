@@ -1,12 +1,10 @@
-"""AI screening of public result-sheet photos. Flags are advice for admins and never hide a sheet."""
+"""AI screening of public result-sheet photos. A suspect sheet is held until an admin approves it."""
 import logging
 import os
 
 import httpx
 import json
 
-from ..database import SessionLocal
-from ..models import PublicResultReport
 from ..routes.ec8a_vision import MODEL, _images
 
 logger = logging.getLogger(__name__)
@@ -18,13 +16,12 @@ SCHEMA = {"type": "object", "properties": {"flag": {"type": "string", "enum": FL
           "required": ["flag"], "additionalProperties": False}
 
 
-def screen_report(report_id: int) -> None:
+def screen_photo(content: bytes) -> str | None:
+    """Return a flag, "not_checked" if the AI could not answer, or None when screening is off."""
     key = os.getenv("OPENAI_API_KEY", "").strip()
     if os.getenv("PHOTO_SCREENING_ENABLED") != "1" or not key:
-        return
+        return None
     try:
-        with SessionLocal() as db:
-            content = db.get(PublicResultReport, report_id).image_data
         response = httpx.post("https://api.openai.com/v1/responses", headers={"Authorization": f"Bearer {key}"}, json={
             "model": MODEL, "store": False,
             "input": [{"role": "user", "content": [
@@ -32,13 +29,12 @@ def screen_report(report_id: int) -> None:
                 {"type": "input_image", "image_url": _images(content)[0]},
             ]}],
             "text": {"format": {"type": "json_schema", "name": "screening", "strict": True, "schema": SCHEMA}},
-        }, timeout=100)
+        }, timeout=40)
         response.raise_for_status()
         text = next(part["text"] for item in response.json()["output"] if item.get("type") == "message"
                     for part in item["content"] if part.get("type") == "output_text")
         flag = json.loads(text)["flag"]
-        with SessionLocal() as db:
-            db.get(PublicResultReport, report_id).ai_flag = flag
-            db.commit()
+        return flag
     except Exception:
-        logger.exception("Could not screen public result report %s", report_id)
+        logger.exception("Could not screen public result report")
+        return "not_checked"

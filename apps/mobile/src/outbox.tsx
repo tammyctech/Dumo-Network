@@ -40,6 +40,8 @@ export async function flush(api: string) {
       const body = new FormData();
       Object.entries(item.fields).forEach(([name, value]) => body.append(name, value));
       body.append("file", { uri: item.photo, name: item.type === "image/png" ? "result-sheet.png" : "result-sheet.jpg", type: item.type } as unknown as Blob);
+      // Nobody is there to answer a warning, so a suspect sheet goes to an admin.
+      body.append("confirm_suspect", "true");
       const response = await fetch(api + "/api/public-result-reports", { method: "POST", body });
       // 409 means the server already has this photo, for example when the first reply was lost.
       if (response.ok || response.status === 409) await remove(item);

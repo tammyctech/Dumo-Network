@@ -5,7 +5,8 @@ from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, Response
 from PIL import Image, ImageOps
 from sqlalchemy import and_, func, select
@@ -16,7 +17,7 @@ from ..database import get_db
 from ..models import Election, PollingUnit, PublicResultReport, ResultSubmission, Ward
 from ..political_parties import REGISTERED_PARTY_ACRONYMS, REGISTERED_POLITICAL_PARTIES
 from ..security import require_admin
-from ..services.photo_screening import screen_report
+from ..services.photo_screening import screen_photo
 from ..services.push_service import push_admins
 from .irev_comparisons import _read_image
 
@@ -93,7 +94,7 @@ def submitted_units(election_id: int = Query(..., gt=0), db: Session = Depends(g
     """Polling units that already have a result, from the public or from an agent."""
     public = db.scalars(select(PublicResultReport.polling_unit_id).where(
         PublicResultReport.election_id == election_id,
-        PublicResultReport.verification_status != "rejected",
+        PublicResultReport.verification_status.not_in(["rejected", "held"]),
     )).all()
     agents = db.scalars(select(ResultSubmission.polling_unit_id).where(
         ResultSubmission.election_id == election_id,
@@ -104,7 +105,6 @@ def submitted_units(election_id: int = Query(..., gt=0), db: Session = Depends(g
 
 @router.post("", status_code=201)
 async def submit_public_report(
-    background: BackgroundTasks,
     election_id: int = Form(..., gt=0),
     polling_unit_id: int = Form(..., gt=0),
     accredited_voters: int = Form(..., ge=0),
@@ -112,6 +112,7 @@ async def submit_public_report(
     rejected_votes: int = Form(..., ge=0),
     party_results: str = Form(...),
     file: UploadFile = File(...),
+    confirm_suspect: bool = Form(False),
     db: Session = Depends(get_db),
 ):
     election = db.get(Election, election_id)
@@ -142,6 +143,11 @@ async def submit_public_report(
     image_hash = _pixel_hash(clean)
     if db.scalar(select(PublicResultReport.id).where(PublicResultReport.image_hash == image_hash)):
         raise HTTPException(409, DUPLICATE_MESSAGE)
+    flag = await run_in_threadpool(screen_photo, clean)
+    suspect = flag not in (None, "none", "not_checked")
+    if suspect and not confirm_suspect:
+        raise HTTPException(428, f"This photo may not be a genuine result sheet ({flag.replace('_', ' ')}). "
+                                 "Take a clear photo of the original sheet, or send it for an administrator to check.")
     filename = f"{uuid4().hex}{extension}"
     try:
         report = PublicResultReport(
@@ -154,18 +160,20 @@ async def submit_public_report(
             valid_votes=valid_votes,
             rejected_votes=rejected_votes,
             party_results=normalized,
+            ai_flag=flag,
+            verification_status="held" if suspect else "unverified",
         )
         db.add(report)
         db.commit()
         db.refresh(report)
-        background.add_task(screen_report, report.id)
         push_admins(db, kind="admin_sheet", title="Public Result Sheet",
                     body=f"{unit.code} - {unit.name}, {unit.lga}. Open Results, then Public.")
         return {
             "id": report.id,
             "verification_status": report.verification_status,
             "submitted_at": report.submitted_at.isoformat(),
-            "message": "Result sheet received. Figures are public and remain unverified until independently reviewed.",
+            "message": ("Your sheet was received and is hidden until an administrator checks it." if suspect else
+                        "Result sheet received. Figures are public and remain unverified until independently reviewed."),
         }
     except IntegrityError:
         db.rollback()
@@ -188,6 +196,7 @@ def list_public_reports(
         select(PublicResultReport).where(
             PublicResultReport.election_id == election_id,
             PublicResultReport.polling_unit_id == polling_unit_id,
+            PublicResultReport.verification_status.not_in(["rejected", "held"]),
         ).order_by(PublicResultReport.submitted_at.desc(), PublicResultReport.id.desc()).limit(20)
     ).all()
     return {"reports": [
@@ -226,6 +235,7 @@ def recent_public_reports(db: Session = Depends(get_db), _=Depends(require_admin
             "party_results": report.party_results,
             "submitted_at": report.submitted_at.isoformat(),
             "ai_flag": report.ai_flag,
+            "verification_status": report.verification_status,
         }
         for report, unit in rows
     ]}
@@ -234,8 +244,30 @@ def recent_public_reports(db: Session = Depends(get_db), _=Depends(require_admin
 @router.get("/{report_id}/sheet")
 def get_public_report_sheet(report_id: int, db: Session = Depends(get_db)):
     report = db.get(PublicResultReport, report_id)
+    if report is None or report.verification_status in ("held", "rejected"):
+        raise HTTPException(404, "Public result report not found.")
+    return _sheet_response(report)
+
+
+@router.get("/{report_id}/review-sheet")
+def get_review_sheet(report_id: int, db: Session = Depends(get_db), _=Depends(require_admin)):
+    report = db.get(PublicResultReport, report_id)
     if report is None:
         raise HTTPException(404, "Public result report not found.")
+    return _sheet_response(report)
+
+
+@router.post("/{report_id}/review")
+def review_held_report(report_id: int, approve: bool = Query(...), db: Session = Depends(get_db), _=Depends(require_admin)):
+    report = db.get(PublicResultReport, report_id)
+    if report is None or report.verification_status != "held":
+        raise HTTPException(404, "No held report was found.")
+    report.verification_status = "unverified" if approve else "rejected"
+    db.commit()
+    return {"verification_status": report.verification_status}
+
+
+def _sheet_response(report: PublicResultReport):
     if report.image_data:
         media_type = "image/png" if report.image_path.lower().endswith(".png") else "image/jpeg"
         return Response(content=report.image_data, media_type=media_type)

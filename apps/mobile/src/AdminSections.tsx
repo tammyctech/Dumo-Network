@@ -287,7 +287,7 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
     filter === "all" ? true : filter === "flagged" ? item.is_flagged : filter === "verified" ? item.verification_status === "verified" : !["verified", "disputed"].includes(item.verification_status));
   return <>
     <Chips options={["pending", "flagged", "verified", "all", "public"]} value={filter} onChange={setFilter} colors={colors} />
-    {filter === "public" ? <PublicSheets request={request} colors={colors} api={api} /> : <>
+    {filter === "public" ? <PublicSheets request={request} colors={colors} api={api} token={token} /> : <>
     <Status error={list.error} notice={list.notice} loading={!list.data} onRetry={() => void list.load()} />
     {rows.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => setOpen(item.id)}><Card colors={colors}>
       <Text style={[s.name, { color: colors.ink }]}>{item.polling_unit.name}</Text>
@@ -304,9 +304,9 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
   </>;
 }
 
-type Sheet = { id: number; polling_unit: Unit; accredited_voters: number; valid_votes: number; rejected_votes: number; party_results: Record<string, number>; submitted_at: string; ai_flag?: string | null };
-// Sheets sent in by the public. They have no review step, so this is for reading only.
-function PublicSheets({ request, colors, api }: { request: Request; colors: Colors; api: string }) {
+type Sheet = { id: number; polling_unit: Unit; accredited_voters: number; valid_votes: number; rejected_votes: number; party_results: Record<string, number>; submitted_at: string; ai_flag?: string | null; verification_status: string };
+// Sheets sent in by the public. Only those held by the AI check need a decision.
+function PublicSheets({ request, colors, api, token }: { request: Request; colors: Colors; api: string; token: string }) {
   const [open, setOpen] = useState<number | null>(null);
   const { data, error, load } = useAdmin<Sheet[]>(async () => (await request("/api/public-result-reports/recent")).reports, [request]);
   return <>
@@ -315,7 +315,7 @@ function PublicSheets({ request, colors, api }: { request: Request; colors: Colo
       <Pressable accessibilityRole="button" onPress={() => setOpen(open === item.id ? null : item.id)}>
         <Text style={[s.name, { color: colors.ink }]}>{item.polling_unit.name}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
-        <Text style={[s.meta, { color: colors.muted }]}>{when(item.submitted_at)} · Unverified</Text>
+        <Text style={[s.meta, { color: colors.muted }]}>{when(item.submitted_at)} · {item.verification_status === "held" ? "Held, not public" : item.verification_status === "rejected" ? "Rejected" : "Unverified"}</Text>
         {item.ai_flag && item.ai_flag !== "none" ? <Pill value={"AI check: " + item.ai_flag.replace(/_/g, " ")} flagged /> : null}
       </Pressable>
       {open === item.id ? <>
@@ -323,7 +323,11 @@ function PublicSheets({ request, colors, api }: { request: Request; colors: Colo
           {Object.entries(item.party_results).map(([party, votes]) => <View key={party} style={s.line}><Text style={{ color: colors.ink, fontWeight: "700" }}>{party}</Text><Text style={{ color: colors.ink }}>{votes.toLocaleString("en-NG")}</Text></View>)}
           {([["Accredited Voters", item.accredited_voters], ["Valid Votes", item.valid_votes], ["Rejected Votes", item.rejected_votes]] as const).map(([label, value]) => <View key={label} style={s.line}><Text style={{ color: colors.muted }}>{label}</Text><Text style={{ color: colors.muted }}>{value}</Text></View>)}
         </View>
-        <Image source={{ uri: api + "/api/public-result-reports/" + item.id + "/sheet" }} resizeMode="contain" style={s.sheet} />
+        <Image source={{ uri: api + "/api/public-result-reports/" + item.id + "/review-sheet", headers: { Authorization: "Bearer " + token } }} resizeMode="contain" style={s.sheet} />
+        {item.verification_status === "held" ? <View style={s.row}>
+          <Button label="Approve" onPress={() => void request("/api/public-result-reports/" + item.id + "/review?approve=true", "POST").finally(() => load())} />
+          <Button label="Reject" tone="plain" onPress={() => void request("/api/public-result-reports/" + item.id + "/review?approve=false", "POST").finally(() => load())} />
+        </View> : null}
       </> : null}
     </Card>)}
     {data && !data.length ? <Text style={{ color: colors.muted }}>No public result sheets yet.</Text> : null}
