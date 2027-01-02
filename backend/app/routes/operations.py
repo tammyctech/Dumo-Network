@@ -17,6 +17,7 @@ from ..models import (
     ResultReview, ResultSubmission, User,
 )
 from ..security import get_current_user
+from ..services.push_service import push_admins
 from ..services.email_service import send_bulk_system_email
 from ..services.organization_service import admin_notification_recipients, email_sender_name
 
@@ -61,6 +62,8 @@ def _notify_admins_of_incident(
     reporter_name: str | None = None,
     reporter_phone: str | None = None,
 ) -> None:
+    push_admins(db, kind="admin_incident", title="New Incident Report",
+                body=f"{incident.severity.title()}: {incident.category}" + (f" at {unit.name}, {unit.lga}" if unit else ""))
     recipients = admin_notification_recipients(db)
     if not recipients:
         return
@@ -358,18 +361,19 @@ def list_incidents(election_id: int | None = None, db: Session = Depends(get_db)
         query = query.where(Incident.reported_by == user.id)
     rows = db.scalars(query.limit(200)).all()
     video_rows = db.execute(
-        select(IncidentVideo.incident_id, IncidentVideo.id, IncidentVideo.original_filename)
+        select(IncidentVideo.incident_id, IncidentVideo.id, IncidentVideo.original_filename, IncidentVideo.content_type)
         .where(IncidentVideo.incident_id.in_([row.id for row in rows]))
     ).all() if rows else []
     videos_by_incident: dict[int, list[dict]] = {}
-    for incident_id, video_id, filename in video_rows:
-        videos_by_incident.setdefault(incident_id, []).append({"id": video_id, "filename": filename})
+    for incident_id, video_id, filename, content_type in video_rows:
+        videos_by_incident.setdefault(incident_id, []).append({"id": video_id, "filename": filename, "content_type": content_type})
     return {"incidents": [{"id": row.id, "election_id": row.election_id,
                             "polling_unit_id": row.polling_unit_id,
                             "category": row.category, "severity": row.severity,
                             "status": row.status, "description": row.description,
                             "resolution_notes": row.resolution_notes,
                             "reporter_name": row.reporter_name,
+                            "reporter_phone": row.reporter_phone,
                             "videos": videos_by_incident.get(row.id, []),
                             "assigned_to": row.assigned_to,
                             "created_at": row.created_at, "updated_at": row.updated_at}

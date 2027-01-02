@@ -7,7 +7,7 @@ os.environ.setdefault("DATABASE_URL", "sqlite://")
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from app.models import PushDevice
+from app.models import PushDevice, User
 from app.services import push_service
 
 
@@ -57,3 +57,22 @@ class PushDeliveryTests(unittest.TestCase):
                                           "scope_key": "everyone", "exclude_device": "sender"})
 
         self.assertEqual([m["to"] for m in post.call_args.kwargs["json"]], ["ExpoPushToken[b]"])
+
+    def test_admin_alerts_reach_only_active_administrator_phones(self):
+        engine = create_engine("sqlite://")
+        PushDevice.__table__.create(engine)
+        User.__table__.create(engine)
+        with Session(engine) as db:
+            people = [("admin", True), ("admin", False), ("agent", True)]
+            for index, (role, active) in enumerate(people, start=1):
+                db.add(User(id=index, full_name=f"Person {index}", email=f"p{index}@example.com",
+                            hashed_password="x", role=role, is_active=active))
+                db.add(PushDevice(device_id=f"device-{index}", token=f"ExpoPushToken[{index}]", admin_user_id=index))
+            db.add(PushDevice(device_id="device-public", token="ExpoPushToken[public]"))
+            db.commit()
+
+        with patch.object(push_service.httpx, "post") as post:
+            post.return_value.json.return_value = {"data": []}
+            push_service.deliver(engine, {"title": "t", "body": "b", "kind": "admin_result", "scope": "admins", "scope_key": "admins"})
+
+        self.assertEqual([m["to"] for m in post.call_args.kwargs["json"]], ["ExpoPushToken[1]"])

@@ -1,4 +1,5 @@
 import os
+import secrets
 
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -24,7 +25,6 @@ router = APIRouter(
     tags=["Admin - Agents"],
 )
 
-DEFAULT_AGENT_PASSWORD = os.getenv("DEFAULT_AGENT_PASSWORD", "12345")
 
 
 # ============================================================
@@ -77,11 +77,12 @@ def create_agent(
             detail="An account with this phone number already exists.",
         )
 
+    temporary = secrets.token_urlsafe(9)
     agent = User(
         full_name=full_name,
         email=email,
         phone_number=phone_number,
-        hashed_password=hash_password(DEFAULT_AGENT_PASSWORD),
+        hashed_password=hash_password(temporary),
         role="agent",
         is_active=True,
         must_change_password=True,
@@ -113,7 +114,7 @@ def create_agent(
         phone_number=agent.phone_number,
         role=agent.role,
         is_active=agent.is_active,
-        temporary_password=DEFAULT_AGENT_PASSWORD,
+        temporary_password=temporary,
     )
 
 

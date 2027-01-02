@@ -129,16 +129,39 @@ def register_push_device(payload: PushRegistration, db: Session = Depends(get_db
     """Remember where to push notifications for one installed app."""
     keys = _scope_keys(db, payload.polling_unit_id)
     # One row per phone: drop any earlier row for this device or this token.
-    db.execute(delete(PushDevice).where(or_(
-        PushDevice.device_id == payload.device_id, PushDevice.token == payload.token)))
+    same_phone = or_(PushDevice.device_id == payload.device_id, PushDevice.token == payload.token)
+    # Re-registering must not switch off a signed-in administrator's alerts.
+    admin_user_id = db.scalar(select(PushDevice.admin_user_id).where(
+        same_phone, PushDevice.admin_user_id.is_not(None)).limit(1))
+    db.execute(delete(PushDevice).where(same_phone))
     db.add(PushDevice(
         device_id=payload.device_id, token=payload.token,
         unit_key=keys.get("unit", ""), ward_key=keys.get("ward", ""), lga_key=keys.get("lga", ""),
-        inec_alerts=payload.inec_alerts,
+        inec_alerts=payload.inec_alerts, admin_user_id=admin_user_id,
         chat_rooms=payload.chat_rooms, chat_quiet=payload.chat_quiet,
     ))
     db.commit()
     return {"status": "registered"}
+
+
+@router.put("/devices/{device_id}/admin")
+def link_admin_device(device_id: str, current_user: User = Depends(require_admin), db: Session = Depends(get_db)):
+    """Send administrator alerts to this phone."""
+    device = db.scalar(select(PushDevice).where(PushDevice.device_id == device_id))
+    if device is None:
+        raise HTTPException(404, "This phone has not turned on notifications.")
+    device.admin_user_id = current_user.id
+    db.commit()
+    return {"status": "linked"}
+
+
+@router.delete("/devices/{device_id}/admin")
+def unlink_admin_device(device_id: str, current_user: User = Depends(require_admin), db: Session = Depends(get_db)):
+    device = db.scalar(select(PushDevice).where(PushDevice.device_id == device_id))
+    if device is not None:
+        device.admin_user_id = None
+        db.commit()
+    return {"status": "unlinked"}
 
 
 @router.get("/admin/history")

@@ -16,6 +16,7 @@ from ..models import (
     ResultFlag,
 )
 from ..security import get_current_user
+from ..services.push_service import push_admins
 from ..services.email_service import send_bulk_system_email
 from ..services.organization_service import admin_notification_recipients, email_sender_name
 from ..political_parties import REGISTERED_POLITICAL_PARTIES
@@ -57,7 +58,9 @@ def _notify_admins_of_result(
     submission: ResultSubmission,
     party_results,
 ) -> None:
-    """Best-effort email notification; result submission must never depend on SMTP."""
+    """Best-effort phone and email alerts; result submission must never depend on them."""
+    push_admins(db, kind="admin_result", title="Result to Review",
+                body=f"{polling_unit.code} - {polling_unit.name}, {polling_unit.lga}")
     recipients = admin_notification_recipients(db)
     if not recipients:
         return

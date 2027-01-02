@@ -6,7 +6,7 @@ import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 import AdminSections, { AdminSection } from "./AdminSections";
 
-type Props = { api: string; token: string; dark: boolean; onBack: () => void; onSignOut: () => void };
+type Props = { api: string; token: string; dark: boolean; start?: AdminSection | null; onBack: () => void; onSignOut: () => void };
 type Activity = { polling_unit_id: number; polling_unit_name: string; polling_unit_code: string; lga: string; ward: string; active_devices: number };
 type Announcement = { id: number; title: string; scope: string; read_count: number };
 type Screen = "home" | "messages" | "activity" | AdminSection;
@@ -20,12 +20,14 @@ type Icon = keyof typeof Feather.glyphMap;
 const TEAL = "#0F766E";
 const NAVY = "#132440";
 const RED = "#B4303E";
-const TITLES: Record<Screen, string> = { home: "Control Centre", elections: "Elections", results: "Results", incidents: "Incident Reports", agents: "Agents", messages: "Messages", activity: "Unit Activity" };
+const TITLES: Record<Screen, string> = { home: "Control Centre", elections: "Elections", results: "Results", incidents: "Incident Reports", agents: "Agents", coverage: "Coverage", accounts: "Accounts", messages: "Messages", activity: "Unit Activity" };
 const MENU: { key: Screen; icon: Icon; label: string; note: string }[] = [
   { key: "elections", icon: "calendar", label: "Elections", note: "Choose the election users see" },
   { key: "results", icon: "bar-chart-2", label: "Results", note: "Review and verify submissions" },
   { key: "incidents", icon: "flag", label: "Incident Reports", note: "Follow up on reported problems" },
-  { key: "agents", icon: "users", label: "Agents", note: "Applications and assignments" },
+  { key: "coverage", icon: "map", label: "Coverage", note: "Units with results and agents" },
+  { key: "agents", icon: "users", label: "Agents", note: "Applications, assignments and links" },
+  { key: "accounts", icon: "shield", label: "Accounts", note: "Deactivate agents, add administrators" },
   { key: "messages", icon: "send", label: "Messages", note: "Push notifications, SMS and email" },
   { key: "activity", icon: "activity", label: "Unit Activity", note: "Where the app is in use now" },
 ];
@@ -34,8 +36,10 @@ const niceDate = (value: string) => {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-NG", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 };
 
-export default function AdminHome({ api, token, dark, onBack, onSignOut }: Props) {
-  const [screen, setScreen] = useState<Screen>("home");
+export default function AdminHome({ api, token, dark, start, onBack, onSignOut }: Props) {
+  const [screen, setScreen] = useState<Screen>(start || "home");
+  // A tapped alert can arrive while the dashboard is already open.
+  useEffect(() => { if (start) setScreen(start); }, [start]);
   const [channel, setChannel] = useState<Channel>("push");
   const [summary, setSummary] = useState<Summary | null>(null);
   const [activity, setActivity] = useState<Activity[]>([]);

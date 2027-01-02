@@ -1,22 +1,23 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, Image, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, BackHandler, Image, Linking, Pressable, Share, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
 import { Feather } from "@expo/vector-icons";
+import { WebView } from "react-native-webview";
 import { Text, TextInput } from "./text";
 
-export type AdminSection = "elections" | "results" | "incidents" | "agents";
+export type AdminSection = "elections" | "results" | "coverage" | "incidents" | "agents" | "accounts";
 type Props = { api: string; token: string; dark: boolean; section: AdminSection };
 
 type Election = { id: number; name: string; election_date: string; is_active: boolean };
 type Unit = { id: number; code: string; name: string; lga: string; ward: string };
-type Submission = { id: number; polling_unit: Unit; agent: { full_name: string }; submitted_at: string; is_flagged: boolean; verification_status: string };
+type Submission = { id: number; polling_unit: Unit; agent: { full_name: string; phone_number?: string | null }; submitted_at: string; is_flagged: boolean; verification_status: string };
 type Detail = Submission & {
   accredited_voters: number | null; valid_votes: number | null; rejected_votes: number | null;
   party_results: { party: string; votes: number }[]; evidence: { id: number; image_url: string }[];
 };
-type Incident = { id: number; category: string; severity: string; status: string; description: string; resolution_notes: string | null; reporter_name: string | null; assigned_to: number | null; created_at: string; videos: { id: number }[] };
+type Incident = { id: number; category: string; severity: string; status: string; description: string; resolution_notes: string | null; reporter_name: string | null; assigned_to: number | null; created_at: string; reporter_phone?: string | null; videos: { id: number; content_type?: string }[] };
 type Application = { id: number; full_name: string; phone_number: string; email: string; status: string; polling_unit: Unit | null };
-type Assignment = { id: number; agent: { id: number; full_name: string; email: string }; polling_unit: Unit };
+type Assignment = { id: number; agent: { id: number; full_name: string; email: string; phone_number?: string | null }; polling_unit: Unit };
 type Request = (path: string, method?: string, body?: unknown) => Promise<any>;
 type Colors = { card: string; ink: string; muted: string; line: string };
 
@@ -52,7 +53,9 @@ export default function AdminSections({ api, token, dark, section }: Props) {
   const shared = { request, colors };
   if (section === "elections") return <Elections {...shared} />;
   if (section === "results") return <Results {...shared} api={api} token={token} />;
-  if (section === "incidents") return <Incidents {...shared} />;
+  if (section === "incidents") return <Incidents {...shared} api={api} token={token} />;
+  if (section === "coverage") return <Coverage {...shared} />;
+  if (section === "accounts") return <Accounts {...shared} />;
   return <Agents {...shared} />;
 }
 
@@ -92,12 +95,24 @@ function Status({ error, notice, loading, onRetry }: { error: string; notice: st
   </>;
 }
 
-function Pill({ value, flagged }: { value: string; flagged?: boolean }) {
+function Pill({ value, flagged, label }: { value: string; flagged?: boolean; label?: string }) {
   const [back, front] = flagged || ["disputed", "high", "critical"].includes(value) ? ["#FDECEC", "#B4303E"]
     : ["verified", "resolved"].includes(value) ? ["#E7F3F1", TEAL]
     : ["closed", "low"].includes(value) ? ["#EDF0F3", "#475569"]
     : ["#FFF4DD", "#8A5A00"];
-  return <View style={[s.pill, { backgroundColor: back }]}><Text style={[s.pillText, { color: front }]}>{title(value)}</Text></View>;
+  return <View style={[s.pill, { backgroundColor: back }]}><Text style={[s.pillText, { color: front }]}>{label || title(value)}</Text></View>;
+}
+
+// One-tap call or WhatsApp. WhatsApp needs the number in international form.
+function Contact({ phone, name }: { phone?: string | null; name?: string }) {
+  if (!phone) return null;
+  const digits = phone.replace(/\D/g, "");
+  const international = digits.startsWith("0") ? "234" + digits.slice(1) : digits;
+  const open = (url: string) => void Linking.openURL(url).catch(() => showDialog("Could Not Open", phone));
+  return <View style={s.row}>
+    <Pressable accessibilityRole="button" accessibilityLabel={"Call " + (name || phone)} onPress={() => open("tel:" + phone)} style={s.contact}><Feather name="phone" size={14} color={TEAL} /><Text style={s.contactText}>Call</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={"WhatsApp " + (name || phone)} onPress={() => open("https://wa.me/" + international)} style={s.contact}><Feather name="message-circle" size={14} color={TEAL} /><Text style={s.contactText}>WhatsApp</Text></Pressable>
+  </View>;
 }
 
 const Card = ({ colors, children }: { colors: Colors; children: React.ReactNode }) =>
@@ -165,6 +180,7 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
       <Text style={[s.meta, { color: colors.muted }]}>{place(detail.polling_unit)}</Text>
       <Text style={[s.meta, { color: colors.muted }]}>Sent by {detail.agent.full_name} · {when(detail.submitted_at)}</Text>
       <View style={s.row}><Pill value={detail.verification_status} />{detail.is_flagged ? <Pill value="flagged" flagged /> : null}</View>
+      <Contact phone={detail.agent.phone_number} name={detail.agent.full_name} />
       <View style={[s.table, { borderColor: colors.line }]}>
         {detail.party_results.map(row => <View key={row.party} style={s.line}><Text style={{ color: colors.ink, fontWeight: "700" }}>{row.party}</Text><Text style={{ color: colors.ink }}>{row.votes.toLocaleString("en-NG")}</Text></View>)}
         {([["Accredited Voters", detail.accredited_voters], ["Valid Votes", detail.valid_votes], ["Rejected Votes", detail.rejected_votes]] as const).map(([label, value]) => <View key={label} style={s.line}><Text style={{ color: colors.muted }}>{label}</Text><Text style={{ color: colors.muted }}>{value ?? "Not given"}</Text></View>)}
@@ -200,7 +216,16 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
   </>;
 }
 
-function Incidents({ request, colors }: { request: Request; colors: Colors }) {
+function Attachment({ uri, kind, api, token }: { uri: string; kind: string; api: string; token: string }) {
+  const [playing, setPlaying] = useState(false);
+  const headers = { Authorization: "Bearer " + token };
+  if (kind.startsWith("image/")) return <Image source={{ uri, headers }} resizeMode="contain" style={s.sheet} />;
+  if (!playing) return <Pressable accessibilityRole="button" onPress={() => setPlaying(true)} style={s.play}><Feather name="play-circle" size={20} color="#FFFFFF" /><Text style={s.playText}>Play Video</Text></Pressable>;
+  // Loaded under the site's own address, so the video request carries the sign-in cookie.
+  return <View style={s.video}><WebView originWhitelist={["*"]} sharedCookiesEnabled thirdPartyCookiesEnabled allowsFullscreenVideo source={{ baseUrl: api, html: '<body style="margin:0;background:#000"><video src="' + uri + '" controls autoplay playsinline style="width:100%;height:100vh"></video></body>' }} /></View>;
+}
+
+function Incidents({ request, colors, api, token }: { request: Request; colors: Colors; api: string; token: string }) {
   const [filter, setFilter] = useState("open");
   const [open, setOpen] = useState<number | null>(null);
   const [notes, setNotes] = useState("");
@@ -219,7 +244,10 @@ function Incidents({ request, colors }: { request: Request; colors: Colors }) {
         <Text numberOfLines={open === item.id ? undefined : 2} style={[s.body, { color: colors.ink }]}>{item.description}</Text>
       </Pressable>
       {open === item.id ? <>
-        <Text style={[s.meta, { color: colors.muted }]}>Reported by {item.reporter_name || "a site visitor"}{item.videos.length ? " · " + item.videos.length + " attachment(s), viewable on the website" : ""}</Text>
+        <Text style={[s.meta, { color: colors.muted }]}>Reported by {item.reporter_name || "a site visitor"}{item.reporter_phone ? " · " + item.reporter_phone : ""}</Text>
+        <Contact phone={item.reporter_phone} name={item.reporter_name || undefined} />
+        {item.videos.map(file => <Attachment key={file.id} uri={api + "/api/operations/incidents/" + item.id + "/videos/" + file.id} kind={file.content_type || ""} api={api} token={token} />)}
+        {!item.videos.length ? <Text style={[s.meta, { color: colors.muted }]}>No photos or videos attached.</Text> : null}
         <TextInput value={notes} onChangeText={setNotes} multiline maxLength={3000} placeholder="Resolution notes" placeholderTextColor="#8793a3" style={[s.input, { color: colors.ink, borderColor: colors.line }]} />
         <View style={s.row}>
           {["open", "investigating", "resolved", "closed"].map(status => <Button key={status} label={status === item.status ? "Save " + title(status) : title(status)} tone={status === item.status ? "teal" : "plain"} disabled={busy} onPress={() => update(item, status)} />)}
@@ -255,18 +283,19 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
     void act(async () => {
       const result = await request("/api/admin/agent-applications/" + item.id + "/approve", "POST", {});
       // The agent cannot sign in without this, so show it when neither message got through.
-      if (!result.email_sent && !result.sms_sent) showDialog("Send These Details Yourself", "Email and SMS were not sent. Temporary password: " + result.temporary_password);
+      if (!result.email_sent && !result.sms_sent) showDialog("Send These Details Yourself", "Email and SMS were not sent. Temporary password: " + result.temporary_password, [{ text: "Close" }, { text: "Share", onPress: () => void Share.share({ message: "PollEye sign-in for " + item.full_name + "\nPhone: " + item.phone_number + "\nTemporary password: " + result.temporary_password }) }]);
       return result;
     });
   });
 
   return <>
-    <Chips options={["applications", "assigned"]} value={view} onChange={setView} colors={colors} />
+    <Chips options={["applications", "assigned", "application_link"]} value={view} onChange={setView} colors={colors} />
     <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
-    {view === "applications" ? <>
+    {view === "application_link" ? <ApplicationLinks request={request} colors={colors} /> : view === "applications" ? <>
       {data?.applications.map(item => <Card key={item.id} colors={colors}>
         <Text style={[s.name, { color: colors.ink }]}>{item.full_name}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{item.phone_number} · {item.email}</Text>
+        <Contact phone={item.phone_number} name={item.full_name} />
         <Text style={[s.meta, { color: colors.muted }]}>{item.polling_unit?.name}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
         <View style={s.row}>
@@ -279,6 +308,7 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
       <TextInput value={search} onChangeText={setSearch} placeholder="Search agent or polling unit" placeholderTextColor="#8793a3" style={[s.search, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.card }]} />
       {assigned.slice(0, 50).map(item => <Card key={item.id} colors={colors}>
         <Text style={[s.name, { color: colors.ink }]}>{item.agent.full_name}</Text>
+        <Contact phone={item.agent.phone_number} name={item.agent.full_name} />
         <Text style={[s.meta, { color: colors.muted }]}>{item.polling_unit.name}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
         <View style={s.row}>
@@ -300,7 +330,121 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
   </>;
 }
 
+type Link = { id: number; url: string; is_active: boolean; expires_at: string; application_count: number };
+function ApplicationLinks({ request, colors }: { request: Request; colors: Colors }) {
+  const { data, error, notice, busy, load, act } = useAdmin<Link[]>(() => request("/api/admin/agent-application-links"), [request]);
+  const live = data?.filter(item => item.is_active && new Date(item.expires_at).getTime() > Date.now()) || [];
+  const share = (url: string) => void Share.share({ message: "Apply to be a PollEye polling-unit agent: " + url });
+  return <>
+    <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
+    <Button label="Create New Link (30 Days)" disabled={busy} onPress={() => void act(() => request("/api/admin/agent-application-links", "POST", { expires_in_days: 30 }), "Link created.")} />
+    {live.map(item => <Card key={item.id} colors={colors}>
+      <Text selectable style={[s.body, { color: colors.ink, marginTop: 0 }]}>{item.url}</Text>
+      <Text style={[s.meta, { color: colors.muted }]}>{item.application_count} application(s) · Expires {when(item.expires_at)}</Text>
+      <View style={s.row}>
+        <Button label="Share" onPress={() => share(item.url)} />
+        <Button label="Close Link" tone="red" disabled={busy} onPress={() => confirm("Close This Link?", "Nobody will be able to apply with it any more.", "Close Link", () => void act(() => request("/api/admin/agent-application-links/" + item.id + "/close", "PATCH")), true)} />
+      </View>
+    </Card>)}
+    {data && !live.length ? <Text style={{ color: colors.muted }}>No open application link.</Text> : null}
+  </>;
+}
+
+type Area = { name: string; units: number; reported: number; no_agent: number };
+type CoverageData = { election: string | null; totals: Omit<Area, "name">; areas: Area[]; polling_units: { id: number; code: string; name: string; reported: boolean; agents: { full_name: string; phone_number: string | null }[] }[] };
+function Coverage({ request, colors }: { request: Request; colors: Colors }) {
+  const [lga, setLga] = useState("");
+  const [ward, setWard] = useState("");
+  const [filter, setFilter] = useState("all");
+  const { data, error, load } = useAdmin<CoverageData & { key: string }>(async () => {
+    const query = [lga && "lga=" + encodeURIComponent(lga), ward && "ward=" + encodeURIComponent(ward)].filter(Boolean).join("&");
+    return { ...(await request("/api/admin/coverage" + (query ? "?" + query : ""))), key: lga + "/" + ward };
+  }, [request, lga, ward]);
+  const up = useCallback(() => { if (ward) setWard(""); else setLga(""); }, [ward]);
+  useEffect(() => {
+    if (!lga) return;
+    const back = BackHandler.addEventListener("hardwareBackPress", () => { up(); return true; });
+    return () => back.remove();
+  }, [lga, up]);
+  // Never show the previous area's figures under a new heading while loading.
+  const shown = data && data.key === lga + "/" + ward ? data : null;
+  const units = (shown?.polling_units || []).filter(unit => filter === "all" ? true : filter === "no_result" ? !unit.reported : !unit.agents.length);
+  return <>
+    {lga ? <Pressable onPress={up} style={s.backRow}><Feather name="arrow-left" size={16} color={TEAL} /><Text style={s.retry}>{ward ? lga : "All LGAs"}</Text></Pressable> : null}
+    <Status error={error} notice="" loading={!shown} onRetry={() => void load()} />
+    {shown ? <Card colors={colors}>
+      <Text style={[s.name, { color: colors.ink }]}>{ward || lga || "Rivers State"}</Text>
+      <Text style={[s.meta, { color: colors.muted }]}>{shown.election || "No active election"}</Text>
+      <Text style={[s.body, { color: colors.ink }]}>{shown.totals.reported.toLocaleString("en-NG")} of {shown.totals.units.toLocaleString("en-NG")} units have sent a result</Text>
+      <View style={s.track}><View style={[s.fill, { width: ((shown.totals.units ? shown.totals.reported / shown.totals.units : 0) * 100 + "%") as `${number}%` }]} /></View>
+      <Text style={[s.meta, { color: shown.totals.no_agent ? RED : colors.muted }]}>{shown.totals.no_agent.toLocaleString("en-NG")} without an agent</Text>
+    </Card> : null}
+    {shown?.areas.map(area => <Pressable key={area.name} accessibilityRole="button" onPress={() => { if (lga) setWard(area.name); else setLga(area.name); }}><Card colors={colors}>
+      <View style={s.line}><Text style={[s.name, { color: colors.ink, flex: 1 }]}>{area.name}</Text><Text style={[s.name, { color: colors.ink }]}>{area.reported}/{area.units}</Text></View>
+      <View style={s.track}><View style={[s.fill, { width: ((area.units ? area.reported / area.units : 0) * 100 + "%") as `${number}%` }]} /></View>
+      <Text style={[s.meta, { color: area.no_agent ? RED : colors.muted }]}>{area.no_agent} without an agent</Text>
+    </Card></Pressable>)}
+    {ward && shown ? <>
+      <Chips options={["all", "no_result", "no_agent"]} value={filter} onChange={setFilter} colors={colors} />
+      {units.map(unit => <Card key={unit.id} colors={colors}>
+        <Text style={[s.name, { color: colors.ink }]}>{unit.name}</Text>
+        <Text style={[s.meta, { color: colors.muted }]}>{unit.code}</Text>
+        <View style={s.row}><Pill value={unit.reported ? "resolved" : "waiting"} label={unit.reported ? "Result Sent" : "No Result"} /></View>
+        {unit.agents.map(agent => <View key={agent.full_name + agent.phone_number}><Text style={[s.meta, { color: colors.ink }]}>{agent.full_name}</Text><Contact phone={agent.phone_number} name={agent.full_name} /></View>)}
+        {!unit.agents.length ? <Text style={[s.meta, { color: RED }]}>No agent assigned</Text> : null}
+      </Card>)}
+      {!units.length ? <Text style={{ color: colors.muted }}>No units in this list.</Text> : null}
+    </> : null}
+  </>;
+}
+
+type Account = { id: number; full_name: string; email: string; phone_number: string | null; role: string; is_active: boolean };
+function Accounts({ request, colors }: { request: Request; colors: Colors }) {
+  const [search, setSearch] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const { data, error, notice, busy, load, act } = useAdmin<Account[]>(async () => (await request("/api/admin/users")).users, [request]);
+  const rows = (data || []).filter(item => (item.full_name + " " + item.email + " " + (item.phone_number || "")).toLowerCase().includes(search.trim().toLowerCase()));
+  const field = [s.search, { marginTop: 10, color: colors.ink, borderColor: colors.line }];
+  const toggle = (item: Account) => confirm((item.is_active ? "Deactivate " : "Reactivate ") + item.full_name + "?", item.is_active ? "They will be signed out and unable to sign in." : "They will be able to sign in again.", item.is_active ? "Deactivate" : "Reactivate", () =>
+    void act(() => request("/api/admin/users/" + item.id, "PATCH", { full_name: item.full_name, email: item.email, phone_number: item.phone_number, role: "agent", is_active: !item.is_active })), item.is_active);
+  const create = () => confirm("Add Administrator?", name.trim() + " will have full control of PollEye.", "Add", () => void act(async () => {
+    const result = await request("/api/admin/users/admins", "POST", { full_name: name.trim(), email: email.trim(), phone_number: phone.trim() || null });
+    showDialog("Administrator Added", "Temporary password: " + result.temporary_password + "\nIt is shown only once.", [{ text: "Close" }, { text: "Share", onPress: () => void Share.share({ message: "PollEye admin sign-in\nEmail: " + result.email + "\nTemporary password: " + result.temporary_password }) }]);
+    setName(""); setEmail(""); setPhone(""); setAdding(false);
+    return result;
+  }, "Administrator added."));
+  return <>
+    <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
+    <Button label={adding ? "Cancel" : "Add Administrator"} tone={adding ? "plain" : "teal"} onPress={() => setAdding(!adding)} />
+    {adding ? <Card colors={colors}>
+      <TextInput value={name} onChangeText={setName} placeholder="Full name" placeholderTextColor="#8793a3" style={field} />
+      <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email address" placeholderTextColor="#8793a3" style={field} />
+      <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Phone number (optional)" placeholderTextColor="#8793a3" style={field} />
+      <View style={s.row}><Button label="Create Account" disabled={busy || name.trim().length < 2 || !email.includes("@")} onPress={create} /></View>
+    </Card> : null}
+    <TextInput value={search} onChangeText={setSearch} placeholder="Search name, email or phone" placeholderTextColor="#8793a3" style={[s.search, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.card }]} />
+    {rows.slice(0, 50).map(item => <Card key={item.id} colors={colors}>
+      <Text style={[s.name, { color: colors.ink }]}>{item.full_name}</Text>
+      <Text style={[s.meta, { color: colors.muted }]}>{item.email}</Text>
+      <View style={s.row}><Pill value={item.role === "admin" ? "verified" : "closed"} label={title(item.role)} />{!item.is_active ? <Pill value="disputed" label="Deactivated" /> : null}</View>
+      <Contact phone={item.phone_number} name={item.full_name} />
+      {item.role === "agent" ? <View style={s.row}><Button label={item.is_active ? "Deactivate" : "Reactivate"} tone={item.is_active ? "red" : "plain"} disabled={busy} onPress={() => toggle(item)} /></View> : null}
+    </Card>)}
+    {rows.length > 50 ? <Text style={{ color: colors.muted }}>Showing 50 of {rows.length}. Search to narrow the list.</Text> : null}
+  </>;
+}
+
 const s = StyleSheet.create({
+  contact: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 38, borderWidth: 1, borderColor: TEAL, borderRadius: 20, paddingHorizontal: 14 },
+  contactText: { color: TEAL, fontSize: 12, fontWeight: "800" },
+  play: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 56, borderRadius: 12, backgroundColor: "#132440", marginTop: 10 },
+  playText: { color: "#FFFFFF", fontWeight: "800" },
+  video: { height: 240, marginTop: 10, borderRadius: 12, overflow: "hidden", backgroundColor: "#000000" },
+  track: { height: 7, borderRadius: 4, backgroundColor: "#E6EBEF", overflow: "hidden", marginTop: 8 },
+  fill: { height: 7, backgroundColor: "#5CC8BB" },
   pill: { borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { fontSize: 11, fontWeight: "800" },
   card: { borderRadius: 18, padding: 16, borderWidth: 1 },

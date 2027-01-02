@@ -9,7 +9,7 @@ import httpx
 from sqlalchemy import delete, event, select
 from sqlalchemy.orm import Session
 
-from ..models import PushDevice
+from ..models import PushDevice, User
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +19,7 @@ EXPO_RECEIPTS_URL = "https://exp.host/--/api/v2/push/getReceipts"
 SYMBOLS = {
     "announcement": "📢", "result": "🗳️", "inec": "📅", "court": "⚖️",
     "urgent": "🟡", "security": "🔴", "incident": "🔴", "resolved": "🟢",
+    "admin_result": "🗳️", "admin_incident": "🔴", "admin_application": "👤",
     "inec_down": "🔴", "inec_up": "🟢", "inec_slow": "🟡", "inec_news": "📰", "community": "💬",
 }
 
@@ -37,6 +38,15 @@ def _problem(item: dict) -> str:
     return " ".join(part for part in (code, item.get("message") or "") if part) or "Unknown error"
 
 
+def push_admins(db: Session, *, title: str, body: str, kind: str) -> None:
+    """Alert the phones of signed-in administrators. Call after the record is saved."""
+    try:
+        queue_push(db, title=title, body=body, kind=kind, scope="admins", scope_key="admins")
+        db.commit()
+    except Exception:
+        logger.exception("Admin alert failed")
+
+
 def deliver(bind, message: dict, check_receipts: bool = False) -> dict:
     """Send one push and report how many phones there were and what went wrong, if anything."""
     report = {"phones": 0, "accepted": 0, "problem": ""}
@@ -46,6 +56,9 @@ def deliver(bind, message: dict, check_receipts: bool = False) -> dict:
             column = {"unit": PushDevice.unit_key, "ward": PushDevice.ward_key, "lga": PushDevice.lga_key}.get(message["scope"])
             if column is not None:
                 query = query.where(column == message["scope_key"])
+            elif message["scope"] == "admins":
+                query = query.join(User, User.id == PushDevice.admin_user_id).where(
+                    User.role == "admin", User.is_active.is_(True))
             elif message["scope"] != "everyone":
                 return report
             if message["kind"] in ("inec_down", "inec_up", "inec_news", "inec_slow"):

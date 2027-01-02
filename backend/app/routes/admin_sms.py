@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from ..database import SessionLocal, get_db
 from ..models import AgentAssignment, AuditLog, PollingUnit, User
-from ..security import require_admin
+from ..security import require_admin, verify_password
 from ..services.organization_service import sms_sender_name
 from ..services.sms_service import send_sms
 from ..utils.phone import normalize_nigerian_phone
@@ -58,6 +58,8 @@ def _assignment_login_message(
     )
     password_details = (
         f"Temporary password: {default_password}. Change it after signing in."
+        if must_change_password and default_password
+        else "Use the temporary password we sent you, or Forgot password."
         if must_change_password
         else "Use your existing password, or Forgot password if needed."
     )
@@ -247,7 +249,11 @@ def send_admin_sms(
         units_by_agent = {agent_id: unit for agent_id, unit in assignments}
         login_url = f"{os.getenv('FRONTEND_URL', 'http://localhost:5173').rstrip('/')}/login"
         default_password = os.getenv("DEFAULT_AGENT_PASSWORD", "12345")
+        # Only repeat the shared password to accounts that actually still use it.
+        uses_default: dict[str, bool] = {}
         for phone, user in users_by_phone.items():
+            if user.must_change_password and user.hashed_password not in uses_default:
+                uses_default[user.hashed_password] = verify_password(default_password, user.hashed_password)
             unit = units_by_agent.get(user.id)
             personalized = _assignment_login_message(
                 full_name=user.full_name,
@@ -255,7 +261,7 @@ def send_admin_sms(
                 polling_unit=unit,
                 login_url=login_url,
                 must_change_password=user.must_change_password,
-                default_password=default_password,
+                default_password=default_password if uses_default.get(user.hashed_password) else "",
             )
             deliveries.append((phone, personalized))
     else:

@@ -1017,6 +1017,8 @@ class PushDevice(Base):
     inec_alerts: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     chat_rooms: Mapped[str] = mapped_column(String(40), nullable=False, default="everyone,lga,ward,unit")
     chat_quiet: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # Set while an administrator is signed in on this phone, so it also gets admin alerts.
+    admin_user_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )

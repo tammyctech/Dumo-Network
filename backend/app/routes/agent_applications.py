@@ -20,6 +20,7 @@ from ..models import (
     Ward,
 )
 from ..security import hash_password, require_admin
+from ..services.push_service import push_admins
 from ..services.email_service import send_agent_approval_email, send_bulk_system_email
 from ..services.sms_service import send_agent_approval_sms
 from ..services.organization_service import admin_notification_recipients, email_sender_name, sms_sender_name
@@ -31,7 +32,6 @@ from ..utils.names import normalize_person_name
 router = APIRouter(tags=["Agent Applications"])
 logger = logging.getLogger(__name__)
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
-DEFAULT_AGENT_PASSWORD = os.getenv("DEFAULT_AGENT_PASSWORD", "12345")
 
 
 class LinkCreate(BaseModel):
@@ -53,6 +53,8 @@ class ReviewRequest(BaseModel):
 
 
 def _notify_admins_of_application(db: Session, item: AgentApplication, unit: PollingUnit) -> None:
+    push_admins(db, kind="admin_application", title="New Agent Application",
+                body=f"{item.full_name} for {unit.name}, {unit.lga}")
     recipients = admin_notification_recipients(db)
     if not recipients:
         return
@@ -286,11 +288,12 @@ def approve_application(
         raise HTTPException(409, "The selected polling unit no longer exists.")
     if db.scalar(select(User.id).where((User.email == item.email) | (User.phone_number == item.phone_number))):
         raise HTTPException(409, "An account already uses this email address or phone number.")
+    temporary = secrets.token_urlsafe(9)
     agent = User(
         full_name=item.full_name,
         email=item.email,
         phone_number=item.phone_number,
-        hashed_password=hash_password(DEFAULT_AGENT_PASSWORD),
+        hashed_password=hash_password(temporary),
         role="agent",
         is_active=True,
         must_change_password=True,
@@ -313,7 +316,7 @@ def approve_application(
         recipient=item.email,
         full_name=item.full_name,
         phone_number=item.phone_number,
-        temporary_password=DEFAULT_AGENT_PASSWORD,
+        temporary_password=temporary,
         lga=unit.lga,
         ward=unit.ward,
         polling_unit_code=unit.code,
@@ -323,7 +326,7 @@ def approve_application(
     sms_sent, sms_error = send_agent_approval_sms(
         recipient=item.phone_number,
         full_name=item.full_name,
-        temporary_password=DEFAULT_AGENT_PASSWORD,
+        temporary_password=temporary,
         lga=unit.lga,
         ward=unit.ward,
         polling_unit_code=unit.code,
@@ -332,7 +335,7 @@ def approve_application(
     )
     return {
         "message": "Application approved. The agent can log in with their phone number and the temporary password.",
-        "temporary_password": DEFAULT_AGENT_PASSWORD,
+        "temporary_password": temporary,
         "email_sent": email_sent,
         "email_error": email_error,
         "sms_sent": sms_sent,

@@ -159,6 +159,7 @@ def list_assignments(
                     "id": agent.id,
                     "full_name": agent.full_name,
                     "email": agent.email,
+                    "phone_number": agent.phone_number,
                     "role": agent.role,
                     "is_active": agent.is_active,
                 },

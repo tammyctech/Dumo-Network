@@ -252,6 +252,7 @@ def get_result_submission(
             "agent": {
                 "id": agent.id if agent else None,
                 "full_name": agent.full_name if agent else "Public submission",
+                "phone_number": agent.phone_number if agent else None,
             },
 
             "accredited_voters": submission.accredited_voters,
