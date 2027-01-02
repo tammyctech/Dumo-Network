@@ -727,6 +727,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
       const pages = Math.max(1, Math.ceil(rows.length / 10));
       const current = Math.min(page, pages - 1);
       return <>
+        {loaded?.resetIds ? <Text style={[s.name, { color: colors.ink }]}>Passwords reset: {reset} · Still to reset: {active.length - reset}</Text> : null}
     {rows.slice(current * 10, current * 10 + 10).map(item => <Card key={item.id} colors={colors}>
       <Person name={item.full_name} colors={colors} />
       <Text style={[s.meta, { color: colors.muted }]}>{item.email}</Text>
