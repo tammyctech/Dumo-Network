@@ -370,8 +370,8 @@ function FirstRunChoice({dark,onFind,onAgent,onGuest}:{dark:boolean;onFind:()=>v
       <Feather name="chevron-right" size={21} color={muted}/>
     </Pressable>
     <Pressable onPress={onGuest} style={{backgroundColor:dark?"#183d35":"#e7f5ec",borderRadius:18,padding:17,alignItems:"center",marginTop:13}}>
-      <Text style={{fontFamily:"RobotoBold",fontSize:15,color:dark?"#d5f4e7":"#0F766E"}}>I Am Outside Rivers State</Text>
-      <Text style={{fontFamily:"Roboto",fontSize:12,color:muted,marginTop:4}}>View the results without choosing a polling unit</Text>
+      <Text style={{fontFamily:"RobotoBold",fontSize:15,color:dark?"#d5f4e7":"#0F766E"}}>View Live Results</Text>
+      <Text style={{fontFamily:"Roboto",fontSize:12,color:muted,marginTop:4}}>Without choosing a polling unit</Text>
     </Pressable>
     <Text style={{fontFamily:"Roboto",fontSize:11,lineHeight:17,color:muted,textAlign:"center",marginTop:17}}>A polling unit is required to submit results or join a polling-unit community.</Text>
   </View>;
