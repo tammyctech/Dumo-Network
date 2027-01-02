@@ -19,6 +19,7 @@ from ..political_parties import REGISTERED_PARTY_ACRONYMS, REGISTERED_POLITICAL_
 from ..security import require_admin
 from ..services.photo_screening import screen_photo
 from ..services.push_service import push_admins
+from ..services.registered_voters import registered_voters
 from ..services.result_flags import AI_REASONS, anomalies
 from .notifications import create_notification_event
 from .irev_comparisons import _read_image
@@ -93,11 +94,12 @@ def _copy_at_unit(db: Session, clean: bytes, election_id: int, polling_unit_id: 
     return False
 
 
-def _reasons(report: PublicResultReport) -> list[str]:
+def _reasons(report: PublicResultReport, unit: PollingUnit) -> list[str]:
     """Why this public sheet is flagged, if it is."""
     photo = [AI_REASONS[report.ai_flag]] if report.ai_flag in AI_REASONS else []
     return photo + [message for _, _, message in anomalies(
-        report.accredited_voters, report.valid_votes, report.rejected_votes, report.party_results)]
+        report.accredited_voters, report.valid_votes, report.rejected_votes, report.party_results,
+        registered_voters(unit))]
 
 
 @router.get("/options")
@@ -225,7 +227,7 @@ async def submit_public_report(
             _announce(db, unit)
         db.commit()
         db.refresh(report)
-        reasons = _reasons(report)
+        reasons = _reasons(report, unit)
         place = f"{unit.code} - {unit.name}, {unit.lga}"
         push_admins(db, kind="admin_sheet", title="Flagged Result Upload" if reasons else "Public Result Sheet",
                     body=f"{place}. Why: {' '.join(reasons)} Open Results, then Public." if reasons
@@ -297,7 +299,7 @@ def recent_public_reports(db: Session = Depends(get_db), _=Depends(require_admin
             "party_results": report.party_results,
             "submitted_at": report.submitted_at.isoformat(),
             "ai_flag": report.ai_flag,
-            "flag_reasons": _reasons(report),
+            "flag_reasons": _reasons(report, unit),
             "verification_status": report.verification_status,
         }
         for report, unit in rows
@@ -347,7 +349,8 @@ def _add_to_record(db: Session, report: PublicResultReport, admin) -> ResultSubm
     db.add(submission)
     db.flush()
     # A counted sheet keeps the reasons it was flagged for.
-    flags = anomalies(report.accredited_voters, report.valid_votes, report.rejected_votes, report.party_results)
+    flags = anomalies(report.accredited_voters, report.valid_votes, report.rejected_votes, report.party_results,
+                      registered_voters(db.get(PollingUnit, report.polling_unit_id)))
     photo = getattr(report, "ai_flag", None)
     if photo in AI_REASONS:
         flags.insert(0, (photo, "high", AI_REASONS[photo]))

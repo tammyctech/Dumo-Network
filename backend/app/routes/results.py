@@ -17,6 +17,7 @@ from ..models import (
 )
 from ..security import get_current_user
 from ..services.push_service import push_admins
+from ..services.registered_voters import registered_voters
 from ..services.result_flags import anomalies
 from ..services.email_service import send_bulk_system_email
 from ..services.organization_service import admin_notification_recipients, email_sender_name
@@ -251,6 +252,7 @@ def submit_election_result(
         anomaly_rows = anomalies(
             payload.accredited_voters, payload.valid_votes, payload.rejected_votes,
             {item.party.strip().upper(): item.votes for item in payload.party_results},
+            registered_voters(polling_unit),
         )
         for flag_type, severity, message in anomaly_rows:
             db.add(ResultFlag(

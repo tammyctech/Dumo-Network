@@ -8,9 +8,13 @@ AI_REASONS = {
 }
 
 
-def anomalies(accredited: int, valid: int, rejected: int, votes: dict[str, int]) -> list[tuple[str, str, str]]:
+def anomalies(accredited: int, valid: int, rejected: int, votes: dict[str, int],
+              registered: int | None = None) -> list[tuple[str, str, str]]:
     """Problems in the figures, as (type, severity, message)."""
     found = []
+    if registered is not None and accredited > registered:
+        found.append(("accredited_above_registered", "high",
+                      f"{accredited:,} voters were accredited but only {registered:,} are registered at this unit."))
     if accredited and rejected / accredited > 0.10:
         found.append(("high_rejection_rate", "medium",
                       f"Rejected votes are {rejected:,} of {accredited:,} accredited voters "
