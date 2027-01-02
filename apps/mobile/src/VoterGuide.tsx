@@ -3,6 +3,7 @@ import { Image, Linking, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Vi
 import { Feather } from "@expo/vector-icons";
 import { Text } from "./text";
 import { C } from "./brand";
+import VotingScene from "./VotingScene";
 
 type Video = { title: string; url: string };
 const videoId = (url: string) => url.match(/(?:v=|shorts\/|youtu\.be\/)([\w-]{11})/)?.[1] ?? "";
@@ -42,6 +43,10 @@ export default function VoterGuide({ api, dark, visible, onClose }: { api: strin
         <Text style={s.heading}>Voter's Guide</Text>
       </View>
       <ScrollView contentContainerStyle={s.list}>
+        {visible ? <View style={[s.card, card]}>
+          <Text style={[s.title, ink]}>At the Polling Unit</Text>
+          <VotingScene dark={dark} />
+        </View> : null}
         {videos.length ? <View style={[s.card, card]}>
           <Text style={[s.title, ink]}>Watch and Learn</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
