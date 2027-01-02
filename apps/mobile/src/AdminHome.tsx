@@ -9,7 +9,7 @@ import AdminAppearance from "./AdminAppearance";
 import AdminSections, { AdminSection } from "./AdminSections";
 import { AdminChat } from "./DirectChat";
 
-type Props = { api: string; token: string; dark: boolean; start?: AdminSection | "activity" | null; onBack: () => void; onSignOut: () => void };
+type Props = { api: string; token: string; dark: boolean; start?: AdminSection | "activity" | "chat" | null; onBack: () => void; onSignOut: () => void };
 type Activity = { polling_unit_id: number; polling_unit_name: string; polling_unit_code: string; lga: string; ward: string; active_devices: number };
 type Announcement = { id: number; title: string; scope: string; read_count: number };
 type Screen = "home" | "messages" | "activity" | AdminSection | "appearance" | "chat";
