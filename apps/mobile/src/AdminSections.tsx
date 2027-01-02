@@ -5,7 +5,7 @@ import { ActivityIndicator, BackHandler, Image, Linking, Pressable, ScrollView, 
 import { showDialog } from "./dialog";
 import SubmitResult from "./SubmitResult";
 import { Feather } from "@expo/vector-icons";
-import { WebView } from "react-native-webview";
+import { WebView } from "./webview";
 import { Text, TextInput } from "./text";
 import { partyLogoUrls } from "./partyLogoUrls";
 

@@ -34,7 +34,7 @@ const API = process.env.EXPO_PUBLIC_API_URL || "https://dumo-network.vercel.app"
 // The phone does not reliably keep the sign-in cookie after the app is closed,
 // so the app also saves the renewal key itself until the agent or admin signs out.
 const REFRESH_KEY = "polleye.session.refresh.v1";
-const saveSession = async (token?: string) => { if (token) { try { await AsyncStorage.setItem(REFRESH_KEY, token); } catch {} } };
+const saveSession = async (token?: string) => { if (token && Platform.OS !== "web") { try { await AsyncStorage.setItem(REFRESH_KEY, token); } catch {} } };
 const forgetSession = async () => { try { await AsyncStorage.removeItem(REFRESH_KEY); } catch {} };
 const refreshRequest = async () => {
   const saved = await AsyncStorage.getItem(REFRESH_KEY).catch(() => null);

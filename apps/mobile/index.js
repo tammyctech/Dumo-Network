@@ -1,3 +1,4 @@
+import "./src/webShims";
 import React, { useEffect, useState } from "react";
 import { registerRootComponent } from "expo";
 import { loadBrand } from "./src/brand";

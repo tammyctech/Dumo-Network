@@ -1,8 +1,9 @@
+import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo-modules-core";
 
 // Installs made before location support was added do not contain the native
 // module, so it is only loaded when the app really has it.
-export const locationAvailable = () => requireOptionalNativeModule("ExpoLocation") != null;
+export const locationAvailable = () => Platform.OS === "web" || requireOptionalNativeModule("ExpoLocation") != null;
 
 export async function currentPosition() {
   const Location = require("expo-location") as typeof import("expo-location");
