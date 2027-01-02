@@ -1,7 +1,8 @@
 import { C } from "./brand";
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ActivityIndicator, Modal, Pressable, ScrollView, View } from "react-native";
+import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import { AppIcon } from "./ui";
 import { currentPosition, locationAvailable } from "./location";
 import { Button, Card, Notice, Screen, T, theme } from "./ui";
@@ -79,6 +80,8 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
     }catch(e){setError(e instanceof Error?e.message:"Could not save your polling unit on this device. Please try again.");}
     finally{setSaving(false);}
   };
+  const place=saved as Partial<Nearby>|null;
+  const coordinates=Number.isFinite(place?.latitude)&&Number.isFinite(place?.longitude)?place?.latitude+","+place?.longitude:"";
   const row=(u:Unit,distance?:number)=>{
     const isDraft=draftUnit?.id===u.id;
     return <Pressable key={u.id} disabled={saving} onPress={()=>setDraftUnit(u)} accessibilityRole="button" accessibilityState={{selected:isDraft}} accessibilityLabel={u.name+", "+u.code+(isDraft?", selected":"") } style={{padding:13,borderRadius:13,borderWidth:isDraft?2:1,borderColor:isDraft?t.green:t.border,backgroundColor:isDraft?t.greenSoft:t.card,marginTop:8,opacity:saving?0.65:1}}>
@@ -94,22 +97,33 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
 
   return <Screen t={t}>
     {onBack&&<Pressable accessibilityRole="button" onPress={onBack} style={{flexDirection:"row",alignItems:"center",gap:7,paddingVertical:8,alignSelf:"flex-start"}}><AppIcon name="arrow-left" size={18} color={t.text}/><T t={t} bold>Back</T></Pressable>}
-    <T t={t} size={11} bold color={C.primary}>POLLING UNIT LOCATOR</T>
-    <T t={t} size={28} bold>Find My Polling Unit</T>
-    {saved&&!changing ? <Card t={t}>
-      <T t={t} size={12} bold color={C.primary}>YOUR SAVED POLLING UNIT</T>
-      <T t={t} size={19} bold>{saved.name}</T>
-      <T t={t} muted>{saved.code}</T>
-      <View style={{height:1,backgroundColor:t.border,marginVertical:12}}/>
-      <T t={t} size={12} muted>WARD</T>
-      <T t={t} bold>{saved.ward}</T>
-      <T t={t} size={12} muted style={{marginTop:8}}>LOCAL GOVERNMENT AREA</T>
-      <T t={t} bold>{saved.lga}</T>
-      <Pressable accessibilityRole="button" onPress={()=>{setChanging(true);setError("");}} style={{alignSelf:"flex-start",flexDirection:"row",alignItems:"center",gap:6,marginTop:18,paddingVertical:6}}>
-        <T t={t} bold color={C.primary}>Change Unit</T>
-        <AppIcon name="arrow-right" size={15} color={C.primary}/>
-      </Pressable>
-    </Card> : <>
+    {saved&&!changing ? <>
+      <View style={{borderRadius:20,overflow:"hidden",borderWidth:1,borderColor:t.border,backgroundColor:t.card,elevation:3}}>
+        <View style={{backgroundColor:C.header,padding:18,gap:12}}>
+          <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10}}>
+            <View style={{width:44,height:44,borderRadius:14,backgroundColor:C.primary,alignItems:"center",justifyContent:"center"}}><Feather name="map-pin" size={21} color="#FFFFFF"/></View>
+            <View style={{flexDirection:"row",alignItems:"center",gap:6,paddingHorizontal:11,minHeight:30,borderRadius:15,backgroundColor:"rgba(255,255,255,0.14)"}}><Feather name="check-circle" size={13} color="#6EE7B7"/><T t={t} size={12} bold color="#FFFFFF">Saved</T></View>
+          </View>
+          <View style={{gap:4}}>
+            <T t={t} size={11} bold color="#A9B8D0" style={{letterSpacing:1.2}}>YOUR POLLING UNIT</T>
+            <T t={t} size={19} bold color="#FFFFFF">{saved.name}</T>
+          </View>
+          <View style={{alignSelf:"flex-start",paddingHorizontal:11,paddingVertical:5,borderRadius:8,borderWidth:1,borderColor:"rgba(255,255,255,0.25)"}}><T t={t} size={13} bold color="#FFFFFF" style={{letterSpacing:0.8}}>{saved.code}</T></View>
+        </View>
+        <View style={{paddingHorizontal:18}}>
+          {([["flag","Ward",saved.ward],["map","Local Government Area",saved.lga],["globe","State","Rivers"]] as const).map(([icon,label,value],index)=><View key={label} style={{flexDirection:"row",alignItems:"center",gap:14,paddingVertical:14,borderTopWidth:index?1:0,borderTopColor:t.border}}>
+            <View style={{width:38,height:38,borderRadius:12,backgroundColor:t.soft,alignItems:"center",justifyContent:"center"}}><Feather name={icon} size={17} color={C.primary}/></View>
+            <View style={{flex:1}}><T t={t} size={12} muted>{label}</T><T t={t} size={15} bold>{value}</T></View>
+          </View>)}
+        </View>
+        <View style={{padding:18,paddingTop:6,gap:10}}>
+          {/* Directions are offered only when the unit's mapped position is known. */}
+          {coordinates&&<Pressable accessibilityRole="link" onPress={()=>void Linking.openURL("https://www.google.com/maps/dir/?api=1&destination="+coordinates)} style={{minHeight:50,borderRadius:13,backgroundColor:C.primary,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8}}><Feather name="navigation" size={17} color="#FFFFFF"/><T t={t} bold color="#FFFFFF">Get Directions</T></Pressable>}
+          <Pressable accessibilityRole="button" onPress={()=>{setChanging(true);setError("");}} style={{minHeight:50,borderRadius:13,borderWidth:1.5,borderColor:C.primary,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8}}><Feather name="repeat" size={16} color={C.primary}/><T t={t} bold color={C.primary}>Change Unit</T></Pressable>
+        </View>
+      </View>
+      <View style={{flexDirection:"row",gap:10,paddingHorizontal:4,marginTop:14}}><Feather name="info" size={15} color={t.muted} style={{marginTop:2}}/><T t={t} size={12} muted style={{flex:1}}>PollEye uses this unit for Community, Submit Result and Report.</T></View>
+    </> : <>
       <T t={t} muted>Choose a polling unit to save it for use throughout PollEye. You can use GPS or search by unit, ward or LGA.</T>
       {!!error&&<Notice t={t} tone="error">{error}</Notice>}
       <Card t={t}>
@@ -170,6 +184,10 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
         <Button t={t} title="Save Polling Unit" busy={saving} onPress={()=>void save(draftUnit)}/>
       </View>}
     </>}
-    {onAgentSignIn&&<Pressable accessibilityRole="button" onPress={onAgentSignIn} style={{minHeight:44,alignItems:"center",justifyContent:"center",marginTop:8}}><T t={t} size={13} bold color={C.primary}>Agent Sign In</T></Pressable>}
+    {onAgentSignIn&&<Pressable accessibilityRole="button" accessibilityLabel="Agent Sign In" onPress={onAgentSignIn} style={({pressed})=>[{flexDirection:"row",alignItems:"center",gap:14,padding:14,marginTop:18,borderRadius:16,borderWidth:1,borderColor:t.border,backgroundColor:t.card},pressed&&{opacity:0.7}]}>
+      <View style={{width:40,height:40,borderRadius:12,backgroundColor:t.soft,alignItems:"center",justifyContent:"center"}}><Feather name="lock" size={18} color={C.primary}/></View>
+      <View style={{flex:1}}><T t={t} size={15} bold>Agent Sign In</T><T t={t} size={12} muted>For registered election agents</T></View>
+      <Feather name="chevron-right" size={20} color={t.muted}/>
+    </Pressable>}
   </Screen>;
 }
