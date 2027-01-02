@@ -45,7 +45,7 @@ export default function ElectionDay({ api, electionId, over, reported, total, un
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ color: "#8FA3BA", fontSize: 10, fontWeight: "700", letterSpacing: 1.4 }}>YOUR POLLING UNIT</Text>
         <Text numberOfLines={2} style={{ color: "#FFFFFF", fontSize: 14, lineHeight: 19, fontWeight: "700" }}>{unit?.id ? pretty(unit.name) : "Choose Your Polling Unit"}</Text>
-        <Text style={{ color: "#C9D5E3", fontSize: 12 }}>{unit?.id ? pretty(unit.ward) + " Ward" + (unit.code ? " · " + unit.code : "") : "Find it near you or search for it"}{unit?.id ? <Text style={{ color: received ? "#5CC8BB" : "#F3DDAA", fontSize: 12, fontWeight: "700" }}>{" | Result Status - " + (received ? "Submitted" : "Not Submitted")}</Text> : null}</Text>
+        <Text style={{ color: "#C9D5E3", fontSize: 12 }}>{unit?.id ? pretty(unit.ward) + " Ward" : "Find it near you or search for it"}{unit?.id ? <Text style={{ color: received ? "#5CC8BB" : "#F3DDAA", fontSize: 12, fontWeight: "700" }}>{" | Result Status - " + (received ? "Submitted" : "Not Submitted")}</Text> : null}</Text>
       </View>
       <Feather name="chevron-right" size={18} color="#8FA3BA" />
     </Pressable>
