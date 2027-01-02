@@ -13,6 +13,7 @@ import CandidateDetail from "./CandidateDetail";
 import InecStatus from "./InecStatus";
 import VoterGuide from "./VoterGuide";
 import StatusDot, { overallStatus, STATUS_COLORS, type ServiceStatus } from "./StatusDot";
+import ElectionDay from "./ElectionDay";
 
 type InecService = { name: string; status: ServiceStatus };
 
@@ -118,6 +119,7 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
   const [showZeroVoteParties, setShowZeroVoteParties] = useState(false);
   const [inecOpen, setInecOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [preview, setPreview] = useState(false);
   const [pickedCandidate, setPickedCandidate] = useState<string | null>(null);
 
   useEffect(() => {
@@ -269,15 +271,16 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 20 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.primary} colors={[C.primary]} />}>
       {header}
       <View style={s.hero}>
-        {beforeElection ? <View>
+        {!beforeElection || preview ? <ElectionDay api={api} electionId={data?.election?.id} over={today.getTime() > validElectionDay.getTime()} reported={data?.submitted_polling_units} total={data?.total_polling_units} unit={selectedUnit} onSubmit={onSubmit} onReport={onReport} onLocate={onLocate} /> : <View>
           <View style={s.countRow}>
             <Text style={s.heroDays}>{daysUntil}</Text>
             <Text style={s.heroDaysLabel}>{daysUntil === 1 ? "Day" : "Days"}</Text>
           </View>
           <Text style={s.heroTitle}>to {activeElectionName}</Text>
           <Text style={s.heroDate}>{validElectionDay.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</Text>
-        </View> : <Text style={s.heroTitle}>{activeElectionName}</Text>}
-        {hasAssignedUnit && <Pressable accessibilityRole="button" onPress={onLocate} style={s.unitChip}>
+        </View>}
+        {isAdmin && beforeElection && <Pressable accessibilityRole="button" onPress={() => setPreview(value => !value)} style={{ minHeight: 36, justifyContent: "center" }}><Text style={{ color: "#5CC8BB", fontSize: 12 }}>{preview ? "Close Preview" : "Preview Election Day (admin only)"}</Text></Pressable>}
+        {hasAssignedUnit && beforeElection && !preview && <Pressable accessibilityRole="button" onPress={onLocate} style={s.unitChip}>
           <Feather name="map-pin" size={16} color="#25B7A2" />
           <Text style={s.heroUnit}>You are covering <Text style={s.heroUnitBold}>{selectedUnit?.name}</Text>, {selectedUnit?.ward}{selectedUnit?.code ? " · PU Code: " + selectedUnit.code : ""}</Text>
           <Feather name="chevron-right" size={16} color="#8FA3BA" />
