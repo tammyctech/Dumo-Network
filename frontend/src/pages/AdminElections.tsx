@@ -778,7 +778,7 @@ const Icon = card.icon;
               <h2 id="clear-results-title" className="text-lg font-bold">Clear live election data</h2>
             </div>
             <p className="mt-4 text-sm text-slate-700">
-              This permanently removes all submitted results, party votes, reviews, flags, and result-sheet evidence for <strong>{clearTarget.name}</strong>. The election, agents, assignments, polling units, and incidents will remain.
+              This permanently removes all submitted results, party votes, reviews, flags, public result sheets, and result-sheet evidence for <strong>{clearTarget.name}</strong>. The election, agents, assignments, polling units, and incidents will remain.
             </p>
             <label className="mt-5 block text-sm font-medium text-slate-700">
               Type <strong>CLEAR ELECTION RESULTS</strong> to continue

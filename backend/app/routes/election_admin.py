@@ -302,11 +302,10 @@ def clear_election_results(
             delete(ResultSubmission).where(ResultSubmission.id.in_(submission_ids))
         )
 
-    # Public sheets are kept. Ones added to the record can be added again.
-    db.execute(update(PublicResultReport).where(
-        PublicResultReport.election_id == election_id,
-        PublicResultReport.verification_status == "counted",
-    ).values(verification_status="unverified"))
+    # Public sheets go too. A kept one marks its unit as done and blocks the same photo.
+    counts["public_sheets"] = db.execute(
+        delete(PublicResultReport).where(PublicResultReport.election_id == election_id)
+    ).rowcount or 0
 
     # DELETE does not rewind PostgreSQL sequences. Flush the removals first,
     # then align the sequence with the highest submission that still exists.

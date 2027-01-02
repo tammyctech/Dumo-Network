@@ -11,7 +11,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.database import Base
 from app.models import (
-    AuditLog, Election, Incident, PartyResult, PollingUnit, ResultEvidence,
+    AuditLog, Election, Incident, PartyResult, PollingUnit, PublicResultReport, ResultEvidence,
     ResultFlag, ResultReview, ResultSubmission, User,
 )
 from app.routes.election_admin import (
@@ -47,6 +47,12 @@ class ClearElectionResultsTests(unittest.TestCase):
             evidence_file = Path(upload_dir) / "sheet.jpg"
             evidence_file.write_bytes(b"evidence")
             db.add_all([
+                PublicResultReport(election_id=chosen, polling_unit_id=unit.id, image_path="sheet.jpg",
+                    image_hash=str(chosen) * 8, accredited_voters=10, valid_votes=9, rejected_votes=1,
+                    party_results={"APC": 9}, ai_flag="none", verification_status="unverified")
+                for chosen in (election.id, other_election.id)
+            ])
+            db.add_all([
                 PartyResult(submission_id=target.id, party="APC", votes=9),
                 ResultEvidence(submission_id=target.id, file_path=str(evidence_file)),
                 ResultReview(submission_id=target.id, reviewer_id=admin.id, status="verified"),
@@ -65,6 +71,8 @@ class ClearElectionResultsTests(unittest.TestCase):
 
             self.assertEqual(response["deleted"]["submissions"], 1)
             self.assertEqual(response["next_submission_id"], retained_id + 1)
+            self.assertEqual(response["deleted"]["public_sheets"], 1)
+            self.assertEqual(db.scalars(select(PublicResultReport.election_id)).all(), [other_election.id])
             self.assertFalse(evidence_file.exists())
             self.assertIsNone(db.get(ResultSubmission, target_id))
             self.assertIsNotNone(db.get(ResultSubmission, retained_id))

@@ -238,7 +238,7 @@ function Elections({ request, colors }: { request: Request; colors: Colors }) {
         ? <View style={s.badge}><Feather name="check-circle" size={13} color={TEAL} /><Text style={s.badgeText}>Active: Shown to All Users</Text></View>
         : <Button label="Make Active" disabled={busy} onPress={() => confirm("Change Active Election?", item.name + " will be shown to every user on the app and website.", "Make Active", () => void act(() => request("/api/admin/elections/" + item.id + "/activate", "PUT")))} />}
       {clearing === item.id ? <>
-        <Text style={[s.meta, { color: colors.ink }]}>This permanently removes all submitted results, party votes, reviews, flags and result-sheet evidence for {item.name}. Type {phrase} to continue.</Text>
+        <Text style={[s.meta, { color: colors.ink }]}>This permanently removes all submitted results, party votes, reviews, flags, public result sheets and result-sheet evidence for {item.name}. Type {phrase} to continue.</Text>
         <TextInput accessibilityLabel={"Type " + phrase} value={typed} onChangeText={setTyped} autoCapitalize="characters" autoCorrect={false} editable={!busy} placeholder={phrase} placeholderTextColor={colors.muted} style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 10, color: colors.ink }} />
         <View style={s.row}>
           <Button label="Cancel" tone="plain" disabled={busy} onPress={() => startClear(null)} />
