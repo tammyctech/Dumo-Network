@@ -688,12 +688,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const { data: loaded, error, notice, busy, load, act } = useAdmin<{ users: Account[]; resetIds: number[] | null }>(async () => ({
-    users: (await request("/api/admin/users")).users,
-    // null until the server has the status route, so the counts are never guessed.
-    resetIds: await request("/api/admin/assignments/agents/reset-status").then(r => r.reset_ids as number[], () => null),
-  }), [request]);
-  const data = loaded?.users;
+  const { data, error, notice, busy, load, act } = useAdmin<Account[]>(async () => (await request("/api/admin/users")).users, [request]);
   const [page, setPage] = useState(0);
   const rows = (data || []).filter(item => (item.full_name + " " + item.email + " " + (item.phone_number || "")).toLowerCase().includes(search.trim().toLowerCase()));
   const field = [s.search, { marginTop: 10, color: colors.ink, borderColor: colors.line }];
@@ -721,13 +716,9 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
     </Card> : null}
     <TextInput value={search} onChangeText={value => { setSearch(value); setPage(0); }} placeholder="Search name, email or phone" placeholderTextColor="#8793a3" style={[s.search, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.card }]} />
     {(() => {
-      const done = new Set(loaded?.resetIds ?? []);
-      const active = (data || []).filter(item => item.role === "agent" && item.is_active);
-      const reset = active.filter(item => done.has(item.id)).length;
       const pages = Math.max(1, Math.ceil(rows.length / 10));
       const current = Math.min(page, pages - 1);
       return <>
-        {loaded?.resetIds ? <Text style={[s.name, { color: colors.ink }]}>Passwords reset: {reset} · Still to reset: {active.length - reset}</Text> : null}
     {rows.slice(current * 10, current * 10 + 10).map(item => <Card key={item.id} colors={colors}>
       <Person name={item.full_name} colors={colors} />
       <Text style={[s.meta, { color: colors.muted }]}>{item.email}</Text>
