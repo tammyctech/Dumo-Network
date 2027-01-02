@@ -251,6 +251,10 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
           <View style={[card, s.menu]}>
             {history.slice(0, 8).map((item, index) => <View key={item.id} style={[s.menuRow, index > 0 && { borderTopWidth: 1, borderTopColor: colors.line }]}>
               <View style={{ flex: 1 }}><Text style={[s.menuLabel, { color: colors.ink }]}>{item.title}</Text><Text style={[s.small, { color: colors.muted }]}>{item.read_count} reads</Text></View>
+              <Pressable accessibilityRole="button" accessibilityLabel={"Delete " + item.title} hitSlop={10} onPress={() => showDialog("Delete Notification?", "\"" + item.title + "\" will be removed from everyone's in-app inbox. Push alerts already delivered cannot be recalled.", [
+                { text: "Cancel", style: "cancel" },
+                { text: "Delete", style: "destructive", onPress: () => { request("/api/notifications/admin/" + item.id, { method: "DELETE" }).then(() => setHistory(items => items.filter(other => other.id !== item.id))).catch(e => showDialog("Could Not Delete", e instanceof Error ? e.message : "Please try again.")); } },
+              ])}><Feather name="trash-2" size={18} color="#B4303E" /></Pressable>
             </View>)}
           </View>
         </> : null}
