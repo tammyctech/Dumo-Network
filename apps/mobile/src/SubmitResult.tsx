@@ -74,21 +74,25 @@ export default function SubmitResult({ api, dark, onLocate, adminToken, agentTok
     return () => { active = false; };
   }, [api, electionId, attempt]);
 
+  // The app passes a new onLocate on every redraw. Holding it in a ref stops the saved unit being
+  // loaded again, which undid the unit chosen here (returning from the camera redraws the app).
+  const locateUnit = useRef(onLocate);
+  locateUnit.current = onLocate;
   useEffect(() => {
     if (isAdmin) return;
     let active = true;
     AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw => {
       if (!active) return;
-      if (!raw) { onLocate?.(); return; }
+      if (!raw) { locateUnit.current?.(); return; }
       try {
         const stored = JSON.parse(raw) as Unit;
         if (stored && Number.isFinite(Number(stored.id)) && stored.code && stored.name && stored.lga && stored.ward) {
           setUnit(stored); setSaved(stored); setUnitSaved(true);
-        } else { onLocate?.(); }
-      } catch { onLocate?.(); }
-    }).catch(() => onLocate?.());
+        } else { locateUnit.current?.(); }
+      } catch { locateUnit.current?.(); }
+    }).catch(() => locateUnit.current?.());
     return () => { active = false; };
-  }, [onLocate, isAdmin]);
+  }, [isAdmin]);
   // An administrator starts on the unit shown on the home screen, and can still change it.
   useEffect(() => {
     if (!isAdmin) return;
