@@ -198,7 +198,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
 }
 
 const s = StyleSheet.create({
-  page: { padding: 16, paddingBottom: 32, gap: 14, flexGrow: 1 },
+  page: { padding: 16, paddingBottom: 72, gap: 14, flexGrow: 1 },
   head: { flexDirection: "row", alignItems: "center", gap: 10 },
   title: { fontSize: 22, fontFamily: "RobotoBold" },
   badge: { borderWidth: 1, borderColor: "#B4303E", borderRadius: 20, paddingHorizontal: 9, paddingVertical: 4 },
