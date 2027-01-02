@@ -19,6 +19,7 @@ from app.models import (
     ResultSubmission,
     PartyResult,
     ResultEvidence,
+    ResultFlag,
 )
 
 from app.security import get_current_user
@@ -311,6 +312,8 @@ def get_result_submission(
             "submitted_at": submission.submitted_at,
             "version": submission.version,
             "is_flagged": submission.is_flagged,
+            "flags": list(db.scalars(select(ResultFlag.message).where(
+                ResultFlag.submission_id == submission.id).order_by(ResultFlag.id))),
             "verification_status": submission.verification_status,
 
             "election": {

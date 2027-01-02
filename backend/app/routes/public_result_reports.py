@@ -14,11 +14,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import AuditLog, Election, PartyResult, PollingUnit, PublicResultReport, ResultEvidence, ResultSubmission, Ward
+from ..models import AuditLog, Election, PartyResult, PollingUnit, PublicResultReport, ResultEvidence, ResultFlag, ResultSubmission, Ward
 from ..political_parties import REGISTERED_PARTY_ACRONYMS, REGISTERED_POLITICAL_PARTIES
 from ..security import require_admin
 from ..services.photo_screening import screen_photo
 from ..services.push_service import push_admins
+from ..services.result_flags import AI_REASONS, anomalies
 from .notifications import create_notification_event
 from .irev_comparisons import _read_image
 
@@ -90,6 +91,13 @@ def _copy_at_unit(db: Session, clean: bytes, election_id: int, polling_unit_id: 
         except Exception:
             continue  # An unreadable old photo cannot be compared.
     return False
+
+
+def _reasons(report: PublicResultReport) -> list[str]:
+    """Why this public sheet is flagged, if it is."""
+    photo = [AI_REASONS[report.ai_flag]] if report.ai_flag in AI_REASONS else []
+    return photo + [message for _, _, message in anomalies(
+        report.accredited_voters, report.valid_votes, report.rejected_votes, report.party_results)]
 
 
 @router.get("/options")
@@ -217,8 +225,11 @@ async def submit_public_report(
             _announce(db, unit)
         db.commit()
         db.refresh(report)
-        push_admins(db, kind="admin_sheet", title="Public Result Sheet",
-                    body=f"{unit.code} - {unit.name}, {unit.lga}. Open Results, then Public.")
+        reasons = _reasons(report)
+        place = f"{unit.code} - {unit.name}, {unit.lga}"
+        push_admins(db, kind="admin_sheet", title="Flagged Result Upload" if reasons else "Public Result Sheet",
+                    body=f"{place}. Why: {' '.join(reasons)} Open Results, then Public." if reasons
+                    else f"{place}. Open Results, then Public.")
         return {
             "id": report.id,
             "verification_status": report.verification_status,
@@ -286,6 +297,7 @@ def recent_public_reports(db: Session = Depends(get_db), _=Depends(require_admin
             "party_results": report.party_results,
             "submitted_at": report.submitted_at.isoformat(),
             "ai_flag": report.ai_flag,
+            "flag_reasons": _reasons(report),
             "verification_status": report.verification_status,
         }
         for report, unit in rows
@@ -334,6 +346,13 @@ def _add_to_record(db: Session, report: PublicResultReport, admin) -> ResultSubm
         verification_status="verified", is_flagged=False)
     db.add(submission)
     db.flush()
+    # A counted sheet keeps the reasons it was flagged for.
+    flags = anomalies(report.accredited_voters, report.valid_votes, report.rejected_votes, report.party_results)
+    if report.ai_flag in AI_REASONS:
+        flags.insert(0, (report.ai_flag, "high", AI_REASONS[report.ai_flag]))
+    for flag_type, severity, message in flags:
+        db.add(ResultFlag(submission_id=submission.id, flag_type=flag_type, severity=severity, message=message))
+    submission.is_flagged = bool(flags)
     for party, votes in report.party_results.items():
         db.add(PartyResult(submission_id=submission.id, party=party.strip().upper(), votes=int(votes)))
     db.add(ResultEvidence(submission_id=submission.id, file_path=report.image_path, image_data=report.image_data))

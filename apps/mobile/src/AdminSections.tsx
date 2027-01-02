@@ -15,7 +15,7 @@ type Props = { api: string; token: string; dark: boolean; section: AdminSection 
 type Election = { id: number; name: string; election_date: string; is_active: boolean };
 type Unit = { id: number; code: string; name: string; lga: string; ward: string };
 type Submission = { id: number; polling_unit: Unit; agent: { full_name: string; phone_number?: string | null }; submitted_at: string; is_flagged: boolean; verification_status: string };
-type Detail = Submission & {
+type Detail = Submission & { flags?: string[];
   accredited_voters: number | null; valid_votes: number | null; rejected_votes: number | null;
   party_results: { party: string; votes: number }[]; evidence: { id: number; image_url: string }[];
 };
@@ -365,6 +365,7 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
       <Text style={[s.meta, { color: colors.muted }]}>{place(detail.polling_unit)}</Text>
       <Text style={[s.meta, { color: colors.muted }]}>Sent by {detail.agent.full_name} · {when(detail.submitted_at)}</Text>
       <View style={s.row}><Pill value={detail.verification_status} />{detail.is_flagged ? <Pill value="flagged" flagged /> : null}</View>
+      {detail.is_flagged && detail.flags?.length ? <FlagReasons reasons={detail.flags} /> : null}
       <Contact phone={detail.agent.phone_number} name={detail.agent.full_name} />
       <ResultTally key={detail.id} detail={detail} colors={colors} />
       {detail.evidence.map(item => <Image key={item.id} source={{ uri: api + item.image_url, headers: { Authorization: "Bearer " + token } }} resizeMode="contain" style={s.sheet} />)}
@@ -407,7 +408,14 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
   </>;
 }
 
-type Sheet = { id: number; polling_unit: Unit; accredited_voters: number; valid_votes: number; rejected_votes: number; party_results: Record<string, number>; submitted_at: string; ai_flag?: string | null; verification_status: string };
+function FlagReasons({ reasons }: { reasons: string[] }) {
+  return <View style={{ backgroundColor: "#FDECEC", borderColor: "#F5C2C7", borderWidth: 1, borderRadius: 14, padding: 12, gap: 6 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><Feather name="alert-triangle" size={16} color="#B4303E" /><Text style={{ color: "#B4303E", fontFamily: "RobotoBold", fontSize: 14 }}>Why This Was Flagged</Text></View>
+    {reasons.map(reason => <Text key={reason} style={{ color: "#7A1F2B", fontFamily: "Roboto", fontSize: 13, lineHeight: 19 }}>{reason}</Text>)}
+  </View>;
+}
+
+type Sheet = { id: number; polling_unit: Unit; accredited_voters: number; valid_votes: number; rejected_votes: number; party_results: Record<string, number>; submitted_at: string; ai_flag?: string | null; flag_reasons?: string[]; verification_status: string };
 // Sheets sent in by the public. They count in the totals only once an administrator approves them.
 function PublicSheets({ request, colors, api, token }: { request: Request; colors: Colors; api: string; token: string }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -422,6 +430,7 @@ function PublicSheets({ request, colors, api, token }: { request: Request; color
         {item.ai_flag && item.ai_flag !== "none" ? <Pill value={"AI check: " + item.ai_flag.replace(/_/g, " ")} flagged /> : null}
       </Pressable>
       {open === item.id ? <>
+        {item.flag_reasons?.length ? <FlagReasons reasons={item.flag_reasons} /> : null}
         <View style={[s.table, { borderColor: colors.line }]}>
           {Object.entries(item.party_results).map(([party, votes]) => <View key={party} style={s.line}><Text style={{ color: colors.ink, fontWeight: "700" }}>{party}</Text><Text style={{ color: colors.ink }}>{votes.toLocaleString("en-NG")}</Text></View>)}
           {([["Accredited Voters", item.accredited_voters], ["Valid Votes", item.valid_votes], ["Rejected Votes", item.rejected_votes]] as const).map(([label, value]) => <View key={label} style={s.line}><Text style={{ color: colors.muted }}>{label}</Text><Text style={{ color: colors.muted }}>{value}</Text></View>)}

@@ -17,6 +17,7 @@ from ..models import (
 )
 from ..security import get_current_user
 from ..services.push_service import push_admins
+from ..services.result_flags import anomalies
 from ..services.email_service import send_bulk_system_email
 from ..services.organization_service import admin_notification_recipients, email_sender_name
 from ..political_parties import REGISTERED_POLITICAL_PARTIES
@@ -57,10 +58,12 @@ def _notify_admins_of_result(
     polling_unit: PollingUnit,
     submission: ResultSubmission,
     party_results,
+    reasons: list[str] = [],
 ) -> None:
     """Best-effort phone and email alerts; result submission must never depend on them."""
-    push_admins(db, kind="admin_result", title="Result to Review",
-                body=f"{polling_unit.code} - {polling_unit.name}, {polling_unit.lga}")
+    place = f"{polling_unit.code} - {polling_unit.name}, {polling_unit.lga}"
+    push_admins(db, kind="admin_result", title="Flagged Result Upload" if reasons else "Result to Review",
+                body=place + ". Why: " + " ".join(reasons) if reasons else place)
     recipients = admin_notification_recipients(db)
     if not recipients:
         return
@@ -70,6 +73,7 @@ def _notify_admins_of_result(
     )
     body = (
         "A new polling-unit result has been submitted.\n\n"
+        + ("FLAGGED: " + " ".join(reasons) + "\n\n" if reasons else "") +
         f"Agent: {agent.full_name}\n"
         f"Agent phone: {agent.phone_number or 'Not provided'}\n"
         f"Election: {election.name}\n"
@@ -244,21 +248,10 @@ def submit_election_result(
 
             db.add(party_vote)
 
-        anomaly_rows = []
-        if payload.accredited_voters and (
-            payload.rejected_votes / payload.accredited_voters
-        ) > 0.10:
-            anomaly_rows.append((
-                "high_rejection_rate", "medium",
-                "Rejected votes exceed 10% of accredited voters.",
-            ))
-        if payload.valid_votes:
-            leading_votes = max(item.votes for item in payload.party_results)
-            if leading_votes / payload.valid_votes > 0.95:
-                anomaly_rows.append((
-                    "dominant_party_share", "low",
-                    "One party received more than 95% of valid votes; review recommended.",
-                ))
+        anomaly_rows = anomalies(
+            payload.accredited_voters, payload.valid_votes, payload.rejected_votes,
+            {item.party.strip().upper(): item.votes for item in payload.party_results},
+        )
         for flag_type, severity, message in anomaly_rows:
             db.add(ResultFlag(
                 submission_id=submission.id,
@@ -290,6 +283,7 @@ def submit_election_result(
         polling_unit=polling_unit,
         submission=submission,
         party_results=payload.party_results,
+        reasons=[message for _, _, message in anomaly_rows],
     )
 
     return ResultSubmissionResponse(
