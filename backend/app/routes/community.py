@@ -1,11 +1,11 @@
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import User
-from ..security import require_admin
+from ..security import get_current_user, require_admin
 from .notifications import create_notification_event
 from ..services.push_service import push_admins
 
@@ -33,8 +33,23 @@ def list_posts(scope:str=Query("everyone",pattern="^(everyone|lga|ward|unit)$"),
       ORDER BY p.created_at DESC LIMIT 100"""),{"scope":scope,"key":key,"device":device_id}).mappings().all()
     return {"posts":[{**dict(r),"created_at":r["created_at"].isoformat()} for r in rows]}
 
+ADMIN_NAME="PollEye Admin"
+
+def sender_name(requested:str,request:Request|None,db:Session)->str:
+    """Only a signed-in administrator may post under an official-looking name."""
+    header=request.headers.get("authorization","") if request else ""
+    if header.lower().startswith("bearer "):
+        try:
+            if get_current_user(request,header[7:],None,db).role=="admin": return ADMIN_NAME
+        except HTTPException:
+            pass
+    name=requested.strip()
+    letters="".join(c for c in name.lower() if c.isalpha())
+    if not name or any(word in letters for word in ("admin","official","inec")): return "PollEye Guest"
+    return name
+
 @router.post("/posts")
-def create_post(payload:NewPost,db:Session=Depends(get_db)):
+def create_post(payload:NewPost,db:Session=Depends(get_db),request:Request=None):
     key=scope_key(db,payload.scope,payload.polling_unit_id)
     recent=db.execute(text("""SELECT count(*) FROM community_posts WHERE device_id=:device
       AND created_at > now() - interval '60 seconds'"""),{"device":payload.device_id}).scalar() or 0
@@ -42,7 +57,7 @@ def create_post(payload:NewPost,db:Session=Depends(get_db)):
     result=db.execute(text("""INSERT INTO community_posts
       (scope,scope_key,device_id,display_name,body,created_at,is_hidden)
       VALUES (:scope,:key,:device,:name,:body,:created,false) RETURNING id"""),
-      {"scope":payload.scope,"key":key,"device":payload.device_id,"name":payload.display_name.strip() or "PollEye Guest","body":payload.body.strip(),"created":datetime.now(timezone.utc)})
+      {"scope":payload.scope,"key":key,"device":payload.device_id,"name":sender_name(payload.display_name,request,db),"body":payload.body.strip(),"created":datetime.now(timezone.utc)})
     post_id = result.scalar_one()
     # At most one phone notification a minute per room, so a busy chat does not flood phones.
     recent_alerts=db.execute(text("""SELECT count(*) FROM notification_events
