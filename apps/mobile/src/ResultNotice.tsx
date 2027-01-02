@@ -62,7 +62,7 @@ export default function ResultNotice({ api, dark, link, onClose }: { api: string
             <T t={t} size={13} muted>{data.election} · {when(data.submitted_at)}</T>
           </Card>
           <Card t={t}>
-            {data.party_results.map(row => <View key={row.party} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 }}>
+            {data.party_results.filter(row => row.votes > 0).map(row => <View key={row.party} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 }}>
               <PartyLogo party={row.party} size={32} />
               <View style={{ flex: 1 }}><T t={t} bold>{row.party}</T></View>
               <T t={t} size={16} bold>{num(row.votes)}</T>

@@ -316,7 +316,7 @@ def result_notice(result: int | None = Query(None, gt=0), sheet: int | None = Qu
         "valid_votes": record.valid_votes,
         "rejected_votes": record.rejected_votes,
         "party_results": [{"party": party, "votes": votes}
-                          for party, votes in sorted(parties.items(), key=lambda item: -item[1])],
+                          for party, votes in sorted(parties.items(), key=lambda item: -item[1]) if votes > 0],
         "sheets": sheets,
     }
 

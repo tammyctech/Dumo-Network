@@ -432,7 +432,7 @@ function PublicSheets({ request, colors, api, token }: { request: Request; color
       {open === item.id ? <>
         {item.flag_reasons?.length ? <FlagReasons reasons={item.flag_reasons} /> : null}
         <View style={[s.table, { borderColor: colors.line }]}>
-          {Object.entries(item.party_results).map(([party, votes]) => <View key={party} style={s.line}><Text style={{ color: colors.ink, fontWeight: "700" }}>{party}</Text><Text style={{ color: colors.ink }}>{votes.toLocaleString("en-NG")}</Text></View>)}
+          {Object.entries(item.party_results).filter(([, votes]) => votes > 0).sort((a, b) => b[1] - a[1]).map(([party, votes]) => <View key={party} style={s.line}><Text style={{ color: colors.ink, fontWeight: "700" }}>{party}</Text><Text style={{ color: colors.ink }}>{votes.toLocaleString("en-NG")}</Text></View>)}
           {([["Accredited Voters", item.accredited_voters], ["Valid Votes", item.valid_votes], ["Rejected Votes", item.rejected_votes]] as const).map(([label, value]) => <View key={label} style={s.line}><Text style={{ color: colors.muted }}>{label}</Text><Text style={{ color: colors.muted }}>{value}</Text></View>)}
         </View>
         <Image source={{ uri: api + "/api/public-result-reports/" + item.id + "/review-sheet", headers: { Authorization: "Bearer " + token } }} resizeMode="contain" style={s.sheet} />
@@ -692,6 +692,11 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
   const field = [s.search, { marginTop: 10, color: colors.ink, borderColor: colors.line }];
   const toggle = (item: Account) => confirm((item.is_active ? "Deactivate " : "Reactivate ") + item.full_name + "?", item.is_active ? "They will be signed out and unable to sign in." : "They will be able to sign in again.", item.is_active ? "Deactivate" : "Reactivate", () =>
     void act(() => request("/api/admin/users/" + item.id, "PATCH", { full_name: item.full_name, email: item.email, phone_number: item.phone_number, role: "agent", is_active: !item.is_active })), item.is_active);
+  const newPassword = (item: Account) => confirm("New Password for " + item.full_name + "?", "Their old password will stop working and they will be signed out.", "Create Password", () => void act(async () => {
+    const result = await request("/api/admin/assignments/agents/" + item.id + "/temporary-password", "POST", {});
+    showDialog("New Password", "Temporary password: " + result.temporary_password + "\nIt is shown only once. They will choose their own after signing in.", [{ text: "Close" }, { text: "Share", onPress: () => void Share.share({ message: "PollEye agent sign-in\nPhone: " + (item.phone_number || item.email) + "\nTemporary password: " + result.temporary_password }) }]);
+    return result;
+  }, "Password created."));
   const create = () => confirm("Add Administrator?", name.trim() + " will have full control of PollEye.", "Add", () => void act(async () => {
     const result = await request("/api/admin/users/admins", "POST", { full_name: name.trim(), email: email.trim(), phone_number: phone.trim() || null });
     showDialog("Administrator Added", "Temporary password: " + result.temporary_password + "\nIt is shown only once.", [{ text: "Close" }, { text: "Share", onPress: () => void Share.share({ message: "PollEye admin sign-in\nEmail: " + result.email + "\nTemporary password: " + result.temporary_password }) }]);
@@ -713,7 +718,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
       <Text style={[s.meta, { color: colors.muted }]}>{item.email}</Text>
       <View style={s.row}><Pill value={item.role === "admin" ? "verified" : "closed"} label={title(item.role)} />{!item.is_active ? <Pill value="disputed" label="Deactivated" /> : null}</View>
       <Contact phone={item.phone_number} name={item.full_name} />
-      {item.role === "agent" ? <View style={s.row}><Button label={item.is_active ? "Deactivate" : "Reactivate"} tone={item.is_active ? "red" : "plain"} disabled={busy} onPress={() => toggle(item)} /></View> : null}
+      {item.role === "agent" ? <View style={s.row}><Button label={item.is_active ? "Deactivate" : "Reactivate"} tone={item.is_active ? "red" : "plain"} disabled={busy} onPress={() => toggle(item)} />{item.is_active ? <Button label="New Password" tone="plain" disabled={busy} onPress={() => newPassword(item)} /> : null}</View> : null}
     </Card>)}
     {rows.length > 50 ? <Text style={{ color: colors.muted }}>Showing 50 of {rows.length}. Search to narrow the list.</Text> : null}
   </>;
