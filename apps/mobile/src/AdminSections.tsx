@@ -741,7 +741,11 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
       </Pressable>;
   return <>
     <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
-    <TextInput value={search} onChangeText={value => { setSearch(value); setPage(0); }} placeholder="Search name, email or phone" placeholderTextColor="#8793a3" style={[s.search, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.card }]} />
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, height: 48, paddingHorizontal: 16, borderRadius: 24, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card }}>
+      <Feather name="search" size={18} color={colors.muted} />
+      <TextInput accessibilityLabel="Search accounts" value={search} onChangeText={value => { setSearch(value); setPage(0); if (value) setView("list"); }} autoCorrect={false} returnKeyType="search" placeholder="Search name, email or phone" placeholderTextColor="#8793a3" style={{ flex: 1, padding: 0, fontSize: 14, color: colors.ink }} />
+      {search ? <Pressable accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={12} onPress={() => { setSearch(""); setPage(0); }}><Feather name="x-circle" size={18} color={colors.muted} /></Pressable> : null}
+    </View>
     <View style={{ flexDirection: "row", padding: 4, borderRadius: 12, backgroundColor: colors.line }}>
       {[["by location", "By Location"], ["list", "All Accounts"]].map(([key, label]) => <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: view === key }} onPress={() => setView(key)} style={{ flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 9, backgroundColor: view === key ? colors.card : "transparent" }}>
         <Text style={{ color: view === key ? TEAL : colors.muted, fontWeight: "700", fontSize: 13 }}>{label}</Text>
@@ -829,7 +833,16 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
         </View>
       </>;
     })()}
-    <Button label={adding ? "Cancel" : "Add Administrator"} tone="plain" onPress={() => setAdding(!adding)} />
+    <Pressable accessibilityRole="button" accessibilityState={{ expanded: adding }} onPress={() => setAdding(!adding)} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, opacity: pressed ? 0.6 : 1 })}>
+      <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(15,118,110,0.12)" }}>
+        <Feather name={adding ? "x" : "user-plus"} size={19} color={TEAL} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: colors.ink, fontWeight: "700", fontSize: 14 }}>{adding ? "Cancel" : "Add Administrator"}</Text>
+        <Text style={{ color: colors.muted, fontSize: 12 }}>{adding ? "Close without adding" : "Give someone full control of PollEye"}</Text>
+      </View>
+      {adding ? null : <Feather name="chevron-right" size={18} color={colors.muted} />}
+    </Pressable>
     {adding ? <Card colors={colors}>
       <TextInput value={name} onChangeText={setName} placeholder="Full name" placeholderTextColor="#8793a3" style={field} />
       <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email address" placeholderTextColor="#8793a3" style={field} />
