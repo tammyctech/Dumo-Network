@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Image, Linking, Pressable, Share, StyleSheet, View } from "react-native";
 import { showDialog } from "./dialog";
+import AdminSubmit from "./AdminSubmit";
 import { Feather } from "@expo/vector-icons";
 import { WebView } from "react-native-webview";
 import { Text, TextInput } from "./text";
 
-export type AdminSection = "elections" | "results" | "coverage" | "incidents" | "agents" | "accounts";
+export type AdminSection = "submit" | "elections" | "results" | "coverage" | "incidents" | "agents" | "accounts";
 type Props = { api: string; token: string; dark: boolean; section: AdminSection };
 
 type Election = { id: number; name: string; election_date: string; is_active: boolean };
@@ -51,6 +52,7 @@ export default function AdminSections({ api, token, dark, section }: Props) {
     ? { card: "#172235", ink: "#edf3fa", muted: "#aab8ca", line: "#29384d" }
     : { card: "#FFFFFF", ink: "#132440", muted: "#64748b", line: "#E6EBEF" };
   const shared = { request, colors };
+  if (section === "submit") return <AdminSubmit api={api} token={token} dark={dark} />;
   if (section === "elections") return <Elections {...shared} />;
   if (section === "results") return <Results {...shared} api={api} token={token} />;
   if (section === "incidents") return <Incidents {...shared} api={api} token={token} />;

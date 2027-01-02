@@ -20,8 +20,9 @@ type Icon = keyof typeof Feather.glyphMap;
 const TEAL = "#0F766E";
 const NAVY = "#132440";
 const RED = "#B4303E";
-const TITLES: Record<Screen, string> = { home: "Control Centre", elections: "Elections", results: "Results", incidents: "Incident Reports", agents: "Agents", coverage: "Coverage", accounts: "Accounts", messages: "Messages", activity: "Unit Activity" };
+const TITLES: Record<Screen, string> = { home: "Control Centre", submit: "Submit Result", elections: "Elections", results: "Results", incidents: "Incident Reports", agents: "Agents", coverage: "Coverage", accounts: "Accounts", messages: "Messages", activity: "Unit Activity" };
 const MENU: { key: Screen; icon: Icon; label: string; note: string }[] = [
+  { key: "submit", icon: "plus-circle", label: "Submit Result", note: "File a result for any polling unit" },
   { key: "elections", icon: "calendar", label: "Elections", note: "Choose the election users see" },
   { key: "results", icon: "bar-chart-2", label: "Results", note: "Review and verify submissions" },
   { key: "incidents", icon: "flag", label: "Incident Reports", note: "Follow up on reported problems" },
