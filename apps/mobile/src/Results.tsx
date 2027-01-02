@@ -264,9 +264,9 @@ export default function Results({ api, dark, data, loading, error, parties, cand
           </Pressable>)}
         </View>
         <View style={s.grid}>{([["Accredited voters", unit?.accredited_voters], ["Rejected votes", unit?.rejected_votes]] as const).map(([title, value]) => <View key={title} style={[s.tile, card]}><Text style={[s.small, muted]}>{title}</Text><Text style={[s.leaderName, ink]}>{value == null ? "—" : num(value)}</Text></View>)}</View>
-        {current ? <Turnout parties dark={dark} units={current.wards.filter(item => (scope as string) === "lga" || item.id === ward?.id).flatMap(item => item.units.filter(one => (scope as string) !== "unit" || one.id === unit?.id).map(one => ({ ...one, lga, ward: item.name })))} /> : null}
         {unit?.evidence_ids?.length ? unit.evidence_ids.map(id => <Pressable key={id} accessibilityRole="imagebutton" accessibilityLabel="Enlarge result sheet" onPress={() => setSheet(id)}><Image source={{ uri: api + "/api/public/result-evidence/" + id + "/sheet" }} resizeMode="contain" style={[s.sheet, { backgroundColor: soft }]} /></Pressable>)
           : <View style={s.warn}><Text style={s.warnText}>No result sheet photo yet, so these figures can’t be checked against the sheet.</Text></View>}
+        {current ? <Turnout dark={dark} units={current.wards.filter(item => (scope as string) === "lga" || item.id === ward?.id).flatMap(item => item.units.filter(one => (scope as string) !== "unit" || one.id === unit?.id).map(one => ({ ...one, lga, ward: item.name })))} /> : null}
         <Modal visible={sheet !== null} transparent onRequestClose={() => setSheet(null)}>
           <Pressable accessibilityLabel="Close result sheet" onPress={() => setSheet(null)} style={s.viewer}>{sheet !== null ? <Image source={{ uri: api + "/api/public/result-evidence/" + sheet + "/sheet" }} resizeMode="contain" style={{ width: "100%", height: "100%" }} /> : null}</Pressable>
         </Modal>
