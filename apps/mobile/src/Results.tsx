@@ -22,6 +22,8 @@ type Props = {
 };
 
 const TABS: { key: Scope; label: string }[] = [{ key: "state", label: "State" }, { key: "lga", label: "LGA" }, { key: "ward", label: "Ward" }, { key: "unit", label: "Unit" }];
+const TONES = ["#2DD4BF", "#F59E0B", "#818CF8", "#F472B6", "#38BDF8"];
+const tone = (index: number) => TONES[index] ?? "#94A3B8";
 const num = (value: number) => Number(value || 0).toLocaleString("en-NG");
 const code = (party: string) => party.trim().toUpperCase();
 const label = (party: string) => (code(party) === "A" ? "Accord" : party);
@@ -120,34 +122,37 @@ export default function Results({ api, dark, data, loading, error, parties, cand
       : scope !== "state" && !lga ? <View style={[s.card, card]}><Text style={[s.body, muted]}>Choose a local government from the State tab.</Text></View>
       : waiting ? (areaError ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{areaError}</Text></View> : <ActivityIndicator color={C.primary} style={s.wait} />)
       : <>
-        <View style={[s.card, card]}>
-          {scope === "unit" ? <Text style={[s.section, ink]}>{reported ? "Result Submitted" : "Result Not Submitted"}</Text> : null}
-          <Text style={[s.small, muted]}>Total Votes</Text>
-          <Text style={[s.big, ink]}>{num(votes)}</Text>
-          {scope !== "unit" ? <>
-            <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: "#5CC8BB" }]} /></View>
-            <Text style={[s.small, muted]}>{num(reported)} of {num(total)} {total === 1 ? "polling unit" : "polling units"} reported</Text>
+        <View style={[s.hero, { backgroundColor: C.header }]}>
+          {scope === "unit" ? <Text style={s.heroStrong}>{reported ? "Result submitted" : "Result not submitted"}</Text> : null}
+          <Text style={s.heroSmall}>Total votes reported</Text>
+          <Text style={s.big}>{num(votes)}</Text>
+          {votes > 0 ? <>
+            <View accessibilityLabel="Share of votes by party" style={s.stack}>{rows.map((row, index) => <View key={row.party} style={{ flex: row.votes, backgroundColor: tone(index) }} />)}</View>
+            <Text style={s.heroStrong}>{tied ? "The top parties are tied" : rows.length > 1 ? label(rows[0].party) + " leads " + label(rows[1].party) + " by " + num(rows[0].votes - rows[1].votes) + " votes" : label(rows[0].party) + " has all reported votes"}</Text>
           </> : null}
-          {scope === "state" && data?.last_updated ? <Text style={[s.small, muted]}>Updated {new Date(data.last_updated).toLocaleString("en-NG")}</Text> : null}
+          {scope !== "unit" ? <View style={s.coverage}>
+            <View style={s.coverageTop}><Text style={s.heroSmall}>{num(reported)} of {num(total)} {total === 1 ? "polling unit" : "polling units"} reported</Text><Text style={s.heroStrong}>{(total ? Math.min(100, reported / total * 100) : 0).toFixed(1)}%</Text></View>
+            <View style={[s.track, { backgroundColor: "rgba(255,255,255,0.18)" }]}><View style={[s.fill, { width: `${total ? Math.min(100, reported / total * 100) : 0}%`, backgroundColor: "#ffffff" }]} /></View>
+          </View> : null}
+          {scope === "state" && data?.last_updated ? <Text style={s.heroSmall}>Updated {new Date(data.last_updated).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}</Text> : null}
         </View>
 
         <View style={[s.card, card]}>
-          <Text style={[s.section, ink]}>Party Results</Text>
+          <Text style={[s.section, ink]}>Party standings</Text>
           {!rows.length && <Text style={[s.body, muted]}>No votes reported yet.</Text>}
-          {tied && <Text style={[s.small, muted]}>The top parties are tied.</Text>}
           {shown.map((row, index) => {
             const share = votes ? row.votes / votes * 100 : 0;
             const candidate = candidateRoster.find(item => code(item[1]) === code(row.party))?.[0];
             const logo = partyLogoUrls[code(row.party)];
             return <Pressable key={row.party} accessibilityRole="button" accessibilityHint="Opens candidate details" onPress={() => setPicked(row.party)} style={({ pressed }) => [s.party, index > 0 && line, pressed && { opacity: 0.6 }]}>
+              <Text style={[s.rank, muted]}>{index + 1}</Text>
               {logo ? <Image source={{ uri: logo }} resizeMode="contain" style={s.logo} /> : <View style={[s.logo, { backgroundColor: soft }]} />}
               <View style={{ flex: 1, gap: 5 }}>
                 <View style={s.partyTop}>
                   <Text style={[s.section, ink]}>{label(row.party)}</Text>
-                  {index === 0 && !tied && <View style={s.lead}><Text style={s.leadText}>Leading</Text></View>}
                 </View>
                 {candidate ? <Text numberOfLines={1} style={[s.small, muted]}>{candidate}</Text> : null}
-                <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${share}%`, backgroundColor: "#5CC8BB" }]} /></View>
+                <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${share}%`, backgroundColor: tone(index) }]} /></View>
               </View>
               <View style={s.figures}><Text style={[s.section, ink]}>{num(row.votes)}</Text><Text style={[s.small, muted]}>{share.toFixed(1)}%</Text></View>
               <Feather name="chevron-right" size={17} color={muted.color} />
@@ -192,7 +197,14 @@ const s = StyleSheet.create({
   tabText: { fontSize: 13, fontFamily: "RobotoBold" },
   wait: { marginTop: 40 },
   card: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 8 },
-  big: { fontSize: 30, fontFamily: "RobotoBold" },
+  big: { fontSize: 38, lineHeight: 46, fontFamily: "RobotoBold", color: "#ffffff", fontVariant: ["tabular-nums"] },
+  hero: { borderRadius: 20, padding: 18, gap: 8 },
+  heroSmall: { fontSize: 12, lineHeight: 17, color: "#C5D1E0", flexShrink: 1 },
+  heroStrong: { fontSize: 13, lineHeight: 19, color: "#ffffff", fontFamily: "RobotoBold" },
+  stack: { flexDirection: "row", height: 12, borderRadius: 6, overflow: "hidden", gap: 2 },
+  coverage: { gap: 6, marginTop: 6, paddingTop: 10, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.18)" },
+  coverageTop: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  rank: { width: 16, fontSize: 13, textAlign: "center", fontFamily: "RobotoBold" },
   section: { fontSize: 15, fontFamily: "RobotoBold" },
   body: { fontSize: 13, lineHeight: 19 },
   small: { fontSize: 11, lineHeight: 16 },
@@ -201,9 +213,7 @@ const s = StyleSheet.create({
   party: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
   partyTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   logo: { width: 38, height: 38, borderRadius: 10, backgroundColor: "#ffffff" },
-  lead: { backgroundColor: "#E6F4EC", borderRadius: 8, paddingHorizontal: 7 },
-  leadText: { fontSize: 11, color: "#0F6B45", fontFamily: "RobotoBold" },
-  figures: { alignItems: "flex-end", minWidth: 56 },
+  figures: { alignItems: "flex-end", minWidth: 60 },
   more: { minHeight: 40, alignItems: "center", justifyContent: "center" },
   moreText: { color: C.primary, fontSize: 13, fontFamily: "RobotoBold" },
   sheet: { width: "100%", height: 360, borderRadius: 10 },
