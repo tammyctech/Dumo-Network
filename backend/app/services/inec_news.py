@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from ..database import SessionLocal
 from ..models import NotificationEvent
@@ -101,21 +101,18 @@ def article(url: str) -> tuple[str, str]:
 
 
 class NewsWatcher:
-    def __init__(self) -> None:
-        self.seen: set[str] | None = None
+    """What has been seen is kept in the database, so a restart misses nothing."""
 
     def check(self, session_factory=SessionLocal) -> None:
         items = fetch()
         if not items:
             return
-        # The first look only notes what is already there, so a restart sends no old news.
-        if self.seen is None:
-            self.seen = {url for url, _ in items}
-            return
-        fresh = [item for item in items if item[0] not in self.seen][:MAX_ALERTS]
-        if not fresh:
-            return
         with session_factory() as db:
+            db.execute(text("CREATE TABLE IF NOT EXISTS inec_seen (url VARCHAR(500) PRIMARY KEY)"))
+            seen = set(db.execute(text("SELECT url FROM inec_seen")).scalars())
+            # The very first look only notes what is there, so no old news goes out.
+            # Later, anything over the limit stays unseen and goes out on the next check.
+            fresh = [item for item in items if item[0] not in seen][:MAX_ALERTS] if seen else []
             for url, title in fresh:
                 if db.scalar(select(NotificationEvent.id).where(NotificationEvent.url == url).limit(1)) is None:
                     image, summary = article(url)
@@ -123,8 +120,9 @@ class NewsWatcher:
                         db, title=title, kind="inec_news", url=url, image_url=image,
                         body=summary or "New on INEC's website. Tap to read it.",
                     )
+            for url, _ in (fresh if seen else items):
+                db.execute(text("INSERT INTO inec_seen (url) VALUES (:url)"), {"url": url})
             db.commit()
-        self.seen.update(url for url, _ in items)
 
 
 watcher = NewsWatcher()
