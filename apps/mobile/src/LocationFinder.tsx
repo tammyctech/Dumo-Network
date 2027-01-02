@@ -10,7 +10,7 @@ const POLLING_UNIT_KEY = "polleye.community.polling-unit.v1";
 type Nearby = Unit & { distance_m:number; latitude:number; longitude:number };
 type SearchResult = { units:Nearby[]; count:number; limited:boolean; accuracy_m:number; mapped_count:number; total_count:number };
 
-export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dark:boolean;onBack?:()=>void;onSaved?:(unit:Unit)=>void}) {
+export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{onAgentSignIn?:()=>void;api:string;dark:boolean;onBack?:()=>void;onSaved?:(unit:Unit)=>void}) {
   const t=theme(dark);
   const [units,setUnits]=useState<Unit[]>([]);
   const [nearby,setNearby]=useState<SearchResult|null>(null);
@@ -165,5 +165,6 @@ export default function LocationFinder({api,dark,onBack,onSaved}:{api:string;dar
         <Button t={t} title="Save Polling Unit" busy={saving} onPress={()=>void save(draftUnit)}/>
       </View>}
     </>}
+    {onAgentSignIn&&<Pressable accessibilityRole="button" onPress={onAgentSignIn} style={{minHeight:44,alignItems:"center",justifyContent:"center",marginTop:8}}><T t={t} size={13} bold color="#0F766E">Agent Sign In</T></Pressable>}
   </Screen>;
 }
