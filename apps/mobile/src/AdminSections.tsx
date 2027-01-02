@@ -767,10 +767,6 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
       const count = (list: typeof all) => new Set(list.map(place => place.agent)).size;
       const units = (list: typeof all) => new Set(list.filter(place => place.unitId).map(place => place.unitId!));
       const inCount = (list: typeof all) => [...units(list)].filter(id => uploads?.has(id)).length;
-      const bar = (list: typeof all) => uploads ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 }}>
-        <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.line, overflow: "hidden" }}><View style={{ height: 4, backgroundColor: TEAL, width: `${units(list).size ? inCount(list) / units(list).size * 100 : 0}%` }} /></View>
-        <Text style={{ color: colors.muted, fontSize: 11 }}>{inCount(list)}/{units(list).size} results</Text>
-      </View> : null;
       const box = { backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.line, overflow: "hidden" as const };
       const row = (key: string, index: number, press: () => void, children: React.ReactNode) => <Pressable key={key} accessibilityRole="button" onPress={press}
         style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderTopWidth: index ? 1 : 0, borderColor: colors.line, opacity: pressed ? 0.6 : 1 })}>
@@ -781,12 +777,15 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
           <Feather name="arrow-left" size={18} color={TEAL} />
           <Text style={{ color: TEAL, fontWeight: "700" }}>{openWard ? openLga : "All LGAs"}</Text>
         </Pressable> : null}
-        <View style={{ borderRadius: 14, backgroundColor: "#132440", padding: 16 }}>
-          <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 18 }}>{openWard || openLga || "Rivers State"}</Text>
-          <Text style={{ color: "#A9B8CF", fontSize: 13, marginTop: 2 }}>{count(shown)} agents{uploads ? " · " + inCount(shown) + " of " + units(shown).size + " units have results" : ""}</Text>
+        <Text style={{ color: colors.ink, fontWeight: "700", fontSize: 20 }}>{openWard || openLga || "Rivers State"}</Text>
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          {([["Agents", count(shown), "#132440"], ["Units", units(shown).size, TEAL], ["Results in", uploads ? inCount(shown) : "—", "#B45309"]] as const).map(([label, value, tint]) => <View key={label} style={{ flex: 1, borderRadius: 16, backgroundColor: tint, paddingVertical: 14, paddingHorizontal: 12 }}>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 26 }}>{value}</Text>
+            <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 12 }}>{label}</Text>
+          </View>)}
         </View>
-        <View style={box}>
-          {openWard ? group(inWard, place => place.unit).flatMap(([, list]) => list).map((place, index) => {
+        {openWard ? <View style={box}>
+          {group(inWard, place => place.unit).flatMap(([, list]) => list).map((place, index) => {
             const item = byId.get(place.agent)!;
             const sent = !!place.unitId && !!uploads?.has(place.unitId);
             return row(place.unit + place.agent, index, () => setPicked(item), <>
@@ -797,14 +796,22 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
                 {uploads || !item.is_active ? <Text style={{ color: !item.is_active ? "#DC2626" : sent ? "#16A34A" : "#B45309", fontSize: 11, fontWeight: "700", marginTop: 3 }}>{!item.is_active ? "Deactivated" : uploadText(place.unitId)}</Text> : null}
               </View>
             </>);
-          }) : group(shown, place => openLga ? place.ward : place.lga).map(([name, list], index) => row(name, index, () => openLga ? setOpenWard(name) : setOpenLga(name), <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
-              <Text style={{ flex: 1, color: colors.ink, fontWeight: "700", fontSize: 15 }}>{name}</Text>
-              <Text style={{ color: colors.muted, fontSize: 12 }}>{count(list)} {count(list) === 1 ? "agent" : "agents"}</Text>
-            </View>
-            {bar(list)}
-          </View>))}
-        </View>
+          })}
+        </View> : <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 }}>
+          {group(shown, place => openLga ? place.ward : place.lga).map(([name, list]) => {
+            const total = units(list).size, done = inCount(list);
+            return <Pressable key={name} accessibilityRole="button" accessibilityLabel={name + ", " + count(list) + " agents"} onPress={() => openLga ? setOpenWard(name) : setOpenLga(name)}
+              style={({ pressed }) => ({ width: "48%", backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: done ? TEAL : colors.line, padding: 14, gap: 6, opacity: pressed ? 0.6 : 1 })}>
+              <Text numberOfLines={2} style={{ color: colors.ink, fontWeight: "700", fontSize: 14, minHeight: 38 }}>{name}</Text>
+              <Text style={{ color: TEAL, fontWeight: "700", fontSize: 28 }}>{count(list)}</Text>
+              <Text style={{ color: colors.muted, fontSize: 12, marginTop: -6 }}>{count(list) === 1 ? "agent" : "agents"}</Text>
+              {uploads ? <>
+                <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: "hidden" }}><View style={{ height: 6, backgroundColor: TEAL, width: `${total ? done / total * 100 : 0}%` }} /></View>
+                <Text style={{ color: done ? TEAL : colors.muted, fontSize: 11, fontWeight: "700" }}>{done} of {total} results</Text>
+              </> : null}
+            </Pressable>;
+          })}
+        </View>}
       </>;
     })() : (() => {
       const pages = Math.max(1, Math.ceil(rows.length / 10));
