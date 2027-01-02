@@ -31,7 +31,7 @@ export default function PrivacyPolicy() {
           <div className="flex items-center gap-2 text-sm font-bold text-[#008751]"><ShieldCheck size={18}/> Privacy and data protection</div>
           <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">PollEye Privacy Policy</h1>
           <p className="mt-3 text-sm text-slate-500">Effective date: 2 January 2027</p>
-          <p className="mt-6 rounded-xl bg-[#F2F7F4] p-4 text-sm leading-6 text-slate-700">In short: you can view results and send a public result sheet without an account. The sheet photo and figures you send are published and marked unverified. We remove hidden photo data, such as camera location, from public sheet photos. We do not sell personal information. PollEye is not part of INEC and does not declare winners.</p>
+          <p className="mt-6 rounded-xl bg-[#F2F7F4] p-4 text-sm leading-6 text-slate-700">In short: you can view results and send a public result sheet without an account. The sheet photo and figures you send are published and marked unverified. We remove hidden photo data, such as camera location, from public sheet photos, and keep a digital fingerprint of each one to block repeat uploads. We do not sell personal information. PollEye is not part of INEC and does not declare winners.</p>
           <div className="mt-8 space-y-8">
             {sections.map(section => <section key={section.title}>
               <h2 className="text-lg font-extrabold">{section.title}</h2>

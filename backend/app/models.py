@@ -709,6 +709,7 @@ class PublicResultReport(Base):
     polling_unit_id: Mapped[int] = mapped_column(ForeignKey("polling_units.id"), nullable=False)
     image_path: Mapped[str] = mapped_column(String(500), nullable=False)
     image_data: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    image_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, unique=True, index=True)
     accredited_voters: Mapped[int] = mapped_column(Integer, nullable=False)
     valid_votes: Mapped[int] = mapped_column(Integer, nullable=False)
     rejected_votes: Mapped[int] = mapped_column(Integer, nullable=False)

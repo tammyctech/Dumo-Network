@@ -1,3 +1,4 @@
+import hashlib
 import json
 import logging
 from io import BytesIO
@@ -8,6 +9,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from fastapi.responses import FileResponse, Response
 from PIL import Image, ImageOps
 from sqlalchemy import and_, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -31,6 +33,15 @@ def _clean_image(content: bytes, extension: str) -> bytes:
             return output.getvalue()
     except Exception:
         raise HTTPException(400, "The uploaded result-sheet image is invalid or corrupted.")
+
+
+DUPLICATE_MESSAGE = "This photo has already been submitted. Take a new photo of the result sheet at this polling unit."
+
+
+def _pixel_hash(content: bytes) -> str:
+    """Fingerprint the picture itself, so renaming it or editing hidden data does not evade the check."""
+    with Image.open(BytesIO(content)) as image:
+        return hashlib.sha256(f"{image.size}".encode() + image.convert("RGB").tobytes()).hexdigest()
 
 
 @router.get("/options")
@@ -126,6 +137,9 @@ async def submit_public_report(
 
     content, extension = _read_image(file, max_size=50 * 1024 * 1024)
     clean = _clean_image(content, extension)
+    image_hash = _pixel_hash(clean)
+    if db.scalar(select(PublicResultReport.id).where(PublicResultReport.image_hash == image_hash)):
+        raise HTTPException(409, DUPLICATE_MESSAGE)
     filename = f"{uuid4().hex}{extension}"
     try:
         report = PublicResultReport(
@@ -133,6 +147,7 @@ async def submit_public_report(
             polling_unit_id=unit.id,
             image_path=filename,
             image_data=clean,
+            image_hash=image_hash,
             accredited_voters=accredited_voters,
             valid_votes=valid_votes,
             rejected_votes=rejected_votes,
@@ -149,6 +164,9 @@ async def submit_public_report(
             "submitted_at": report.submitted_at.isoformat(),
             "message": "Result sheet received. Figures are public and remain unverified until independently reviewed.",
         }
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, DUPLICATE_MESSAGE)
     except Exception:
         db.rollback()
         logger.exception("Could not save public result report")
