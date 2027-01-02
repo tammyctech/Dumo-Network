@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "./text";
 import { C } from "./brand";
+import { partyColor } from "./partyColors";
 import { pretty } from "./names";
 
 type Row = { party: string; votes: number };
@@ -87,7 +88,7 @@ export default function ResultsAnalysis({ api, electionId, lgas, dark, onOpen }:
         <Text style={[s.small, muted]}>{num(reported)} of {num(units)} polling units reported ({pct(reported, units)})</Text>
         {rows.slice(0, 3).map(row => <View key={row.party} style={{ gap: 3 }}>
           <View style={s.line}><Text style={[s.small, ink]}>{row.party}</Text><Text style={[s.small, ink]}>{num(row.votes)} ({pct(row.votes, votes)})</Text></View>
-          <View style={[s.track, { backgroundColor: card.borderColor }]}><View style={[s.track, { width: `${row.votes / votes * 100}%`, backgroundColor: C.primary }]} /></View>
+          <View style={[s.track, { backgroundColor: card.borderColor }]}><View style={[s.track, { width: `${row.votes / votes * 100}%`, backgroundColor: partyColor(row.party) }]} /></View>
         </View>)}
         {rows.length > 1 ? fact("Margin", winner(rows) ? rows[0].party + " by " + num(rows[0].votes - rows[1].votes) : "Tied") : null}
         {rows.length ? fact("LGAs led", led(mine.map(unitsOf))) : null}

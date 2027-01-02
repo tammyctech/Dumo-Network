@@ -1,17 +1,18 @@
 import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Image, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 import { partyLogoUrls } from "./partyLogoUrls";
 import CandidateDetail from "./CandidateDetail";
 import { shareAsImage } from "./shareImage";
+import { partyColor } from "./partyColors";
 import ResultsAnalysis from "./ResultsAnalysis";
 
 type Party = { party: string; votes: number };
-type Unit = { id: number; code: string; name: string; result_status: string; party_totals?: Party[]; evidence_ids?: number[] };
+type Unit = { accredited_voters?: number | null; rejected_votes?: number | null; id: number; code: string; name: string; result_status: string; party_totals?: Party[]; evidence_ids?: number[] };
 type Ward = { id: number; name: string; total_polling_units: number; submitted_polling_units: number; units: Unit[] };
 type Area = { lga: string; total_polling_units: number; submitted_polling_units: number; wards: Ward[] };
 type Lga = { lga: string; total_polling_units: number; submitted_polling_units: number };
@@ -23,8 +24,6 @@ type Props = {
   query: string; setQuery: (value: string) => void; initialLga: string; onRetry: () => void;
 };
 
-const TONES = ["#2DD4BF", "#F59E0B", "#818CF8", "#F472B6", "#38BDF8"];
-const tone = (index: number) => TONES[index] ?? "#94A3B8";
 const num = (value: number) => Number(value || 0).toLocaleString("en-NG");
 const code = (party: string) => party.trim().toUpperCase();
 const label = (party: string) => (code(party) === "A" ? "Accord" : party);
@@ -52,6 +51,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
   const [showAll, setShowAll] = useState(false);
   const [view, setView] = useState<"Overview" | "Areas" | "Analysis">(initialLga ? "Areas" : "Overview");
   const picture = useRef<View>(null);
+  const [sheet, setSheet] = useState<number | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
 
   // Start from the user's saved polling unit, unless an LGA was picked on the map.
@@ -150,7 +150,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
                 <View style={{ flex: 1 }}><Text style={[s.leaderName, ink]}>{ahead.candidate ?? label(first.party)}</Text><Text style={[s.small, muted]}>{label(first.party)}</Text></View>
               </View>
               <View style={s.coverageLine}><Text style={[s.big, ink]}>{num(first.votes)}</Text><Text style={[s.leaderName, ink]}>{ahead.share.toFixed(1)}%</Text></View>
-              <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${ahead.share}%`, backgroundColor: C.primary }]} /></View>
+              <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${ahead.share}%`, backgroundColor: partyColor(first.party) }]} /></View>
               <Text style={[s.small, muted]}>{rows.length > 1 ? num(first.votes - rows[1].votes) + " votes ahead of " + label(rows[1].party) : "No votes reported for other parties"}</Text>
             </Pressable> : null}
             <View style={s.warn}><Text style={s.warnText}>{(early ? "Early count: " : "") + num(reported) + " of " + num(total) + " polling units reported." + (reported < total ? " The lead can change." : "")}</Text></View>
@@ -159,7 +159,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
               {tied ? <Text style={[s.section, ink]}>The top parties are tied</Text> : null}
               {others.map((row, index) => { const info = details(row.party); return <Pressable key={row.party} accessibilityRole="button" accessibilityHint="Opens candidate details" onPress={() => setPicked(row.party)} style={[s.party, index > 0 && line]}>
                 {info.logo ? <Image source={{ uri: info.logo }} resizeMode="contain" style={s.logo} /> : <View style={[s.logo, { backgroundColor: soft }]} />}
-                <View style={{ flex: 1 }}><Text style={[s.section, ink]}>{label(row.party)}</Text>{info.candidate ? <Text numberOfLines={1} style={[s.small, muted]}>{info.candidate}</Text> : null}</View>
+                <View style={{ flex: 1, gap: 4 }}><Text style={[s.section, ink]}>{label(row.party)}</Text>{info.candidate ? <Text numberOfLines={1} style={[s.small, muted]}>{info.candidate}</Text> : null}<View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${info.share}%`, backgroundColor: partyColor(row.party) }]} /></View></View>
                 <View style={s.figures}><Text style={[s.section, ink]}>{num(row.votes)}</Text><Text style={[s.small, muted]}>{info.share.toFixed(1)}%</Text></View>
               </Pressable>; })}
             </View>
@@ -176,8 +176,8 @@ export default function Results({ api, dark, data, loading, error, parties, cand
               <View style={{ flex: 1 }}><Text style={[s.small, muted]}>{tied ? "Top parties" : "Leading"}</Text><Text style={[s.leaderName, ink]}>{tied ? "Tied" : label(rows[0].party)}</Text></View>
               <View style={s.figures}><Text style={[s.leaderName, ink]}>{num(rows[0].votes)}</Text><Text style={[s.small, muted]}>{(rows[0].votes / votes * 100).toFixed(1)}%</Text></View>
             </Pressable>
-            <View style={s.shares}>{rows.map((row, index) => <View key={row.party} style={{ flex: row.votes, backgroundColor: tone(index) }} />)}</View>
-            <View style={s.legend}>{rows.map((row, index) => <Pressable key={row.party} accessibilityRole="button" onPress={() => setPicked(row.party)} style={s.legendItem}><View style={[s.dot, { backgroundColor: tone(index) }]} /><Text style={[s.small, ink]}>{label(row.party)} {num(row.votes)}</Text></Pressable>)}</View>
+            <View style={s.shares}>{rows.map((row, index) => <View key={row.party} style={{ flex: row.votes, backgroundColor: partyColor(row.party) }} />)}</View>
+            <View style={s.legend}>{rows.map((row, index) => <Pressable key={row.party} accessibilityRole="button" onPress={() => setPicked(row.party)} style={s.legendItem}><View style={[s.dot, { backgroundColor: partyColor(row.party) }]} /><Text style={[s.small, ink]}>{label(row.party)} {num(row.votes)}</Text></Pressable>)}</View>
           </> : <Text style={[s.body, muted]}>No votes reported yet.</Text>}
           <Text style={[s.small, muted]}>{(total && reported / total < 0.5 ? "Early count: " : "") + num(reported) + " of " + num(total) + " polling units reported"}</Text>
         </View>
@@ -199,6 +199,24 @@ export default function Results({ api, dark, data, loading, error, parties, cand
         </> : null}
         {!items.length ? <Text style={[s.body, muted]}>Nothing matches this search.</Text> : null}
         <Text style={[s.small, muted, { textAlign: "center" }]}>Unofficial. Only INEC declares official results.</Text>
+      </>
+      : view === "Areas" && scope === "unit" ? <>
+        <Pressable accessibilityRole="button" onPress={() => go("ward")} style={s.backRow}><Feather name="chevron-left" size={18} color={C.primary} /><Text style={s.moreText}>Polling units</Text></Pressable>
+        <Text style={[s.small, muted]}>{[unit?.code, pretty(ward?.name), lga].filter(Boolean).join(" · ")}</Text>
+        <View style={[s.card, card]}>
+          <View style={s.coverageLine}><Text style={[s.section, ink]}>{num(votes)} votes</Text><Text style={[s.small, muted]}>{reported ? "Submitted, unofficial" : "Not submitted"}</Text></View>
+          {rows.map((row, index) => <Pressable key={row.party} accessibilityRole="button" accessibilityHint="Opens candidate details" onPress={() => setPicked(row.party)} style={[{ gap: 6, paddingVertical: 8 }, line]}>
+            <View style={s.coverageLine}><Text style={[s.section, ink]}>{label(row.party) + (index === 0 && !tied ? " · leading" : "")}</Text><Text style={[s.section, ink]}>{num(row.votes)} · {(row.votes / votes * 100).toFixed(1)}%</Text></View>
+            <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${row.votes / votes * 100}%`, backgroundColor: partyColor(row.party) }]} /></View>
+          </Pressable>)}
+        </View>
+        <View style={s.grid}>{([["Accredited voters", unit?.accredited_voters], ["Rejected votes", unit?.rejected_votes]] as const).map(([title, value]) => <View key={title} style={[s.tile, card]}><Text style={[s.small, muted]}>{title}</Text><Text style={[s.leaderName, ink]}>{value == null ? "—" : num(value)}</Text></View>)}</View>
+        {unit?.evidence_ids?.length ? unit.evidence_ids.map(id => <Pressable key={id} accessibilityRole="imagebutton" accessibilityLabel="Enlarge result sheet" onPress={() => setSheet(id)}><Image source={{ uri: api + "/api/public/result-evidence/" + id + "/sheet" }} resizeMode="contain" style={[s.sheet, { backgroundColor: soft }]} /></Pressable>)
+          : <View style={s.warn}><Text style={s.warnText}>No result sheet photo yet, so these figures can’t be checked against the sheet.</Text></View>}
+        <Modal visible={sheet !== null} transparent onRequestClose={() => setSheet(null)}>
+          <Pressable accessibilityLabel="Close result sheet" onPress={() => setSheet(null)} style={s.viewer}>{sheet !== null ? <Image source={{ uri: api + "/api/public/result-evidence/" + sheet + "/sheet" }} resizeMode="contain" style={{ width: "100%", height: "100%" }} /> : null}</Pressable>
+        </Modal>
+        <Text style={[s.small, muted, { textAlign: "center" }]}>Only INEC declares official results.</Text>
       </>
       : <>
         {view === "Areas" && scope !== "state" ? <Pressable accessibilityRole="button" onPress={() => go(scope === "unit" ? "ward" : scope === "ward" ? "lga" : "state")} style={s.more}><Text style={s.moreText}>{"Back to " + (scope === "unit" ? "polling units" : scope === "ward" ? "wards" : "all local governments")}</Text></Pressable> : null}
@@ -227,7 +245,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
                   <Text style={[s.section, ink]}>{label(row.party)}</Text>
                 </View>
                 {candidate ? <Text numberOfLines={1} style={[s.small, muted]}>{candidate}</Text> : null}
-                <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${share}%`, backgroundColor: tone(index) }]} /></View>
+                <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: `${share}%`, backgroundColor: partyColor(row.party) }]} /></View>
               </View>
               <View style={s.figures}><Text style={[s.section, ink]}>{num(row.votes)}</Text><Text style={[s.small, muted]}>{share.toFixed(1)}%</Text></View>
               <Feather name="chevron-right" size={17} color={muted.color} />
@@ -269,7 +287,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
       {!rows.length ? <Text style={s.pictureParty}>No votes reported yet.</Text> : null}
       {rows.slice(0, 6).map((row, index) => <View key={row.party} style={{ gap: 4 }}>
         <View style={s.coverageLine}><Text style={s.pictureParty}>{label(row.party)}</Text><Text style={s.pictureParty}>{num(row.votes)} ({(row.votes / votes * 100).toFixed(1)}%)</Text></View>
-        <View style={[s.track, { backgroundColor: "#E5EAF0" }]}><View style={[s.fill, { width: `${row.votes / votes * 100}%`, backgroundColor: tone(index) }]} /></View>
+        <View style={[s.track, { backgroundColor: "#E5EAF0" }]}><View style={[s.fill, { width: `${row.votes / votes * 100}%`, backgroundColor: partyColor(row.party) }]} /></View>
       </View>)}
       <Text style={s.pictureSmall}>{num(votes)} votes · {num(reported)} of {num(total)} polling units reported</Text>
       <Text style={s.pictureSmall}>As of {new Date().toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}. Only INEC declares official results.</Text>
@@ -310,6 +328,7 @@ const s = StyleSheet.create({
   pictureTitle: { fontSize: 24, lineHeight: 30, fontFamily: "RobotoBold", color: "#132440" },
   pictureParty: { fontSize: 15, fontFamily: "RobotoBold", color: "#132440" },
   pictureSmall: { fontSize: 12, lineHeight: 17, color: "#475569" },
+  viewer: { flex: 1, backgroundColor: "rgba(0,0,0,0.92)", padding: 12 },
   rank: { width: 16, fontSize: 13, textAlign: "center", fontFamily: "RobotoBold" },
   section: { fontSize: 15, fontFamily: "RobotoBold" },
   body: { fontSize: 13, lineHeight: 19 },
