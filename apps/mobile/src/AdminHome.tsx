@@ -38,7 +38,8 @@ const MENU: { key: Screen; icon: Icon; label: string; note: string }[] = [
   { key: "activity", icon: "activity", label: "Unit Activity", note: "Where the app is in use now" },
 ];
 const niceDate = (value: string) => {
-  const date = new Date(value + "T00:00:00");
+  // A plain date is read as local time; a full timestamp is already complete.
+  const date = new Date(value.length === 10 ? value + "T00:00:00" : value);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-NG", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 };
 

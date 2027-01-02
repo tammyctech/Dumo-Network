@@ -232,7 +232,7 @@ function Elections({ request, colors }: { request: Request; colors: Colors }) {
     <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
     {data?.map(item => <Card key={item.id} colors={colors}>
       <Text style={[s.name, { color: colors.ink }]}>{item.name}</Text>
-      <Text style={[s.meta, { color: colors.muted }]}>Election date: {item.election_date}</Text>
+      <Text style={[s.meta, { color: colors.muted }]}>Election date: {when(item.election_date)}</Text>
       {item.is_active
         ? <View style={s.badge}><Feather name="check-circle" size={13} color={TEAL} /><Text style={s.badgeText}>Active: Shown to All Users</Text></View>
         : <Button label="Make Active" disabled={busy} onPress={() => confirm("Change Active Election?", item.name + " will be shown to every user on the app and website.", "Make Active", () => void act(() => request("/api/admin/elections/" + item.id + "/activate", "PUT")))} />}
