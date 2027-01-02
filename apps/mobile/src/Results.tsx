@@ -207,10 +207,8 @@ export default function Results({ api, dark, data, loading, error, parties, cand
                 <View style={s.figures}><Text style={[s.section, ink]}>{num(row.votes)}</Text><Text style={[s.small, muted]}>{info.share.toFixed(1)}%</Text></View>
               </Pressable>; })}
             </View>
-            <Text style={[s.small, muted, { textAlign: "center" }]}>{num(votes)} votes reported{data?.last_updated ? " · updated " + new Date(data.last_updated).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) : ""}</Text>
           </>;
         })()}
-        <Text style={[s.small, muted, { textAlign: "center" }]}>Unofficial. Only INEC declares official results.</Text>
         <ResultsAnalysis api={api} electionId={electionId} lgas={lgas} dark={dark} onOpen={next => { setLga(next); setArea(null); setWardId(0); setUnitId(0); setView("Areas"); go("lga"); }} />
       </>
       : view === "Areas" && scope === "state" ? <>

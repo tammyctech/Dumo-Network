@@ -82,7 +82,6 @@ export default function ResultsAnalysis({ api, electionId, lgas, dark, onOpen }:
 
   return <>
     <Text style={[s.title, ink]}>Senatorial districts</Text>
-    <Text style={[s.small, muted]}>Comparing NDC, ADC and APC. Percentages are of all votes, including other parties.</Text>
     {DISTRICTS.map(([district, names]) => {
       const keys = names.map(key);
       const listed = lgas.filter(item => keys.includes(key(item.lga)));
