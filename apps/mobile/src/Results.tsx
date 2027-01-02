@@ -145,16 +145,38 @@ export default function Results({ api, dark, data, loading, error, parties, cand
     </View>
 
     <View style={[s.tabs, { backgroundColor: dark ? soft : "#FFFFFF" }]}>
-      {(["Overview", "Areas", "Analysis"] as const).map(tab => <Pressable key={tab} accessibilityRole="tab" accessibilityState={{ selected: view === tab }} onPress={() => { setView(tab); go("state"); }} style={[s.tab, view === tab && s.tabOn]}>
-        <Text style={[s.tabText, ink, view === tab && { color: "#ffffff" }]}>{tab}</Text>
-      </Pressable>)}
+      {([["state", "Statewide"], ["lga", "LGA"], ["ward", "Ward"], ["unit", "Unit"]] as const).map(([key, title]) => {
+        const on = key === "state" ? view === "Overview" : view === "Areas" && (key === "lga" ? scope === "state" || scope === "lga" : scope === key);
+        return <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => {
+          setView(key === "state" ? "Overview" : "Areas");
+          // Ward and unit need a local government: start with one that has results.
+          if ((key === "ward" || key === "unit") && !lga) setLga((lgas.find(item => item.submitted_polling_units > 0) ?? lgas[0])?.lga ?? "");
+          go(key === "ward" || key === "unit" ? key : "state");
+        }} style={[s.tab, on && s.tabOn]}>
+          <Text style={[s.tabText, ink, on && { color: "#ffffff" }]}>{title}</Text>
+        </Pressable>;
+      })}
     </View>
+
+    {view === "Areas" && (scope === "ward" || scope === "unit") ? <View style={{ gap: 8 }}>
+      {([
+        ["Local government", lgas.map(item => ({ key: item.lga, name: item.lga, on: item.lga.toLowerCase() === lga.toLowerCase(), pick: () => { setLga(item.lga); setArea(null); setWardId(0); setUnitId(0); } }))],
+        ["Ward", (current?.wards ?? []).map(item => ({ key: String(item.id), name: pretty(item.name), on: item.id === ward?.id, pick: () => { setWardId(item.id); setUnitId(0); } }))],
+        ["Polling unit", scope === "unit" ? (ward?.units ?? []).map(item => ({ key: String(item.id), name: pretty(item.name), on: item.id === unit?.id, pick: () => { setWardId(ward!.id); setUnitId(item.id); } })) : []],
+      ] as const).map(([title, options]) => options.length ? <View key={title} style={{ gap: 4 }}>
+        <Text style={[s.small, muted]}>{title}</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {[...options].sort((a, b) => Number(b.on) - Number(a.on)).map(option => <Pressable key={option.key} accessibilityRole="button" accessibilityState={{ selected: option.on }} onPress={option.pick} style={[card, { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, minHeight: 36, justifyContent: "center" }, option.on && { backgroundColor: C.primary, borderColor: C.primary }]}>
+            <Text style={[s.small, ink, option.on && { color: "#FFFFFF", fontFamily: "RobotoBold" }]}>{option.name}</Text>
+          </Pressable>)}
+        </ScrollView>
+      </View> : null)}
+    </View> : null}
 
     {loading && !data ? <ActivityIndicator color={C.primary} style={s.wait} />
       : error && !data ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{error}</Text><Pressable onPress={onRetry} style={s.button}><Text style={s.buttonText}>Retry</Text></Pressable></View>
-      : scope !== "state" && !lga ? <View style={[s.card, card]}><Text style={[s.body, muted]}>Choose a local government from the State tab.</Text></View>
+      : scope !== "state" && !lga ? <View style={[s.card, card]}><Text style={[s.body, muted]}>Choose a local government from the LGA tab.</Text></View>
       : waiting ? (areaError ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{areaError}</Text></View> : <ActivityIndicator color={C.primary} style={s.wait} />)
-      : view === "Analysis" ? <ResultsAnalysis api={api} electionId={electionId} lgas={lgas} dark={dark} onOpen={next => { setLga(next); setArea(null); setWardId(0); setUnitId(0); setView("Areas"); go("lga"); }} />
       : view === "Overview" ? <>
         {(() => {
           const details = (party: string) => ({ candidate: candidateRoster.find(item => code(item[1]) === code(party))?.[0], logo: partyLogoUrls[code(party)], share: votes ? (rows.find(row => row.party === party)?.votes ?? 0) / votes * 100 : 0 });
@@ -187,6 +209,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
           </>;
         })()}
         <Text style={[s.small, muted, { textAlign: "center" }]}>Unofficial. Only INEC declares official results.</Text>
+        <ResultsAnalysis api={api} electionId={electionId} lgas={lgas} dark={dark} onOpen={next => { setLga(next); setArea(null); setWardId(0); setUnitId(0); setView("Areas"); go("lga"); }} />
       </>
       : view === "Areas" && scope === "state" ? <>
         <TextInput value={query} onChangeText={setQuery} placeholder="Search local governments" placeholderTextColor={muted.color} style={[s.search, ink, card]} />
