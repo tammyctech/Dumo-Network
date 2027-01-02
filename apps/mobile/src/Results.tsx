@@ -7,6 +7,7 @@ import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 import { partyLogoUrls } from "./partyLogoUrls";
 import CandidateDetail from "./CandidateDetail";
+import ResultsAnalysis from "./ResultsAnalysis";
 
 type Party = { party: string; votes: number };
 type Unit = { id: number; code: string; name: string; result_status: string; party_totals?: Party[]; evidence_ids?: number[] };
@@ -21,7 +22,6 @@ type Props = {
   query: string; setQuery: (value: string) => void; initialLga: string; onRetry: () => void;
 };
 
-const TABS: { key: Scope; label: string }[] = [{ key: "state", label: "State" }, { key: "lga", label: "LGA" }, { key: "ward", label: "Ward" }, { key: "unit", label: "Unit" }];
 const TONES = ["#2DD4BF", "#F59E0B", "#818CF8", "#F472B6", "#38BDF8"];
 const tone = (index: number) => TONES[index] ?? "#94A3B8";
 const num = (value: number) => Number(value || 0).toLocaleString("en-NG");
@@ -49,11 +49,12 @@ export default function Results({ api, dark, data, loading, error, parties, cand
   const [area, setArea] = useState<Area | null>(null);
   const [areaError, setAreaError] = useState("");
   const [showAll, setShowAll] = useState(false);
+  const [view, setView] = useState<"Overview" | "Areas" | "Analysis">(initialLga ? "Areas" : "Overview");
   const [picked, setPicked] = useState<string | null>(null);
 
   // Start from the user's saved polling unit, unless an LGA was picked on the map.
   useEffect(() => {
-    if (initialLga) { setLga(initialLga); setScope("lga"); setWardId(0); setUnitId(0); return; }
+    if (initialLga) { setView("Areas"); setLga(initialLga); setScope("lga"); setWardId(0); setUnitId(0); return; }
     AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw => {
       if (!raw) return;
       const saved = JSON.parse(raw);
@@ -120,8 +121,8 @@ export default function Results({ api, dark, data, loading, error, parties, cand
     </View>
 
     <View style={[s.tabs, { backgroundColor: dark ? soft : "#FFFFFF" }]}>
-      {TABS.map(tab => <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{ selected: scope === tab.key }} onPress={() => go(tab.key)} style={[s.tab, scope === tab.key && s.tabOn]}>
-        <Text style={[s.tabText, ink, scope === tab.key && { color: "#ffffff" }]}>{tab.label}</Text>
+      {(["Overview", "Areas", "Analysis"] as const).map(tab => <Pressable key={tab} accessibilityRole="tab" accessibilityState={{ selected: view === tab }} onPress={() => { setView(tab); go("state"); }} style={[s.tab, view === tab && s.tabOn]}>
+        <Text style={[s.tabText, ink, view === tab && { color: "#ffffff" }]}>{tab}</Text>
       </Pressable>)}
     </View>
 
@@ -129,14 +130,16 @@ export default function Results({ api, dark, data, loading, error, parties, cand
       : error && !data ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{error}</Text><Pressable onPress={onRetry} style={s.button}><Text style={s.buttonText}>Retry</Text></Pressable></View>
       : scope !== "state" && !lga ? <View style={[s.card, card]}><Text style={[s.body, muted]}>Choose a local government from the State tab.</Text></View>
       : waiting ? (areaError ? <View style={[s.card, card]}><Text style={[s.body, muted]}>{areaError}</Text></View> : <ActivityIndicator color={C.primary} style={s.wait} />)
+      : view === "Analysis" ? <ResultsAnalysis api={api} electionId={electionId} lgas={lgas} dark={dark} onOpen={next => { setLga(next); setArea(null); setWardId(0); setUnitId(0); setView("Areas"); go("lga"); }} />
       : <>
-        <View style={[s.card, card]}>
+        {view === "Areas" && scope !== "state" ? <Pressable accessibilityRole="button" onPress={() => go(scope === "unit" ? "ward" : scope === "ward" ? "lga" : "state")} style={s.more}><Text style={s.moreText}>{"Back to " + (scope === "unit" ? "polling units" : scope === "ward" ? "wards" : "all local governments")}</Text></Pressable> : null}
+        {view === "Areas" && scope === "state" ? null : <View style={[s.card, card]}>
           {scope === "unit" ? <Text style={[s.section, ink]}>{reported ? "Result submitted" : "Result not submitted"}</Text> : null}
           <Text style={[s.small, muted]}>Total votes reported</Text>
           <Text style={[s.big, ink]}>{num(votes)}</Text>
           {scope !== "unit" ? <Text style={[s.section, ink]}>{num(reported)} of {num(total)} polling {total === 1 ? "unit" : "units"} reported</Text> : null}
           {scope === "state" && data?.last_updated ? <Text style={[s.small, muted]}>Updated {new Date(data.last_updated).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}</Text> : null}
-        </View>
+        </View>}
 
         {(() => {
           const standings = <>
@@ -184,7 +187,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
         </View>}
 
           </>;
-          return scope === "state" ? <>{standings}{detail}</> : <>{detail}{standings}</>;
+          return view === "Overview" ? standings : scope === "state" ? detail : <>{detail}{standings}</>;
         })()}
 
         <Pressable accessibilityRole="button" onPress={share} style={s.button}><Feather name="share-2" size={17} color="#ffffff" /><Text style={s.buttonText}>Share Result</Text></Pressable>
