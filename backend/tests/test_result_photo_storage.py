@@ -53,6 +53,7 @@ class ResultPhotoStorageTests(unittest.TestCase):
 
             picture = BytesIO()
             Image.new("RGB", (20, 20), "white").save(picture, format="PNG")
+            content = picture.getvalue()
             picture.seek(0)
             upload = UploadFile(
                 file=picture, filename="sheet.png",
@@ -66,7 +67,7 @@ class ResultPhotoStorageTests(unittest.TestCase):
             self.assertTrue(response.body.startswith(b"\x89PNG"))
 
             def sheet():
-                return UploadFile(file=BytesIO(picture.getvalue()), filename="sheet.png",
+                return UploadFile(file=BytesIO(content), filename="sheet.png",
                                   headers=Headers({"content-type": "image/png"}))
 
             # Sending it again to the same result, after a lost reply, adds nothing.
