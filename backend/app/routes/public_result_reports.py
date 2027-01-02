@@ -5,7 +5,7 @@ from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, Response
 from PIL import Image, ImageOps
 from sqlalchemy import and_, func, select
@@ -16,6 +16,7 @@ from ..database import get_db
 from ..models import Election, PollingUnit, PublicResultReport, ResultSubmission, Ward
 from ..political_parties import REGISTERED_PARTY_ACRONYMS, REGISTERED_POLITICAL_PARTIES
 from ..security import require_admin
+from ..services.photo_screening import screen_report
 from ..services.push_service import push_admins
 from .irev_comparisons import _read_image
 
@@ -103,6 +104,7 @@ def submitted_units(election_id: int = Query(..., gt=0), db: Session = Depends(g
 
 @router.post("", status_code=201)
 async def submit_public_report(
+    background: BackgroundTasks,
     election_id: int = Form(..., gt=0),
     polling_unit_id: int = Form(..., gt=0),
     accredited_voters: int = Form(..., ge=0),
@@ -156,6 +158,7 @@ async def submit_public_report(
         db.add(report)
         db.commit()
         db.refresh(report)
+        background.add_task(screen_report, report.id)
         push_admins(db, kind="admin_sheet", title="Public Result Sheet",
                     body=f"{unit.code} - {unit.name}, {unit.lga}. Open Results, then Public.")
         return {
@@ -222,6 +225,7 @@ def recent_public_reports(db: Session = Depends(get_db), _=Depends(require_admin
             "rejected_votes": report.rejected_votes,
             "party_results": report.party_results,
             "submitted_at": report.submitted_at.isoformat(),
+            "ai_flag": report.ai_flag,
         }
         for report, unit in rows
     ]}

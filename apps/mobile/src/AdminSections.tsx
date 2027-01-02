@@ -304,7 +304,7 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
   </>;
 }
 
-type Sheet = { id: number; polling_unit: Unit; accredited_voters: number; valid_votes: number; rejected_votes: number; party_results: Record<string, number>; submitted_at: string };
+type Sheet = { id: number; polling_unit: Unit; accredited_voters: number; valid_votes: number; rejected_votes: number; party_results: Record<string, number>; submitted_at: string; ai_flag?: string | null };
 // Sheets sent in by the public. They have no review step, so this is for reading only.
 function PublicSheets({ request, colors, api }: { request: Request; colors: Colors; api: string }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -316,6 +316,7 @@ function PublicSheets({ request, colors, api }: { request: Request; colors: Colo
         <Text style={[s.name, { color: colors.ink }]}>{item.polling_unit.name}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{when(item.submitted_at)} · Unverified</Text>
+        {item.ai_flag && item.ai_flag !== "none" ? <Pill value={"AI check: " + item.ai_flag.replace(/_/g, " ")} flagged /> : null}
       </Pressable>
       {open === item.id ? <>
         <View style={[s.table, { borderColor: colors.line }]}>

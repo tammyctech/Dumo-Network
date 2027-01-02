@@ -684,6 +684,7 @@ class IrevComparison(Base):
     imported_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     source_file_path: Mapped[str] = mapped_column(String(500), nullable=False)
     source_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    ai_flag: Mapped[str | None] = mapped_column(String(30), nullable=True)
     accredited_voters: Mapped[int] = mapped_column(Integer, nullable=False)
     valid_votes: Mapped[int] = mapped_column(Integer, nullable=False)
     rejected_votes: Mapped[int] = mapped_column(Integer, nullable=False)
