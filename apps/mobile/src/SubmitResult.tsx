@@ -233,7 +233,7 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
       <Button t={t} title={viewing ? "Hide Uploaded Result" : "View Uploaded Result"} onPress={() => setViewing(v => !v)} />
       {viewing && <View style={{ marginTop: 12, gap: 6 }}>
         <T t={t}>Accredited: {num(Number(done.accredited))} · Valid: {num(Number(done.valid))} · Rejected: {num(Number(done.rejected))}</T>
-        {Object.entries(done.votes).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([party, v]) => <View key={party} style={{ flexDirection: "row", justifyContent: "space-between" }}><T t={t} bold>{party}</T><T t={t}>{num(v)}</T></View>)}
+        {Object.entries(done.votes).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([party, v]) => <View key={party} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><PartyLogo party={party} size={32} /><View style={{ flex: 1 }}><T t={t} bold>{party}</T></View><T t={t}>{num(v)}</T></View>)}
         <Image source={{ uri: done.photo }} resizeMode="contain" style={{ height: 420, marginTop: 8 }} />
       </View>}
     </Card>
