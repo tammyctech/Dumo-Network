@@ -9,6 +9,7 @@ import { partyLogoUrls } from "./partyLogoUrls";
 import CandidateDetail from "./CandidateDetail";
 import { shareAsImage } from "./shareImage";
 import { partyColor } from "./partyColors";
+import Turnout from "./Turnout";
 import ResultsAnalysis from "./ResultsAnalysis";
 
 type Party = { party: string; votes: number };
@@ -325,6 +326,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
 
         <Text style={[s.small, muted, { textAlign: "center" }]}>Only INEC declares official results.</Text>
       </>}
+    {scope !== "state" && current ? <Turnout dark={dark} units={current.wards.filter(item => scope === "lga" || item.id === ward?.id).flatMap(item => item.units.filter(one => scope !== "unit" || one.id === unit?.id).map(one => ({ ...one, lga, ward: item.name })))} /> : null}
     {/* Drawn off screen, and only used to make the shared picture. */}
     <View ref={picture} collapsable={false} style={s.picture}>
       <Text style={s.pictureBrand}>PollEye · Unofficial result</Text>
