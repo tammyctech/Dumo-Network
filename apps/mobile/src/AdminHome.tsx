@@ -42,6 +42,17 @@ const niceDate = (value: string) => {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-NG", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 };
 
+const greeting = () => {
+  const hour = new Date().getHours();
+  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+};
+// Whole calendar days until polling day. Nothing is shown once it has passed.
+const countdown = (value: string) => {
+  const day = new Date(value.slice(0, 10) + "T00:00:00").getTime();
+  const days = Math.round((day - new Date().setHours(0, 0, 0, 0)) / 86400000);
+  return days > 1 ? ` · ${days} days to go` : days === 1 ? " · Tomorrow" : days === 0 ? " · Today" : "";
+};
+
 export default function AdminHome({ api, token, dark, start, onBack, onSignOut }: Props) {
   const [screen, setScreen] = useState<Screen>(start || "home");
   // A tapped alert can arrive while the dashboard is already open.
@@ -173,7 +184,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
 
   const stat = (label: string, value: string, icon: Icon, target: Screen, alert?: boolean) => {
     const urgent = alert && value !== "0" && value !== "–";
-    return <Pressable key={label} accessibilityRole="button" accessibilityLabel={label + ": " + value} onPress={() => open(target)} style={({ pressed }) => [card, s.stat, pressed && s.pressed]}>
+    return <Pressable key={label} accessibilityRole="button" accessibilityLabel={label + ": " + value} onPress={() => open(target)} style={({ pressed }) => [card, s.stat, urgent && { borderColor: RED }, pressed && s.pressed]}>
       <View style={s.statTop}><View style={[s.iconBox, { backgroundColor: colors.tint }]}><Feather name={icon} size={17} color={TEAL} /></View>{urgent ? <View style={s.dot} /> : null}</View>
       <Text style={[s.statValue, { color: colors.ink }]}>{value}</Text>
       <Text style={[s.statLabel, { color: colors.muted }]}>{label}</Text>
@@ -196,11 +207,15 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
         <Text style={[s.small, { color: colors.muted, flex: 1 }]}>{item.note}</Text>
       </View>)}
       {screen === "home" ? !summary ? <ActivityIndicator color={TEAL} style={{ padding: 40 }} /> : <>
+        <View>
+          <Text style={{ color: colors.ink, fontSize: 20, fontWeight: "700" }}>{greeting()}</Text>
+          <Text style={[s.small, { color: colors.muted }]}>{niceDate(new Date().toISOString())} · Pull down to refresh</Text>
+        </View>
         <Pressable accessibilityRole="button" onPress={() => open("elections")} style={({ pressed }) => [s.banner, pressed && s.pressed]}>
           <View style={{ flex: 1 }}>
             <Text style={s.bannerEyebrow}>ACTIVE ELECTION</Text>
             <Text style={s.bannerTitle}>{summary.election?.name || "No Active Election"}</Text>
-            <Text style={s.bannerMeta}>{summary.election ? niceDate(summary.election.election_date) : "Tap to choose one"}</Text>
+            <Text style={s.bannerMeta}>{summary.election ? niceDate(summary.election.election_date) + countdown(summary.election.election_date) : "Tap to choose one"}</Text>
           </View>
           <Feather name="chevron-right" size={22} color="#FFFFFF" />
         </Pressable>
