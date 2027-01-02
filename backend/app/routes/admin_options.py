@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -9,6 +9,7 @@ from app.models import (
     Election,
     PollingUnit,
     PublicResultReport,
+    PushDevice,
     ResultSubmission,
     User,
     Ward,
@@ -167,6 +168,11 @@ def polling_unit_coverage(
     public = set(db.scalars(select(PublicResultReport.polling_unit_id).where(
         PublicResultReport.election_id == election.id,
         PublicResultReport.verification_status.not_in(["rejected", "held"])))) if election else set()
+    # Phones that chose each unit as theirs. Administrators' phones are not counted.
+    users = dict(db.execute(
+        select(PushDevice.unit_key, func.count()).where(PushDevice.admin_user_id.is_(None))
+        .group_by(PushDevice.unit_key)
+    ).all())
     agents: dict[int, list[dict]] = {}
     for unit_id, name, phone in db.execute(
         select(AgentAssignment.polling_unit_id, User.full_name, User.phone_number)
@@ -178,20 +184,21 @@ def polling_unit_coverage(
     areas: dict[str, dict] = {}
     for unit in units:
         name = unit.ward if lga else unit.lga
-        area = areas.setdefault(name, {"name": name, "units": 0, "reported": 0, "public_only": 0, "no_agent": 0})
+        area = areas.setdefault(name, {"name": name, "units": 0, "reported": 0, "public_only": 0, "no_agent": 0, "public_users": 0})
         area["units"] += 1
         area["reported"] += unit.id in reported or unit.id in public
         area["public_only"] += unit.id in public and unit.id not in reported
         area["no_agent"] += unit.id not in agents
+        area["public_users"] += users.get(str(unit.id), 0)
 
     return {
         "election": election.name if election else None,
-        "totals": {key: sum(area[key] for area in areas.values()) for key in ("units", "reported", "public_only", "no_agent")},
+        "totals": {key: sum(area[key] for area in areas.values()) for key in ("units", "reported", "public_only", "no_agent", "public_users")},
         "areas": [] if lga and ward else list(areas.values()),
         "polling_units": [
             {"id": unit.id, "code": unit.code, "name": unit.name,
              "reported": unit.id in reported or unit.id in public,
-             "public_sheet": unit.id in public, "agents": agents.get(unit.id, [])}
+             "public_sheet": unit.id in public, "public_users": users.get(str(unit.id), 0), "agents": agents.get(unit.id, [])}
             for unit in units
         ] if lga and ward else [],
     }
