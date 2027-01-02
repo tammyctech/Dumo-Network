@@ -741,7 +741,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
       </Pressable>;
   return <>
     <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
-    <Button label={adding ? "Cancel" : "Add Administrator"} tone={adding ? "plain" : "teal"} onPress={() => setAdding(!adding)} />
+    <Button label={adding ? "Cancel" : "Add Administrator"} tone="plain" onPress={() => setAdding(!adding)} />
     {adding ? <Card colors={colors}>
       <TextInput value={name} onChangeText={setName} placeholder="Full name" placeholderTextColor="#8793a3" style={field} />
       <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email address" placeholderTextColor="#8793a3" style={field} />
@@ -761,35 +761,51 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
         for (const item of list) found.set(by(item), [...(found.get(by(item)) ?? []), item]);
         return [...found].sort((x, y) => x[0].localeCompare(y[0], undefined, { numeric: true }));
       };
-      const heading = (label: string, list: typeof all, open: boolean, indent: number, press: () => void) => <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={press}
-        style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: indent ? 12 : 16, paddingHorizontal: 14, backgroundColor: open && !indent ? "rgba(15,118,110,0.10)" : "transparent" }}>
-        <Feather name={open ? "chevron-down" : "chevron-right"} size={18} color={TEAL} />
-        <Text style={{ flex: 1, color: colors.ink, fontWeight: "700", fontSize: indent ? 14 : 16 }}>{label}</Text>
-        <Text style={{ minWidth: 30, textAlign: "center", overflow: "hidden", borderRadius: 10, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 8, paddingVertical: 2, color: colors.muted, fontSize: 12 }}>{uploads ? new Set(list.filter(place => place.unitId && uploads.has(place.unitId)).map(place => place.unitId)).size + " of " + new Set(list.filter(place => place.unitId).map(place => place.unitId)).size + " units in" : new Set(list.map(place => place.agent)).size + " agents"}</Text>
+      const inLga = all.filter(place => place.lga === openLga);
+      const inWard = inLga.filter(place => place.ward === openWard);
+      const shown = openWard ? inWard : openLga ? inLga : all;
+      const count = (list: typeof all) => new Set(list.map(place => place.agent)).size;
+      const units = (list: typeof all) => new Set(list.filter(place => place.unitId).map(place => place.unitId!));
+      const inCount = (list: typeof all) => [...units(list)].filter(id => uploads?.has(id)).length;
+      const bar = (list: typeof all) => uploads ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 }}>
+        <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.line, overflow: "hidden" }}><View style={{ height: 4, backgroundColor: TEAL, width: `${units(list).size ? inCount(list) / units(list).size * 100 : 0}%` }} /></View>
+        <Text style={{ color: colors.muted, fontSize: 11 }}>{inCount(list)}/{units(list).size} results</Text>
+      </View> : null;
+      const box = { backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.line, overflow: "hidden" as const };
+      const row = (key: string, index: number, press: () => void, children: React.ReactNode) => <Pressable key={key} accessibilityRole="button" onPress={press}
+        style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderTopWidth: index ? 1 : 0, borderColor: colors.line, opacity: pressed ? 0.6 : 1 })}>
+        {children}<Feather name="chevron-right" size={18} color={colors.muted} />
       </Pressable>;
-      return <View style={{ backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.line, overflow: "hidden" }}>
-        {group(all, place => place.lga).map(([lga, inLga]) => <View key={lga} style={{ borderBottomWidth: 1, borderColor: colors.line }}>
-          {heading(lga, inLga, openLga === lga, 0, () => { setOpenLga(openLga === lga ? "" : lga); setOpenWard(""); })}
-          {openLga === lga ? group(inLga, place => place.ward).map(([ward, inWard]) => <View key={ward}>
-            {heading(ward, inWard, openWard === ward, 18, () => setOpenWard(openWard === ward ? "" : ward))}
-            {openWard === ward ? <View style={{ marginLeft: 22, marginRight: 10, marginBottom: 10, borderLeftWidth: 2, borderColor: TEAL }}>
-              {group(inWard, place => place.unit).flatMap(([, inUnit]) => inUnit).map((place, index) => {
-                const item = byId.get(place.agent)!;
-                return <Pressable key={place.unit + place.agent} accessibilityRole="button" accessibilityLabel={"Details for " + item.full_name} onPress={() => setPicked(item)}
-                  style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingLeft: 12, borderTopWidth: index ? 1 : 0, borderColor: colors.line, opacity: pressed ? 0.6 : 1 })}>
-                  <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: item.is_active ? "#22C55E" : "#DC2626" }} />
-                  <View style={{ flex: 1 }}>
-                    <Text numberOfLines={1} style={{ color: colors.ink, fontWeight: "700", fontSize: 14 }}>{item.full_name}</Text>
-                    <Text numberOfLines={2} style={{ color: colors.muted, fontSize: 12 }}>{place.unit}{item.is_active ? "" : " · Deactivated"}</Text>
-                    {uploads && place.unitId ? <Text style={{ color: uploads.has(place.unitId) ? "#16A34A" : colors.muted, fontSize: 12, fontWeight: "700" }}>{uploadText(place.unitId)}</Text> : null}
-                  </View>
-                  <Feather name="chevron-right" size={16} color={colors.muted} />
-                </Pressable>;
-              })}
-            </View> : null}
-          </View>) : null}
-        </View>)}
-      </View>;
+      return <>
+        {openLga ? <Pressable accessibilityRole="button" onPress={() => openWard ? setOpenWard("") : setOpenLga("")} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4 }}>
+          <Feather name="arrow-left" size={18} color={TEAL} />
+          <Text style={{ color: TEAL, fontWeight: "700" }}>{openWard ? openLga : "All LGAs"}</Text>
+        </Pressable> : null}
+        <View style={{ borderRadius: 14, backgroundColor: "#132440", padding: 16 }}>
+          <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 18 }}>{openWard || openLga || "Rivers State"}</Text>
+          <Text style={{ color: "#A9B8CF", fontSize: 13, marginTop: 2 }}>{count(shown)} agents{uploads ? " · " + inCount(shown) + " of " + units(shown).size + " units have results" : ""}</Text>
+        </View>
+        <View style={box}>
+          {openWard ? group(inWard, place => place.unit).flatMap(([, list]) => list).map((place, index) => {
+            const item = byId.get(place.agent)!;
+            const sent = !!place.unitId && !!uploads?.has(place.unitId);
+            return row(place.unit + place.agent, index, () => setPicked(item), <>
+              <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(15,118,110,0.12)" }}><Text style={{ color: TEAL, fontWeight: "700", fontSize: 13 }}>{initials(item.full_name)}</Text></View>
+              <View style={{ flex: 1 }}>
+                <Text numberOfLines={1} style={{ color: colors.ink, fontWeight: "700", fontSize: 14 }}>{item.full_name}</Text>
+                <Text numberOfLines={2} style={{ color: colors.muted, fontSize: 12 }}>{place.unit}</Text>
+                {uploads || !item.is_active ? <Text style={{ color: !item.is_active ? "#DC2626" : sent ? "#16A34A" : "#B45309", fontSize: 11, fontWeight: "700", marginTop: 3 }}>{!item.is_active ? "Deactivated" : uploadText(place.unitId)}</Text> : null}
+              </View>
+            </>);
+          }) : group(shown, place => openLga ? place.ward : place.lga).map(([name, list], index) => row(name, index, () => openLga ? setOpenWard(name) : setOpenLga(name), <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
+              <Text style={{ flex: 1, color: colors.ink, fontWeight: "700", fontSize: 15 }}>{name}</Text>
+              <Text style={{ color: colors.muted, fontSize: 12 }}>{count(list)} {count(list) === 1 ? "agent" : "agents"}</Text>
+            </View>
+            {bar(list)}
+          </View>))}
+        </View>
+      </>;
     })() : (() => {
       const pages = Math.max(1, Math.ceil(rows.length / 10));
       const current = Math.min(page, pages - 1);
