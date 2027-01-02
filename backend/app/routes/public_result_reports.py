@@ -21,6 +21,7 @@ from ..services.photo_screening import screen_photo
 from ..services.push_service import push_admins
 from ..services.registered_voters import registered_voters
 from ..services.result_flags import AI_REASONS, anomalies
+from ..services.sheet_check import looks_like_sheet
 from .notifications import create_notification_event
 from .irev_comparisons import _read_image
 
@@ -202,6 +203,9 @@ async def submit_public_report(
             or _copy_at_unit(db, clean, election_id, unit.id):
         raise HTTPException(409, DUPLICATE_MESSAGE)
     flag = await run_in_threadpool(screen_photo, clean)
+    # Without an AI answer, a photo with none of the form's words on it is still caught.
+    if flag in (None, "not_checked") and await run_in_threadpool(looks_like_sheet, clean) is False:
+        flag = "not_a_result_sheet"
     suspect = flag not in (None, "none", "not_checked")
     if suspect and not confirm_suspect:
         raise HTTPException(428, f"This photo may not be a genuine result sheet ({flag.replace('_', ' ')}). "
@@ -377,7 +381,9 @@ def get_review_sheet(report_id: int, db: Session = Depends(get_db), _=Depends(re
 @router.post("/{report_id}/review")
 def review_held_report(report_id: int, approve: bool = Query(...), db: Session = Depends(get_db), admin=Depends(require_admin)):
     report = db.scalar(select(PublicResultReport).where(PublicResultReport.id == report_id).with_for_update())
-    if report is None or report.verification_status != "held":
+    # A sheet already on show can be rejected too, but only a held one waits for approval.
+    allowed = ("held",) if approve else ("held", "unverified")
+    if report is None or report.verification_status not in allowed:
         raise HTTPException(404, "No held report was found.")
     if approve:
         # An approved sheet goes straight into the totals.

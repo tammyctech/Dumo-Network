@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 from uuid import uuid4
 
@@ -10,6 +11,7 @@ from fastapi import (
     UploadFile,
     status,
 )
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -22,11 +24,17 @@ from ..models import (
     Election,
     PollingUnit,
     PublicResultReport,
+    ResultFlag,
 )
 from ..security import get_current_user
+from ..services.photo_screening import screen_photo
+from ..services.push_service import push_admins
+from ..services.result_flags import AI_REASONS
+from ..services.sheet_check import looks_like_sheet
 from .public_result_reports import DUPLICATE_MESSAGE, _clean_image, _copy_at_unit, _pixel_hash
 
 
+logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/api/results",
     tags=["Result Sheet Uploads"],
@@ -146,6 +154,25 @@ def _photo_used(db: Session, clean: bytes) -> bool:
             PublicResultReport.image_hash == _pixel_hash(clean),
             PublicResultReport.verification_status != "rejected").limit(1))
     )
+
+
+async def _flag_doubtful_photo(db: Session, submission: ResultSubmission, clean: bytes) -> None:
+    """Flag a signed-in upload whose photo is not believable, and tell the administrators. Never blocks it."""
+    try:
+        flag = await run_in_threadpool(screen_photo, clean)
+        if flag in (None, "none", "not_checked") and await run_in_threadpool(looks_like_sheet, clean) is False:
+            flag = "not_a_result_sheet"
+        if flag not in AI_REASONS:
+            return
+        db.add(ResultFlag(submission_id=submission.id, flag_type=flag, severity="high", message=AI_REASONS[flag]))
+        submission.is_flagged = True
+        db.commit()
+        unit = db.get(PollingUnit, submission.polling_unit_id)
+        push_admins(db, kind="admin_result", title="Flagged Result Upload",
+                    body=f"{unit.code} - {unit.name}, {unit.lga}. Why: {AI_REASONS[flag]}")
+    except Exception:
+        db.rollback()
+        logger.exception("Could not check the result-sheet photo")
 
 
 @router.post("/check-photo")
@@ -282,6 +309,8 @@ async def upload_result_sheet(
 
     finally:
         await file.close()
+
+    await _flag_doubtful_photo(db, submission, clean)
 
     return {
         "message": "Result-sheet image uploaded successfully.",

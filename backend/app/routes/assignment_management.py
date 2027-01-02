@@ -120,12 +120,12 @@ def require_admin(
 # ==========================================
 
 # No look-alike characters, because agents type these by hand.
-PASSWORD_ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
+TYPABLE_CHARACTERS = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
 RESET_PHRASE = "RESET ALL PASSWORDS"
 
 
 def _set_temporary_password(db: Session, agent: User, admin: User) -> str:
-    password = "".join(secrets.choice(PASSWORD_ALPHABET) for _ in range(10))
+    password = "".join(secrets.choice(TYPABLE_CHARACTERS) for _ in range(10))
     agent.hashed_password = hash_password(password)
     agent.must_change_password = True
     agent.session_version += 1
