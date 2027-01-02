@@ -77,6 +77,25 @@ export default function Results({ api, dark, data, loading, error, parties, cand
     return () => { active = false; };
   }, [api, scope, lga, electionId]);
 
+  // The statewide list has no vote counts, so load them for the local governments that have reported.
+  const [leaders, setLeaders] = useState<Record<string, Party>>({});
+  const reporting = lgas.filter(item => item.submitted_polling_units > 0).map(item => item.lga).join("|");
+  useEffect(() => {
+    if (view !== "Areas" || scope !== "state" || !reporting) return;
+    let active = true;
+    reporting.split("|").forEach(next => {
+      fetch(api + "/api/public/lga-geography?lga=" + encodeURIComponent(next) + (electionId ? "&election_id=" + electionId : ""))
+        .then(response => { if (!response.ok) throw new Error(); return response.json(); })
+        .then((found: Area) => {
+          const ranked = sum(found.wards.flatMap(item => item.units)).filter(row => row.votes > 0).sort((a, b) => b.votes - a.votes);
+          const top = ranked.length && (ranked.length < 2 || ranked[0].votes > ranked[1].votes) ? ranked[0] : { party: "", votes: ranked[0]?.votes ?? 0 };
+          if (active) setLeaders(old => ({ ...old, [next]: top }));
+        })
+        .catch(() => {});
+    });
+    return () => { active = false; };
+  }, [api, view, scope, reporting, electionId, data?.last_updated]);
+
   const current = area && area.lga.toLowerCase() === lga.toLowerCase() ? area : null;
   const ward = current?.wards.find(item => item.id === wardId)
     ?? current?.wards.find(item => item.units.some(unit => unit.id === unitId))
@@ -166,6 +185,30 @@ export default function Results({ api, dark, data, loading, error, parties, cand
             <Text style={[s.small, muted, { textAlign: "center" }]}>{num(votes)} votes reported{data?.last_updated ? " · updated " + new Date(data.last_updated).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) : ""}</Text>
           </>;
         })()}
+        <Text style={[s.small, muted, { textAlign: "center" }]}>Unofficial. Only INEC declares official results.</Text>
+      </>
+      : view === "Areas" && scope === "state" ? <>
+        <TextInput value={query} onChangeText={setQuery} placeholder="Search local governments" placeholderTextColor={muted.color} style={[s.search, ink, card]} />
+        {items.some(item => item.done) ? <>
+          <Text style={[s.section, ink]}>With results</Text>
+          {items.filter(item => item.done).map(item => { const top = leaders[item.key]; return <Pressable key={item.key} accessibilityRole="button" onPress={item.open} style={[s.card, card, s.result]}>
+            <View style={[s.stripe, { backgroundColor: top?.party ? partyColor(top.party) : card.borderColor }]} />
+            <View style={{ flex: 1 }}>
+              <Text style={[s.rowName, ink]}>{pretty(item.name)}</Text>
+              {top?.votes ? <Text style={[s.small, muted]}>{top.party ? label(top.party) + " ahead with " + num(top.votes) + " votes" : "Top parties tied"}</Text> : null}
+              <Text style={[s.small, muted]}>{num(item.done)} of {num(item.all)} units reported</Text>
+            </View>
+            <Feather name="chevron-right" size={17} color={muted.color} />
+          </Pressable>; })}
+        </> : null}
+        {items.some(item => !item.done) ? <>
+          <Text style={[s.section, ink]}>Awaiting results</Text>
+          <View style={s.grid}>{items.filter(item => !item.done).map(item => <Pressable key={item.key} accessibilityRole="button" onPress={item.open} style={[s.tile, card]}>
+            <Text style={[s.rowName, ink]}>{pretty(item.name)}</Text>
+            <Text style={[s.small, muted]}>{num(item.all)} units</Text>
+          </Pressable>)}</View>
+        </> : null}
+        {!items.length ? <Text style={[s.body, muted]}>Nothing matches this search.</Text> : null}
         <Text style={[s.small, muted, { textAlign: "center" }]}>Unofficial. Only INEC declares official results.</Text>
       </>
       : view === "Areas" && (scope === "lga" || scope === "ward") ? <>
@@ -329,6 +372,7 @@ const s = StyleSheet.create({
   pictureParty: { fontSize: 15, fontFamily: "RobotoBold", color: "#132440" },
   pictureSmall: { fontSize: 12, lineHeight: 17, color: "#475569" },
   viewer: { flex: 1, backgroundColor: "rgba(0,0,0,0.92)", padding: 12 },
+  stripe: { width: 5, alignSelf: "stretch", borderRadius: 3 },
   rank: { width: 16, fontSize: 13, textAlign: "center", fontFamily: "RobotoBold" },
   section: { fontSize: 15, fontFamily: "RobotoBold" },
   body: { fontSize: 13, lineHeight: 19 },
