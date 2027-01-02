@@ -122,6 +122,8 @@ def require_admin(
 # No look-alike characters, because agents type these by hand.
 TYPABLE_CHARACTERS = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
 RESET_PHRASE = "RESET ALL PASSWORDS"
+# A different phrase, so an older server refuses it instead of resetting everyone.
+REMAINING_PHRASE = "RESET REMAINING PASSWORDS"
 
 
 def _set_temporary_password(db: Session, agent: User, admin: User) -> str:
@@ -148,11 +150,14 @@ def reset_all_agent_passwords(
     admin: User = Depends(require_admin),
 ):
     """A new, different password for every active agent. Administrators are never touched."""
-    if payload.confirmation != RESET_PHRASE:
+    if payload.confirmation not in (RESET_PHRASE, REMAINING_PHRASE):
         raise HTTPException(400, "Confirm the reset first.")
-    agents = db.scalars(select(User).where(User.role == "agent", User.is_active.is_(True),
-                                           User.id > payload.after_id)
-                        .order_by(User.id).limit(payload.limit)).all()
+    query = select(User).where(User.role == "agent", User.is_active.is_(True), User.id > payload.after_id)
+    if payload.confirmation == REMAINING_PHRASE:
+        query = query.where(User.id.not_in(select(AuditLog.record_id).where(
+            AuditLog.action == "ISSUE_TEMPORARY_PASSWORD", AuditLog.table_name == "users",
+            AuditLog.record_id.is_not(None))))
+    agents = db.scalars(query.order_by(User.id).limit(payload.limit)).all()
     accounts = [{"name": agent.full_name, "phone": agent.phone_number, "email": agent.email,
                  "temporary_password": _set_temporary_password(db, agent, admin)} for agent in agents]
     more = payload.limit is not None and len(agents) == payload.limit

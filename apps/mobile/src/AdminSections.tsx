@@ -701,13 +701,13 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
   // Held only while this screen is open; the server keeps no readable copy.
   const [issued, setIssued] = useState<{ name: string; phone: string | null; email: string; temporary_password: string }[] | null>(null);
   const line = (item: { name: string; phone: string | null; email: string; temporary_password: string }) => item.name + "\nSign in: " + (item.phone || item.email) + "\nTemporary password: " + item.temporary_password;
-  const resetAll = () => confirm("Reset All Agent Passwords?", "Every agent gets a new password and is signed out. Old passwords stop working at once. Administrators are not changed. You must send each agent the new password.", "Reset All", () => void act(async () => {
+  const resetAll = (remaining = false) => confirm(remaining ? "Reset Remaining Agents?" : "Reset All Agent Passwords?", (remaining ? "Agents never given a temporary password get" : "Every agent gets") + " a new password and is signed out. Old passwords stop working at once. Administrators are not changed. You must send each agent the new password.", "Reset All", () => void act(async () => {
     let after: number | null = 0;
     let accounts: NonNullable<typeof issued> = [];
     let result: any;
     setIssued(null);
     while (after !== null) {
-      result = await request("/api/admin/assignments/agents/reset-passwords", "POST", { confirmation: "RESET ALL PASSWORDS", after_id: after, limit: 25 });
+      result = await request("/api/admin/assignments/agents/reset-passwords", "POST", { confirmation: remaining ? "RESET REMAINING PASSWORDS" : "RESET ALL PASSWORDS", after_id: after, limit: 25 });
       accounts = [...accounts, ...result.accounts];
       // Shown batch by batch, so a lost connection does not lose the ones already changed.
       setIssued(accounts);
@@ -730,7 +730,8 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
       <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Phone number (optional)" placeholderTextColor="#8793a3" style={field} />
       <View style={s.row}><Button label="Create Account" disabled={busy || name.trim().length < 2 || !email.includes("@")} onPress={create} /></View>
     </Card> : null}
-    <Button label={busy ? "Please wait…" : "Reset All Agent Passwords"} tone="red" disabled={busy} onPress={resetAll} />
+    <Button label={busy ? "Please wait…" : "Reset All Agent Passwords"} tone="red" disabled={busy} onPress={() => resetAll()} />
+    <Button label={busy ? "Please wait…" : "Reset Remaining Agents"} disabled={busy} onPress={() => resetAll(true)} />
     {issued ? <Card colors={colors}>
       <Text style={[s.name, { color: colors.ink }]}>New Passwords ({issued.length})</Text>
       <Text style={[s.meta, { color: colors.muted }]}>Shown only now. Share or save this list before you leave.</Text>
