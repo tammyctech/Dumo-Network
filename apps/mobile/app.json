@@ -22,7 +22,7 @@
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "../../frontend/public/logos/polleye-adaptive-icon.png",
-        "backgroundColor": "#0F766E"
+        "backgroundColor": "#142850"
       },
       "softwareKeyboardLayoutMode": "pan",
       "permissions": [
