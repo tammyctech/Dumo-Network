@@ -3,7 +3,7 @@ import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Text } from "./text";
 import { WebView } from "react-native-webview";
-import { partyColor } from "../../../frontend/src/constants/partyColors";
+import { partyColor } from "./partyColors";
 import boundaries from "./data/riversLgas.json";
 
 // Bundled with the app, so the map draws without waiting for a download.

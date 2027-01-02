@@ -1,4 +1,6 @@
 // Copy of the emblem list in frontend/src/constants/partyLogos.tsx.
+import { Image } from "react-native";
+
 const INEC_ASSET = "https://inecnigeria.org/_nuxt/";
 
 export const partyLogoUrls: Record<string, string> = {
@@ -15,7 +17,8 @@ export const partyLogoUrls: Record<string, string> = {
   DLA: `${INEC_ASSET}democratic-leadership-alliance-dla_logo.B-mFJlad.jpg`,
   LP: `${INEC_ASSET}labour-party-lp_logo.SV1XCjLU.jpg`,
   NDP: `${INEC_ASSET}national-democratic-party_logo.B2wV2anp.jpg`,
-  NDC: `${INEC_ASSET}nigeria-democratic-congress_logo.BRx6oQl5.jpeg`,
+  // Bundled with the app.
+  NDC: Image.resolveAssetSource(require("../assets/ndc-logo.jpg")).uri,
   NNPP: `${INEC_ASSET}new-nigeria-peoples-party-nnpp_logo.DkfmFai5.jpg`,
   NRM: `${INEC_ASSET}national-rescue-movement-nrm_logo.BUg-M2QT.png`,
   PDP: `${INEC_ASSET}peoples-democratic-party-pdp_logo.D7bjcnnk.png`,

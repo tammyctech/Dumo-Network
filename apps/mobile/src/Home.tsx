@@ -5,7 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { Text } from "./text";
 import { Feather } from "@expo/vector-icons";
-import { partyColor } from "../../../frontend/src/constants/partyColors";
+import { partyColor } from "./partyColors";
 import { GOVERNORSHIP_candidates, PRESIDENTIAL_candidates } from "../../../frontend/src/constants/electionCandidates";
 import HomeTools from "./HomeTools";
 import RiversMap, { type MapLga } from "./RiversMap";
