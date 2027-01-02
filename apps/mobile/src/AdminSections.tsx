@@ -376,6 +376,40 @@ function Incidents({ request, colors, api, token }: { request: Request; colors: 
   </>;
 }
 
+// Opens WhatsApp for one agent at a time. The administrator taps send, so nothing is sent automatically.
+function MessageAgents({ agents, colors }: { agents: { full_name: string; phone_number?: string | null }[]; colors: Colors }) {
+  const [message, setMessage] = useState("Hello {name}, PollEye is ready for election monitoring. Download the Android app here: https://dumo-network.vercel.app/polleye.apk");
+  const [queue, setQueue] = useState<{ name: string; number: string }[] | null>(null);
+  const [index, setIndex] = useState(0);
+  const start = () => {
+    const unique = new Map<string, string>();
+    agents.forEach(agent => {
+      const digits = (agent.phone_number || "").replace(/\D/g, "");
+      if (digits) unique.set(digits.startsWith("0") ? "234" + digits.slice(1) : digits, agent.full_name);
+    });
+    setQueue([...unique].map(([number, name]) => ({ number, name })));
+    setIndex(0);
+  };
+  const current = queue?.[index];
+  const send = () => {
+    if (!current) return;
+    const text = message.split("{name}").join(current.name);
+    void Linking.openURL("https://wa.me/" + current.number + "?text=" + encodeURIComponent(text))
+      .then(() => setIndex(value => value + 1))
+      .catch(() => showDialog("Could Not Open WhatsApp", current.number));
+  };
+  if (!queue) return <View style={s.row}><Button label="Message All Agents" disabled={!agents.length} onPress={start} /></View>;
+  return <Card colors={colors}>
+    <TextInput accessibilityLabel="WhatsApp message" value={message} onChangeText={setMessage} multiline style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 10, color: colors.ink, minHeight: 90, textAlignVertical: "top" }} />
+    <Text style={[s.meta, { color: colors.muted }]}>{current ? `${index + 1} of ${queue.length}: ${current.name}. Send in WhatsApp, then come back.` : queue.length ? `Done. Opened WhatsApp for ${index} agent(s).` : "No agents have a phone number."}</Text>
+    <View style={s.row}>
+      {current ? <Button label="Open WhatsApp" onPress={send} /> : null}
+      {current ? <Button label="Skip" tone="plain" onPress={() => setIndex(value => value + 1)} /> : null}
+      <Button label="Close" tone="plain" onPress={() => setQueue(null)} />
+    </View>
+  </Card>;
+}
+
 function Agents({ request, colors }: { request: Request; colors: Colors }) {
   const [view, setView] = useState("applications");
   const [search, setSearch] = useState("");
@@ -409,6 +443,7 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
   return <>
     <Chips options={["applications", "assigned", "application_link"]} value={view} onChange={setView} colors={colors} />
     <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
+    {view === "assigned" && data ? <MessageAgents agents={assigned.map(item => item.agent)} colors={colors} /> : null}
     {view === "application_link" ? <ApplicationLinks request={request} colors={colors} /> : view === "applications" ? <>
       {data?.applications.map(item => <Card key={item.id} colors={colors}>
         <Text style={[s.name, { color: colors.ink }]}>{item.full_name}</Text>
