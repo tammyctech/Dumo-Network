@@ -375,9 +375,7 @@ function FirstRunChoice({dark,onFind,onAgent,onGuest}:{dark:boolean;onFind:()=>v
   const muted=dark?"#aab8ca":"#5F6B66";
   return <View style={{flex:1,backgroundColor:background,justifyContent:"center",padding:20}}>
     <View style={{alignItems:"center",marginBottom:28}}>
-      <View style={{width:66,height:66,borderRadius:22,backgroundColor:dark?"#183d35":"#e2f3e9",alignItems:"center",justifyContent:"center",marginBottom:18}}>
-        <Feather name="map-pin" size={30} color={C.primary}/>
-      </View>
+      <Image source={require("./assets/polleye-icon.png")} accessibilityLabel="PollEye" style={{width:88,height:88,borderRadius:22,marginBottom:18}}/>
       <Text style={{fontFamily:"RobotoBold",fontSize:25,color:primary,textAlign:"center"}}>Welcome to PollEye</Text>
       <Text style={{fontFamily:"Roboto",fontSize:14,lineHeight:21,color:muted,textAlign:"center",marginTop:9}}>To get started, choose how you want to continue.</Text>
     </View>
