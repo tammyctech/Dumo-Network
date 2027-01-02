@@ -108,14 +108,14 @@ export default function AdminAppearance({ api, token, dark }: Props) {
 
 const s = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 12 },
-  title: { fontSize: 16, fontFamily: "RobotoBold" },
+  title: { fontSize: 17, fontFamily: "RobotoBold" },
   label: { fontSize: 13, fontFamily: "RobotoBold" },
   note: { fontSize: 12, lineHeight: 18 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   swatch: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   chip: { minHeight: 40, borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, justifyContent: "center" },
   input: { minHeight: 46, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, fontSize: 14 },
-  button: { minHeight: 48, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  button: { minHeight: 48, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#FFFFFF", fontSize: 14, fontFamily: "RobotoBold" },
   row: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 40 },
   remove: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },

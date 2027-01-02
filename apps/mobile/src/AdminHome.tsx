@@ -191,6 +191,10 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
       {error ? <View style={s.error}><Text style={s.errorText}>{error}</Text></View> : null}
       {message ? <View style={s.success}><Text style={s.successText}>{message}</Text></View> : null}
 
+      {MENU.filter(item => item.key === screen).map(item => <View key={item.key} style={s.intro}>
+        <View style={[s.iconBox, { backgroundColor: colors.tint }]}><Feather name={item.icon} size={18} color={TEAL} /></View>
+        <Text style={[s.small, { color: colors.muted, flex: 1 }]}>{item.note}</Text>
+      </View>)}
       {screen === "home" ? !summary ? <ActivityIndicator color={TEAL} style={{ padding: 40 }} /> : <>
         <Pressable accessibilityRole="button" onPress={() => open("elections")} style={({ pressed }) => [s.banner, pressed && s.pressed]}>
           <View style={{ flex: 1 }}>
@@ -206,14 +210,16 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
           {stat("Agent Applications", summary.applications, "user-plus", "agents", true)}
           {stat("Active Devices", String(devices), "smartphone", "activity")}
         </View>
-        <Text style={[s.section, { color: colors.muted }]}>MANAGE</Text>
+        {([["ELECTION DAY", ["submit", "results", "incidents", "coverage", "activity"]], ["PEOPLE", ["agents", "accounts"]], ["COMMUNICATION", ["messages", "news", "link"]], ["SETTINGS", ["elections", "appearance"]]] as const).map(([heading, keys]) => <React.Fragment key={heading}>
+        <Text style={[s.section, { color: colors.muted }]}>{heading}</Text>
         <View style={[card, s.menu]}>
-          {MENU.map((item, index) => <Pressable key={item.key} accessibilityRole="button" onPress={() => open(item.key)} style={({ pressed }) => [s.menuRow, index > 0 && { borderTopWidth: 1, borderTopColor: colors.line }, pressed && s.pressed]}>
+          {MENU.filter(item => (keys as readonly string[]).includes(item.key)).map((item, index) => <Pressable key={item.key} accessibilityRole="button" onPress={() => open(item.key)} style={({ pressed }) => [s.menuRow, index > 0 && { borderTopWidth: 1, borderTopColor: colors.line }, pressed && s.pressed]}>
             <View style={[s.iconBox, { backgroundColor: colors.tint }]}><Feather name={item.icon} size={17} color={TEAL} /></View>
             <View style={{ flex: 1 }}><Text style={[s.menuLabel, { color: colors.ink }]}>{item.label}</Text><Text style={[s.small, { color: colors.muted }]}>{item.note}</Text></View>
             <Feather name="chevron-right" size={18} color={colors.muted} />
           </Pressable>)}
         </View>
+        </React.Fragment>)}
         <Pressable accessibilityRole="button" onPress={() => showDialog("Sign Out?", "You will need your password to sign in again.", [{ text: "Cancel", style: "cancel" }, { text: "Sign Out", style: "destructive", onPress: onSignOut }])} style={[card, s.signout]}>
           <Feather name="log-out" size={17} color={RED} /><Text style={s.signoutText}>Sign Out</Text>
         </Pressable>
@@ -272,6 +278,7 @@ const s = StyleSheet.create({
   eyebrow: { color: "#5CC8BB", fontSize: 10, fontWeight: "700", letterSpacing: 1.8 },
   heading: { color: "#FFFFFF", fontSize: 19, fontWeight: "700", marginTop: 1 },
   content: { padding: 16, paddingBottom: 40, gap: 12 },
+  intro: { flexDirection: "row", alignItems: "center", gap: 12 },
   card: { borderRadius: 14, borderWidth: 1, padding: 16, elevation: 1, shadowColor: "#0F172A", shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
   banner: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: TEAL, borderRadius: 14, padding: 18 },
   bannerEyebrow: { color: "#CDEDE8", fontSize: 10, fontWeight: "700", letterSpacing: 1.5 },

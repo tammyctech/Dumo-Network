@@ -101,6 +101,20 @@ function Status({ error, notice, loading, onRetry }: { error: string; notice: st
   </>;
 }
 
+function Empty({ text, colors }: { text: string; colors: Colors }) {
+  return <View style={[s.empty, { borderColor: colors.line, backgroundColor: colors.card }]}><Feather name="inbox" size={28} color={colors.muted} /><Text style={{ color: colors.muted, textAlign: "center" }}>{text}</Text></View>;
+}
+
+function Person({ name, colors }: { name: string; colors: Colors }) {
+  const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+  return <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+    <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: TEAL, alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#FFFFFF", fontWeight: "700" }}>{initials}</Text></View>
+    <Text style={[s.name, { color: colors.ink, flex: 1 }]}>{name}</Text>
+  </View>;
+}
+
+const ICONS: [RegExp, React.ComponentProps<typeof Feather>["name"]][] = [[/^(Approve|Verify|Save|Make Active)/, "check"], [/^(Reject|Cancel|Close)/, "x"], [/^(Remove|Delete|Clear|Permanently)/, "trash-2"], [/^(Dispute)/, "alert-triangle"], [/^(Send|Message|Open WhatsApp)/, "send"], [/^(Add|Create)/, "plus"], [/^Reassign/, "repeat"], [/^Share/, "share-2"]];
+
 function Pill({ value, flagged, label }: { value: string; flagged?: boolean; label?: string }) {
   const [back, front] = flagged || ["disputed", "high", "critical"].includes(value) ? ["#FDECEC", "#B4303E"]
     : ["verified", "resolved"].includes(value) ? ["#E7F3F1", TEAL]
@@ -126,7 +140,9 @@ const Card = ({ colors, children }: { colors: Colors; children: React.ReactNode 
 
 function Button({ label, onPress, tone = "teal", disabled }: { label: string; onPress: () => void; tone?: "teal" | "red" | "plain"; disabled?: boolean }) {
   const color = tone === "red" ? RED : TEAL;
+  const icon = ICONS.find(([match]) => match.test(label))?.[1];
   return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.button, { borderColor: color, backgroundColor: tone === "teal" ? TEAL : "transparent" }, disabled && { opacity: 0.5 }]}>
+    {icon ? <Feather name={icon} size={14} color={tone === "teal" ? "#FFFFFF" : color} /> : null}
     <Text style={{ color: tone === "teal" ? "#FFFFFF" : color, fontWeight: "700", fontSize: 12 }}>{label}</Text>
   </Pressable>;
 }
@@ -229,7 +245,7 @@ function Elections({ request, colors }: { request: Request; colors: Colors }) {
         </View>
       </> : <Button label="Clear Live Data" tone="red" disabled={busy} onPress={() => startClear(item.id)} />}
     </Card>)}
-    {data && !data.length ? <Text style={{ color: colors.muted }}>No elections yet.</Text> : null}
+    {data && !data.length ? <Empty colors={colors} text="No elections yet." /> : null}
   </>;
 }
 
@@ -381,7 +397,7 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
         <Text style={{ color: colors.muted, fontSize: 12, marginLeft: "auto" }}>{when(item.submitted_at)}</Text>
       </View>
     </Card></Pressable>)}
-    {list.data && !rows.length ? <View style={s.empty}><Feather name="inbox" size={30} color={colors.muted} /><Text style={{ color: colors.muted }}>No results in this list.</Text></View> : null}
+    {list.data && !rows.length ? <View style={s.empty}><Feather name="inbox" size={30} color={colors.muted} /><Empty colors={colors} text="No results in this list." /></View> : null}
     <View style={s.row}>
       {page > 1 ? <Button label="Newer" tone="plain" onPress={() => setPage(page - 1)} /> : null}
       {list.data?.has_more ? <Button label="Older" tone="plain" onPress={() => setPage(page + 1)} /> : null}
@@ -416,7 +432,7 @@ function PublicSheets({ request, colors, api, token }: { request: Request; color
         </View> : null}
       </> : null}
     </Card>)}
-    {data && !data.length ? <Text style={{ color: colors.muted }}>No public result sheets yet.</Text> : null}
+    {data && !data.length ? <Empty colors={colors} text="No public result sheets yet." /> : null}
   </>;
 }
 
@@ -458,7 +474,7 @@ function Incidents({ request, colors, api, token }: { request: Request; colors: 
         </View>
       </> : null}
     </Card>)}
-    {data && !rows.length ? <Text style={{ color: colors.muted }}>No reports in this list.</Text> : null}
+    {data && !rows.length ? <Empty colors={colors} text="No reports in this list." /> : null}
   </>;
 }
 
@@ -545,7 +561,7 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
     {view === "assigned" && data ? <MessageAgents assignments={assigned} colors={colors} request={request} /> : null}
     {view === "application_link" ? <ApplicationLinks request={request} colors={colors} /> : view === "applications" ? <>
       {data?.applications.map(item => <Card key={item.id} colors={colors}>
-        <Text style={[s.name, { color: colors.ink }]}>{item.full_name}</Text>
+        <Person name={item.full_name} colors={colors} />
         <Text style={[s.meta, { color: colors.muted }]}>{item.phone_number} · {item.email}</Text>
         <Contact phone={item.phone_number} name={item.full_name} />
         <Text style={[s.meta, { color: colors.muted }]}>{item.polling_unit?.name}</Text>
@@ -555,11 +571,11 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
           <Button label="Reject" tone="red" disabled={busy} onPress={() => confirm("Reject Application?", item.full_name + " will not become an agent.", "Reject", () => void act(() => request("/api/admin/agent-applications/" + item.id + "/reject", "POST", {})), true)} />
         </View>
       </Card>)}
-      {data && !data.applications.length ? <Text style={{ color: colors.muted }}>No applications are waiting.</Text> : null}
+      {data && !data.applications.length ? <Empty colors={colors} text="No applications are waiting." /> : null}
     </> : <>
       <TextInput value={search} onChangeText={setSearch} placeholder="Search agent or polling unit" placeholderTextColor="#8793a3" style={[s.search, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.card }]} />
       {assigned.slice(0, 50).map(item => <Card key={item.id} colors={colors}>
-        <Text style={[s.name, { color: colors.ink }]}>{item.agent.full_name}</Text>
+        <Person name={item.agent.full_name} colors={colors} />
         <Contact phone={item.agent.phone_number} name={item.agent.full_name} />
         <Text style={[s.meta, { color: colors.muted }]}>{item.polling_unit.name}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
@@ -577,7 +593,7 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
         </> : null}
       </Card>)}
       {assigned.length > 50 ? <Text style={{ color: colors.muted }}>Showing 50 of {assigned.length}. Search to narrow the list.</Text> : null}
-      {data && !assigned.length ? <Text style={{ color: colors.muted }}>No assigned agents found.</Text> : null}
+      {data && !assigned.length ? <Empty colors={colors} text="No assigned agents found." /> : null}
     </>}
   </>;
 }
@@ -598,7 +614,7 @@ function ApplicationLinks({ request, colors }: { request: Request; colors: Color
         <Button label="Close Link" tone="red" disabled={busy} onPress={() => confirm("Close This Link?", "Nobody will be able to apply with it any more.", "Close Link", () => void act(() => request("/api/admin/agent-application-links/" + item.id + "/close", "PATCH")), true)} />
       </View>
     </Card>)}
-    {data && !live.length ? <Text style={{ color: colors.muted }}>No open application link.</Text> : null}
+    {data && !live.length ? <Empty colors={colors} text="No open application link." /> : null}
   </>;
 }
 
@@ -649,7 +665,7 @@ function Coverage({ request, colors }: { request: Request; colors: Colors }) {
         {unit.agents.map(agent => <View key={agent.full_name + agent.phone_number}><Text style={[s.meta, { color: colors.ink }]}>{agent.full_name}</Text><Contact phone={agent.phone_number} name={agent.full_name} /></View>)}
         {!unit.agents.length ? <Text style={[s.meta, { color: RED }]}>No agent assigned</Text> : null}
       </Card>)}
-      {!units.length ? <Text style={{ color: colors.muted }}>No units in this list.</Text> : null}
+      {!units.length ? <Empty colors={colors} text="No units in this list." /> : null}
     </> : null}
   </>;
 }
@@ -683,7 +699,7 @@ function Accounts({ request, colors }: { request: Request; colors: Colors }) {
     </Card> : null}
     <TextInput value={search} onChangeText={setSearch} placeholder="Search name, email or phone" placeholderTextColor="#8793a3" style={[s.search, { color: colors.ink, borderColor: colors.line, backgroundColor: colors.card }]} />
     {rows.slice(0, 50).map(item => <Card key={item.id} colors={colors}>
-      <Text style={[s.name, { color: colors.ink }]}>{item.full_name}</Text>
+      <Person name={item.full_name} colors={colors} />
       <Text style={[s.meta, { color: colors.muted }]}>{item.email}</Text>
       <View style={s.row}><Pill value={item.role === "admin" ? "verified" : "closed"} label={title(item.role)} />{!item.is_active ? <Pill value="disputed" label="Deactivated" /> : null}</View>
       <Contact phone={item.phone_number} name={item.full_name} />
@@ -709,15 +725,15 @@ const s = StyleSheet.create({
   body: { fontSize: 13, lineHeight: 20, marginTop: 8 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
   chip: { borderWidth: 1, borderRadius: 10, minHeight: 38, paddingHorizontal: 14, justifyContent: "center" },
-  empty: { alignItems: "center", gap: 8, paddingVertical: 40 },
-  button: { minHeight: 42, borderWidth: 1, borderRadius: 10, paddingHorizontal: 15, alignItems: "center", justifyContent: "center", marginTop: 4 },
+  empty: { alignItems: "center", gap: 10, paddingVertical: 32, paddingHorizontal: 16, borderWidth: 1, borderStyle: "dashed", borderRadius: 14 },
+  button: { flexDirection: "row", gap: 6, minHeight: 44, borderWidth: 1, borderRadius: 12, paddingHorizontal: 15, alignItems: "center", justifyContent: "center", marginTop: 4 },
   badge: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12 },
   badgeText: { color: TEAL, fontSize: 12, fontWeight: "700" },
   table: { borderTopWidth: 1, marginTop: 12 },
   line: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 7 },
   sheet: { width: "100%", height: 420, marginTop: 10 },
-  input: { minHeight: 80, borderWidth: 1, borderRadius: 10, padding: 12, marginTop: 12, textAlignVertical: "top", fontSize: 13 },
-  search: { minHeight: 46, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, fontSize: 13 },
+  input: { minHeight: 96, borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 12, textAlignVertical: "top", fontSize: 14 },
+  search: { minHeight: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, fontSize: 14 },
   option: { borderTopWidth: 1, paddingVertical: 10 },
   backRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6 },
   error: { backgroundColor: "#fff1f2", borderWidth: 1, borderColor: "#fecdd3", padding: 16, borderRadius: 14, gap: 10, alignItems: "center" },
