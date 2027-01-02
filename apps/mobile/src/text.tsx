@@ -4,7 +4,6 @@ import { C } from "./brand";
 
 // Every screen takes Text and TextInput from here, so the font and text size chosen
 // by the administrator apply everywhere. The app starts out in Roboto.
-// "RobotoBold" is the heavier face, loaded as Roboto Medium so headings do not shout.
 // Headings (16pt and up, or already weighted) use the bold face. For Roboto the
 // weight is reset to normal because Android drops a custom font when asked to embolden it.
 const FAMILIES = { system: "sans-serif", serif: "serif", condensed: "sans-serif-condensed" } as const;
