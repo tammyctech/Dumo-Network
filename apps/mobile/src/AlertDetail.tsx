@@ -100,7 +100,7 @@ export default function AlertDetail({ api, dark, alert, alerts, onClose }: Props
         </View> : null}
 
         {link ? <Pressable accessibilityRole="button" onPress={() => void Linking.openURL(link)} style={s.primary}>
-          <Text style={s.primaryText}>Read It on INEC's Website</Text>
+          <Text style={s.primaryText}>{link.includes("inecnigeria.org") || link.includes("inecnews.com") ? "Read It on INEC's Website" : "Open the Source Link"}</Text>
         </Pressable> : null}
         <Pressable accessibilityRole="button" onPress={share} style={[s.secondary, card, { borderColor: C.primary }]}>
           <Text style={[s.secondaryText, { color: dark ? "#25B7A2" : C.primary }]}>Share</Text>
