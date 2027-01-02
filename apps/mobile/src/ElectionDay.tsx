@@ -1,3 +1,4 @@
+import { pretty } from "./names";
 import React, { useEffect, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -39,7 +40,7 @@ export default function ElectionDay({ api, electionId, over, reported, total, un
     <Text style={{ color: "#FFFFFF", fontSize: 26, fontWeight: "700" }}>{over ? "Collation" : "Election Day"}</Text>
     {total ? <Text style={{ color: "#C9D5E3", fontSize: 13 }}>{reported ?? 0} of {total} polling units have reported · Unofficial</Text> : null}
     {unit?.id ? <>
-      <Text style={{ color: "#FFFFFF", fontSize: 13, lineHeight: 19 }}>{unit.name}, {unit.ward}{unit.code ? " · " + unit.code : ""}</Text>
+      <Text style={{ color: "#FFFFFF", fontSize: 13, lineHeight: 19 }}>{pretty(unit.name)}, {pretty(unit.ward)}{unit.code ? " · " + unit.code : ""}</Text>
       <Text style={{ color: received ? "#5CC8BB" : "#F3DDAA", fontSize: 13, fontWeight: "700" }}>{received ? "A result has been received for this unit" : "No result received for this unit yet"}</Text>
       <View style={{ flexDirection: "row", gap: 10 }}>
         {button("Send Result Sheet", "upload", onSubmit, C.primary)}

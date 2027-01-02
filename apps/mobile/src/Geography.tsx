@@ -1,3 +1,4 @@
+import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, BackHandler, Image, Modal, Pressable, Share, View } from "react-native";
@@ -54,11 +55,11 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
 
   if (place.unitId) return <Screen t={t}>
     {!unit || !ward ? <Notice t={t} tone="warn">This polling unit could not be found in the current ward register.</Notice> : <>
-      <Summary t={t} eyebrow="Polling Unit" title={unit.name} sub={unit.code} reported={unit.result_status === "submitted" ? 1 : 0} total={1} votes={unit.party_totals.reduce((sum, p) => sum + p.votes, 0)} />
+      <Summary t={t} eyebrow="Polling Unit" title={pretty(unit.name)} sub={unit.code} reported={unit.result_status === "submitted" ? 1 : 0} total={1} votes={unit.party_totals.reduce((sum, p) => sum + p.votes, 0)} />
       {unit.result_status === "submitted" ? <>
         <ResultCard t={t} parties={unit.party_totals} registered={unitVoters(place.lga, ward.name, unit.code)} accredited={unit.accredited_voters ?? undefined} rejected={unit.rejected_votes ?? undefined} />
         <Evidence t={t} api={api} electionId={electionId} unitId={unit.id} />
-        <Button t={t} outline title="Share This Result" onPress={() => void Share.share({ message: `PollEye (unofficial): ${unit.name}, ${unit.code}\n${unit.party_totals.filter(p => p.votes > 0).map(p => `${p.party} ${num(p.votes)}`).join(", ")}` })} />
+        <Button t={t} outline title="Share This Result" onPress={() => void Share.share({ message: `PollEye (unofficial): ${pretty(unit.name)}, ${unit.code}\n${unit.party_totals.filter(p => p.votes > 0).map(p => `${p.party} ${num(p.votes)}`).join(", ")}` })} />
       </> : <Card t={t}><T t={t} muted>No result yet. Registered voters: {formatVoters(unitVoters(place.lga, ward.name, unit.code))}</T></Card>}
     </>}
   </Screen>;
@@ -68,10 +69,10 @@ export default function GeographyScreens({ api, dark, electionId, electionName, 
     const units = ward.units.filter(u => `${u.name} ${u.code}`.toLowerCase().includes(search.toLowerCase()))
       .sort((a, b) => (b.submitted_at ? new Date(b.submitted_at).getTime() : 0) - (a.submitted_at ? new Date(a.submitted_at).getTime() : 0) || a.code.localeCompare(b.code));
     return <Screen t={t}>
-      <Summary t={t} eyebrow="Ward" title={ward.name} sub={place.lga} reported={ward.submitted_polling_units} total={ward.total_polling_units} registered={wardVoters(place.lga, ward.name)} />
+      <Summary t={t} eyebrow="Ward" title={pretty(ward.name)} sub={place.lga} reported={ward.submitted_polling_units} total={ward.total_polling_units} registered={wardVoters(place.lga, ward.name)} />
       <ResultCard t={t} parties={aggregate(ward.units)} />
       <Input t={t} value={search} onChangeText={setSearch} placeholder="Find a Polling Unit" />
-      {units.map(u => <Row key={u.id} t={t} title={u.name} sub={u.code} badge={u.result_status === "submitted" ? "In" : "Awaiting"} good={u.result_status === "submitted"} onPress={() => onChange({ ...place, unitId: u.id })} />)}
+      {units.map(u => <Row key={u.id} t={t} title={pretty(u.name)} sub={u.code} badge={u.result_status === "submitted" ? "In" : "Awaiting"} good={u.result_status === "submitted"} onPress={() => onChange({ ...place, unitId: u.id })} />)}
       {!units.length && <T t={t} muted>No polling units match this search.</T>}
     </Screen>;
   }

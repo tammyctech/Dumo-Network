@@ -11,7 +11,7 @@ type Props = { api: string; token: string; dark: boolean };
 const SWATCHES = {
   primary: ["#0F766E", "#1D4ED8", "#6D28D9", "#B4303E", "#15803D", "#9A3412"],
   header: ["#132440", "#0F172A", "#134E4A", "#3B0764", "#450A0A", "#1F2937"],
-  background: ["#F5F6F7", "#FFFFFF", "#F2F7F5", "#F4F6FC", "#FAF7F2", "#F3F4F6"],
+  background: ["#E4E8ED", "#FFFFFF", "#F2F7F5", "#F4F6FC", "#FAF7F2", "#F3F4F6"],
 };
 const FONTS: [Brand["font"], string][] = [["roboto", "Roboto"], ["system", "Phone Default"], ["serif", "Serif"], ["condensed", "Condensed"]];
 const SIZES: [number, string][] = [[0.93, "Small"], [1, "Normal"], [1.08, "Large"]];

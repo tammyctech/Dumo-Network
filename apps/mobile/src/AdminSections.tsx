@@ -1,3 +1,4 @@
+import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Image, Linking, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
@@ -31,7 +32,7 @@ const when = (value: string) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("en-NG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 };
-const place = (unit: Unit | null) => unit ? unit.code + " · " + unit.ward + ", " + unit.lga : "No polling unit";
+const place = (unit: Unit | null) => unit ? unit.code + " · " + pretty(unit.ward) + ", " + unit.lga : "No polling unit";
 
 const confirm = (heading: string, message: string, action: string, run: () => void, destructive = false) =>
   showDialog(heading, message, [{ text: "Cancel", style: "cancel" }, { text: action, style: destructive ? "destructive" : "default", onPress: run }]);
@@ -360,7 +361,7 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
     <Pressable onPress={() => setOpen(null)} style={s.backRow}><Feather name="arrow-left" size={16} color={TEAL} /><Text style={s.retry}>All Results</Text></Pressable>
     <Status error={list.error || detailError} notice="" loading={!detail && !detailError} onRetry={() => setOpen(null)} />
     {detail ? <Card colors={colors}>
-      <Text style={[s.name, { color: colors.ink }]}>{detail.polling_unit.name}</Text>
+      <Text style={[s.name, { color: colors.ink }]}>{pretty(detail.polling_unit.name)}</Text>
       <Text style={[s.meta, { color: colors.muted }]}>{place(detail.polling_unit)}</Text>
       <Text style={[s.meta, { color: colors.muted }]}>Sent by {detail.agent.full_name} · {when(detail.submitted_at)}</Text>
       <View style={s.row}><Pill value={detail.verification_status} />{detail.is_flagged ? <Pill value="flagged" flagged /> : null}</View>
@@ -387,7 +388,7 @@ function Results({ request, colors, api, token }: { request: Request; colors: Co
     {rows.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => setOpen(item.id)}><Card colors={colors}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Text style={[s.name, { color: colors.ink }]}>{item.polling_unit.name}</Text>
+          <Text style={[s.name, { color: colors.ink }]}>{pretty(item.polling_unit.name)}</Text>
           <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
         </View>
         <Feather name="chevron-right" size={20} color={colors.muted} />
@@ -415,7 +416,7 @@ function PublicSheets({ request, colors, api, token }: { request: Request; color
     <Status error={error} notice="" loading={!data} onRetry={() => void load()} />
     {data?.map(item => <Card key={item.id} colors={colors}>
       <Pressable accessibilityRole="button" onPress={() => setOpen(open === item.id ? null : item.id)}>
-        <Text style={[s.name, { color: colors.ink }]}>{item.polling_unit.name}</Text>
+        <Text style={[s.name, { color: colors.ink }]}>{pretty(item.polling_unit.name)}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{when(item.submitted_at)} · {item.verification_status === "held" ? "Held, not public" : item.verification_status === "rejected" ? "Rejected" : "Unverified"}</Text>
         {item.ai_flag && item.ai_flag !== "none" ? <Pill value={"AI check: " + item.ai_flag.replace(/_/g, " ")} flagged /> : null}
@@ -492,7 +493,7 @@ function MessageAgents({ assignments, colors, request }: { assignments: Assignme
       if (!digits) return;
       const number = digits.startsWith("0") ? "234" + digits.slice(1) : digits;
       const entry = unique.get(number) || { id: agent.id, name: agent.full_name, number, phone: agent.phone_number || "", places: [] };
-      entry.places.push(`Polling unit: ${unit.name} (${unit.code})\nWard: ${unit.ward}\nLGA: ${unit.lga}`);
+      entry.places.push(`Polling unit: ${pretty(unit.name)} (${unit.code})\nWard: ${unit.ward}\nLGA: ${unit.lga}`);
       unique.set(number, entry);
     });
     setQueue([...unique.values()]);
@@ -564,7 +565,7 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
         <Person name={item.full_name} colors={colors} />
         <Text style={[s.meta, { color: colors.muted }]}>{item.phone_number} · {item.email}</Text>
         <Contact phone={item.phone_number} name={item.full_name} />
-        <Text style={[s.meta, { color: colors.muted }]}>{item.polling_unit?.name}</Text>
+        <Text style={[s.meta, { color: colors.muted }]}>{pretty(item.polling_unit?.name)}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
         <View style={s.row}>
           <Button label="Approve" disabled={busy} onPress={() => approve(item)} />
@@ -577,7 +578,7 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
       {assigned.slice(0, 50).map(item => <Card key={item.id} colors={colors}>
         <Person name={item.agent.full_name} colors={colors} />
         <Contact phone={item.agent.phone_number} name={item.agent.full_name} />
-        <Text style={[s.meta, { color: colors.muted }]}>{item.polling_unit.name}</Text>
+        <Text style={[s.meta, { color: colors.muted }]}>{pretty(item.polling_unit.name)}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{place(item.polling_unit)}</Text>
         <View style={s.row}>
           <Button label={moving === item.id ? "Cancel" : "Reassign"} tone="plain" disabled={busy} onPress={() => { setMoving(moving === item.id ? null : item.id); setUnitSearch(""); }} />
@@ -587,7 +588,7 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
           <TextInput value={unitSearch} onChangeText={setUnitSearch} autoFocus placeholder="Type the new polling unit name or code" placeholderTextColor="#8793a3" style={[s.search, { marginTop: 10, color: colors.ink, borderColor: colors.line }]} />
           {unitError ? <Text style={s.errorText}>{unitError}</Text> : !units.length ? <ActivityIndicator color={TEAL} /> : null}
           {matches.map(unit => <Pressable key={unit.id} accessibilityRole="button" style={[s.option, { borderColor: colors.line }]} onPress={() => confirm("Reassign Agent?", item.agent.full_name + " moves to " + unit.name + " (" + unit.code + ").", "Reassign", () => void act(() => request("/api/admin/assignments/" + item.id, "PATCH", { polling_unit_id: unit.id })).then(done => { if (done) setMoving(null); }))}>
-            <Text style={{ color: colors.ink, fontWeight: "700", fontSize: 13 }}>{unit.name}</Text>
+            <Text style={{ color: colors.ink, fontWeight: "700", fontSize: 13 }}>{pretty(unit.name)}</Text>
             <Text style={[s.meta, { color: colors.muted }]}>{place(unit)}</Text>
           </Pressable>)}
         </> : null}
@@ -658,7 +659,7 @@ function Coverage({ request, colors }: { request: Request; colors: Colors }) {
     {ward && shown ? <>
       <Chips options={["all", "no_result", "public", "no_agent"]} value={filter} onChange={setFilter} colors={colors} />
       {units.map(unit => <Card key={unit.id} colors={colors}>
-        <Text style={[s.name, { color: colors.ink }]}>{unit.name}</Text>
+        <Text style={[s.name, { color: colors.ink }]}>{pretty(unit.name)}</Text>
         <Text style={[s.meta, { color: colors.muted }]}>{unit.code}</Text>
         <Text style={[s.meta, { color: colors.ink }]}>{unit.public_users.toLocaleString("en-NG")} public users</Text>
         <View style={s.row}><Pill value={unit.reported ? "resolved" : "waiting"} label={unit.reported ? "Result Sent" : "No Result"} />{unit.public_sheet ? <Pill value="resolved" label="Public Sheet" /> : null}</View>

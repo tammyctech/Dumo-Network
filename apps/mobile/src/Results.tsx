@@ -1,3 +1,4 @@
+import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
@@ -71,7 +72,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
 
   const go = (next: Scope) => { setScope(next); setQuery(""); setShowAll(false); };
 
-  const name = scope === "state" ? "Rivers State" : scope === "lga" ? lga || "Local Government" : scope === "ward" ? ward?.name ?? "Ward" : unit?.name ?? "Polling Unit";
+  const name = scope === "state" ? "Rivers State" : scope === "lga" ? lga || "Local Government" : scope === "ward" ? pretty(ward?.name) || "Ward" : pretty(unit?.name) || "Polling Unit";
   const reported = scope === "state" ? data?.submitted_polling_units ?? 0 : scope === "lga" ? current?.submitted_polling_units ?? 0 : scope === "ward" ? ward?.submitted_polling_units ?? 0 : unit?.result_status === "submitted" ? 1 : 0;
   const total = scope === "state" ? data?.total_polling_units ?? 0 : scope === "lga" ? current?.total_polling_units ?? 0 : scope === "ward" ? ward?.total_polling_units ?? 0 : 1;
   const rows = (scope === "state" ? parties : scope === "lga" ? sum(current?.wards.flatMap(item => item.units) ?? []) : scope === "ward" ? sum(ward?.units ?? []) : sum(unit ? [unit] : []))
@@ -165,7 +166,7 @@ export default function Results({ api, dark, data, loading, error, parties, cand
           <Text style={[s.section, ink]}>{list.title}</Text>
           <TextInput value={query} onChangeText={setQuery} placeholder="Search" placeholderTextColor={muted.color} style={[s.search, ink, { borderColor: card.borderColor }]} />
           {items.map((item, index) => <Pressable key={item.key} accessibilityRole="button" onPress={item.open} style={({ pressed }) => [s.row, index > 0 && line, pressed && { opacity: 0.6 }]}>
-            <View style={{ flex: 1 }}><Text style={[s.rowName, ink]}>{item.name}</Text>{item.sub ? <Text style={[s.small, muted]}>{item.sub}</Text> : null}</View>
+            <View style={{ flex: 1 }}><Text style={[s.rowName, ink]}>{pretty(item.name)}</Text>{item.sub ? <Text style={[s.small, muted]}>{item.sub}</Text> : null}</View>
             <Text style={[s.small, item.done ? { color: C.primary } : muted]}>{scope === "ward" ? (item.done ? "Submitted" : "Awaiting") : num(item.done) + " / " + num(item.all)}</Text>
             <Feather name="chevron-right" size={17} color={muted.color} />
           </Pressable>)}

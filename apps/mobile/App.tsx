@@ -1,3 +1,4 @@
+import { pretty } from "./src/names";
 import { C } from "./src/brand";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Results from "./src/Results";
@@ -504,7 +505,7 @@ function ReportScreen({dark,onLocate}:{dark:boolean;onLocate:()=>void}){
  const ink=dark?{color:"#edf3fa"}:null;
  const muted=dark?{color:"#aab8ca"}:null;
  return <ScrollView style={dark&&s.darkContent} contentContainerStyle={[s.reportContent,dark&&s.darkContent]} keyboardShouldPersistTaps="handled">
-  <Text style={[s.reportSubtitle,muted]}>At {unit?[unit.name,unit.ward,unit.lga].filter(Boolean).join(", "):"your selected polling unit"}</Text>
+  <Text style={[s.reportSubtitle,muted]}>At {unit?[pretty(unit.name),pretty(unit.ward),unit.lga].filter(Boolean).join(", "):"your selected polling unit"}</Text>
   {!unit&&!loading&&<Pressable onPress={onLocate} style={[s.reportUnitPrompt,card]}><Feather name="map-pin" size={18} color={C.primary}/><Text style={s.reportUnitPromptText}>Select your polling unit</Text><Feather name="chevron-right" size={18} color={C.primary}/></Pressable>}
   {loading&&<View style={s.reportLoading}><ActivityIndicator color={C.primary}/><Text style={[s.reportHint,muted]}>Loading your polling unit…</Text></View>}
   {!!error&&<View style={s.reportError}><Text style={s.reportErrorText}>{error}</Text></View>}

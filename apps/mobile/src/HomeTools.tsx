@@ -1,3 +1,4 @@
+import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -83,25 +84,27 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
   const row = [s.row, { borderColor: colors.border }];
 
   return <View style={s.wrap}>
+    <Text style={[s.heading, { color: dark ? colors.text : C.header }]}>Election Day Tools</Text>
     <View style={s.grid}>
       {(["ready", "safety"] as const).map(key => {
         const ready = key === "ready";
-        return <Pressable key={key} accessibilityRole="button" onPress={() => setOpen(key)} style={({ pressed }) => [s.tile, { backgroundColor: ready ? C.primary : "#B42318" }, pressed && { opacity: 0.8 }]}>
-          <Feather name={ready ? "check-circle" : "phone"} size={20} color="#FFFFFF" />
-          <Text style={s.tileTitle}>{ready ? "Am I Ready?" : "Safety"}</Text>
-          <Text style={s.tileSub}>{ready ? readyCount + " of " + CHECKS.length + " \u00b7 " + (readyCount === CHECKS.length ? "Complete" : "Not complete") : "Call 112 and family"}</Text>
+        const accent = ready ? (dark ? "#25B7A2" : C.primary) : (dark ? "#FCA5A5" : "#B42318");
+        return <Pressable key={key} accessibilityRole="button" onPress={() => setOpen(key)} style={({ pressed }) => [s.tile, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}>
+          <View style={[s.iconBox, { backgroundColor: ready ? (dark ? "#0F2F33" : "#E3F3F0") : (dark ? "#35171F" : "#FDECEC") }]}><Feather name={ready ? "check-circle" : "phone"} size={18} color={accent} /></View>
+          <Text style={[s.tileTitle, { color: colors.text }]}>{ready ? "Am I Ready?" : "Safety"}</Text>
+          <Text style={[s.tileSub, soft]}>{ready ? readyCount + " of " + CHECKS.length + " checked" : "Call 112 and family"}</Text>
         </Pressable>;
       })}
     </View>
-    <View style={[s.list, { backgroundColor: colors.surface }]}>
+    <View style={[s.list, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       {TILES.filter(tile => tile.key !== "ready" && tile.key !== "safety").map((tile, index) =>
         <Pressable key={tile.key} accessibilityRole="button" onPress={() => tile.key === "share" ? share(shareText) : setOpen(tile.key as Tool)} style={({ pressed }) => [s.item, index > 0 && { borderTopWidth: 1, borderTopColor: colors.border }, pressed && { opacity: 0.7 }]}>
-          <Feather name={tile.icon} size={20} color={dark ? "#25B7A2" : C.primary} />
+          <View style={[s.iconBox, { backgroundColor: dark ? "#0F2F33" : colors.soft }]}><Feather name={tile.icon} size={18} color={dark ? "#25B7A2" : C.primary} /></View>
           <View style={{ flex: 1 }}>
             <Text style={[s.itemTitle, { color: dark ? colors.text : C.header }]}>{tile.title}</Text>
             <Text style={[s.itemSub, soft]}>{tile.sub}</Text>
           </View>
-          <Feather name="chevron-right" size={22} color={colors.muted} />
+          <Feather name="chevron-right" size={18} color={colors.muted} />
         </Pressable>)}
     </View>
 
@@ -140,19 +143,19 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
               <Pressable accessibilityRole="button" onPress={() => { Linking.openURL("tel:112").catch(() => {}); }} style={[s.button, { backgroundColor: "#B4303E" }]}>
                 <Feather name="phone" size={18} color="#FFFFFF" /><Text style={s.buttonText}>Call 112</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => share(unit ? "I am at " + unit.name + ", " + unit.ward + ", " + unit.lga + ". Please check on me." : "I am at my polling unit. Please check on me.")} style={[s.button, { backgroundColor: C.primary }]}>
+              <Pressable accessibilityRole="button" onPress={() => share(unit ? "I am at " + pretty(unit.name) + ", " + pretty(unit.ward) + ", " + unit.lga + ". Please check on me." : "I am at my polling unit. Please check on me.")} style={[s.button, { backgroundColor: C.primary }]}>
                 <Feather name="send" size={18} color="#FFFFFF" /><Text style={s.buttonText}>Tell My Family Where I Am</Text>
               </Pressable>
             </>}
             {open === "help" && (!unit ? <Pressable accessibilityRole="button" onPress={() => { setOpen(null); onLocate(); }} style={[s.button, { backgroundColor: C.primary }]}><Text style={s.buttonText}>Select Polling Unit</Text></Pressable>
               : failed ? <Text style={[s.note, soft]}>Could not load your ward. Check your connection and try again.</Text>
               : !waiting ? <ActivityIndicator color={C.primary} />
-              : !waiting.length ? <Text style={[s.note, soft]}>Every unit in {unit.ward} has a reported result.</Text>
+              : !waiting.length ? <Text style={[s.note, soft]}>Every unit in {pretty(unit.ward)} has a reported result.</Text>
               : <>
-                <Text style={[s.note, soft]}>{waiting.length} units in {unit.ward} have no result yet.</Text>
+                <Text style={[s.note, soft]}>{waiting.length} units in {pretty(unit.ward)} have no result yet.</Text>
                 {waiting.map(item => <View key={item.id} style={row}>
                   <Feather name="map-pin" size={18} color={C.primary} />
-                  <View style={{ flex: 1 }}><Text style={[s.rowText, body]}>{item.name}</Text><Text style={[s.note, soft]}>{item.code}</Text></View>
+                  <View style={{ flex: 1 }}><Text style={[s.rowText, body]}>{pretty(item.name)}</Text><Text style={[s.note, soft]}>{item.code}</Text></View>
                 </View>)}
               </>)}
           </ScrollView>
@@ -164,13 +167,15 @@ export default function HomeTools({ api, dark, colors, electionId, shareText, un
 
 const s = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 8 },
+  heading: { fontSize: 17, lineHeight: 23, fontFamily: "RobotoBold", marginBottom: 12 },
+  iconBox: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   grid: { flexDirection: "row", gap: 10, marginBottom: 12 },
-  tile: { flex: 1, minHeight: 96, borderRadius: 20, padding: 14 },
-  tileTitle: { color: "#FFFFFF", fontSize: 17, fontFamily: "RobotoBold", marginTop: 10 },
-  tileSub: { color: "#FFFFFF", fontSize: 12, fontFamily: "Roboto", marginTop: 4 },
-  list: { borderRadius: 24, overflow: "hidden" },
-  item: { minHeight: 120, flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 18 },
-  itemTitle: { fontSize: 16, fontFamily: "RobotoBold" },
+  tile: { flex: 1, borderRadius: 20, borderWidth: 1, padding: 14 },
+  tileTitle: { fontSize: 15, fontFamily: "RobotoBold", marginTop: 10 },
+  tileSub: { fontSize: 12, fontFamily: "Roboto", marginTop: 2 },
+  list: { borderRadius: 20, borderWidth: 1, overflow: "hidden" },
+  item: { minHeight: 66, flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 14 },
+  itemTitle: { fontSize: 14, fontFamily: "RobotoBold" },
   itemSub: { fontSize: 12, fontFamily: "Roboto", marginTop: 2 },
   shade: { flex: 1, backgroundColor: "rgba(0,0,0,.55)", justifyContent: "flex-end" },
   sheet: { maxHeight: "82%", borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 18 },

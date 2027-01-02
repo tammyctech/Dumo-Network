@@ -1,3 +1,4 @@
+import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -244,7 +245,7 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
   const beforeElection = today.getTime() < validElectionDay.getTime();
   const activeElectionName = isPresidential ? "Nigerian Presidential Election" : "Rivers Governorship Election";
   const demoData = data?.demo === true || data?.is_demo === true || String(data?.data_mode ?? "").toLowerCase() === "demo";
-  const scopeTitle = selectedScope === "state" ? "Rivers State" : selectedScope === "lga" ? (selectedUnit?.lga ?? "LGA") : selectedScope === "ward" ? (selectedUnit?.ward ?? "Ward") : (selectedUnit?.name ?? "My Unit");
+  const scopeTitle = selectedScope === "state" ? "Rivers State" : selectedScope === "lga" ? (selectedUnit?.lga ?? "LGA") : selectedScope === "ward" ? pretty(selectedUnit?.ward ?? "Ward") : pretty(selectedUnit?.name ?? "My Unit");
   const tallyLoading = selectedScope === "state" ? loading && !data : scopeLoading || (scopeUnits === null && !!selectedUnit);
   const tallyError = selectedScope === "state" ? error && !data : !!scopeError;
   const hasAssignedUnit = !!selectedUnit?.id;
@@ -271,21 +272,36 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 20 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.primary} colors={[C.primary]} />}>
       {header}
       <View style={s.hero}>
-        {!beforeElection || preview ? <ElectionDay api={api} electionId={data?.election?.id} over={today.getTime() > validElectionDay.getTime()} reported={data?.submitted_polling_units} total={data?.total_polling_units} unit={selectedUnit} onSubmit={onSubmit} onReport={onReport} onLocate={onLocate} /> : <View>
-          <View style={s.countRow}>
-            <Text style={s.heroDays}>{daysUntil}</Text>
-            <Text style={s.heroDaysLabel}>{daysUntil === 1 ? "Day" : "Days"}</Text>
+        {!beforeElection || preview ? <ElectionDay api={api} electionId={data?.election?.id} over={today.getTime() > validElectionDay.getTime()} reported={data?.submitted_polling_units} total={data?.total_polling_units} unit={selectedUnit} onSubmit={onSubmit} onReport={onReport} onLocate={onLocate} /> : <View style={s.countRow}>
+          <View style={{ flex: 1, gap: 6 }}>
+            <Text style={s.heroEyebrow}>COUNTDOWN</Text>
+            <Text style={s.heroTitle}>{activeElectionName}</Text>
+            <Text style={s.heroDate}>{validElectionDay.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</Text>
           </View>
-          <Text style={s.heroTitle}>to {activeElectionName}</Text>
-          <Text style={s.heroDate}>{validElectionDay.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</Text>
+          <View style={s.dayBox}>
+            <Text style={s.heroDays}>{daysUntil}</Text>
+            <Text style={s.heroDaysLabel}>{daysUntil === 1 ? "DAY" : "DAYS"}</Text>
+          </View>
         </View>}
         {isAdmin && beforeElection && <Pressable accessibilityRole="button" onPress={() => setPreview(value => !value)} style={{ minHeight: 36, justifyContent: "center" }}><Text style={{ color: "#5CC8BB", fontSize: 12 }}>{preview ? "Close Preview" : "Preview Election Day (admin only)"}</Text></Pressable>}
-        {hasAssignedUnit && beforeElection && !preview && <Pressable accessibilityRole="button" onPress={onLocate} style={s.unitChip}>
-          <Feather name="map-pin" size={16} color="#25B7A2" />
-          <Text style={s.heroUnit}>You are covering <Text style={s.heroUnitBold}>{selectedUnit?.name}</Text>, {selectedUnit?.ward}{selectedUnit?.code ? " · PU Code: " + selectedUnit.code : ""}</Text>
-          <Feather name="chevron-right" size={16} color="#8FA3BA" />
+        {hasAssignedUnit && beforeElection && !preview && <Pressable accessibilityRole="button" onPress={onLocate} style={({ pressed }) => [s.unitChip, pressed && { opacity: 0.8 }]}>
+          <View style={s.unitIcon}><Feather name="map-pin" size={16} color="#FFFFFF" /></View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={s.unitLabel}>YOUR POLLING UNIT</Text>
+            <Text numberOfLines={2} style={s.unitName}>{pretty(selectedUnit?.name)}</Text>
+            <Text numberOfLines={1} style={s.heroUnit}>{pretty(selectedUnit?.ward)} Ward{selectedUnit?.code ? " · " + selectedUnit.code : ""}</Text>
+          </View>
+          <Feather name="chevron-right" size={18} color="#8FA3BA" />
         </Pressable>}
         {demoData && <View style={s.demoPill}><Text style={s.demoText}>DEMO DATA</Text></View>}
+      </View>
+
+      <View style={[s.actions, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        {([["upload", "Submit", onSubmit], ["flag", "Report", onReport], ["bar-chart-2", "Results", onResults], ["book-open", "Voter's Guide", () => setGuideOpen(true)]] as const).map(([icon, label, press]) =>
+          <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={press} style={({ pressed }) => [s.action, pressed && { opacity: 0.6 }]}>
+            <View style={[s.actionIcon, { backgroundColor: dark ? "#0F2F33" : colors.soft }]}><Feather name={icon} size={20} color={dark ? "#25B7A2" : C.primary} /></View>
+            <Text numberOfLines={1} style={[s.actionText, { color: colors.text }]}>{label}</Text>
+          </Pressable>)}
       </View>
 
       <View style={[s.mapPanel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -335,19 +351,9 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
         </View>
       </View>
 
-      <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="INEC Status" onPress={() => setInecOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}>
           <InecSummary api={api} color={colors.text} muted={colors.muted} />
-          <Feather name="chevron-right" size={22} color={colors.muted} />
-        </Pressable>
-      </View>
-      <View style={{ paddingHorizontal: 16, marginTop: 10 }}>
-        <Pressable accessibilityRole="button" onPress={() => setGuideOpen(true)} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.7 }]}>
-          <Feather name="book-open" size={22} color={C.primary} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 14, fontWeight: "800", color: colors.text }}>Read Voter's Guide</Text>
-            <Text style={{ fontSize: 12, color: colors.muted }}>Before, during and after voting</Text>
-          </View>
           <Feather name="chevron-right" size={22} color={colors.muted} />
         </Pressable>
       </View>
@@ -364,8 +370,8 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
           : (statewide ? !data && !!error : !!scopeError && !latestReports.length) ? <Text style={[s.emptyText, { color: colors.muted }]}>Reports are unavailable while offline.</Text>
           : latestReports.length ? latestReports.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => onOpenLga(item.lga)} style={[s.reportRow, { borderColor: colors.border }]}>
             <View style={{ flex: 1, gap: 4 }}>
-              <Text numberOfLines={1} style={[s.reportUnit, { color: colors.text }]}>{item.polling_unit_name || item.polling_unit_code || "Polling unit"}</Text>
-              <Text numberOfLines={1} style={[s.reportLga, { color: colors.muted }]}>{item.lga} · {item.ward}</Text>
+              <Text numberOfLines={1} style={[s.reportUnit, { color: colors.text }]}>{pretty(item.polling_unit_name) || item.polling_unit_code || "Polling unit"}</Text>
+              <Text numberOfLines={1} style={[s.reportLga, { color: colors.muted }]}>{item.lga} · {pretty(item.ward)}</Text>
               <Text style={[s.reportTime, { color: colors.muted }]}>{submittedAgo(item.submitted_at)}</Text>
             </View>
             <View style={{ alignItems: "flex-end", gap: 4, maxWidth: "43%" }}>
@@ -387,23 +393,30 @@ export default function Home({ isAdmin, api, dark, data, loading, error, onRetry
 }
 
 const s = StyleSheet.create({
-  hero: { backgroundColor: C.header, paddingHorizontal: 18, paddingTop: 2, paddingBottom: 40, gap: 14 },
-  heroEyebrow: { color: "#8FA3BA", fontSize: 11, fontFamily: "RobotoBold", letterSpacing: 2, marginBottom: -8 },
-  heroDate: { color: "#8FA3BA", fontSize: 13, lineHeight: 18, fontFamily: "Roboto", marginTop: 4 },
+  hero: { backgroundColor: C.header, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 48, gap: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  heroEyebrow: { color: "#5CC8BB", fontSize: 11, fontFamily: "RobotoBold", letterSpacing: 2 },
+  heroDate: { color: "#8FA3BA", fontSize: 13, lineHeight: 18, fontFamily: "Roboto" },
   heroTitle: { color: "#FFFFFF", fontSize: 20, lineHeight: 26, fontFamily: "RobotoBold" },
-  countRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
-  heroDays: { color: "#25B7A2", fontSize: 52, lineHeight: 60, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
-  heroDaysLabel: { color: "#25B7A2", fontSize: 22, lineHeight: 40, fontFamily: "RobotoBold" },
-  unitChip: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 11, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.06)" },
-  heroUnitBold: { color: "#FFFFFF", fontFamily: "RobotoBold" },
-  heroUnit: { flex: 1, color: "#C9D5E3", fontSize: 12, lineHeight: 18, fontFamily: "Roboto" },
+  countRow: { flexDirection: "row", alignItems: "center", gap: 16 },
+  dayBox: { minWidth: 92, alignItems: "center", paddingVertical: 10, paddingHorizontal: 10, borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.07)" },
+  heroDays: { color: "#FFFFFF", fontSize: 40, lineHeight: 46, fontFamily: "RobotoBold", fontVariant: ["tabular-nums"] },
+  heroDaysLabel: { color: "#5CC8BB", fontSize: 11, letterSpacing: 2, fontFamily: "RobotoBold" },
+  unitIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: C.primary },
+  unitLabel: { color: "#8FA3BA", fontSize: 10, fontFamily: "RobotoBold", letterSpacing: 1.4 },
+  unitName: { color: "#FFFFFF", fontSize: 14, lineHeight: 19, fontFamily: "RobotoBold" },
+  actions: { flexDirection: "row", marginTop: -28, marginHorizontal: 16, paddingVertical: 14, paddingHorizontal: 6, borderRadius: 20, borderWidth: 1, elevation: 4, shadowColor: "#0F172A", shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
+  action: { flex: 1, alignItems: "center", gap: 7 },
+  actionIcon: { width: 46, height: 46, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  actionText: { fontSize: 11, fontFamily: "RobotoBold" },
+  unitChip: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.06)" },
+  heroUnit: { color: "#C9D5E3", fontSize: 12, lineHeight: 17, fontFamily: "Roboto" },
   demoPill: { alignSelf: "flex-start", backgroundColor: "#F3DDAA", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5, marginTop: 3 },
   demoText: { color: "#614916", fontSize: 11, fontFamily: "RobotoBold", letterSpacing: .6 },
-  mapPanel: { marginTop: -24, marginHorizontal: 18, borderRadius: 16, borderWidth: 1, padding: 14, elevation: 4, shadowColor: C.header, shadowOpacity: .1, shadowRadius: 14, shadowOffset: { width: 0, height: 5 } },
-  section: { paddingHorizontal: 16, paddingTop: 22, paddingBottom: 5 },
+  mapPanel: { marginTop: 16, marginHorizontal: 16, borderRadius: 20, borderWidth: 1, padding: 14, elevation: 4, shadowColor: C.header, shadowOpacity: .1, shadowRadius: 14, shadowOffset: { width: 0, height: 5 } },
+  section: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 5 },
   mapHead: { gap: 1 },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
-  sectionTitle: { fontSize: 19, lineHeight: 25, fontFamily: "RobotoBold", fontWeight: "700", color: C.header },
+  sectionTitle: { fontSize: 17, lineHeight: 23, fontFamily: "RobotoBold", fontWeight: "700", color: C.header },
   sectionMeta: { fontSize: 11, fontFamily: "Roboto" },
   legend: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 14, rowGap: 4, paddingTop: 10, marginTop: 10, borderTopWidth: 1 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 22 },
@@ -413,8 +426,8 @@ const s = StyleSheet.create({
   segment: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 3, borderRadius: 9 },
   segmentActive: { backgroundColor: C.primary },
   segmentText: { fontSize: 11, fontFamily: "RobotoBold", textAlign: "center" },
-  reportsCard: { elevation: 1, shadowColor: "#0F172A", shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 14 },
-  tallyCard: { elevation: 1, shadowColor: "#0F172A", shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingBottom: 14, marginTop: 14 },
+  reportsCard: { elevation: 1, shadowColor: "#0F172A", shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 14 },
+  tallyCard: { elevation: 1, shadowColor: "#0F172A", shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingBottom: 14, marginTop: 14 },
   tallyHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 14 },
   tallyTitle: { fontSize: 18, fontFamily: "RobotoBold", flex: 1 },
   unofficial: { color: "#B4303E", fontSize: 11, fontFamily: "RobotoBold", letterSpacing: .8 },

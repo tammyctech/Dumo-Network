@@ -1,3 +1,4 @@
+import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, AppState, BackHandler, Linking, FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, View } from "react-native";
@@ -96,7 +97,7 @@ export default function Community({api,dark,onRoom,token,adminToken,onUnit}:{onU
    <View style={{flexDirection:"row",alignItems:"center",gap:10,backgroundColor:bar,paddingTop:(StatusBar.currentHeight??20)+10,paddingBottom:10,paddingHorizontal:10,borderBottomWidth:1,borderColor:t.border}}>
     <Pressable accessibilityLabel="Back to Community" onPress={leave} hitSlop={8} style={{padding:6}}><Feather name="arrow-left" size={23} color={barText}/></Pressable>
     <View style={{width:40,height:40,borderRadius:20,backgroundColor:dark?"#20352D":"#DCEFE3",alignItems:"center",justifyContent:"center"}}><Feather name={activeRoom?.icon as any} size={19} color={activeRoom?.color}/></View>
-    <View style={{flex:1}}><T t={t} size={16} bold color={barText}>{activeRoom?.title}</T><T t={t} size={11} color={dark?t.muted:"#C9D5E3"}>{scope==="everyone"?"All PollEye app users":scope==="lga"?selected?.lga:scope==="ward"?selected?.ward+" · "+selected?.lga:selected?.name}</T></View>
+    <View style={{flex:1}}><T t={t} size={16} bold color={barText}>{activeRoom?.title}</T><T t={t} size={11} color={dark?t.muted:"#C9D5E3"}>{scope==="everyone"?"All PollEye app users":scope==="lga"?selected?.lga:scope==="ward"?pretty(selected?.ward)+" · "+selected?.lga:pretty(selected?.name)}</T></View>
     {isAdmin?<View accessibilityLabel="Posting as PollEye Admin" style={{flexDirection:"row",alignItems:"center",gap:5,borderRadius:14,backgroundColor:C.primary,paddingHorizontal:10,paddingVertical:5}}><Feather name="shield" size={13} color="#ffffff"/><T t={t} size={11} bold color="#ffffff">Admin</T></View>:<Pressable accessibilityLabel="Change Your Chat Name" onPress={()=>setEditName(v=>!v)} hitSlop={8} style={{padding:8}}><Feather name="edit-3" size={19} color={dark?t.green:"#ffffff"}/></Pressable>}
    </View>
    {editName&&<View style={{flexDirection:"row",alignItems:"center",gap:10,backgroundColor:bar,paddingHorizontal:12,paddingVertical:8,borderBottomWidth:1,borderColor:t.border}}>
@@ -150,11 +151,11 @@ export default function Community({api,dark,onRoom,token,adminToken,onUnit}:{onU
     <View style={{flexDirection:"row",alignItems:"center",gap:8}}><Feather name="shield" size={18} color={t.green}/><T t={t} bold size={15}>Admin: Choose an Area</T></View>
     <T t={t} size={11} muted>Your messages appear as PollEye Admin.</T>
     <Select t={t} label="LGA" value={area.lga} options={[...new Set(units.map(u=>u.lga))].sort().map(v=>({id:v,label:v}))} onChange={lga=>setArea({lga,ward:"",unit:""})}/>
-    <Select t={t} label="Ward" value={area.ward} disabled={!area.lga} options={[...new Set(units.filter(u=>u.lga===area.lga).map(u=>u.ward))].sort().map(v=>({id:v,label:v}))} onChange={ward=>setArea(a=>({lga:a.lga,ward,unit:""}))}/>
-    <Select t={t} label="Polling Unit" value={area.unit} disabled={!area.ward} options={units.filter(u=>u.lga===area.lga&&u.ward===area.ward).map(u=>({id:String(u.id),label:u.code+" · "+u.name}))} onChange={unit=>setArea(a=>({...a,unit}))}/>
+    <Select t={t} label="Ward" value={area.ward} disabled={!area.lga} options={[...new Set(units.filter(u=>u.lga===area.lga).map(u=>u.ward))].sort().map(v=>({id:v,label:pretty(v)}))} onChange={ward=>setArea(a=>({lga:a.lga,ward,unit:""}))}/>
+    <Select t={t} label="Polling Unit" value={area.unit} disabled={!area.ward} options={units.filter(u=>u.lga===area.lga&&u.ward===area.ward).map(u=>({id:String(u.id),label:u.code+" · "+pretty(u.name)}))} onChange={unit=>setArea(a=>({...a,unit}))}/>
    </Card>:<Pressable onPress={()=>setShowPicker(v=>!v)} style={{backgroundColor:t.card,borderColor:t.border,borderWidth:1,borderRadius:17,padding:15,flexDirection:"row",alignItems:"center",gap:12}}>
     <View style={{width:42,height:42,borderRadius:14,backgroundColor:dark?"#173B30":"#E5F3EB",alignItems:"center",justifyContent:"center"}}><Feather name="map-pin" size={19} color={t.green}/></View>
-    <View style={{flex:1,gap:3}}><T t={t} bold>{selected?selected.name:"Choose Your Polling Unit"}</T><T t={t} size={11} muted>{selected?selected.ward+" · "+selected.lga:"Select a unit to open your local spaces."}</T></View>
+    <View style={{flex:1,gap:3}}><T t={t} bold>{selected?pretty(selected.name):"Choose Your Polling Unit"}</T><T t={t} size={11} muted>{selected?pretty(selected.ward)+" · "+selected.lga:"Select a unit to open your local spaces."}</T></View>
     <Feather name={showPicker?"chevron-up":"chevron-right"} size={19} color={t.green}/>
    </Pressable>}
    {showPicker&&<Card t={t}><T t={t} bold>Find Your Polling Unit</T><Input t={t} value={search} onChangeText={setSearch} placeholder="Search unit, code, ward or LGA"/><ScrollView style={{maxHeight:230}} keyboardShouldPersistTaps="handled">{matches.map(u=><Pressable key={u.id} onPress={()=>void choose(u)} style={{paddingVertical:11,borderBottomWidth:1,borderColor:t.border,gap:3}}><T t={t} bold>{u.name}</T><T t={t} size={11} muted>{u.code} · {u.ward} · {u.lga}</T></Pressable>)}</ScrollView>{!search.trim()&&<T t={t} size={11} muted>Type to search the polling-unit list.</T>}</Card>}

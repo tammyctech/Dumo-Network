@@ -1,3 +1,4 @@
+import { pretty } from "./names";
 import React, { useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, BackHandler, Image, Pressable, View } from "react-native";
@@ -22,7 +23,7 @@ async function problem(response: Response) {
   } catch { /* A proxy may return HTML. */ }
   return response.status === 413 ? "The photo is too large for the upload service." : `The request could not be completed (HTTP ${response.status}). Please retry.`;
 }
-const unitLine = (u: Unit) => `${u.code} · ${u.ward} · ${u.lga}`;
+const unitLine = (u: Unit) => `${u.code} · ${pretty(u.ward)} · ${u.lga}`;
 
 // With an adminToken, the same steps file a result for any polling unit under the administrator's account.
 export default function SubmitResult({ api, dark, onLocate, adminToken }: { api: string; dark: boolean; onLocate?: () => void; adminToken?: string | null }) {
@@ -208,7 +209,7 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
         try {
           const counts = Object.fromEntries(parties.map(p => [p.acronym, Number(votes[p.acronym] || 0)]));
           const kept = await enqueue({
-            label: `${unit.name} (${unit.code})`, photo: photo.uri, type: photo.mimeType === "image/png" ? "image/png" : "image/jpeg",
+            label: `${pretty(unit.name)} (${unit.code})`, photo: photo.uri, type: photo.mimeType === "image/png" ? "image/png" : "image/jpeg",
             fields: { election_id: electionId, polling_unit_id: String(unit.id), accredited_voters: accredited, valid_votes: valid, rejected_votes: rejected, party_results: JSON.stringify(counts) },
           });
           setDone({ reference: null, unit, accredited, valid, rejected, votes: counts, photo: kept, queued: true });
@@ -226,7 +227,7 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
     <Card t={t}><T t={t} size={48} color={t.green} style={{ textAlign: "center" }}>✓</T><T t={t} size={22} bold style={{ textAlign: "center" }}>{done.queued ? "Saved on this phone" : "Result submitted successfully"}</T><T t={t} muted style={{ textAlign: "center" }}>{done.reference ? `Submission #${done.reference}. ` : ""}{done.queued ? "It has not been sent yet. It will send when there is network." : "It is unofficial until verified."}</T></Card>
     <OutboxNotice t={t} />
     <Card t={t}>
-      <T t={t} size={17} bold>{done.unit.name}</T><T t={t} muted>{unitLine(done.unit)}</T>
+      <T t={t} size={17} bold>{pretty(done.unit.name)}</T><T t={t} muted>{unitLine(done.unit)}</T>
       <Button t={t} title={viewing ? "Hide Uploaded Result" : "View Uploaded Result"} onPress={() => setViewing(v => !v)} />
       {viewing && <View style={{ marginTop: 12, gap: 6 }}>
         <T t={t}>Accredited: {num(Number(done.accredited))} · Valid: {num(Number(done.valid))} · Rejected: {num(Number(done.rejected))}</T>
@@ -246,19 +247,19 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
     const sameWard = units.filter(item => item.lga === unit.lga && item.ward === unit.ward && item.id !== unit.id && !taken.has(item.id) && !close.some(near => near.id === item.id));
     return <Screen t={t}>
       <T t={t} size={22} bold>{already ? "Result Already Submitted" : "Choose a Polling Unit"}</T>
-      {already && <Notice t={t} tone="warn">A result for {unit.name} ({unit.code}) has already been submitted. Choose a polling unit near you that has no result yet.</Notice>}
+      {already && <Notice t={t} tone="warn">A result for {pretty(unit.name)} ({unit.code}) has already been submitted. Choose a polling unit near you that has no result yet.</Notice>}
       {alert}
       {locationAvailable() && <Button t={t} title="Find Units Near Me" busy={busy} onPress={() => void locate()} />}
       {nearby && (close.length ? <><T t={t} bold>Near you, no result yet</T>{close.slice(0, 10).map(item => <UnitRow key={item.id} t={t} unit={item} selected={false} distance={item.distance_m} onPress={() => choose(item)} />)}</>
         : <T t={t} muted>No unit without a result was found within 500 metres.</T>)}
-      {sameWard.length > 0 && <><T t={t} bold>In {unit.ward}, no result yet</T>{sameWard.slice(0, 30).map(item => <UnitRow key={item.id} t={t} unit={item} selected={false} onPress={() => choose(item)} />)}</>}
-      {!sameWard.length && !close.length && <T t={t} muted>Every unit listed for {unit.ward} already has a result.</T>}
+      {sameWard.length > 0 && <><T t={t} bold>In {pretty(unit.ward)}, no result yet</T>{sameWard.slice(0, 30).map(item => <UnitRow key={item.id} t={t} unit={item} selected={false} onPress={() => choose(item)} />)}</>}
+      {!sameWard.length && !close.length && <T t={t} muted>Every unit listed for {pretty(unit.ward)} already has a result.</T>}
       {saved && unit.id !== saved.id && <Button t={t} title="Back to My Polling Unit" onPress={() => choose(saved)} />}
     </Screen>;
   }
 
   if (step === 0 && isAdmin) {
-    const names = (values: string[]) => [...new Set(values)].sort().map(value => ({ id: value, label: value }));
+    const names = (values: string[]) => [...new Set(values)].sort().map(value => ({ id: value, label: pretty(value) }));
     return <Screen t={t}>
       <T t={t} size={20} bold>Choose a Polling Unit</T>
       <T t={t} muted>Choose any polling unit, then follow the same steps agents and the public use.</T>
@@ -273,14 +274,14 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
         <T t={t} size={11} bold color={t.green}>CHOOSE POLLING UNIT</T>
         <Select t={t} label="LGA" value={lga} options={names(units.map(item => item.lga))} onChange={value => { setLga(value); setWard(""); setUnit(null); }} />
         <Select t={t} label="Ward" value={ward} disabled={!lga} options={names(units.filter(item => item.lga === lga).map(item => item.ward))} onChange={value => { setWard(value); setUnit(null); }} />
-        <Select t={t} label="Polling Unit" value={unit ? String(unit.id) : ""} disabled={!ward} options={units.filter(item => item.lga === lga && item.ward === ward).map(item => ({ id: String(item.id), label: item.code + " · " + item.name }))} onChange={value => setUnit(units.find(item => String(item.id) === value) ?? null)} />
+        <Select t={t} label="Polling Unit" value={unit ? String(unit.id) : ""} disabled={!ward} options={units.filter(item => item.lga === lga && item.ward === ward).map(item => ({ id: String(item.id), label: item.code + " · " + pretty(item.name) }))} onChange={value => setUnit(units.find(item => String(item.id) === value) ?? null)} />
       </Card>
       {unit && <Card t={t}>
         <T t={t} size={11} bold color={t.green}>SELECTED POLLING UNIT</T>
-        <T t={t} size={19} bold>{unit.name}</T>
+        <T t={t} size={19} bold>{pretty(unit.name)}</T>
         <View style={{ gap: 10, marginTop: 12 }}>
           <View><T t={t} size={11} muted>PU CODE</T><T t={t} bold>{unit.code}</T></View>
-          <View><T t={t} size={11} muted>WARD</T><T t={t} bold>{unit.ward}</T></View>
+          <View><T t={t} size={11} muted>WARD</T><T t={t} bold>{pretty(unit.ward)}</T></View>
           <View><T t={t} size={11} muted>LOCAL GOVERNMENT AREA</T><T t={t} bold>{unit.lga}</T></View>
         </View>
         {taken.has(unit.id) && <View style={{ marginTop: 12 }}><Notice t={t} tone="warn">The public has already sent a sheet for this unit.</Notice></View>}
@@ -308,11 +309,11 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
           <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: t.greenSoft, alignItems: "center", justifyContent: "center" }}><Feather name="map-pin" size={19} color={t.green} /></View>
           <View style={{ flex: 1 }}>
             <T t={t} size={11} bold color={t.green}>{unit.id === saved?.id ? "SAVED POLLING UNIT" : "SELECTED POLLING UNIT"}</T>
-            <T t={t} size={16} bold style={{ marginTop: 2 }}>{unit.name}</T>
+            <T t={t} size={16} bold style={{ marginTop: 2 }}>{pretty(unit.name)}</T>
           </View>
         </View>
         {detail("PU Code", unit.code)}
-        {detail("Ward", unit.ward)}
+        {detail("Ward", pretty(unit.ward))}
         {detail("Local Government", unit.lga)}
         {elections.length === 1 && election ? detail("Election", election.name) : null}
         <Pressable accessibilityRole="button" disabled={busy || pending !== null} onPress={() => { setError(""); if (isAdmin) go(0); else setPicking(true); }} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderTopWidth: 1, borderTopColor: t.border, marginBottom: -8, opacity: pending !== null ? 0.4 : 1 }}>
@@ -338,7 +339,7 @@ export default function SubmitResult({ api, dark, onLocate, adminToken }: { api:
     {alert}
     <Card t={t}>
       <T t={t} size={18} bold>{titles[step]}</T>
-      <T t={t} size={12} muted style={{ marginTop: 2 }}>{unit?.name} · {unit?.code}</T>
+      <T t={t} size={12} muted style={{ marginTop: 2 }}>{pretty(unit?.name)} · {unit?.code}</T>
       {step > 2 ? <T t={t} size={12} muted>Enter the figures exactly as shown on the result sheet.</T> : null}
       {step === 2 && <>
         <T t={t} muted>Fit the whole sheet in the photo. Hold steady, in good light. Only take a photo when it is safe.</T>
@@ -421,7 +422,7 @@ function Steps({ t, current }: { t: Theme; current: number }) {
 
 function UnitRow({ t, unit, selected, distance, onPress }: { t: Theme; unit: Unit; selected: boolean; distance?: number; onPress: () => void }) {
   return <Pressable onPress={onPress} style={{ padding: 12, borderRadius: 14, borderWidth: selected ? 2 : 1, borderColor: selected ? t.green : t.border, backgroundColor: selected ? t.greenSoft : t.card }}>
-    <T t={t} bold>{unit.name}</T><T t={t} size={12} muted>{unitLine(unit)}</T>
+    <T t={t} bold>{pretty(unit.name)}</T><T t={t} size={12} muted>{unitLine(unit)}</T>
     {distance !== undefined && <T t={t} size={12} bold color={t.green}>{distance < 1000 ? `${distance} m away` : `${(distance / 1000).toFixed(1)} km away`}</T>}
   </Pressable>;
 }

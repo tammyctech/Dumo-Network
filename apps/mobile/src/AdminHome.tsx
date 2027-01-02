@@ -1,3 +1,4 @@
+import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as ImagePicker from "expo-image-picker";
@@ -251,7 +252,7 @@ export default function AdminHome({ api, token, dark, start, onBack, onSignOut }
         <Text style={[s.small, { color: colors.muted }]}>Anonymous app installations recently active in each chosen polling unit. These are not verified people.</Text>
         {units.length ? <View style={[card, s.menu]}>
           {units.map((item, index) => <View key={item.polling_unit_id} style={[s.menuRow, index > 0 && { borderTopWidth: 1, borderTopColor: colors.line }]}>
-            <View style={{ flex: 1 }}><Text style={[s.menuLabel, { color: colors.ink }]}>{item.polling_unit_name}</Text><Text style={[s.small, { color: colors.muted }]}>{item.polling_unit_code} · {item.ward}, {item.lga}</Text></View>
+            <View style={{ flex: 1 }}><Text style={[s.menuLabel, { color: colors.ink }]}>{pretty(item.polling_unit_name)}</Text><Text style={[s.small, { color: colors.muted }]}>{item.polling_unit_code} · {item.ward}, {item.lga}</Text></View>
             <View style={[s.count, { backgroundColor: colors.tint }]}><Text style={s.countText}>{item.active_devices}</Text></View>
           </View>)}
         </View> : <Text style={[s.empty, { color: colors.muted }]}>No recent activity found.</Text>}

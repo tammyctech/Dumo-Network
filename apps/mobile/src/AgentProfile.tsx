@@ -1,3 +1,4 @@
+import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Linking, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, View } from "react-native";
@@ -154,8 +155,8 @@ export default function AgentProfile({ api, dark, token, onBack, onSignOut, onSu
         {heading("MY POLLING UNIT")}
         <View style={card}>
           {unit ? <>
-            <Text style={[s.unitName, { color: colors.text }]}>{unit.name}</Text>
-            <Text style={[s.small, { color: colors.muted }]}>{unit.code} · {unit.ward}, {unit.lga}</Text>
+            <Text style={[s.unitName, { color: colors.text }]}>{pretty(unit.name)}</Text>
+            <Text style={[s.small, { color: colors.muted }]}>{unit.code} · {pretty(unit.ward)}, {unit.lga}</Text>
             {activeElection ? <View style={[s.state, { backgroundColor: !result ? colors.soft : result.sent ? "#E7F3F1" : "#FFF4DD" }]}>
               <Feather name={result?.sent ? "check-circle" : "clock"} size={16} color={result && !result.sent ? "#8A5A00" : C.primary} />
               <Text style={[s.stateText, { color: !result ? colors.muted : result.sent ? "#0F766E" : "#8A5A00" }]}>{!result ? "Checking result status…" : !result.sent ? "No result sent yet" : result.status ? "Result sent · " + result.status.replace(/_/g, " ") : "Result received"}</Text>

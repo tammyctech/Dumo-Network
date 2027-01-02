@@ -1,3 +1,4 @@
+import { pretty } from "./names";
 import { C } from "./brand";
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -84,9 +85,9 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
   const coordinates=Number.isFinite(place?.latitude)&&Number.isFinite(place?.longitude)?place?.latitude+","+place?.longitude:"";
   const row=(u:Unit,distance?:number)=>{
     const isDraft=draftUnit?.id===u.id;
-    return <Pressable key={u.id} disabled={saving} onPress={()=>setDraftUnit(u)} accessibilityRole="button" accessibilityState={{selected:isDraft}} accessibilityLabel={u.name+", "+u.code+(isDraft?", selected":"") } style={{padding:13,borderRadius:13,borderWidth:isDraft?2:1,borderColor:isDraft?t.green:t.border,backgroundColor:isDraft?t.greenSoft:t.card,marginTop:8,opacity:saving?0.65:1}}>
+    return <Pressable key={u.id} disabled={saving} onPress={()=>setDraftUnit(u)} accessibilityRole="button" accessibilityState={{selected:isDraft}} accessibilityLabel={pretty(u.name)+", "+u.code+(isDraft?", selected":"") } style={{padding:13,borderRadius:13,borderWidth:isDraft?2:1,borderColor:isDraft?t.green:t.border,backgroundColor:isDraft?t.greenSoft:t.card,marginTop:8,opacity:saving?0.65:1}}>
       <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}>
-        <View style={{flex:1}}><T t={t} bold>{u.name}</T><T t={t} size={12} muted>{u.code} · {u.ward} · {u.lga}</T></View>
+        <View style={{flex:1}}><T t={t} bold>{pretty(u.name)}</T><T t={t} size={12} muted>{u.code} · {pretty(u.ward)} · {u.lga}</T></View>
         <View style={{alignItems:"flex-end",gap:4}}>
           {distance!==undefined&&<T t={t} color={t.green} bold>{distance<1000?distance+" m":(distance/1000).toFixed(1)+" km"}</T>}
           {isDraft?<View style={{flexDirection:"row",alignItems:"center",gap:4}}><AppIcon name="check-circle" size={16} color={C.primary}/><T t={t} size={12} bold color={C.primary}>Selected</T></View>:<T t={t} size={11} muted>Tap to select</T>}
@@ -106,14 +107,14 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
           </View>
           <View style={{gap:4}}>
             <T t={t} size={11} bold color="#A9B8D0" style={{letterSpacing:1.2}}>YOUR POLLING UNIT</T>
-            <T t={t} size={19} bold color="#FFFFFF">{saved.name}</T>
+            <T t={t} size={19} bold color="#FFFFFF">{pretty(saved.name)}</T>
           </View>
           <View style={{alignSelf:"flex-start",paddingHorizontal:11,paddingVertical:5,borderRadius:8,borderWidth:1,borderColor:"rgba(255,255,255,0.25)"}}><T t={t} size={13} bold color="#FFFFFF" style={{letterSpacing:0.8}}>{saved.code}</T></View>
         </View>
         <View style={{paddingHorizontal:18}}>
           {([["flag","Ward",saved.ward],["map","Local Government Area",saved.lga],["globe","State","Rivers"]] as const).map(([icon,label,value],index)=><View key={label} style={{flexDirection:"row",alignItems:"center",gap:14,paddingVertical:14,borderTopWidth:index?1:0,borderTopColor:t.border}}>
             <View style={{width:38,height:38,borderRadius:12,backgroundColor:t.soft,alignItems:"center",justifyContent:"center"}}><Feather name={icon} size={17} color={C.primary}/></View>
-            <View style={{flex:1}}><T t={t} size={12} muted>{label}</T><T t={t} size={15} bold>{value}</T></View>
+            <View style={{flex:1}}><T t={t} size={12} muted>{label}</T><T t={t} size={15} bold>{pretty(value)}</T></View>
           </View>)}
         </View>
         <View style={{padding:18,paddingTop:6,gap:10}}>
@@ -147,11 +148,11 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
         {loading?<ActivityIndicator color={C.primary} style={{marginTop:12}}/>:<><T t={t} size={12} bold color={C.primary} style={{marginTop:12}}>STEP 1 · SELECT LGA</T>
           <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select LGA",options:lgas,value:selectedLga,onSelect:value=>{setSelectedLga(value);setSelectedWard("");setDraftUnit(null);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><T t={t} bold color={selectedLga?t.text:t.muted}>{selectedLga||"Choose a Local Government Area"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
           {!!selectedLga&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color={C.primary}>STEP 2 · SELECT WARD</T>
-            <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Ward",options:wards,value:selectedWard,onSelect:value=>{setSelectedWard(value);setDraftUnit(null);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><T t={t} bold color={selectedWard?t.text:t.muted}>{selectedWard||"Choose a Ward"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
+            <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Ward",options:wards,value:selectedWard,onSelect:value=>{setSelectedWard(value);setDraftUnit(null);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><T t={t} bold color={selectedWard?t.text:t.muted}>{pretty(selectedWard)||"Choose a Ward"}</T><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
             {!!selectedWard&&<T t={t} size={12} muted style={{marginTop:6}}>{wardNumber(selectedWard)?"Ward "+wardNumber(selectedWard):"Ward"}</T>}
           </>}
           {!!selectedWard&&<><View style={{height:1,backgroundColor:t.border,marginVertical:14}}/><T t={t} size={12} bold color={C.primary}>STEP 3 · SELECT POLLING UNIT</T>
-            <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Polling Unit",options:manualUnits.map(u=>u.name+" · "+u.code),value:draftUnit?draftUnit.name+" · "+draftUnit.code:"",onSelect:value=>{const unit=manualUnits.find(u=>u.name+" · "+u.code===value);if(unit)setDraftUnit(unit);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between",opacity:saving?0.6:1}}><View style={{flex:1}}>{draftUnit?<><T t={t} bold>{draftUnit.name}</T><T t={t} size={12} muted>{draftUnit.code}</T></>:<T t={t} color={t.muted}>Choose a Polling Unit</T>}</View><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
+            <Pressable accessibilityRole="button" onPress={()=>setDropdown({title:"Select Polling Unit",options:manualUnits.map(u=>u.name+" · "+u.code),value:draftUnit?draftUnit.name+" · "+draftUnit.code:"",onSelect:value=>{const unit=manualUnits.find(u=>u.name+" · "+u.code===value);if(unit)setDraftUnit(unit);}})} style={{padding:14,borderRadius:11,borderWidth:1,borderColor:t.border,backgroundColor:t.card,marginTop:7,flexDirection:"row",alignItems:"center",justifyContent:"space-between",opacity:saving?0.6:1}}><View style={{flex:1}}>{draftUnit?<><T t={t} bold>{pretty(draftUnit.name)}</T><T t={t} size={12} muted>{draftUnit.code}</T></>:<T t={t} color={t.muted}>Choose a Polling Unit</T>}</View><AppIcon name="chevron-down" size={18} color={t.text}/></Pressable>
             {!manualUnits.length&&<T t={t} muted>No polling units are listed for this ward.</T>}
           </>}
 
@@ -163,7 +164,7 @@ export default function LocationFinder({api,dark,onBack,onSaved,onAgentSignIn}:{
               <View style={{width:40,height:4,borderRadius:3,backgroundColor:t.border,alignSelf:"center",marginBottom:14}}/><T t={t} bold size={18}>{dropdown?.title}</T>
               <ScrollView style={{marginTop:10}}>
                 {dropdown?.options.map(option=><Pressable key={option} onPress={()=>{dropdown.onSelect(option);setDropdown(null);}} style={{paddingVertical:13,borderBottomWidth:1,borderBottomColor:t.border}}>
-                  <>{dropdown.title==="Select Polling Unit"?<><T t={t} bold>{option.split(" · ")[0]}</T><T t={t} size={12} muted>{option.split(" · ").slice(1).join(" · ")}</T></>:dropdown.title==="Select Ward"?<><T t={t} bold color={dropdown.value===option?C.primary:t.text}>{option}</T><T t={t} size={12} muted>{wardNumber(option)?"Ward "+wardNumber(option):"Ward"}</T></>:<T t={t} bold color={dropdown.value===option?C.primary:t.text}>{option}</T>}</>
+                  <>{dropdown.title==="Select Polling Unit"?<><T t={t} bold>{pretty(option.split(" · ")[0])}</T><T t={t} size={12} muted>{option.split(" · ").slice(1).join(" · ")}</T></>:dropdown.title==="Select Ward"?<><T t={t} bold color={dropdown.value===option?C.primary:t.text}>{pretty(option)}</T><T t={t} size={12} muted>{wardNumber(option)?"Ward "+wardNumber(option):"Ward"}</T></>:<T t={t} bold color={dropdown.value===option?C.primary:t.text}>{option}</T>}</>
                 </Pressable>)}
                 {!dropdown?.options.length&&<T t={t} muted style={{paddingVertical:14}}>No options available.</T>}
               </ScrollView>
