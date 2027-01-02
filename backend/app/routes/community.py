@@ -7,6 +7,7 @@ from ..database import get_db
 from ..models import User
 from ..security import require_admin
 from .notifications import create_notification_event
+from ..services.push_service import push_admins
 
 router=APIRouter(prefix="/api/community",tags=["Community"])
 class NewPost(BaseModel):
@@ -119,7 +120,7 @@ def update_presence(device_id:str=Query(...,min_length=8,max_length=80),polling_
     db.execute(text("CREATE INDEX IF NOT EXISTS ix_community_presence_room_seen ON community_room_presence (scope, scope_key, last_seen_at)"))
     rooms=[("everyone","everyone")]
     if polling_unit_id:
-        unit=db.execute(text("SELECT id,lga,ward FROM polling_units WHERE id=:id AND state='Rivers'"),{"id":polling_unit_id}).mappings().first()
+        unit=db.execute(text("SELECT id,lga,ward,code,name FROM polling_units WHERE id=:id AND state='Rivers'"),{"id":polling_unit_id}).mappings().first()
         if not unit:
             raise HTTPException(404,"Polling unit not found.")
         rooms.extend([
@@ -128,6 +129,11 @@ def update_presence(device_id:str=Query(...,min_length=8,max_length=80),polling_
             ("unit",str(unit["id"]))
         ])
     now=datetime.now(timezone.utc)
+    # The app checks in every 30 seconds. Only the first check-in for a unit is a new save.
+    newly_saved=bool(polling_unit_id) and db.execute(text("""
+      INSERT INTO community_room_presence (device_id,scope,scope_key,last_seen_at)
+      VALUES (:device,'unit',:key,:seen) ON CONFLICT (device_id,scope,scope_key) DO NOTHING
+    """),{"device":device_id,"key":str(polling_unit_id),"seen":now}).rowcount==1
     for room_scope,key in rooms:
         db.execute(text("""
           INSERT INTO community_room_presence (device_id,scope,scope_key,last_seen_at)
@@ -136,6 +142,9 @@ def update_presence(device_id:str=Query(...,min_length=8,max_length=80),polling_
           DO UPDATE SET last_seen_at=EXCLUDED.last_seen_at
         """),{"device":device_id,"scope":room_scope,"key":key,"seen":now})
     db.commit()
+    if newly_saved:
+        push_admins(db, kind="admin_unit", title="Polling Unit Saved",
+                    body=f"{unit['code']} - {unit['name']}, {unit['lga']}")
     stats={}
     for room_scope,key in rooms:
         row=db.execute(text("""

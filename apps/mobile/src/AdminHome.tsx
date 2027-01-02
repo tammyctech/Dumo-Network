@@ -6,7 +6,7 @@ import { Feather } from "@expo/vector-icons";
 import { Text, TextInput } from "./text";
 import AdminSections, { AdminSection } from "./AdminSections";
 
-type Props = { api: string; token: string; dark: boolean; start?: AdminSection | null; onBack: () => void; onSignOut: () => void };
+type Props = { api: string; token: string; dark: boolean; start?: AdminSection | "activity" | null; onBack: () => void; onSignOut: () => void };
 type Activity = { polling_unit_id: number; polling_unit_name: string; polling_unit_code: string; lga: string; ward: string; active_devices: number };
 type Announcement = { id: number; title: string; scope: string; read_count: number };
 type Screen = "home" | "messages" | "activity" | AdminSection;

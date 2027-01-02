@@ -82,7 +82,7 @@ export default function App() {
   const [agentToken,setAgentToken] = useState<string|null>(null);
   const [adminToken,setAdminToken] = useState<string|null>(null);
   const [adminDashboard,setAdminDashboard] = useState(false);
-  const [adminStart,setAdminStart] = useState<"results"|"incidents"|"agents"|null>(null);
+  const [adminStart,setAdminStart] = useState<"results"|"incidents"|"agents"|"activity"|null>(null);
   const [chatOpen,setChatOpen] = useState(false);
   const [place,setPlace] = useState<Place|null>(null);
   const openWorkspace = async (session?: { access_token?: string; refresh_token?: string }): Promise<"admin"|void> => {
@@ -257,7 +257,7 @@ export default function App() {
   },[refreshInAppNotifications]);
   const [alertDetail,setAlertDetail]=useState<InAppAlert|null>(null);
   // INEC pushes open their own screen; anything else opens the list.
-  useEffect(()=>onPushTap(data=>{const section=data.kind==="admin_result"?"results":data.kind==="admin_incident"?"incidents":data.kind==="admin_application"?"agents":null;if(section){setAdminStart(section);setAdminDashboard(true);return;}if(data.kind==="community"){setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);void AsyncStorage.getItem("polleye.community.polling-unit.v1").then(unit=>{if(unit)setTab("Community");});}else if(data.title&&(INEC_KINDS.includes(data.kind??"")||data.image_url))setAlertDetail({id:0,kind:data.kind!,title:data.title,body:data.body??"",url:data.url??"",image_url:data.image_url??"",created_at:data.created_at??new Date().toISOString()});else setNotificationsOpen(true);}),[]);
+  useEffect(()=>onPushTap(data=>{const section=data.kind==="admin_unit"?"activity":data.kind==="admin_result"||data.kind==="admin_sheet"?"results":data.kind==="admin_incident"?"incidents":data.kind==="admin_application"?"agents":null;if(section){setAdminStart(section);setAdminDashboard(true);return;}if(data.kind==="community"){setNotificationsOpen(false);setPlace(null);setWorkspace(false);setSigningIn(false);void AsyncStorage.getItem("polleye.community.polling-unit.v1").then(unit=>{if(unit)setTab("Community");});}else if(data.title&&(INEC_KINDS.includes(data.kind??"")||data.image_url))setAlertDetail({id:0,kind:data.kind!,title:data.title,body:data.body??"",url:data.url??"",image_url:data.image_url??"",created_at:data.created_at??new Date().toISOString()});else setNotificationsOpen(true);}),[]);
   const markNotificationsRead=async()=>{
     const unread=inAppNotifications.filter(item=>!item.is_read).map(item=>item.id);
     if(!unread.length)return;

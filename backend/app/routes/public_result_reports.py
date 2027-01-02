@@ -13,6 +13,8 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Election, PollingUnit, PublicResultReport, ResultSubmission, Ward
 from ..political_parties import REGISTERED_PARTY_ACRONYMS, REGISTERED_POLITICAL_PARTIES
+from ..security import require_admin
+from ..services.push_service import push_admins
 from .irev_comparisons import _read_image
 
 router = APIRouter(prefix="/api/public-result-reports", tags=["Public Result Sheet Reports"])
@@ -139,6 +141,8 @@ async def submit_public_report(
         db.add(report)
         db.commit()
         db.refresh(report)
+        push_admins(db, kind="admin_sheet", title="Public Result Sheet",
+                    body=f"{unit.code} - {unit.name}, {unit.lga}. Open Results, then Public.")
         return {
             "id": report.id,
             "verification_status": report.verification_status,
@@ -177,6 +181,31 @@ def list_public_reports(
             "source_url": f"/api/public-result-reports/{row.id}/sheet",
         }
         for row in rows
+    ]}
+
+
+@router.get("/recent")
+def recent_public_reports(db: Session = Depends(get_db), _=Depends(require_admin)):
+    """The latest public sheets for the active election, across all polling units."""
+    rows = db.execute(
+        select(PublicResultReport, PollingUnit)
+        .join(PollingUnit, PollingUnit.id == PublicResultReport.polling_unit_id)
+        .join(Election, Election.id == PublicResultReport.election_id)
+        .where(Election.is_active.is_(True), Election.state.ilike("rivers"))
+        .order_by(PublicResultReport.submitted_at.desc(), PublicResultReport.id.desc())
+        .limit(50)
+    ).all()
+    return {"reports": [
+        {
+            "id": report.id,
+            "polling_unit": {"code": unit.code, "name": unit.name, "lga": unit.lga, "ward": unit.ward},
+            "accredited_voters": report.accredited_voters,
+            "valid_votes": report.valid_votes,
+            "rejected_votes": report.rejected_votes,
+            "party_results": report.party_results,
+            "submitted_at": report.submitted_at.isoformat(),
+        }
+        for report, unit in rows
     ]}
 
 

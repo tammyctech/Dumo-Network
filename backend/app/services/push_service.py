@@ -19,7 +19,7 @@ EXPO_RECEIPTS_URL = "https://exp.host/--/api/v2/push/getReceipts"
 SYMBOLS = {
     "announcement": "📢", "result": "🗳️", "inec": "📅", "court": "⚖️",
     "urgent": "🟡", "security": "🔴", "incident": "🔴", "resolved": "🟢",
-    "admin_result": "🗳️", "admin_incident": "🔴", "admin_application": "👤",
+    "admin_result": "🗳️", "admin_incident": "🔴", "admin_application": "👤", "admin_sheet": "🗳️", "admin_unit": "📍",
     "inec_down": "🔴", "inec_up": "🟢", "inec_slow": "🟡", "inec_news": "📰", "community": "💬",
 }
 
