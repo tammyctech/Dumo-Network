@@ -445,6 +445,8 @@ def change_password(
         raise HTTPException(422, "Enter your email address to complete first-time setup")
     if password_data.email is not None:
         email = str(password_data.email).strip().lower()
+        if email.endswith(("@dumo-network.vercel.app", ".invalid")):
+            raise HTTPException(422, "Enter your own email address")
         owner = db.scalar(select(User.id).where(User.email == email, User.id != current_user.id))
         if owner is not None:
             raise HTTPException(409, "Email address is already registered")

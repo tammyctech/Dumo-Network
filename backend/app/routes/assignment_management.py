@@ -1,4 +1,5 @@
 import logging
+import secrets
 import os
 from html import escape
 
@@ -18,7 +19,7 @@ from app.models import (
     ResultSubmission,
     Ward,
 )
-from app.security import get_current_user
+from app.security import get_current_user, hash_password
 from app.services.email_service import send_system_email
 from app.services.sms_service import send_sms
 from app.services.organization_service import sms_sender_name
@@ -117,6 +118,27 @@ def require_admin(
 # ==========================================
 # LIST ASSIGNMENTS
 # ==========================================
+
+@router.post("/agents/{agent_id}/temporary-password")
+def issue_temporary_password(
+    agent_id: int,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    agent = db.get(User, agent_id)
+    if agent is None or agent.role != "agent" or not agent.is_active:
+        raise HTTPException(404, "Active agent not found.")
+    # No look-alike characters, because agents type this by hand.
+    alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
+    password = "".join(secrets.choice(alphabet) for _ in range(10))
+    agent.hashed_password = hash_password(password)
+    agent.must_change_password = True
+    agent.session_version += 1
+    db.add(AuditLog(user_id=admin.id, action="ISSUE_TEMPORARY_PASSWORD", table_name="users",
+                    record_id=agent.id, old_data=None, new_data=None))
+    db.commit()
+    return {"temporary_password": password}
+
 
 @router.get("")
 def list_assignments(

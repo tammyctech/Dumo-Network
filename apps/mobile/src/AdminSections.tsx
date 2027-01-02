@@ -377,18 +377,19 @@ function Incidents({ request, colors, api, token }: { request: Request; colors: 
 }
 
 // Opens WhatsApp for one agent at a time. The administrator taps send, so nothing is sent automatically.
-function MessageAgents({ assignments, colors }: { assignments: Assignment[]; colors: Colors }) {
-  const [message, setMessage] = useState("Hello {name}, your details were submitted as a party agent of NDC. You were assigned to:\n\n{assignment}\n\nDownload the PollEye Android app: https://dumo-network.vercel.app/polleye.apk\n\nSign in with your phone number {phone} and your password. Forgot your password? Reset it with your email: https://dumo-network.vercel.app/forgot-password\n\nFrom Dumo Youth Network");
-  const [queue, setQueue] = useState<{ name: string; number: string; phone: string; places: string[] }[] | null>(null);
+function MessageAgents({ assignments, colors, request }: { assignments: Assignment[]; colors: Colors; request: Request }) {
+  const [sending, setSending] = useState(false);
+  const [message, setMessage] = useState("Hello {name}, your details were submitted as a polling unit agent. You were assigned to:\n\n{assignment}\n\nDownload the PollEye Android app: https://dumo-network.vercel.app/polleye.apk\n\nSign in with your phone number {phone} and this temporary password: {password}\n\nAfter signing in you will be asked to set a new password and confirm your email address.\n\nFrom Dumo Youth Network");
+  const [queue, setQueue] = useState<{ id: number; name: string; number: string; phone: string; places: string[] }[] | null>(null);
   const [index, setIndex] = useState(0);
   const start = () => {
     // An agent with several units gets one message listing all of them.
-    const unique = new Map<string, { name: string; number: string; phone: string; places: string[] }>();
+    const unique = new Map<string, { id: number; name: string; number: string; phone: string; places: string[] }>();
     assignments.forEach(({ agent, polling_unit: unit }) => {
       const digits = (agent.phone_number || "").replace(/\D/g, "");
       if (!digits) return;
       const number = digits.startsWith("0") ? "234" + digits.slice(1) : digits;
-      const entry = unique.get(number) || { name: agent.full_name, number, phone: agent.phone_number || "", places: [] };
+      const entry = unique.get(number) || { id: agent.id, name: agent.full_name, number, phone: agent.phone_number || "", places: [] };
       entry.places.push(`Polling unit: ${unit.name} (${unit.code})\nWard: ${unit.ward}\nLGA: ${unit.lga}`);
       unique.set(number, entry);
     });
@@ -396,19 +397,26 @@ function MessageAgents({ assignments, colors }: { assignments: Assignment[]; col
     setIndex(0);
   };
   const current = queue?.[index];
-  const send = () => {
-    if (!current) return;
-    const text = message.split("{name}").join(current.name).split("{assignment}").join(current.places.join("\n\n")).split("{phone}").join(current.phone);
-    void Linking.openURL("https://wa.me/" + current.number + "?text=" + encodeURIComponent(text))
-      .then(() => setIndex(value => value + 1))
-      .catch(() => showDialog("Could Not Open WhatsApp", current.number));
+  // Each agent gets their own temporary password, created only when their message is opened.
+  const send = async () => {
+    if (!current || sending) return;
+    if (!message.includes("{password}")) { showDialog("Keep {password}", "The message must contain {password}, or the agent cannot sign in."); return; }
+    setSending(true);
+    try {
+      const result = await request("/api/admin/assignments/agents/" + current.id + "/temporary-password", "POST", {});
+      const text = message.split("{name}").join(current.name).split("{assignment}").join(current.places.join("\n\n")).split("{phone}").join(current.phone).split("{password}").join(result.temporary_password);
+      await Linking.openURL("https://wa.me/" + current.number + "?text=" + encodeURIComponent(text));
+      setIndex(value => value + 1);
+    } catch (error) {
+      showDialog("Could Not Message " + current.name, error instanceof Error ? error.message : current.number);
+    } finally { setSending(false); }
   };
   if (!queue) return <View style={s.row}><Button label="Message All Agents" disabled={!assignments.length} onPress={start} /></View>;
   return <Card colors={colors}>
     <TextInput accessibilityLabel="WhatsApp message" value={message} onChangeText={setMessage} multiline style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 10, color: colors.ink, minHeight: 90, textAlignVertical: "top" }} />
     <Text style={[s.meta, { color: colors.muted }]}>{current ? `${index + 1} of ${queue.length}: ${current.name}. Send in WhatsApp, then come back.` : queue.length ? `Done. Opened WhatsApp for ${index} agent(s).` : "No agents have a phone number."}</Text>
     <View style={s.row}>
-      {current ? <Button label="Open WhatsApp" onPress={send} /> : null}
+      {current ? <Button label="Open WhatsApp" disabled={sending} onPress={() => void send()} /> : null}
       {current ? <Button label="Skip" tone="plain" onPress={() => setIndex(value => value + 1)} /> : null}
       <Button label="Close" tone="plain" onPress={() => setQueue(null)} />
     </View>
@@ -448,7 +456,7 @@ function Agents({ request, colors }: { request: Request; colors: Colors }) {
   return <>
     <Chips options={["applications", "assigned", "application_link"]} value={view} onChange={setView} colors={colors} />
     <Status error={error} notice={notice} loading={!data} onRetry={() => void load()} />
-    {view === "assigned" && data ? <MessageAgents assignments={assigned} colors={colors} /> : null}
+    {view === "assigned" && data ? <MessageAgents assignments={assigned} colors={colors} request={request} /> : null}
     {view === "application_link" ? <ApplicationLinks request={request} colors={colors} /> : view === "applications" ? <>
       {data?.applications.map(item => <Card key={item.id} colors={colors}>
         <Text style={[s.name, { color: colors.ink }]}>{item.full_name}</Text>
