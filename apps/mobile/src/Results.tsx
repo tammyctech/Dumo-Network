@@ -306,12 +306,15 @@ export default function Results({ api, dark, data, loading, error, parties, cand
         </View>}
 
         {list && <View style={[s.card, card]}>
-          <Text style={[s.section, ink]}>{list.title}</Text>
+          <View style={s.coverageLine}><Text style={[s.section, ink]}>{list.title}</Text><Text style={[s.small, muted]}>{num(list.items.filter(item => item.done).length)} of {num(list.items.length)} reporting</Text></View>
           <TextInput value={query} onChangeText={setQuery} placeholder="Search" placeholderTextColor={muted.color} style={[s.search, ink, { borderColor: card.borderColor }]} />
-          {items.map((item, index) => <Pressable key={item.key} accessibilityRole="button" onPress={item.open} style={({ pressed }) => [s.row, index > 0 && line, pressed && { opacity: 0.6 }]}>
-            <View style={{ flex: 1, gap: 2 }}><Text style={[s.rowName, ink]}>{pretty(item.name)}</Text>{item.sub ? <Text style={[s.small, muted]}>{item.sub}</Text> : null}</View>
-            <Text style={[s.small, item.done ? { color: C.primary, fontFamily: "RobotoBold" } : muted]}>{scope === "ward" ? (item.done ? "Submitted" : "Awaiting") : num(item.done) + " of " + num(item.all) + " units"}</Text>
-            <Feather name="chevron-right" size={17} color={muted.color} />
+          {items.map((item, index) => <Pressable key={item.key} accessibilityRole="button" onPress={item.open} style={({ pressed }) => [index > 0 && line, { paddingVertical: 12, gap: 8 }, pressed && { opacity: 0.6 }]}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <View style={{ flex: 1, gap: 2 }}><Text style={[s.rowName, ink, { fontSize: 14 }]}>{pretty(item.name)}</Text>{item.sub ? <Text style={[s.small, muted]}>{item.sub}</Text> : null}</View>
+              <Text style={[s.small, item.done ? { color: C.primary, fontFamily: "RobotoBold" } : muted]}>{scope === "ward" ? (item.done ? "Submitted" : "Awaiting") : num(item.done) + " of " + num(item.all) + " units"}</Text>
+              <Feather name="chevron-right" size={17} color={muted.color} />
+            </View>
+            {scope !== "ward" ? <View style={[s.track, { backgroundColor: soft }]}><View style={[s.fill, { width: item.done ? `${Math.max(2, item.done / item.all * 100)}%` : 0, backgroundColor: C.primary }]} /></View> : null}
           </Pressable>)}
           {!items.length && <Text style={[s.body, muted]}>Nothing matches this search.</Text>}
         </View>}

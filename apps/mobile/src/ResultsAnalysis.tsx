@@ -84,7 +84,7 @@ export default function ResultsAnalysis({ api, electionId, lgas, dark, onOpen }:
       const reported = listed.reduce((n, item) => n + item.submitted_polling_units, 0);
       const units = listed.reduce((n, item) => n + item.total_polling_units, 0);
       return <View key={district} style={[s.card, card]}>
-        <Text style={[s.value, ink]}>{district}</Text>
+        <View style={s.line}><Text style={[s.title, ink]}>{district}</Text>{winner(rows) ? <Text style={[s.badge, { backgroundColor: partyColor(rows[0].party) }]}>{rows[0].party} leads</Text> : null}</View>
         <Text style={[s.small, muted]}>{num(reported)} of {num(units)} polling units reported ({pct(reported, units)})</Text>
         {rows.slice(0, 3).map(row => <View key={row.party} style={{ gap: 3 }}>
           <View style={s.line}><Text style={[s.small, ink]}>{row.party}</Text><Text style={[s.small, ink]}>{num(row.votes)} ({pct(row.votes, votes)})</Text></View>
@@ -92,18 +92,22 @@ export default function ResultsAnalysis({ api, electionId, lgas, dark, onOpen }:
         </View>)}
         {rows.length > 1 ? fact("Margin", winner(rows) ? rows[0].party + " by " + num(rows[0].votes - rows[1].votes) : "Tied") : null}
         {rows.length ? fact("LGAs led", led(mine.map(unitsOf))) : null}
-        <View style={s.chips}>{listed.map(item => <Pressable key={item.lga} accessibilityRole="button" onPress={() => onOpen(item.lga)} style={[s.chip, { borderColor: card.borderColor }]}><Text style={[s.small, item.submitted_polling_units ? ink : muted]}>{pretty(item.lga)}</Text></Pressable>)}</View>
+        <View style={s.chips}>{listed.map(item => <Pressable key={item.lga} accessibilityRole="button" onPress={() => onOpen(item.lga)} style={[s.chip, { borderColor: item.submitted_polling_units ? C.primary : card.borderColor }]}><Text style={[s.small, item.submitted_polling_units ? ink : muted]}>{pretty(item.lga)}</Text></Pressable>)}</View>
       </View>;
     })}
     <Text style={[s.title, ink]}>Across the state</Text>
-    <View style={[s.card, card]}>
-      {fact("LGAs led", led(areas.map(unitsOf)))}
-      {fact("Wards led", led(areas.flatMap(area => area.wards.map(ward => ward.units))))}
-      {fact("Polling units led", led(sent.map(unit => [unit])))}
-      {top && strongest ? fact("Strongest LGA for " + top, pretty(strongest.name) + ", " + pct(strongest.share, 1)) : null}
-      {closest ? fact("Closest LGA contest", pretty(closest.name) + ", " + (closest.gap! * 100).toFixed(1) + " points") : null}
-      {accredited ? fact("Accredited voters who voted", pct(cast, accredited)) : null}
-      {cast ? fact("Rejected votes", pct(rejected, cast)) : null}
+    <View style={s.grid}>
+      {([
+        ["LGAs led", led(areas.map(unitsOf))],
+        ["Wards led", led(areas.flatMap(area => area.wards.map(ward => ward.units)))],
+        ["Polling units led", led(sent.map(unit => [unit]))],
+        top && strongest ? ["Strongest LGA for " + top, pretty(strongest.name) + ", " + pct(strongest.share, 1)] : null,
+        closest ? ["Closest LGA contest", pretty(closest.name) + ", " + (closest.gap! * 100).toFixed(1) + " points"] : null,
+        accredited ? ["Accredited voters who voted", pct(cast, accredited)] : null,
+        cast ? ["Rejected votes", pct(rejected, cast)] : null,
+      ].filter(Boolean) as string[][]).map(([title, value]) => <View key={title} style={[s.tile, card]}>
+        <Text style={[s.small, muted]}>{title}</Text><Text style={[s.figure, ink]}>{value}</Text>
+      </View>)}
     </View>
     <Text style={[s.title, ink]}>Figures to check</Text>
     <View style={[s.card, card]}>
@@ -119,7 +123,11 @@ const s = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 8 },
   value: { fontSize: 14, fontFamily: "RobotoBold" },
   small: { fontSize: 12, lineHeight: 17 },
-  line: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  line: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
+  badge: { color: "#FFFFFF", fontSize: 11, fontFamily: "RobotoBold", borderRadius: 8, overflow: "hidden", paddingHorizontal: 8, paddingVertical: 4 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  tile: { flexGrow: 1, flexBasis: "45%", borderWidth: 1, borderRadius: 14, padding: 12, gap: 6 },
+  figure: { fontSize: 16, lineHeight: 22, fontFamily: "RobotoBold" },
   track: { height: 6, borderRadius: 6, overflow: "hidden" },
   fact: { borderTopWidth: 1, paddingTop: 8, gap: 2 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
