@@ -165,6 +165,38 @@ export default function Results({ api, dark, data, loading, error, parties, cand
         })()}
         <Text style={[s.small, muted, { textAlign: "center" }]}>Unofficial. Only INEC declares official results.</Text>
       </>
+      : view === "Areas" && (scope === "lga" || scope === "ward") ? <>
+        <Pressable accessibilityRole="button" onPress={() => go(scope === "ward" ? "lga" : "state")} style={s.backRow}><Feather name="chevron-left" size={18} color={C.primary} /><Text style={s.moreText}>{scope === "ward" ? "Wards" : "All local governments"}</Text></Pressable>
+        <View style={[s.card, card]}>
+          {rows.length ? <>
+            <Pressable accessibilityRole="button" accessibilityHint="Opens candidate details" disabled={tied} onPress={() => setPicked(rows[0].party)} style={s.coverageLine}>
+              <View style={{ flex: 1 }}><Text style={[s.small, muted]}>{tied ? "Top parties" : "Leading"}</Text><Text style={[s.leaderName, ink]}>{tied ? "Tied" : label(rows[0].party)}</Text></View>
+              <View style={s.figures}><Text style={[s.leaderName, ink]}>{num(rows[0].votes)}</Text><Text style={[s.small, muted]}>{(rows[0].votes / votes * 100).toFixed(1)}%</Text></View>
+            </Pressable>
+            <View style={s.shares}>{rows.map((row, index) => <View key={row.party} style={{ flex: row.votes, backgroundColor: tone(index) }} />)}</View>
+            <View style={s.legend}>{rows.map((row, index) => <Pressable key={row.party} accessibilityRole="button" onPress={() => setPicked(row.party)} style={s.legendItem}><View style={[s.dot, { backgroundColor: tone(index) }]} /><Text style={[s.small, ink]}>{label(row.party)} {num(row.votes)}</Text></Pressable>)}</View>
+          </> : <Text style={[s.body, muted]}>No votes reported yet.</Text>}
+          <Text style={[s.small, muted]}>{(total && reported / total < 0.5 ? "Early count: " : "") + num(reported) + " of " + num(total) + " polling units reported"}</Text>
+        </View>
+        <TextInput value={query} onChangeText={setQuery} placeholder={scope === "lga" ? "Search wards" : "Search polling units"} placeholderTextColor={muted.color} style={[s.search, ink, card]} />
+        {items.some(item => item.done) ? <>
+          <Text style={[s.section, ink]}>{scope === "lga" ? "Wards with results" : "Polling units with results"}</Text>
+          {items.filter(item => item.done).map(item => <Pressable key={item.key} accessibilityRole="button" onPress={item.open} style={[s.card, card, s.result]}>
+            <View style={{ flex: 1 }}><Text style={[s.rowName, ink]}>{pretty(item.name)}</Text><Text style={[s.small, muted]}>{item.sub}</Text></View>
+            {scope === "lga" ? <Text style={[s.small, { color: C.primary }]}>{num(item.done)} of {num(item.all)}</Text> : null}
+            <Feather name="chevron-right" size={17} color={muted.color} />
+          </Pressable>)}
+        </> : null}
+        {items.some(item => !item.done) ? <>
+          <Text style={[s.section, ink]}>Awaiting results</Text>
+          <View style={s.grid}>{items.filter(item => !item.done).map(item => <Pressable key={item.key} accessibilityRole="button" onPress={item.open} style={[s.tile, card]}>
+            <Text style={[s.rowName, ink]}>{pretty(item.name)}</Text>
+            <Text style={[s.small, muted]}>{scope === "lga" ? num(item.all) + " units" : item.sub}</Text>
+          </Pressable>)}</View>
+        </> : null}
+        {!items.length ? <Text style={[s.body, muted]}>Nothing matches this search.</Text> : null}
+        <Text style={[s.small, muted, { textAlign: "center" }]}>Unofficial. Only INEC declares official results.</Text>
+      </>
       : <>
         {view === "Areas" && scope !== "state" ? <Pressable accessibilityRole="button" onPress={() => go(scope === "unit" ? "ward" : scope === "ward" ? "lga" : "state")} style={s.more}><Text style={s.moreText}>{"Back to " + (scope === "unit" ? "polling units" : scope === "ward" ? "wards" : "all local governments")}</Text></Pressable> : null}
         {view === "Areas" && scope === "state" ? null : <View style={[s.card, card]}>
@@ -249,6 +281,14 @@ const s = StyleSheet.create({
   coverageLine: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   warn: { backgroundColor: "#FEF3C7", borderRadius: 12, padding: 12 },
   warnText: { color: "#7C4A03", fontSize: 13, lineHeight: 19 },
+  backRow: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36 },
+  shares: { flexDirection: "row", height: 10, borderRadius: 5, overflow: "hidden", gap: 2 },
+  legend: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  legendItem: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 28 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  result: { flexDirection: "row", alignItems: "center" },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
+  tile: { width: "48.5%", borderWidth: 1, borderRadius: 12, padding: 12, gap: 2 },
   rank: { width: 16, fontSize: 13, textAlign: "center", fontFamily: "RobotoBold" },
   section: { fontSize: 15, fontFamily: "RobotoBold" },
   body: { fontSize: 13, lineHeight: 19 },
