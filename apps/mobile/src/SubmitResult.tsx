@@ -89,6 +89,18 @@ export default function SubmitResult({ api, dark, onLocate, adminToken, agentTok
     }).catch(() => onLocate?.());
     return () => { active = false; };
   }, [onLocate, isAdmin]);
+  // An administrator starts on the unit shown on the home screen, and can still change it.
+  useEffect(() => {
+    if (!isAdmin) return;
+    let active = true;
+    AsyncStorage.getItem("polleye.community.polling-unit.v1").then(raw => {
+      const stored = raw ? JSON.parse(raw) as Unit : null;
+      if (active && stored && Number.isFinite(Number(stored.id)) && stored.code && stored.name && stored.lga && stored.ward) {
+        setUnit(stored); setSaved(stored); setUnitSaved(true); setLga(stored.lga); setWard(stored.ward); setStep(1);
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [isAdmin]);
 
   useEffect(() => {
     let active = true;
