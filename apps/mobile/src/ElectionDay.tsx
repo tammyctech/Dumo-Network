@@ -38,14 +38,23 @@ export default function ElectionDay({ api, electionId, over, reported, total, un
 
   return <View style={{ gap: 10 }}>
     <Text style={{ color: "#FFFFFF", fontSize: 26, fontWeight: "700" }}>{over ? "Collation" : "Election Day"}</Text>
+    {/* The same unit card the home screen shows before election day. */}
+    <Pressable accessibilityRole="button" onPress={onLocate} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.06)", opacity: pressed ? 0.8 : 1 })}>
+      <View style={{ width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: C.primary }}><Feather name="map-pin" size={16} color="#FFFFFF" /></View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ color: "#8FA3BA", fontSize: 10, fontWeight: "700", letterSpacing: 1.4 }}>YOUR POLLING UNIT</Text>
+        <Text numberOfLines={2} style={{ color: "#FFFFFF", fontSize: 14, lineHeight: 19, fontWeight: "700" }}>{unit?.id ? pretty(unit.name) : "Choose Your Polling Unit"}</Text>
+        <Text numberOfLines={1} style={{ color: "#C9D5E3", fontSize: 12 }}>{unit?.id ? pretty(unit.ward) + " Ward" + (unit.code ? " · " + unit.code : "") : "Find it near you or search for it"}</Text>
+      </View>
+      <Feather name="chevron-right" size={18} color="#8FA3BA" />
+    </Pressable>
     {unit?.id ? <>
-      <Text style={{ color: "#FFFFFF", fontSize: 13, lineHeight: 19 }}>{pretty(unit.name)}, {pretty(unit.ward)}{unit.code ? " · " + unit.code : ""}</Text>
       <Text style={{ color: received ? "#5CC8BB" : "#F3DDAA", fontSize: 13, fontWeight: "700" }}>{received ? "A result has been received for this unit" : "No result received for this unit yet"}</Text>
       <View style={{ flexDirection: "row", gap: 10 }}>
         {button("Send Result Sheet", "upload", onSubmit, C.primary)}
         {button("Report a Problem", "alert-triangle", onReport, "#B4303E")}
       </View>
-    </> : button("Choose Your Polling Unit", "map-pin", onLocate, C.primary)}
+    </> : null}
     <Pressable accessibilityRole="button" onPress={() => void Linking.openURL("tel:112")} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7 }}>
       <Feather name="phone-call" size={15} color="#F3DDAA" /><Text style={{ color: "#F3DDAA", fontSize: 13, fontWeight: "700" }}>In danger? Call 112</Text>
     </Pressable>
